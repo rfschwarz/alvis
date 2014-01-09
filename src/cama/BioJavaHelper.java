@@ -1,0 +1,196 @@
+package cama;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
+import java.util.NoSuchElementException;
+import java.util.Set;
+
+import org.biojava.bio.BioException;
+import org.biojava.bio.seq.Sequence;
+import org.biojava.bio.seq.io.CharacterTokenization;
+import org.biojava.bio.seq.io.SymbolTokenization;
+import org.biojava.bio.symbol.Alignment;
+import org.biojava.bio.symbol.AlphabetIndex;
+import org.biojava.bio.symbol.AlphabetManager;
+import org.biojava.bio.symbol.FiniteAlphabet;
+import org.biojava.bio.symbol.IllegalSymbolException;
+import org.biojava.bio.symbol.SimpleAlignment;
+import org.biojava.bio.symbol.Symbol;
+import org.biojava.bio.symbol.SymbolList;
+import org.biojava.utils.ChangeListener;
+import org.biojava.utils.ChangeType;
+import org.biojavax.bio.seq.RichSequence;
+import org.biojavax.bio.seq.RichSequenceIterator;
+
+import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
+
+public class BioJavaHelper {
+	public static Alignment createAlignment( RichSequenceIterator iterator, List<RichSequence> sequenceOrder) throws NoSuchElementException, BioException {
+		Map<String, SymbolList> map = new HashMap<String, SymbolList>();
+		while ( iterator.hasNext()) {
+			RichSequence seq = iterator.nextRichSequence();
+			map.put(seq.getName(), seq);
+			sequenceOrder.add(seq);
+		}
+		
+		return new SimpleAlignment(map);
+	}
+	
+	private static class NonatomicAlphabetIndex implements AlphabetIndex {
+		
+		private FiniteAlphabet alphabet;
+		private List<Symbol> symbols;
+		private SymbolTokenization tokenization;
+		
+		public NonatomicAlphabetIndex( FiniteAlphabet alphabet) {
+			this.alphabet = alphabet;
+			this.symbols = new ArrayList<Symbol>(alphabet.size());
+			try {
+				this.tokenization =  alphabet.getTokenization("token");
+			} catch (BioException e1) {
+				// TODO Auto-generated catch block
+				e1.printStackTrace();
+			}
+			
+			Iterator<Symbol> iterator = alphabet.iterator();
+			
+			while ( iterator.hasNext()) {
+				symbols.add( iterator.next());
+			}
+			
+			Set<Symbol> allSymbols = getAllSymbols(alphabet);
+			for ( Symbol s : allSymbols) {
+				if ( !symbols.contains(s)) {
+					symbols.add(s);
+				}
+				
+			}
+			
+
+			/*if ( this.tokenization != null) {
+				Collections.sort(this.symbols, new Comparator<Symbol>() {
+					
+					public int compare(Symbol o1, Symbol o2) {
+						try {
+							return tokenization.tokenizeSymbol(o1).compareToIgnoreCase(tokenization.tokenizeSymbol(o2));
+						} catch (IllegalSymbolException e) {
+							//passiert nicht!! hoffentlich :-)
+						}
+						return 0;
+					}
+				});
+			}*/
+			
+			 
+		}
+		
+		public FiniteAlphabet getAlphabet() {
+			return alphabet;
+		}
+
+		public int indexForSymbol(Symbol arg0) throws IllegalSymbolException {
+			return symbols.indexOf( arg0);
+		}
+
+		public Symbol symbolForIndex(int arg0) throws IndexOutOfBoundsException {
+			return symbols.get(arg0);
+		}
+
+		public void addChangeListener(ChangeListener arg0) {
+			// TODO Auto-generated method stub
+			
+		}
+
+		public void addChangeListener(ChangeListener arg0, ChangeType arg1) {
+			// TODO Auto-generated method stub
+			
+		}
+
+		public boolean isUnchanging(ChangeType arg0) {
+			// TODO Auto-generated method stub
+			return false;
+		}
+
+		public void removeChangeListener(ChangeListener arg0) {
+			// TODO Auto-generated method stub
+			
+		}
+
+		public void removeChangeListener(ChangeListener arg0, ChangeType arg1) {
+			// TODO Auto-generated method stub
+			
+		}
+		
+	}
+	
+	public static Set<Symbol> getAllSymbols( FiniteAlphabet alphabet) {
+		Set<Symbol> set = new HashSet<Symbol>();
+		
+		String possibleSymbols = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+		try {
+			SymbolTokenization tokenization = alphabet.getTokenization("token");
+			for ( int i = 0; i < possibleSymbols.length(); i++) {
+				String token = possibleSymbols.substring(i, i+1);
+				try {
+					Symbol s = tokenization.parseToken(token);
+					set.add(s);
+				}
+				catch (Exception e) {
+					
+				}
+			}
+		} catch (BioException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
+		
+		return set;
+	}
+	
+	public static AlphabetIndex createNonatomicAlphabetIndex( FiniteAlphabet alphabet) {
+		return new BioJavaHelper.NonatomicAlphabetIndex(alphabet);
+	}
+	
+	public static de.biozentrum.bioinformatik.sequence.Sequence convertSequence(Sequence sequence) {
+		return new de.biozentrum.bioinformatik.sequence.Sequence(sequence.getName(), sequence.seqString()/*.toUpperCase()*/);
+	}
+	
+	public static MultipleAlignment convertAlignment( Alignment alignment, Object[] labelOrder) {
+		ArrayList<de.biozentrum.bioinformatik.sequence.Sequence> sequences = new ArrayList<de.biozentrum.bioinformatik.sequence.Sequence>();
+		
+		FiniteAlphabet alph = null;
+		for ( Object label : labelOrder) {
+			Sequence seq = (Sequence)alignment.symbolListForLabel(label);
+			if ( alph == null) {
+				alph = (FiniteAlphabet)seq.getAlphabet();
+			}
+			sequences.add(convertSequence(seq));
+		}
+		
+		MultipleAlignment mul =  new MultipleAlignment(sequences);
+		mul.setAlphabet(convertAlphabet(alph));
+		return mul;
+	}
+	
+	public static de.biozentrum.bioinformatik.sequence.SequenceAlphabet convertAlphabet( FiniteAlphabet alphabet) {
+		de.biozentrum.bioinformatik.sequence.SequenceAlphabet al = new de.biozentrum.bioinformatik.sequence.SequenceAlphabet();
+		try {
+			SymbolTokenization tokenization = alphabet.getTokenization("token");
+			Iterator<Symbol> it = alphabet.iterator();
+			while (it.hasNext() ) {
+				Symbol next = it.next();
+				al.addCharacter( new Character( tokenization.tokenizeSymbol(next)/*.toUpperCase()*/.charAt(0)));
+			}
+		} catch (BioException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
+		return al;
+	}
+}

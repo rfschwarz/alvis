@@ -1,0 +1,107 @@
+package cama;
+
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import org.biojava.bio.seq.Sequence;
+import org.biojava.bio.seq.impl.SimpleSequence;
+import org.biojava.bio.symbol.Alignment;
+import org.biojava.bio.symbol.FiniteAlphabet;
+import org.biojava.bio.symbol.SimpleAlignment;
+import org.biojava.bio.symbol.SimpleSymbolList;
+import org.biojava.bio.symbol.SymbolList;
+import org.biojavax.Namespace;
+import org.biojavax.SimpleNamespace;
+import org.biojavax.bio.seq.RichSequence;
+import org.biojavax.bio.seq.SimpleRichSequence;
+import org.xml.sax.Attributes;
+import org.xml.sax.InputSource;
+import org.xml.sax.SAXException;
+import org.xml.sax.XMLReader;
+import org.xml.sax.helpers.DefaultHandler;
+
+public class AlignmentReader {
+	
+	private List<Sequence> order;
+	private FiniteAlphabet alphabet;
+	private File file;
+	private Map<String, Sequence> map;
+	private XMLReader reader;
+	
+	
+	public AlignmentReader( File file, FiniteAlphabet alphabet, XMLReader reader) {
+		this.alphabet = alphabet;
+		this.file = file;
+		this.map = new HashMap<String, Sequence>();
+		this.order = new ArrayList<Sequence>();
+		this.reader = reader;
+	}
+
+	public Sequence[] getSequenceOrder() {
+		return order.toArray(new Sequence[1]);
+	}
+	
+	public Alignment readAlignment() throws IOException, SAXException {
+		
+		ClustalHandler h = new ClustalHandler();
+		reader.setContentHandler( h );
+		reader.parse( new InputSource( new FileInputStream(this.file)));
+
+		Alignment a = new SimpleAlignment(map);
+		return a;
+	}
+	
+	class ClustalHandler extends DefaultHandler {
+        boolean startParse = false;
+        String name = "";
+        Namespace ns = null;
+       // RichSequenceBuilder builder = new SimpleRichSequenceBuilder();
+        
+        public void startElement(String namespaceURI, String localName,
+                String qName, Attributes atts) throws SAXException {
+            if(localName.equals("Sequence") && !atts.getValue("sequenceName").equals("CLUSTAL")) {
+                startParse = true;
+    			name = atts.getValue("sequenceName");
+				ns = new SimpleNamespace(namespaceURI);
+	
+               
+            }
+
+        }
+
+        public void endElement(String namespaceURI, String localName,
+                String qName) throws SAXException {
+            if(localName.equals("Sequence")) {
+                
+                startParse = false;
+            }
+
+        }
+
+        public void characters(char[] ch, int start, int length)
+        throws SAXException {
+            if(startParse) {
+                StringBuffer c = new StringBuffer();
+
+                c.append(ch, start, length);
+                
+                try {
+					SymbolList list = new SimpleSymbolList(alphabet.getTokenization("token"), c.toString());
+					Sequence s = new SimpleSequence(list,name,name,null);
+					//(ns, name, name, 0, list, new Double(0));
+                	map.put(s.getName(), s);
+                	order.add(s);
+
+				} catch (Exception e) {
+					System.out.println( c);
+					throw new SAXException( e.getMessage());
+				}
+            }
+        }
+    }
+}
