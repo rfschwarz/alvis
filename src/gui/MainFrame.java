@@ -57,29 +57,19 @@ public class MainFrame extends javax.swing.JFrame {
             public void propertyChange(PropertyChangeEvent evt) {
                 if (evt.getOldValue()==null) { //init
                     panAlignment = new MultipleAlignmentPanelExtension();
-                    panAlignment.setPreferredSize(new Dimension(500,300));                    
+                    panAlignment.setPreferredSize(new Dimension(500,200));                    
                     panMain.add(panAlignment, BorderLayout.SOUTH);
                     panAlignment.enableColorChooser();
                 }
                 MultipleAlignment newvalue = (MultipleAlignment)evt.getNewValue();
                 panAlignment.setAlignment(newvalue);
-                //scrBundles = new ScrollPane(ScrollPane.SCROLLBARS_NEVER);
-                //panMain.add(scrBundles, BorderLayout.CENTER);
                 panMain.validate();
 
                 // init and display the Processing Applet
-                panBundles = new SequenceBundles(Alvis.getInstance().getDataModel());
-                int sketchHeight = 300;//scrBundles.getViewportSize().height - 5;
-                panBundles.setDrawingAreaHeight(sketchHeight);
-                panAlignment.getSplitPane().addPropertyChangeListener(JSplitPane.DIVIDER_LOCATION_PROPERTY, new PropertyChangeListener(){
-                    @Override
-                    public void propertyChange(PropertyChangeEvent evt) {
-                        matchSliderPosition();
-                    }
-                });
-                matchSliderPosition();
-                //scrBundles.add(panBundles);
-                panMain.add(panBundles, BorderLayout.CENTER);
+                panBundles = new SequenceBundles(panAlignment);
+                scrBundles = new ScrollPane(ScrollPane.SCROLLBARS_NEVER);
+                scrBundles.add(panBundles);
+                panMain.add(scrBundles, BorderLayout.CENTER);
                 panMain.validate();
                 panBundles.init();                
             }
@@ -87,14 +77,6 @@ public class MainFrame extends javax.swing.JFrame {
         pack();
     }
     
-    private void matchSliderPosition() {
-        JSplitPane split = panAlignment.getSplitPane();
-        int offsetX = split.getDividerLocation() + split.getDividerSize();        
-        panBundles.setOffsetX(offsetX);
-        double sketchWidth = panAlignment.getAlignmentView().columnToX(Alvis.getInstance().getDataModel().getBzAlignment().length());
-        sketchWidth += offsetX;
-        panBundles.setDrawingAreaWidth((int)sketchWidth);
-    }
     
     /**
      * This method is called from within the constructor to initialize the form.

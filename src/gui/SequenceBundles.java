@@ -1,14 +1,24 @@
 package gui;
 
+import alvis.Alvis;
 import alvis.AlvisDataModel;
 import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
+import de.biozentrum.bioinformatik.alignment.MultipleAlignmentView;
 import java.awt.Dimension;
+import java.awt.Point;
 import java.awt.ScrollPane;
+import java.beans.PropertyChangeEvent;
+import java.beans.PropertyChangeListener;
 import java.lang.reflect.InvocationTargetException;
 import java.util.Map;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import javax.swing.BoundedRangeModel;
+import javax.swing.JSplitPane;
+import javax.swing.JViewport;
 import javax.swing.SwingUtilities;
+import javax.swing.event.ChangeEvent;
+import javax.swing.event.ChangeListener;
 import processing.core.*; 
 import processing.data.*; 
 
@@ -30,8 +40,8 @@ public class SequenceBundles extends PApplet {
     private int offsetY = 50; // start position Y of the bundles
     int offset = 15;
 
-    int XaxisUnits;
-    int YaxisUnits;
+    int alignmentLength;
+    int alphabetSize;
 
     StringList inventory;
     int [] Base;
@@ -42,14 +52,14 @@ public class SequenceBundles extends PApplet {
 
     char GAP_CHAR = '-';
 
-    final private AlvisDataModel dataModel;
-    private int drawingAreaHeight = 100;
+    private int drawingAreaHeight = 300;
     private int drawingAreaWidth = 1000;
+    private MultipleAlignmentPanelExtension alignmentPanel;
 
-    public SequenceBundles(AlvisDataModel dataModel){
-        this.dataModel = dataModel;
-        this.XaxisUnits = dataModel.getBzAlignment().getLength();
-        this.YaxisUnits = dataModel.getBzAlignment().getAlphabet().size();
+    public SequenceBundles(MultipleAlignmentPanelExtension alignmentPanel){
+        this.alignmentPanel = alignmentPanel;
+        this.alignmentLength = alignmentPanel.getAlignmentView().getAlignment().getLength();
+        this.alphabetSize = alignmentPanel.getAlignmentView().getAlignment().getAlphabet().size();
     }
 
     public void setDrawingAreaHeight(int height) {
@@ -68,8 +78,8 @@ public class SequenceBundles extends PApplet {
     
 
     public Dimension calculateSize() {
-        baseY = (drawingAreaHeight - (2 * getOffsetY())) / YaxisUnits;
-        baseX = (drawingAreaWidth - (2 * getOffsetX())) / (3 * XaxisUnits);
+        baseY = (drawingAreaHeight - (2 * getOffsetY())) / alphabetSize;
+        baseX = (drawingAreaWidth - (2 * getOffsetX())) / (3 * alignmentLength);
         
         Width = drawingAreaWidth;
         Height = drawingAreaHeight;
@@ -78,53 +88,100 @@ public class SequenceBundles extends PApplet {
         return(d);
     }
 
+    private void matchAlignmentPanelSliderPosition() {
+        JSplitPane split = alignmentPanel.getSplitPane();
+        int offsetX = split.getDividerLocation() + split.getDividerSize();        
+        setOffsetX(offsetX);
+        double sketchWidth = alignmentPanel.getAlignmentView().columnToX(Alvis.getInstance().getDataModel().getBzAlignment().length());
+        sketchWidth += offsetX;
+        setDrawingAreaWidth((int)sketchWidth);
+    }
+
     public void post() {
     }
 
+    @Override
     public void setup () {
+        int sketchHeight = 400;//scrBundles.getViewportSize().height - 5;
+        setDrawingAreaHeight(sketchHeight);
+        
         //calculateSize();
         size(Width,Height);
         noLoop();
         registerMethod("post", this);
+        alignmentPanel.getSplitPane().addPropertyChangeListener(JSplitPane.DIVIDER_LOCATION_PROPERTY, new PropertyChangeListener(){
+            @Override
+            public void propertyChange(PropertyChangeEvent evt) {
+                matchAlignmentPanelSliderPosition();
+            }
+        });
+        matchAlignmentPanelSliderPosition();
+        
+        alignmentPanel.getAlignmentScrollPane().getViewport().addChangeListener(new ChangeListener() {
+            @Override
+            public void stateChanged(ChangeEvent e) {
+                Object source = e.getSource();
+                if (source instanceof JViewport) {
+                    JViewport vp = (JViewport) source;
+                    Point position = vp.getViewPosition();
+                    if (getParent() instanceof ScrollPane) {
+                        ScrollPane sp = (ScrollPane) getParent();
+                        sp.setScrollPosition(position.x, 0);
+                    }
+                }
+            }
+        });
     }
 
     public void draw () {
-        setDrawingAreaHeight(this.getHeight()); // only adjust height
-        MultipleAlignment alignment = dataModel.getBzAlignment();        
-        Err = new int [XaxisUnits] [YaxisUnits];
-        Base = new int[XaxisUnits];
+         
+        if (getParent() instanceof ScrollPane) {
+            ScrollPane sp = (ScrollPane) getParent();
+            setDrawingAreaHeight(sp.getViewportSize().height);
+        } else {
+            setDrawingAreaHeight(this.getHeight()); // only adjust height
+        }
+        MultipleAlignment alignment = alignmentPanel.getAlignmentView().getAlignment();        
+        Err = new int [alignmentLength] [alphabetSize];
+        Base = new int[alignmentLength];
 
         background (255, 255, 255);
         smooth();
         //stroke (0, 0, 80, alpha);
 
+        // begin draw divider line
         beginShape(LINES);
-        stroke(0,0,0,255);
-        //strokeWeight(20);
-        line(drawingAreaWidth-5, 5, drawingAreaWidth-5, drawingAreaHeight-5);
+        stroke(0,0,80,25);
+        int xpos = getOffsetX()-alignmentPanel.getSplitPane().getDividerSize()/2;
+        line(xpos, 5, xpos, drawingAreaHeight-5);
         //line(30,1,30,100);
         strokeWeight(1);
         endShape(LINES);
+        // end draw divider line
         
         // begin draw legend
         textSize(TEXT_SIZE);
         fill(0,0,80,255);
-        for (int i=0; i<alignment.getAlphabet().size(); i++) {
-            int pos = getOffsetY() + i * baseY;
-            text(alignment.getAlphabet().characterAt(i).toString().toUpperCase(), OFFSET_LEGEND_X, pos);
+        for (int i=0; i<=alignment.getAlphabet().size(); i++) {
+            line(OFFSET_LEGEND_X, getOffsetY() + i*baseY - baseY/4, drawingAreaWidth, getOffsetY() + i*baseY - baseY/4);
+            int pos = getOffsetY() + i * baseY + baseY/2;
+            if (i<alignment.getAlphabet().size()) {
+                text(alignment.getAlphabet().characterAt(i).toString().toUpperCase(), OFFSET_LEGEND_X, pos);
+            } else {
+                text(GAP_CHAR, OFFSET_LEGEND_X, pos);
+            }
         }
-        text(GAP_CHAR, OFFSET_LEGEND_X, getOffsetY() + alignment.getAlphabet().size() * baseY);
         noFill();
         // end draw legend
         
         for (int z = 0; z < alignment.getSequenceCount(); z = z + 1) {
             String Seq = alignment.getSequence(z).getAlignedSequence();
 
-            for (int v = 0; v < XaxisUnits; v = v + 1) {
-                for (int w = 0; w < YaxisUnits; w++) {
+            for (int v = 0; v < alignmentLength; v = v + 1) {
+                for (int w = 0; w < alphabetSize; w++) {
                     Err [v] [w] = Err [v] [w] + 1;
 
-                    for (int x = 0; x < XaxisUnits; x = x + 1) {
+                    for (int x = 0; x < alignmentLength; x = x + 1) {
                         char position;
                         position = Seq.charAt(x);
                         int alphabetIndex=0;
@@ -139,18 +196,31 @@ public class SequenceBundles extends PApplet {
             }
 
             beginShape();
-            //strokeWeight(TOTAL_STROKE_WEIGHT / alignment.getSequenceCount());
             stroke(0,0,80,min(255, 6000 / alignment.getSequenceCount()));
-            vertex (getOffsetX(), Base[0]);
-            bezierVertex ( getOffsetX()+tangL,  Base[0],  getOffsetX()+1*baseX-tangR,  Base[0],  getOffsetX()+1*baseX,  Base[0]);
+            //vertex (getOffsetX(), Base[0]);
+            vertex(columnToX(0), Base[0]);
+            //bezierVertex ( getOffsetX()+tangL,  Base[0],  getOffsetX()+1*baseX-tangR,  Base[0],  getOffsetX()+1*baseX,  Base[0]);
+            //bezierVertex ( columnToX(0)+tangL,  Base[0],  columnToX(1)-tangR,  Base[0],  columnToX(1),  Base[0]);
 
-            for (int y = 0; y < XaxisUnits-1; y = y + 1) {
-                bezierVertex ( getOffsetX()+((3*y)+1)*baseX+tangL,  Base[y+0],  getOffsetX()+((3*y)+3)*baseX-tangR,  Base[y+1],  getOffsetX()+((3*y)+3)*baseX,  Base[y+1]);
-                bezierVertex ( getOffsetX()+((3*y)+3)*baseX+tangL,  Base[y+1],  getOffsetX()+((3*y)+4)*baseX-tangR,  Base[y+1],  getOffsetX()+((3*y)+4)*baseX,  Base[y+1]);
+            for (int y = 1; y < alignmentLength; y++) {
+//                bezierVertex ( getOffsetX()+((3*y)+1)*baseX+tangL,  Base[y+0],  getOffsetX()+((3*y)+3)*baseX-tangR,  Base[y+1],  getOffsetX()+((3*y)+3)*baseX,  Base[y+1]);
+//                bezierVertex ( getOffsetX()+((3*y)+3)*baseX+tangL,  Base[y+1],  getOffsetX()+((3*y)+4)*baseX-tangR,  Base[y+1],  getOffsetX()+((3*y)+4)*baseX,  Base[y+1]);
+                bezierVertex (columnToX(y-1)+tangL,  Base[y-1], columnToX(y)-tangR,  Base[y], columnToX(y),  Base[y]);
+                bezierVertex (columnToX(y)+tangL,  Base[y], columnToX(y)-tangR+10,  Base[y], columnToX(y)+10,  Base[y]);
             }
             
             endShape ();
         }
+    }
+    
+    private int columnToX(int column) {
+        int x;
+        if (column<(alignmentLength-1)) {
+            x = (int) (alignmentPanel.getAlignmentView().columnToX(column)+alignmentPanel.getAlignmentView().columnToX(column+1))/2;
+        } else {
+            x= (int) (alignmentPanel.getAlignmentView().columnToX(column)+drawingAreaWidth-getOffsetX())/2;
+        }
+        return x + getOffsetX();
     }
 
     /**

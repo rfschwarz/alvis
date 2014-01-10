@@ -11,9 +11,12 @@ import de.biozentrum.bioinformatik.alignment.MultipleAlignmentView;
 import de.biozentrum.bioinformatik.sequence.SequenceColorModel;
 import java.awt.BorderLayout;
 import java.awt.Color;
+import java.awt.Component;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import javax.swing.JColorChooser;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
 import javax.swing.JSplitPane;
 
 /**
@@ -24,6 +27,13 @@ public class MultipleAlignmentPanelExtension extends MultipleAlignmentPanel {
     protected JSplitPane getSplitPane() {
         JSplitPane split = (JSplitPane) ((BorderLayout)this.getLayout()).getLayoutComponent(BorderLayout.CENTER);
         return split;
+    }
+    
+    protected JScrollPane getAlignmentScrollPane() {
+        JPanel pan1 = (JPanel)getSplitPane().getRightComponent();
+        JPanel pan2 = (JPanel)((BorderLayout) pan1.getLayout()).getLayoutComponent(BorderLayout.CENTER);
+        JScrollPane alignmentScrollPane = (JScrollPane)((BorderLayout) pan2.getLayout()).getLayoutComponent(BorderLayout.CENTER);
+        return alignmentScrollPane;
     }
     
     protected void enableColorChooser() {
