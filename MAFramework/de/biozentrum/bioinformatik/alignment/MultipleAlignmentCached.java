@@ -1,0 +1,38 @@
+/*
+ * To change this license header, choose License Headers in Project Properties.
+ * To change this template file, choose Tools | Templates
+ * and open the template in the editor.
+ */
+
+package de.biozentrum.bioinformatik.alignment;
+
+import de.biozentrum.bioinformatik.sequence.Sequence;
+import java.util.ArrayList;
+
+/**
+ *
+ * @author rfs
+ */
+public class MultipleAlignmentCached extends MultipleAlignment {
+    private IAlignmentCachingStrategy cachingStrategy;
+    public MultipleAlignmentCached(IAlignmentCachingStrategy cachingStrategy) {
+        super();
+        this.cachingStrategy = cachingStrategy;
+        init();
+    }
+    public MultipleAlignmentCached(IAlignmentCachingStrategy cachingStrategy, ArrayList<Sequence> sequences ) {
+        super(sequences);
+        this.cachingStrategy = cachingStrategy;
+        init();
+    }
+    
+    private void init() {
+        cachingStrategy.register(this);
+    }
+    
+    @Override
+    public char[] getColumn(int position) {
+        return cachingStrategy.columnAt(position);
+    }
+    
+}

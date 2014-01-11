@@ -1,5 +1,6 @@
 package cama;
 
+import de.biozentrum.bioinformatik.MAFactory;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -173,7 +174,7 @@ public class BioJavaHelper {
 			sequences.add(convertSequence(seq));
 		}
 		
-		MultipleAlignment mul =  new MultipleAlignment(sequences);
+		MultipleAlignment mul =  MAFactory.createMultipleAlignment(sequences);
 		mul.setAlphabet(convertAlphabet(alph));
 		return mul;
 	}

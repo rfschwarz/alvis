@@ -7,13 +7,21 @@ import de.biozentrum.bioinformatik.alignment.MultipleAlignmentView;
 import java.awt.Dimension;
 import java.awt.Point;
 import java.awt.ScrollPane;
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
+import java.awt.event.ComponentListener;
+import java.awt.image.BufferedImage;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
+import java.io.File;
+import java.io.IOException;
 import java.lang.reflect.InvocationTargetException;
 import java.util.Map;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import javax.imageio.ImageIO;
 import javax.swing.BoundedRangeModel;
+import javax.swing.JFrame;
 import javax.swing.JSplitPane;
 import javax.swing.JViewport;
 import javax.swing.SwingUtilities;
@@ -124,23 +132,28 @@ public class SequenceBundles extends PApplet {
                 if (source instanceof JViewport) {
                     JViewport vp = (JViewport) source;
                     Point position = vp.getViewPosition();
-                    if (getParent() instanceof ScrollPane) {
-                        ScrollPane sp = (ScrollPane) getParent();
-                        sp.setScrollPosition(position.x, 0);
+                    if (getParent() instanceof JViewport) {
+                        JViewport vw = (JViewport) getParent();
+                        vw.setViewPosition(new Point(position.x, 0));
                     }
                 }
             }
         });
+        
+         
+        if (getParent() instanceof JViewport) {
+            final JViewport vw = (JViewport) getParent();
+            vw.setScrollMode(JViewport.BLIT_SCROLL_MODE);
+            vw.addComponentListener(new ComponentAdapter() {
+                @Override
+                public void componentResized(ComponentEvent e) {
+                    setDrawingAreaHeight(vw.getExtentSize().height);
+                }
+            });
+        } 
     }
 
     public void draw () {
-         
-        if (getParent() instanceof ScrollPane) {
-            ScrollPane sp = (ScrollPane) getParent();
-            setDrawingAreaHeight(sp.getViewportSize().height);
-        } else {
-            setDrawingAreaHeight(this.getHeight()); // only adjust height
-        }
         MultipleAlignment alignment = alignmentPanel.getAlignmentView().getAlignment();        
         Err = new int [alignmentLength] [alphabetSize];
         Base = new int[alignmentLength];

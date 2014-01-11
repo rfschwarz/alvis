@@ -24,10 +24,12 @@ import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import javax.lang.model.SourceVersion;
 import javax.swing.JColorChooser;
+import javax.swing.JFrame;
 import javax.swing.JInternalFrame;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JSplitPane;
+import javax.swing.JViewport;
 import javax.swing.plaf.basic.BasicInternalFrameUI;
 
 /**
@@ -36,8 +38,8 @@ import javax.swing.plaf.basic.BasicInternalFrameUI;
  */
 public class MainFrame extends javax.swing.JFrame {
     MultipleAlignmentPanelExtension panAlignment;
-    SequenceBundles panBundles;
-    ScrollPane scrBundles;
+    SequenceBundlesView bundlesView;
+    JViewport vpBundles;
     
     /**
      * Creates new form MainFrame
@@ -60,18 +62,13 @@ public class MainFrame extends javax.swing.JFrame {
                     panAlignment.setPreferredSize(new Dimension(500,200));                    
                     panMain.add(panAlignment, BorderLayout.SOUTH);
                     panAlignment.enableColorChooser();
+                    bundlesView = new SequenceBundlesView(panAlignment);
+                    panMain.add(bundlesView, BorderLayout.CENTER);
                 }
                 MultipleAlignment newvalue = (MultipleAlignment)evt.getNewValue();
                 panAlignment.setAlignment(newvalue);
-                panMain.validate();
-
-                // init and display the Processing Applet
-                panBundles = new SequenceBundles(panAlignment);
-                scrBundles = new ScrollPane(ScrollPane.SCROLLBARS_NEVER);
-                scrBundles.add(panBundles);
-                panMain.add(scrBundles, BorderLayout.CENTER);
-                panMain.validate();
-                panBundles.init();                
+                panMain.revalidate();
+                bundlesView.redraw();
             }
         });
         pack();

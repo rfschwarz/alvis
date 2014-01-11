@@ -244,6 +244,7 @@ public class MultipleAlignmentView extends JPanel implements AlignmentEditor, Ke
 		//maSelectionModel.addAlignmentSelectionListener( headerView );
 		cursor.setAlignment( alignment );
 		
+                logoView.needsRecalculate=true;
 		logoView.setActive(true);
 		//columnSelectionModel.addListSelectionListener( headerView );
 	}

@@ -1,5 +1,6 @@
 package de.biozentrum.bioinformatik.alignment.io;
 
+import de.biozentrum.bioinformatik.MAFactory;
 import java.io.BufferedReader;
 import java.io.FileNotFoundException;
 import java.io.FileReader;
@@ -15,7 +16,7 @@ public class FastaReader extends FileReader {
 	}
 	
 	public MultipleAlignment readAlignment() throws IOException {
-		MultipleAlignment model = new MultipleAlignment();
+		MultipleAlignment model = MAFactory.createMultipleAlignment();
 		
 		BufferedReader br = new BufferedReader( this );
 		ArrayList sequences = new ArrayList();
