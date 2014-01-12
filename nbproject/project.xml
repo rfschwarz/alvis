@@ -6,6 +6,7 @@
             <name>Alvis</name>
             <source-roots>
                 <root id="src.MAFramework.dir"/>
+                <root id="src.resources.dir" name="Resources"/>
                 <root id="src.dir"/>
             </source-roots>
             <test-roots>
