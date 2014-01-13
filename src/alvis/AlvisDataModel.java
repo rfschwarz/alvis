@@ -22,6 +22,7 @@ public class AlvisDataModel {
     private MultipleAlignment bzAlignment;
     private final PropertyChangeSupport pcs = new PropertyChangeSupport(this);
     public static String ALIGNMENT="alignment";
+    public static final char GAP_CHAR = '-';
     
     public AlvisDataModel() {
         

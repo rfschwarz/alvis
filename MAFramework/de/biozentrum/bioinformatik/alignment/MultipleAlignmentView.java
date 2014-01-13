@@ -122,8 +122,10 @@ public class MultipleAlignmentView extends JPanel implements AlignmentEditor, Ke
 		cursor = new Cursor( new DefaultEditPolicy() );
 		setEditorMode( EditorMode.SELECT );
 		setEditable( true );
-		setFont(new Font("Curier",Font.BOLD,12));
-		
+		Font font = new Font("Curier",Font.BOLD,12);
+                setFont(font);
+		charBoxSize = RenderUtils.pixelSizeForFont( font ) + 2;
+                
 		ToolTipManager.sharedInstance().registerComponent(this);
 		
 		this.addMouseListener( this );
@@ -148,8 +150,6 @@ public class MultipleAlignmentView extends JPanel implements AlignmentEditor, Ke
 		double centerX = 0;
 		double centerY = 0;
 		
-		
-		
 		if ( alignment != null ) {
 			Rectangle rect = convertToRectangle( translateFromScreenRect( getVisibleRect() )  );
 			centerX = rect.getCenterX();
@@ -157,12 +157,16 @@ public class MultipleAlignmentView extends JPanel implements AlignmentEditor, Ke
 		}
 		
 		super.setFont( font );
-		charBoxSize = RenderUtils.pixelSizeForFont( font ) + 2;
-		if (renderer != null)
+                if (getCharBoxSize() < RenderUtils.pixelSizeForFont( font ) + 2) {
+                    setCharBoxSize(RenderUtils.pixelSizeForFont( font ) + 2);
+                }
+		if (renderer != null) {
 			renderer.setFont( font );
+                }
 		
-		if (logoView != null)
+		if (logoView != null) {
 			logoView.setFont(font);
+                }
 		
 		
 		needsRedraw = true;
@@ -331,13 +335,13 @@ public class MultipleAlignmentView extends JPanel implements AlignmentEditor, Ke
 			AffineTransform right = new AffineTransform();
 			if ( i == 0) {
 				state = MACharacterRenderer.START;
-				right.translate( ( charBoxSize * 1.5 ) + 2, 0 );
+				right.translate( ( getCharBoxSize() * 1.5 ) + 2, 0 );
 			}
 			else if ( i == (alignment.getLength() - 1) ) {
 				state = MACharacterRenderer.END;		
 			}
 			else {
-				right.translate( charBoxSize + 2, 0 );
+				right.translate( getCharBoxSize() + 2, 0 );
 			}
 							
 			for ( int j = seqFrom; j <= seqTo; j++ ) {		
@@ -349,7 +353,7 @@ public class MultipleAlignmentView extends JPanel implements AlignmentEditor, Ke
 					color = colorModel.getSelectionColor();	
 				if ( isVisible )
 					renderer.renderSymbol( g2, character, color, state, isSelected, true, doCaching );			
-				g2.translate( 0, charBoxSize + 3 );
+				g2.translate( 0, getCharBoxSize() + 3 );
 			}
 			old.concatenate( right );
 			g2.setTransform( old );
@@ -525,17 +529,17 @@ public class MultipleAlignmentView extends JPanel implements AlignmentEditor, Ke
 	public double columnToX( int column ) {
 		if ( column == 0 )
 			return 0;
-		return column * (charBoxSize + 2) + charBoxSize/2;
+		return column * (getCharBoxSize() + 2) + getCharBoxSize()/2;
 	}
 	
 	public double sequenceToY( int sequence ) {
-		return sequence * (charBoxSize + 3);
+		return sequence * (getCharBoxSize() + 3);
 	}
 	
 	public int xToColumn( double x ) {
-		double tmp = x - (charBoxSize / 2);
+		double tmp = x - (getCharBoxSize() / 2);
 		if ( tmp > 0 ) {
-			return (int) (tmp / (charBoxSize + 2));
+			return (int) (tmp / (getCharBoxSize() + 2));
 		}
 		else {
 			return 0;
@@ -543,7 +547,7 @@ public class MultipleAlignmentView extends JPanel implements AlignmentEditor, Ke
 	}
 	
 	public int yToSequence( double y ) {
-		return (int) (y / (charBoxSize + 3));
+		return (int) (y / (getCharBoxSize() + 3));
 	}
 
 	public String getToolTipText( MouseEvent e ) {
@@ -648,12 +652,12 @@ public class MultipleAlignmentView extends JPanel implements AlignmentEditor, Ke
 		double maxYd = Math.max( startDrag.getY(), endDrag.getY() );
 		
 		if ( editMode == EditorMode.SELECT  ) {
-			drawSelectionRect = new Rectangle2D.Double( minXd, minYd, maxXd-minXd+charBoxSize, maxYd-minYd+charBoxSize );
+			drawSelectionRect = new Rectangle2D.Double( minXd, minYd, maxXd-minXd+getCharBoxSize(), maxYd-minYd+getCharBoxSize() );
 			drawSelectionRect = drawSelectionRect.createIntersection( alignmentScreenRect );
 			
 		}
 		else if ( editMode == EditorMode.EDIT ) {
-			draggedCursorRect = new Rectangle2D.Double( minXd, minYd, maxXd-minXd+charBoxSize, maxYd-minYd+charBoxSize );
+			draggedCursorRect = new Rectangle2D.Double( minXd, minYd, maxXd-minXd+getCharBoxSize(), maxYd-minYd+getCharBoxSize() );
 			draggedCursorRect = draggedCursorRect.createIntersection( alignmentScreenRect );
 			
 		}
@@ -760,8 +764,8 @@ public class MultipleAlignmentView extends JPanel implements AlignmentEditor, Ke
 	public void sizeToFit() {
 		alignment.pack();
 		
-		int height = alignment.getSequenceCount() * (charBoxSize + 3);
-		int width = (int) ((alignment.getLength() - 2) * (charBoxSize + 2) + 2 + 2 * ((1.5 *charBoxSize) + 2));
+		int height = alignment.getSequenceCount() * (getCharBoxSize() + 3);
+		int width = (int) ((alignment.getLength() - 2) * (getCharBoxSize() + 2) + 2 + 2 * ((1.5 *getCharBoxSize()) + 2));
 		this.setPreferredSize( new Dimension( width, height ) );
 		this.setMaximumSize( new Dimension( width, height ) );
 		this.alignmentScreenRect = new Rectangle( 0,0,width,height-3 );
@@ -910,6 +914,20 @@ public class MultipleAlignmentView extends JPanel implements AlignmentEditor, Ke
 		return cursor.getCursorMode();
 	}
 
+    /**
+     * @return the charBoxSize
+     */
+    public int getCharBoxSize() {
+        return charBoxSize;
+    }
+
+    /**
+     * @param charBoxSize the charBoxSize to set
+     */
+    public void setCharBoxSize(int charBoxSize) {
+        this.charBoxSize = charBoxSize;
+    }
+
 	private class LogoView extends JPanel implements AlignmentListener, MouseListener {
 		private boolean needsRedraw;
 		private boolean isActive = false;
@@ -1057,22 +1075,22 @@ public class MultipleAlignmentView extends JPanel implements AlignmentEditor, Ke
 				
 				g2.setFont( font);
 				if ( colFrom == 0 )
-					g2.translate( charBoxSize / 2, 0 );
+					g2.translate( getCharBoxSize() / 2, 0 );
 				
 				for ( int i = colFrom; i <= colTo; i++ ) {
 					drawLogo( g2, i);
-					g2.translate( charBoxSize + 2,0 );
+					g2.translate( getCharBoxSize() + 2,0 );
 				}
 				}
 				else{
 					if ( colFrom == 0 )
-						g2.translate( charBoxSize / 2, 0 );
+						g2.translate( getCharBoxSize() / 2, 0 );
 					
 					for ( int i = colFrom; i <= colTo; i++ ) {
 						
 						double conservation = this.conservation.get(i);
 						double height = (26) * conservation;
-						Rectangle2D cRect = new Rectangle2D.Double( 2, 30 - height - 2 , charBoxSize, height );
+						Rectangle2D cRect = new Rectangle2D.Double( 2, 30 - height - 2 , getCharBoxSize(), height );
 						
 						Color fillColor = null;
 						
@@ -1090,7 +1108,7 @@ public class MultipleAlignmentView extends JPanel implements AlignmentEditor, Ke
 						g2.fill( cRect );
 						
 
-						g2.translate( charBoxSize + 2,0 );
+						g2.translate( getCharBoxSize() + 2,0 );
 					}
 				}
 				
@@ -1346,13 +1364,13 @@ public class MultipleAlignmentView extends JPanel implements AlignmentEditor, Ke
 		
 		public void draw( Graphics2D g2, int colFrom, int colTo ) {
 			if ( colFrom == 0 )
-				g2.translate( charBoxSize / 2, 0 );
+				g2.translate( getCharBoxSize() / 2, 0 );
 			
 			for ( int i = colFrom; i <= colTo; i++ ) {
 				
 				double conservation = this.conservation.get(i);
 				double height = (26) * conservation;
-				Rectangle2D cRect = new Rectangle2D.Double( 2, 30 - height - 2 , charBoxSize, height );
+				Rectangle2D cRect = new Rectangle2D.Double( 2, 30 - height - 2 , getCharBoxSize(), height );
 				
 				Color fillColor = null;
 				
@@ -1370,7 +1388,7 @@ public class MultipleAlignmentView extends JPanel implements AlignmentEditor, Ke
 				g2.fill( cRect );
 				
 
-				g2.translate( charBoxSize + 2,0 );
+				g2.translate( getCharBoxSize() + 2,0 );
 			}
 		}
 		

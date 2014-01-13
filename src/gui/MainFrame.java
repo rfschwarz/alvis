@@ -59,11 +59,11 @@ public class MainFrame extends javax.swing.JFrame {
             public void propertyChange(PropertyChangeEvent evt) {
                 if (evt.getOldValue()==null) { //init
                     panAlignment = new MultipleAlignmentPanelExtension();
-                    panAlignment.setPreferredSize(new Dimension(500,200));                    
-                    panMain.add(panAlignment, BorderLayout.SOUTH);
+                    panAlignment.setPreferredSize(new Dimension(500,200));
+                    splitMain.setBottomComponent(panAlignment);
                     panAlignment.enableColorChooser();
-                    bundlesView = new SequenceBundlesView(panAlignment);
-                    panMain.add(bundlesView, BorderLayout.CENTER);
+                    bundlesView = new SequenceBundlesView(panAlignment, AlvisDataModel.GAP_CHAR);
+                    splitMain.setTopComponent(bundlesView);
                 }
                 MultipleAlignment newvalue = (MultipleAlignment)evt.getNewValue();
                 panAlignment.setAlignment(newvalue);
@@ -71,6 +71,9 @@ public class MainFrame extends javax.swing.JFrame {
                 bundlesView.redraw();
             }
         });
+        splitMain.setTopComponent(null);
+        splitMain.setBottomComponent(null);
+        splitMain.setOpaque(false);
         pack();
     }
     
@@ -85,6 +88,7 @@ public class MainFrame extends javax.swing.JFrame {
     private void initComponents() {
 
         panMain = new javax.swing.JPanel();
+        splitMain = new javax.swing.JSplitPane();
         mnuMain = new javax.swing.JMenuBar();
         mnuFile = new javax.swing.JMenu();
         mnuFileOpen = new javax.swing.JMenuItem();
@@ -95,6 +99,11 @@ public class MainFrame extends javax.swing.JFrame {
 
         panMain.setPreferredSize(new java.awt.Dimension(800, 600));
         panMain.setLayout(new java.awt.BorderLayout());
+
+        splitMain.setOrientation(javax.swing.JSplitPane.VERTICAL_SPLIT);
+        splitMain.setResizeWeight(0.75);
+        panMain.add(splitMain, java.awt.BorderLayout.CENTER);
+
         getContentPane().add(panMain, java.awt.BorderLayout.CENTER);
 
         mnuFile.setText("File");
@@ -153,5 +162,6 @@ public class MainFrame extends javax.swing.JFrame {
     private javax.swing.JMenuItem mnuFileOpen;
     private javax.swing.JMenuBar mnuMain;
     private javax.swing.JPanel panMain;
+    private javax.swing.JSplitPane splitMain;
     // End of variables declaration//GEN-END:variables
 }

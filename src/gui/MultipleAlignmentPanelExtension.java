@@ -23,19 +23,7 @@ import javax.swing.JSplitPane;
  *
  * @author rfs
  */
-public class MultipleAlignmentPanelExtension extends MultipleAlignmentPanel {
-    protected JSplitPane getSplitPane() {
-        JSplitPane split = (JSplitPane) ((BorderLayout)this.getLayout()).getLayoutComponent(BorderLayout.CENTER);
-        return split;
-    }
-    
-    protected JScrollPane getAlignmentScrollPane() {
-        JPanel pan1 = (JPanel)getSplitPane().getRightComponent();
-        JPanel pan2 = (JPanel)((BorderLayout) pan1.getLayout()).getLayoutComponent(BorderLayout.CENTER);
-        JScrollPane alignmentScrollPane = (JScrollPane)((BorderLayout) pan2.getLayout()).getLayoutComponent(BorderLayout.CENTER);
-        return alignmentScrollPane;
-    }
-    
+public class MultipleAlignmentPanelExtension extends MultipleAlignmentPanel {    
     protected void enableColorChooser() {
         this.getAlignmentView().addMouseListener( new MouseAdapter() {
                 public void mouseClicked(MouseEvent e) {

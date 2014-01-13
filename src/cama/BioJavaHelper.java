@@ -30,6 +30,9 @@ import org.biojavax.bio.seq.RichSequence;
 import org.biojavax.bio.seq.RichSequenceIterator;
 
 import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
+import org.biojava.bio.seq.DNATools;
+import org.biojava.bio.seq.ProteinTools;
+import org.biojava.bio.seq.RNATools;
 
 public class BioJavaHelper {
 	public static Alignment createAlignment( RichSequenceIterator iterator, List<RichSequence> sequenceOrder) throws NoSuchElementException, BioException {
@@ -158,11 +161,23 @@ public class BioJavaHelper {
 		return new BioJavaHelper.NonatomicAlphabetIndex(alphabet);
 	}
 	
-	public static de.biozentrum.bioinformatik.sequence.Sequence convertSequence(Sequence sequence) {
-		return new de.biozentrum.bioinformatik.sequence.Sequence(sequence.getName(), sequence.seqString()/*.toUpperCase()*/);
+        public static de.biozentrum.bioinformatik.sequence.Sequence convertSequence(Sequence sequence) {
+            return convertSequence(sequence, false);
+        }
+        
+        public static de.biozentrum.bioinformatik.sequence.Sequence convertSequence(Sequence sequence, boolean enforceUpperCase) {
+            if (enforceUpperCase) {
+		return new de.biozentrum.bioinformatik.sequence.Sequence(sequence.getName(), sequence.seqString().toUpperCase());
+            } else {
+		return new de.biozentrum.bioinformatik.sequence.Sequence(sequence.getName(), sequence.seqString());                
+            }
 	}
 	
-	public static MultipleAlignment convertAlignment( Alignment alignment, Object[] labelOrder) {
+        public static MultipleAlignment convertAlignment( Alignment alignment, Object[] labelOrder) {
+            return convertAlignment(alignment, labelOrder, false);
+        }
+        
+	public static MultipleAlignment convertAlignment( Alignment alignment, Object[] labelOrder, boolean enforceUpperCase) {
 		ArrayList<de.biozentrum.bioinformatik.sequence.Sequence> sequences = new ArrayList<de.biozentrum.bioinformatik.sequence.Sequence>();
 		
 		FiniteAlphabet alph = null;
@@ -171,7 +186,7 @@ public class BioJavaHelper {
 			if ( alph == null) {
 				alph = (FiniteAlphabet)seq.getAlphabet();
 			}
-			sequences.add(convertSequence(seq));
+			sequences.add(convertSequence(seq, enforceUpperCase));
 		}
 		
 		MultipleAlignment mul =  MAFactory.createMultipleAlignment(sequences);
@@ -179,19 +194,35 @@ public class BioJavaHelper {
 		return mul;
 	}
 	
-	public static de.biozentrum.bioinformatik.sequence.SequenceAlphabet convertAlphabet( FiniteAlphabet alphabet) {
+        public static de.biozentrum.bioinformatik.sequence.SequenceAlphabet convertAlphabet( FiniteAlphabet alphabet) {
+            return convertAlphabet(alphabet,false);
+        }
+        
+	public static de.biozentrum.bioinformatik.sequence.SequenceAlphabet convertAlphabet( FiniteAlphabet alphabet, boolean enforceUpperCase) {
 		de.biozentrum.bioinformatik.sequence.SequenceAlphabet al = new de.biozentrum.bioinformatik.sequence.SequenceAlphabet();
-		try {
-			SymbolTokenization tokenization = alphabet.getTokenization("token");
-			Iterator<Symbol> it = alphabet.iterator();
-			while (it.hasNext() ) {
-				Symbol next = it.next();
-				al.addCharacter( new Character( tokenization.tokenizeSymbol(next)/*.toUpperCase()*/.charAt(0)));
-			}
-		} catch (BioException e) {
-			// TODO Auto-generated catch block
-			e.printStackTrace();
-		}
+                if (alphabet.equals(DNATools.getDNA())) { // DNA
+                    al.addAll(de.biozentrum.bioinformatik.sequence.SequenceAlphabet.NUCLEOTIDES);
+                } else if (alphabet.equals(ProteinTools.getAlphabet())) { // AA
+                    al.addAll(de.biozentrum.bioinformatik.sequence.SequenceAlphabet.AMINOACIDS);
+                } else if (alphabet.equals(RNATools.getRNA())) { // RNA
+                    al.addAll(de.biozentrum.bioinformatik.sequence.SequenceAlphabet.RNA);
+                } else { // CUSTOM
+                    try {
+                            SymbolTokenization tokenization = alphabet.getTokenization("token");
+                            Iterator<Symbol> it = alphabet.iterator();
+                            while (it.hasNext() ) {
+                                    Symbol next = it.next();
+                                    if (enforceUpperCase) {
+                                        al.addCharacter( new Character( tokenization.tokenizeSymbol(next).toUpperCase().charAt(0)));
+                                    } else {
+                                        al.addCharacter( new Character( tokenization.tokenizeSymbol(next).charAt(0)));
+                                    }
+                            }
+                    } catch (BioException e) {
+                            // TODO Auto-generated catch block
+                            e.printStackTrace();
+                    }
+                }
 		return al;
 	}
 }

@@ -8,6 +8,7 @@ package gui;
 
 import alvis.Alvis;
 import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
+import de.biozentrum.bioinformatik.alignment.MultipleAlignmentPanel;
 import java.awt.Dimension;
 import java.awt.Image;
 import java.awt.Point;
@@ -52,11 +53,6 @@ public class SequenceBundlesRenderer extends SwingWorker<Image, Object>{
     StringList inventory;
     int [] [] Err;
 
-    int Width=0;
-    int Height=0;
-    
-    char GAP_CHAR = '-';
-
     private int drawingAreaHeight = 300;
     private int drawingAreaWidth = 1000;
     
@@ -65,9 +61,13 @@ public class SequenceBundlesRenderer extends SwingWorker<Image, Object>{
     private PGraphics g;
     private PAppletHack papplet = new PAppletHack();
     private int[][] cumulativeOffset;
+    private char gapChar;
     
-    public SequenceBundlesRenderer(SequenceBundlesView view) {
+    
+    
+    public SequenceBundlesRenderer(SequenceBundlesView view, char gapChar) {
         this.view = view;
+        this.gapChar=gapChar;
     }
 
     
@@ -81,11 +81,11 @@ public class SequenceBundlesRenderer extends SwingWorker<Image, Object>{
         // init graphics context
         this.alignmentLength = alignment.getLength();
         this.alphabetSize = alignment.getAlphabet().size();
-        
+
+        calculateSize();
         g = papplet.createGraphics(drawingAreaWidth, drawingAreaHeight, PApplet.JAVA2D);
         papplet.g = g;
         papplet.noLoop();
-        calculateSize();
         
         g.beginDraw();
        
@@ -96,15 +96,19 @@ public class SequenceBundlesRenderer extends SwingWorker<Image, Object>{
         g.smooth();
         //stroke (0, 0, 80, alpha);
 
-        // begin draw divider line
+        // begin draw vertical divider lines
         g.stroke(0,0,80,25);
-        int xpos = getBundleIndent()-getAlignmentPanel().getSplitPane().getDividerSize()/2;
-        g.line(xpos, 5, xpos, drawingAreaHeight-5);
+        int xpos = columnToXLeft(0); //getBundleIndent()-getAlignmentPanel().getSplitPane().getDividerSize()/2;
+        g.line(xpos, OFFSET_Y, xpos, drawingAreaHeight-OFFSET_Y);
+        for (int i=0;i<alignment.length();i++) {
+            xpos = columnToXRight(i);
+            g.line(xpos, OFFSET_Y, xpos, drawingAreaHeight-OFFSET_Y);
+        }
         //line(30,1,30,100);
         g.strokeWeight(1);
         // end draw divider line
         
-        // begin draw legend
+        // begin draw legend and horizontal lines
         g.textSize(TEXT_SIZE);
         g.fill(0,0,80,255);
         for (int i=0; i<=alignment.getAlphabet().size(); i++) {
@@ -113,7 +117,7 @@ public class SequenceBundlesRenderer extends SwingWorker<Image, Object>{
             if (i<alignment.getAlphabet().size()) {
                 g.text(alignment.getAlphabet().characterAt(i).toString().toUpperCase(), OFFSET_X, pos);
             } else {
-                g.text(GAP_CHAR, OFFSET_X, pos);
+                g.text(gapChar, OFFSET_X, pos);
             }
         }
         g.noFill();
@@ -125,7 +129,7 @@ public class SequenceBundlesRenderer extends SwingWorker<Image, Object>{
             for (int ii=0; ii<alignmentLength; ii++) {
                 char position = Seq.charAt(ii);
                 int alphabetIndex=0;
-                if (position == GAP_CHAR) {
+                if (position == gapChar) {
                     alphabetIndex = alignment.getAlphabet().size();
                 } else {
                     alphabetIndex = alignment.getAlphabet().indexOf(position);
@@ -137,10 +141,10 @@ public class SequenceBundlesRenderer extends SwingWorker<Image, Object>{
 
             g.stroke(0,0,80,min(255, 6000 / alignment.getSequenceCount()));
             g.beginShape();
-            g.vertex(columnToX(0), yPositions[0]);
+            g.vertex(columnToXCenter(0), yPositions[0]);
 
             for (int y = 1; y < alignmentLength; y++) {
-                g.bezierVertex (columnToX(y-1)+tangL,  yPositions[y-1], columnToX(y)-tangR,  yPositions[y], columnToX(y),  yPositions[y]);
+                g.bezierVertex (columnToXCenter(y-1)+tangL,  yPositions[y-1], columnToXCenter(y)-tangR,  yPositions[y], columnToXCenter(y),  yPositions[y]);
             }
             g.endShape();
         }
@@ -173,31 +177,37 @@ public class SequenceBundlesRenderer extends SwingWorker<Image, Object>{
         this.view = null;
     }
     
-    private int columnToX(int column) {
+    private int columnToXCenter(int column) {
         int x;
-        if (column==0) {
-            x=0;
-        } else if (column<(alignmentLength-1)) {
-            x = (int) (getAlignmentPanel().getAlignmentView().columnToX(column)+getAlignmentPanel().getAlignmentView().columnToX(column+1))/2;
-        } else {
-            x= (int) (getAlignmentPanel().getAlignmentView().columnToX(column)+drawingAreaWidth-getBundleIndent())/2;
+        x = columnToXLeft(column)+getAlignmentPanel().getAlignmentView().getCharBoxSize()/2;            
+        if (column==alignmentLength-1) {
+            x+=getAlignmentPanel().getAlignmentView().getCharBoxSize()/2;            
         }
+        return x;
+    }
+    
+    private int columnToXLeft(int column) {
+        int x;
+        x = (int) getAlignmentPanel().getAlignmentView().columnToX(column);
         return x + getBundleIndent();
+    }
+    
+    private int columnToXRight(int column) {
+        int x;
+        x = columnToXLeft(column) + getAlignmentPanel().getAlignmentView().getCharBoxSize();
+        if (column==0 || column==alignmentLength-1) { // add space for end shape
+            x+=getAlignmentPanel().getAlignmentView().getCharBoxSize()/2;
+        }
+        return x;
     }
 
     public void setDrawingAreaHeight(int height) {
         this.drawingAreaHeight = height;
     }
     
-    public void setDrawingAreaWidth(int width) {
-        this.drawingAreaWidth = width;
-    }
-    
-
     public void calculateSize() {
         baseY = (drawingAreaHeight - (2 * OFFSET_Y)) / (alphabetSize+2);
-        Width = drawingAreaWidth;
-        Height = drawingAreaHeight;
+        drawingAreaWidth = Math.max(columnToXCenter(alignmentLength)+20,view.getWidth());
     }
     
     /**
@@ -217,7 +227,7 @@ public class SequenceBundlesRenderer extends SwingWorker<Image, Object>{
     /**
      * @return the alignmentPanel
      */
-    public MultipleAlignmentPanelExtension getAlignmentPanel() {
+    public MultipleAlignmentPanel getAlignmentPanel() {
         return view.getAlignmentPanel();
     }
 

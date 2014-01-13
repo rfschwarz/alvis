@@ -349,7 +349,7 @@ public class ActionFileOpen extends AbstractAction {
                                     currentDirectory = fileChooser.getCurrentDirectory();
                                     Symbol gap = AlphabetManager.getGapSymbol();
                                     //symbols.add( gap);
-                                    map.put('-', gap);
+                                    map.put(AlvisDataModel.GAP_CHAR, gap);
 
                                     while ( line != null) {
                                             if ( line.length() > 0) {
@@ -444,7 +444,7 @@ public class ActionFileOpen extends AbstractAction {
                                     labelOrder[i] = sequenceOrder[i].getName();
                             }
 
-                            this.camaAlignment = BioJavaHelper.convertAlignment(bjAlignment, labelOrder);
+                            this.camaAlignment = BioJavaHelper.convertAlignment(bjAlignment, labelOrder, true);
 
                             return bjAlignment;
                     }

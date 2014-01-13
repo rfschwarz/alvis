@@ -26,10 +26,11 @@ import de.biozentrum.bioinformatik.alignment.visibility.SequenceVisibilityModel;
 public class MultipleAlignmentPanel extends JPanel {
 	
 	private NameModel nameModel;
-	private JScrollPane alignmentScroll;
+	private JScrollPane alignmentScrollPane;
 	private SequenceNameList nameList;
 	private MultipleAlignmentView alignmentView;
 	private SequenceVisibilityModel visibilityModel;
+        private JSplitPane splitPane;
 	
 	public MultipleAlignmentPanel() {
 		nameModel = new NameModel();
@@ -43,18 +44,18 @@ public class MultipleAlignmentPanel extends JPanel {
 		nameList.setSelectionModel( alignmentView.getSequenceSelectionModel());
 		
 		
-		alignmentScroll = new JScrollPane( alignmentView );
-		alignmentScroll.getVerticalScrollBar().setModel( nameScroll.getVerticalScrollBar().getModel() );
-		alignmentScroll.setHorizontalScrollBarPolicy( JScrollPane.HORIZONTAL_SCROLLBAR_NEVER );
-		alignmentScroll.setVerticalScrollBarPolicy( JScrollPane.VERTICAL_SCROLLBAR_NEVER );
+		alignmentScrollPane = new JScrollPane( alignmentView );
+		alignmentScrollPane.getVerticalScrollBar().setModel( nameScroll.getVerticalScrollBar().getModel() );
+		alignmentScrollPane.setHorizontalScrollBarPolicy( JScrollPane.HORIZONTAL_SCROLLBAR_NEVER );
+		alignmentScrollPane.setVerticalScrollBarPolicy( JScrollPane.VERTICAL_SCROLLBAR_NEVER );
 
-		JScrollBar horizontalSequenceBar = alignmentScroll.getHorizontalScrollBar();
-		JScrollBar verticalSequenceBar = alignmentScroll.getVerticalScrollBar();
+		JScrollBar horizontalSequenceBar = alignmentScrollPane.getHorizontalScrollBar();
+		JScrollBar verticalSequenceBar = alignmentScrollPane.getVerticalScrollBar();
 		
 		JPanel alignmentPanel = new JPanel();
 		alignmentPanel.setLayout( new BorderLayout() );
 		alignmentPanel.add( horizontalSequenceBar, BorderLayout.NORTH);
-		alignmentPanel.add( alignmentScroll, BorderLayout.CENTER );
+		alignmentPanel.add( alignmentScrollPane, BorderLayout.CENTER );
 		
 		
 		JScrollPane headerPane = new JScrollPane( alignmentView.getLogoView() );
@@ -105,14 +106,14 @@ public class MultipleAlignmentPanel extends JPanel {
 		namesScroller.add( leftPanel, BorderLayout.CENTER );
 		
 		
-		JSplitPane split = new JSplitPane( JSplitPane.HORIZONTAL_SPLIT );
-		split.add( namesScroller, SwingConstants.LEFT );
-		split.add( alignmentScroller, SwingConstants.RIGHT );
-		split.setDividerLocation(200);
-		split.setResizeWeight(0.0);
+		splitPane = new JSplitPane( JSplitPane.HORIZONTAL_SPLIT );
+		splitPane.add( namesScroller, SwingConstants.LEFT );
+		splitPane.add( alignmentScroller, SwingConstants.RIGHT );
+		splitPane.setDividerLocation(200);
+		splitPane.setResizeWeight(0.0);
 		
 		setLayout( new BorderLayout() );	
-		add( split, BorderLayout.CENTER );
+		add( splitPane, BorderLayout.CENTER );
 		
 		setFont( new Font("d",Font.BOLD, 12) );
 	}
@@ -131,12 +132,12 @@ public class MultipleAlignmentPanel extends JPanel {
 	
 	public void addMouseWheelListener( MouseWheelListener listener ) {
 		super.addMouseWheelListener( listener );
-		alignmentScroll.getViewport().addMouseWheelListener( listener );
+		getAlignmentScrollPane().getViewport().addMouseWheelListener( listener );
 	}
 	
 	public void removeMouseWheelListener( MouseWheelListener listener ) {
 		super.removeMouseWheelListener( listener );
-		alignmentScroll.getViewport().removeMouseWheelListener( listener );
+		getAlignmentScrollPane().getViewport().removeMouseWheelListener( listener );
 	}
 	
 	public MultipleAlignmentView getAlignmentView() {
@@ -165,6 +166,20 @@ public class MultipleAlignmentPanel extends JPanel {
 				visibilityModel.hide( i, i );
 		}
 	}
+
+    /**
+     * @return the splitPane
+     */
+    public JSplitPane getSplitPane() {
+        return splitPane;
+    }
+
+    /**
+     * @return the alignmentScrollPane
+     */
+    public JScrollPane getAlignmentScrollPane() {
+        return alignmentScrollPane;
+    }
 	
 	private class NameModel extends DefaultListModel implements AlignmentListener {
 		private MultipleAlignment model;

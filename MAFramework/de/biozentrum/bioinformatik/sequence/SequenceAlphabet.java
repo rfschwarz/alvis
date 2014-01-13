@@ -7,6 +7,12 @@
 package de.biozentrum.bioinformatik.sequence;
 
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Objects;
+import java.util.Set;
+import java.util.TreeSet;
 
 
 
@@ -16,13 +22,13 @@ import java.util.ArrayList;
  * TODO To change the template for this generated type comment go to
  * Window - Preferences - Java - Code Style - Code Templates
  */
-public class SequenceAlphabet {
+public class SequenceAlphabet implements Collection<Character>{
 	public static SequenceAlphabet NUCLEOTIDES;
 	public static SequenceAlphabet AMINOACIDS;
 	public static SequenceAlphabet RNA;
 	public static SequenceAlphabet RNA_STRUCTURE;
 	
-	private ArrayList<Character> list;
+	private List<Character> list;
 	
 	static {
 		NUCLEOTIDES = new SequenceAlphabet();
@@ -69,14 +75,21 @@ public class SequenceAlphabet {
 		AMINOACIDS.addCharacter( new Character( 'X' ) );
 	}
 	
-	
 	public SequenceAlphabet() {
-		list = new ArrayList<Character>();
+		list = createImpl();
 	}
-	
+
+        private ArrayList<Character> createImpl() {
+            return new ArrayList<Character>();
+        }
+        
+        public Collection<Character> getImpl() {
+            return this.list;
+        }
+        
 	public void addCharacter( Character o ) {
 		if ( !list.contains( o ) ) {
-			list.add( o );
+			add( o );
 		}
 	}
 	
@@ -88,8 +101,88 @@ public class SequenceAlphabet {
 		return list.get( index );
 	}
 	
+        @Override
+        public boolean equals(Object other) {
+            boolean retval;
+            if (!(other instanceof SequenceAlphabet)) {
+                retval = super.equals(other);
+            } else {
+                SequenceAlphabet otherAlpha = (SequenceAlphabet) other;
+                retval = getImpl().equals(otherAlpha.getImpl());
+            }
+            return retval;
+        }
+
+    @Override
+    public int hashCode() {
+        int hash = 7;
+        hash = 37 * hash + Objects.hashCode(this.list);
+        return hash;
+    }
+
+    // implement collection interface
+        @Override
 	public int size() {
 		return list.size();
 	}
-	
+
+        @Override
+    public boolean isEmpty() {
+        return list.isEmpty();
+    }
+
+    @Override
+    public boolean contains(Object o) {
+        return list.contains(o);
+    }
+
+    @Override
+    public Iterator<Character> iterator() {
+        return list.iterator();
+    }
+
+    @Override
+    public Object[] toArray() {
+        return list.toArray();
+    }
+
+    @Override
+    public <T> T[] toArray(T[] a) {
+        return list.toArray(a);
+    }
+
+    @Override
+    public boolean add(Character e) {
+        return list.add(e);
+    }
+
+    @Override
+    public boolean remove(Object o) {
+        return list.remove(o);
+    }
+
+    @Override
+    public boolean containsAll(Collection<?> c) {
+        return list.containsAll(c);
+    }
+
+    @Override
+    public boolean addAll(Collection<? extends Character> c) {
+        return list.addAll(c);
+    }
+
+    @Override
+    public boolean removeAll(Collection<?> c) {
+        return list.removeAll(c);
+    }
+
+    @Override
+    public boolean retainAll(Collection<?> c) {
+        return list.retainAll(c);
+    }
+
+    @Override
+    public void clear() {
+        list.clear();
+    }
 }
