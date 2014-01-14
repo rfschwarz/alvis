@@ -65,7 +65,8 @@ import de.biozentrum.bioinformatik.sequence.SequenceColorModel;
  * Window - Preferences - Java - Code Style - Code Templates
  */
 public class MultipleAlignmentView extends JPanel implements AlignmentEditor, KeyListener, MouseListener, MouseMotionListener, AlignmentSelectionListener, AlignmentListener, AlignmentVisibilityListener, ColorModelListener {
-	private boolean needsRedraw = true;
+	private int logoHeight = 50;
+        private boolean needsRedraw = true;
 	private boolean bufferedRedrawX;
 	private boolean bufferedRedrawY;
 	
@@ -772,12 +773,12 @@ public class MultipleAlignmentView extends JPanel implements AlignmentEditor, Ke
 		
 		this.needsRedraw = true;
 		
-		conservationView.setPreferredSize( new Dimension( width, 30 ) );
+		conservationView.setPreferredSize( new Dimension( width, getLogoHeight()) );
 		conservationView.needsRedraw = true;
 		conservationView.revalidate();
 		conservationView.repaint();
 		
-		logoView.setPreferredSize( new Dimension( width, 30 ) );
+		logoView.setPreferredSize( new Dimension( width, getLogoHeight()) );
 		logoView.needsRedraw = true;
 		logoView.revalidate();
 		logoView.repaint();
@@ -928,6 +929,20 @@ public class MultipleAlignmentView extends JPanel implements AlignmentEditor, Ke
         this.charBoxSize = charBoxSize;
     }
 
+    /**
+     * @return the logoHeight
+     */
+    public int getLogoHeight() {
+        return logoHeight;
+    }
+
+    /**
+     * @param logoHeight the logoHeight to set
+     */
+    public void setLogoHeight(int logoHeight) {
+        this.logoHeight = logoHeight;
+    }
+
 	private class LogoView extends JPanel implements AlignmentListener, MouseListener {
 		private boolean needsRedraw;
 		private boolean isActive = false;
@@ -945,7 +960,7 @@ public class MultipleAlignmentView extends JPanel implements AlignmentEditor, Ke
 		
 		public LogoView() {
 			addMouseListener( this );
-			setPreferredSize( new Dimension( 0, 30 ) );
+			setPreferredSize( new Dimension( 0, getLogoHeight()) );
 			cache = new ArrayList<HashMap<Character,Double>>();
 			hCache = new ArrayList<Double>();
 			characterCache = new ArrayList<ArrayList<Character>>();
@@ -1059,7 +1074,7 @@ public class MultipleAlignmentView extends JPanel implements AlignmentEditor, Ke
 				
 				
 				g2.setColor( Color.WHITE );
-				g2.fillRect(0,0,(int)visibleRect.getWidth(),30);
+				g2.fillRect(0,0,(int)visibleRect.getWidth(), getLogoHeight());
 				//g2.setRenderingHint( RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON );
 				
 				int colFrom = xToColumn( visibleRect.getX() );
@@ -1089,8 +1104,8 @@ public class MultipleAlignmentView extends JPanel implements AlignmentEditor, Ke
 					for ( int i = colFrom; i <= colTo; i++ ) {
 						
 						double conservation = this.conservation.get(i);
-						double height = (26) * conservation;
-						Rectangle2D cRect = new Rectangle2D.Double( 2, 30 - height - 2 , getCharBoxSize(), height );
+						double height = (getLogoHeight()-4) * conservation;
+						Rectangle2D cRect = new Rectangle2D.Double( 2, getLogoHeight() - height - 2 , getCharBoxSize(), height );
 						
 						Color fillColor = null;
 						
@@ -1167,11 +1182,11 @@ public class MultipleAlignmentView extends JPanel implements AlignmentEditor, Ke
 			SequenceAlphabet alphabet = alignment.getAlphabet();
 			ArrayList<Character> characters = characterCache.get(column);
 			double r = log2( alphabet.size()-1 ) - hCache.get( column);
-			g2.translate( 0, 30 );
+			g2.translate( 0, getLogoHeight());
 			for ( int i = 0; i < characters.size(); i++ ) {
 				Character c = characters.get( i );
 				String s = String.valueOf( c.charValue() );
-				double height = 30 / log2(alphabet.size()-1) * r * (cache.get(column).get( c ));
+				double height = getLogoHeight() / log2(alphabet.size()-1) * r * (cache.get(column).get( c ));
 				TextLayout layout = new TextLayout( s, g2.getFont(), g2.getFontRenderContext() );
 				g2.setColor( colorModel.getColorForChar( c.charValue() ));
 				g2.scale( 1, height / layout.getBounds().getHeight() );
@@ -1255,7 +1270,7 @@ public class MultipleAlignmentView extends JPanel implements AlignmentEditor, Ke
 		private ArrayList<Double> conservation;
 		
 		public ConservationView() {
-			setPreferredSize( new Dimension( 0, 30 ) );
+			setPreferredSize( new Dimension( 0, getLogoHeight()) );
 			setBackground( Color.WHITE );
 			conservation = new ArrayList<Double>();
 			this.addMouseListener( this);
@@ -1351,7 +1366,7 @@ public class MultipleAlignmentView extends JPanel implements AlignmentEditor, Ke
 			Rectangle2D visibleRect = getVisibleRect();
 			
 			g2.setColor( Color.WHITE );
-			g2.fillRect(0,0,(int)visibleRect.getWidth(),30);
+			g2.fillRect(0,0,(int)visibleRect.getWidth(), getLogoHeight());
 			//g2.setRenderingHint( RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON );
 			
 			int colFrom = xToColumn( visibleRect.getX() );
@@ -1370,7 +1385,7 @@ public class MultipleAlignmentView extends JPanel implements AlignmentEditor, Ke
 				
 				double conservation = this.conservation.get(i);
 				double height = (26) * conservation;
-				Rectangle2D cRect = new Rectangle2D.Double( 2, 30 - height - 2 , getCharBoxSize(), height );
+				Rectangle2D cRect = new Rectangle2D.Double( 2, getLogoHeight() - height - 2 , getCharBoxSize(), height );
 				
 				Color fillColor = null;
 				

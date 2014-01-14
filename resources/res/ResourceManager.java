@@ -18,7 +18,8 @@ public class ResourceManager {
     public static ImageIcon SANDCLOCK_BLACK_LARGE;
     public static ImageIcon SANDCLOCK_PURPLE_SMALL;
     public static ImageIcon SANDCLOCK_PURPLE_LARGE;
-
+    public static ImageIcon BACKGROUND_TILE;
+    
     // load the resources, if that gets too time consuming remove and put explicitely on a worker thread
     static {
         loadResources();
@@ -31,6 +32,7 @@ public class ResourceManager {
         SANDCLOCK_BLACK_LARGE = createImageIcon("images/sandclock_black_128x128.gif");
         SANDCLOCK_PURPLE_SMALL = createImageIcon("images/sandclock_purple_64x64.gif");
         SANDCLOCK_PURPLE_LARGE = createImageIcon("images/sandclock_purple_128x128.gif");
+        BACKGROUND_TILE = createImageIcon("images/background_tile.png");
     }
     
     private static ImageIcon createImageIcon(String resource) {

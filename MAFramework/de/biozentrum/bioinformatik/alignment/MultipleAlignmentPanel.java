@@ -22,6 +22,11 @@ import de.biozentrum.bioinformatik.alignment.events.AlignmentChangedEvent;
 import de.biozentrum.bioinformatik.alignment.events.AlignmentListener;
 import de.biozentrum.bioinformatik.alignment.events.AlignmentStructureChangedEvent;
 import de.biozentrum.bioinformatik.alignment.visibility.SequenceVisibilityModel;
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
+import java.awt.event.ComponentListener;
+import javax.swing.JComponent;
+import javax.swing.JLabel;
 
 public class MultipleAlignmentPanel extends JPanel {
 	
@@ -31,6 +36,7 @@ public class MultipleAlignmentPanel extends JPanel {
 	private MultipleAlignmentView alignmentView;
 	private SequenceVisibilityModel visibilityModel;
         private JSplitPane splitPane;
+        private JPanel spacerPanel;
 	
 	public MultipleAlignmentPanel() {
 		nameModel = new NameModel();
@@ -96,13 +102,20 @@ public class MultipleAlignmentPanel extends JPanel {
 		leftPanel.add( nameScroll.getHorizontalScrollBar(), BorderLayout.NORTH );
 		leftPanel.add( nameScroll, BorderLayout.CENTER );
 		
-		JPanel spacer = new JPanel();
-		spacer.setPreferredSize( new Dimension( 0,30 ) );
-		spacer.setBackground( Color.WHITE );
+		spacerPanel = new JPanel(new BorderLayout());
+		spacerPanel.setPreferredSize( new Dimension( 0, alignmentView.getLogoView().getPreferredSize().height ) );
+                alignmentView.getLogoView().addComponentListener(new ComponentAdapter() {
+                    @Override
+                    public void componentResized(ComponentEvent e) {
+                        spacerPanel.setPreferredSize(alignmentView.getLogoView().getPreferredSize());
+                        spacerPanel.setSize(alignmentView.getLogoView().getSize());
+                    }
+                });
+		spacerPanel.setBackground( Color.WHITE );
 		
 		JPanel namesScroller = new JPanel();
 		namesScroller.setLayout( new BorderLayout() );
-		namesScroller.add( spacer, BorderLayout.NORTH );
+		namesScroller.add( spacerPanel, BorderLayout.NORTH );
 		namesScroller.add( leftPanel, BorderLayout.CENTER );
 		
 		
@@ -180,7 +193,14 @@ public class MultipleAlignmentPanel extends JPanel {
     public JScrollPane getAlignmentScrollPane() {
         return alignmentScrollPane;
     }
-	
+
+    /**
+     * @return the spacerPanel
+     */
+    protected JPanel getSpacerPanel() {
+        return spacerPanel;
+    }
+
 	private class NameModel extends DefaultListModel implements AlignmentListener {
 		private MultipleAlignment model;
 		

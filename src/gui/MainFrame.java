@@ -31,6 +31,7 @@ import javax.swing.JScrollPane;
 import javax.swing.JSplitPane;
 import javax.swing.JViewport;
 import javax.swing.plaf.basic.BasicInternalFrameUI;
+import res.ResourceManager;
 
 /**
  *
@@ -40,6 +41,8 @@ public class MainFrame extends javax.swing.JFrame {
     MultipleAlignmentPanelExtension panAlignment;
     SequenceBundlesView bundlesView;
     JViewport vpBundles;
+    JSplitPane splitMain;
+    BackgroundPanel panMain;
     
     /**
      * Creates new form MainFrame
@@ -50,6 +53,10 @@ public class MainFrame extends javax.swing.JFrame {
     }
 
     private void myInitComponents() {
+        panMain = new BackgroundPanel(ResourceManager.BACKGROUND_TILE.getImage(), BackgroundPanel.TILED);
+        panMain.setOffsetX(-9);
+        panMain.setOffsetY(-5);
+        panMain.setScaleFactor(0.5);
         mnuFileExit.setAction(new ActionFileExit());
         mnuFileOpen.setAction(new ActionFileOpen());
         
@@ -60,6 +67,7 @@ public class MainFrame extends javax.swing.JFrame {
                 if (evt.getOldValue()==null) { //init
                     panAlignment = new MultipleAlignmentPanelExtension();
                     panAlignment.setPreferredSize(new Dimension(500,200));
+                    panAlignment.getAlignmentView().setLogoHeight(60);                    
                     splitMain.setBottomComponent(panAlignment);
                     panAlignment.enableColorChooser();
                     bundlesView = new SequenceBundlesView(panAlignment, AlvisDataModel.GAP_CHAR);
@@ -71,9 +79,15 @@ public class MainFrame extends javax.swing.JFrame {
                 bundlesView.redraw();
             }
         });
+        splitMain = new JSplitPane(JSplitPane.VERTICAL_SPLIT);
+        splitMain.setPreferredSize(new Dimension(800,600));
+        splitMain.setResizeWeight(0.75);
         splitMain.setTopComponent(null);
         splitMain.setBottomComponent(null);
         splitMain.setOpaque(false);
+        panMain.add(splitMain, BorderLayout.CENTER);
+        getContentPane().add(panMain);
+        
         pack();
     }
     
@@ -87,8 +101,6 @@ public class MainFrame extends javax.swing.JFrame {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
-        panMain = new javax.swing.JPanel();
-        splitMain = new javax.swing.JSplitPane();
         mnuMain = new javax.swing.JMenuBar();
         mnuFile = new javax.swing.JMenu();
         mnuFileOpen = new javax.swing.JMenuItem();
@@ -96,15 +108,6 @@ public class MainFrame extends javax.swing.JFrame {
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setTitle("Alvis");
-
-        panMain.setPreferredSize(new java.awt.Dimension(800, 600));
-        panMain.setLayout(new java.awt.BorderLayout());
-
-        splitMain.setOrientation(javax.swing.JSplitPane.VERTICAL_SPLIT);
-        splitMain.setResizeWeight(0.75);
-        panMain.add(splitMain, java.awt.BorderLayout.CENTER);
-
-        getContentPane().add(panMain, java.awt.BorderLayout.CENTER);
 
         mnuFile.setText("File");
 
@@ -161,7 +164,5 @@ public class MainFrame extends javax.swing.JFrame {
     private javax.swing.JMenuItem mnuFileExit;
     private javax.swing.JMenuItem mnuFileOpen;
     private javax.swing.JMenuBar mnuMain;
-    private javax.swing.JPanel panMain;
-    private javax.swing.JSplitPane splitMain;
     // End of variables declaration//GEN-END:variables
 }
