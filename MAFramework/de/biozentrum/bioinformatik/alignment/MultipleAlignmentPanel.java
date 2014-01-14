@@ -97,23 +97,25 @@ public class MultipleAlignmentPanel extends JPanel {
 		//alignmentScroller.add( horizontalSequenceBar, BorderLayout.SOUTH );
 		alignmentScroller.add( verticalScrollBarWrapper, BorderLayout.EAST );
 	
-		JPanel leftPanel = new JPanel();
+		final JPanel leftPanel = new JPanel();
 		leftPanel.setLayout( new BorderLayout() );
 		leftPanel.add( nameScroll.getHorizontalScrollBar(), BorderLayout.NORTH );
 		leftPanel.add( nameScroll, BorderLayout.CENTER );
+
+		final JPanel namesScroller = new JPanel();
 		
 		spacerPanel = new JPanel(new BorderLayout());
 		spacerPanel.setPreferredSize( new Dimension( 0, alignmentView.getLogoView().getPreferredSize().height ) );
-                alignmentView.getLogoView().addComponentListener(new ComponentAdapter() {
-                    @Override
-                    public void componentResized(ComponentEvent e) {
-                        spacerPanel.setPreferredSize(alignmentView.getLogoView().getPreferredSize());
-                        spacerPanel.setSize(alignmentView.getLogoView().getSize());
-                    }
-                });
+		alignmentView.getLogoView().addComponentListener(new ComponentAdapter() {
+			@Override
+			public void componentResized(ComponentEvent e) {
+				spacerPanel.setPreferredSize(alignmentView.getLogoView().getPreferredSize());
+				spacerPanel.setSize(alignmentView.getLogoView().getSize());
+				namesScroller.validate(); // strange graphics bug otherwise
+			}
+		});
 		spacerPanel.setBackground( Color.WHITE );
 		
-		JPanel namesScroller = new JPanel();
 		namesScroller.setLayout( new BorderLayout() );
 		namesScroller.add( spacerPanel, BorderLayout.NORTH );
 		namesScroller.add( leftPanel, BorderLayout.CENTER );

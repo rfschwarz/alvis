@@ -62,6 +62,7 @@ public class SequenceBundlesRenderer extends SwingWorker<Image, Object>{
     private PAppletHack papplet = new PAppletHack();
     private int[][] cumulativeOffset;
     private char gapChar;
+	private int cellHeight;
     
     
     
@@ -99,10 +100,10 @@ public class SequenceBundlesRenderer extends SwingWorker<Image, Object>{
         // begin draw vertical divider lines
         g.stroke(0,0,80,25);
         int xpos = columnToXLeft(0); //getBundleIndent()-getAlignmentPanel().getSplitPane().getDividerSize()/2;
-        g.line(xpos, OFFSET_Y, xpos, drawingAreaHeight-OFFSET_Y);
+        g.line(xpos, OFFSET_Y, xpos, OFFSET_Y + (alphabetSize+1)*cellHeight);
         for (int i=0;i<alignment.length();i++) {
             xpos = columnToXRight(i);
-            g.line(xpos, OFFSET_Y, xpos, drawingAreaHeight-OFFSET_Y);
+            g.line(xpos, OFFSET_Y, xpos, OFFSET_Y + (alphabetSize+1)*cellHeight);
         }
         //line(30,1,30,100);
         g.strokeWeight(1);
@@ -111,9 +112,15 @@ public class SequenceBundlesRenderer extends SwingWorker<Image, Object>{
         // begin draw legend and horizontal lines
         g.textSize(TEXT_SIZE);
         g.fill(0,0,80,255);
+		int fontSize = cellHeight - 2;
+		g.textSize(fontSize);
+		g.line(OFFSET_X, OFFSET_Y, drawingAreaWidth, OFFSET_Y);
         for (int i=0; i<=alignment.getAlphabet().size(); i++) {
-            g.line(OFFSET_X, OFFSET_Y + (i+1)*baseY - baseY/4, drawingAreaWidth, OFFSET_Y + (i+1)*baseY - baseY/4);
-            int pos = OFFSET_Y + (i+1) * baseY + baseY/2;
+            //g.line(OFFSET_X, OFFSET_Y + (i+1)*cellHeight - cellHeight/4, drawingAreaWidth, OFFSET_Y + (i+1)*cellHeight - cellHeight/4);
+			g.line(OFFSET_X, OFFSET_Y + (i+1)*cellHeight, drawingAreaWidth, OFFSET_Y + (i+1)*cellHeight);
+            // ideally we should compute the actual size of the characters in pixel instead of 
+			// using the rough estimate fontSize-5 to center the characters correctly
+			int pos = OFFSET_Y + (i+1) * cellHeight - (cellHeight-(fontSize-5))/2; 
             if (i<alignment.getAlphabet().size()) {
                 g.text(alignment.getAlphabet().characterAt(i).toString().toUpperCase(), OFFSET_X, pos);
             } else {
@@ -150,10 +157,17 @@ public class SequenceBundlesRenderer extends SwingWorker<Image, Object>{
         }
         return (Image) g.get().getNative();        
     }
-    
+
+	public void calculateSize() {
+		cellHeight = maxBundleWidth + 4;
+		baseY = maxBundleWidth + 1;
+		drawingAreaHeight = 2 * OFFSET_Y + (alphabetSize+1) * cellHeight;
+        drawingAreaWidth = Math.max(columnToXCenter(alignmentLength)+20,view.getWidth());
+    }
+
     private int calculateYPosition(int colIndex, int alphabetIndex) {
         cumulativeOffset[colIndex][alphabetIndex] ++;
-        int y = OFFSET_Y + alphabetIndex * baseY + cumulativeOffset[colIndex][alphabetIndex] % maxBundleWidth;        
+        int y = OFFSET_Y + (cellHeight-maxBundleWidth)/2 + 1 + alphabetIndex * cellHeight + cumulativeOffset[colIndex][alphabetIndex] % maxBundleWidth;        
         return y;
     }
     
@@ -203,11 +217,6 @@ public class SequenceBundlesRenderer extends SwingWorker<Image, Object>{
 
     public void setDrawingAreaHeight(int height) {
         this.drawingAreaHeight = height;
-    }
-    
-    public void calculateSize() {
-        baseY = (drawingAreaHeight - (2 * OFFSET_Y)) / (alphabetSize+2);
-        drawingAreaWidth = Math.max(columnToXCenter(alignmentLength)+20,view.getWidth());
     }
     
     /**

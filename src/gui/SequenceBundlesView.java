@@ -7,6 +7,7 @@
 package gui;
 
 import de.biozentrum.bioinformatik.alignment.MultipleAlignmentPanel;
+import java.awt.Color;
 import java.awt.Font;
 import java.awt.Graphics;
 import java.awt.Point;
@@ -17,6 +18,7 @@ import java.awt.event.ComponentEvent;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import javax.swing.JLabel;
+import javax.swing.JScrollPane;
 import javax.swing.JSplitPane;
 import javax.swing.JViewport;
 import javax.swing.SwingConstants;
@@ -30,12 +32,9 @@ import res.ResourceManager;
  *
  * @author rfs
  */
-public class SequenceBundlesView extends JViewport {
+public class SequenceBundlesView extends JScrollPane {
     private MultipleAlignmentPanel alignmentPanel;
-    private SwingWorker lastRenderer;
     private JLabel lblImage;
-    private Timer timer;
-    private static final int REDRAW_DELAY=300;
     private char gapChar;
     
     public SequenceBundlesView(MultipleAlignmentPanel alignmentPanel, char gapChar) {
@@ -46,20 +45,21 @@ public class SequenceBundlesView extends JViewport {
     }
 
     protected void init() {
-        this.setView(lblImage);
-        //this.lblImage.setBorder(BorderFactory.createLineBorder(Color.black));
+		lblImage.setBackground(Color.WHITE);
+		this.setBackground(Color.WHITE);
+		this.getViewport().setBackground(Color.WHITE);
+        this.getViewport().setView(lblImage);
+        this.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
+		this.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED);
         this.lblImage.setHorizontalAlignment(SwingConstants.LEFT);
         this.lblImage.setFont(new Font("Sans", Font.PLAIN, 24));
         
         getAlignmentPanel().getSplitPane().addPropertyChangeListener(JSplitPane.DIVIDER_LOCATION_PROPERTY, new PropertyChangeListener(){
             @Override
             public void propertyChange(PropertyChangeEvent evt) {
-                //matchAlignmentPanelSliderPosition();
-                //invalidate();
                 redraw();
             }
         });
-        //matchAlignmentPanelSliderPosition();
         
         getAlignmentPanel().getAlignmentScrollPane().getViewport().addChangeListener(new ChangeListener() {
             @Override
@@ -68,24 +68,8 @@ public class SequenceBundlesView extends JViewport {
                 if (source instanceof JViewport) {
                     JViewport vp = (JViewport) source;
                     Point position = vp.getViewPosition();
-                    setViewPosition(new Point(position.x, 0));
+                    getViewport().setViewPosition(new Point(position.x, 0));
                 }
-            }
-        });
-
-        this.timer = new Timer(REDRAW_DELAY, new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                redraw();
-            }
-        });
-        timer.setRepeats(false);
-        
-        addComponentListener(new ComponentAdapter() {
-            @Override
-            public void componentResized(ComponentEvent e) {
-                displaySandclock();
-                timer.restart();
             }
         });
     }
@@ -94,7 +78,7 @@ public class SequenceBundlesView extends JViewport {
         JSplitPane split = getAlignmentPanel().getSplitPane();
         int offsetX = split.getDividerLocation() + split.getDividerSize();        
         renderer.setBundleIndent(offsetX);
-        renderer.setDrawingAreaHeight(getHeight());
+        //renderer.setDrawingAreaHeight(getHeight());
     }
     
     protected void redraw() {
@@ -111,10 +95,6 @@ public class SequenceBundlesView extends JViewport {
         }
     }
     
-    protected void paintComponent(Graphics g) {
-        //redraw(g);
-        super.paintComponent(g);        
-    }
     /**
      * @return the alignmentPanel
      */

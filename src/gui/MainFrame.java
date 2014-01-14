@@ -80,7 +80,6 @@ public class MainFrame extends javax.swing.JFrame {
             }
         });
         splitMain = new JSplitPane(JSplitPane.VERTICAL_SPLIT);
-        splitMain.setPreferredSize(new Dimension(800,600));
         splitMain.setResizeWeight(0.75);
         splitMain.setTopComponent(null);
         splitMain.setBottomComponent(null);
@@ -108,6 +107,7 @@ public class MainFrame extends javax.swing.JFrame {
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setTitle("Alvis");
+        setPreferredSize(new java.awt.Dimension(1024, 768));
 
         mnuFile.setText("File");
 
