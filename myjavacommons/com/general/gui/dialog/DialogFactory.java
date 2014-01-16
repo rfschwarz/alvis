@@ -1,0 +1,266 @@
+package com.general.gui.dialog;
+
+import java.beans.*;
+import java.io.*;
+import java.util.List;
+
+import java.awt.*;
+import java.awt.event.*;
+import javax.swing.*;
+
+import com.general.gui.noia.*;
+import com.general.gui.panels.*;
+import com.general.mvc.view.*;
+import com.general.mvc.windowManaging.*;
+import com.general.utils.*;
+
+/**
+ * <p>�berschrift: Ridom MLST2</p>
+ * <p>Beschreibung: </p>
+ * <p>Copyright: Copyright (c) Ridom GmbH 2002 - 2003</p>
+ * <p>Organisation: Ridom GmbH</p>
+ * @author Roland Schwarz
+ * @version 0.9
+ */
+
+public class DialogFactory {
+    private static File lastDir=new File(".");
+
+    public DialogFactory() {
+    }
+
+    public static File showChooseDirectoryDialog(Component parentComponent) {
+        File chosenDirectory=null;
+
+        // display directory chooser dialog
+        JFileChooser fileChooser=new JFileChooser(lastDir);
+        fileChooser.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
+        fileChooser.setDialogTitle("Choose a directory...");
+        fileChooser.setMultiSelectionEnabled(false);
+        if (fileChooser.showOpenDialog(parentComponent)==JFileChooser.APPROVE_OPTION) {
+            // user confirmed the dialog
+            chosenDirectory=fileChooser.getSelectedFile();
+            lastDir=fileChooser.getCurrentDirectory();
+        }
+        return chosenDirectory;
+    }
+
+    public static File showSingleFileOpenDialog(Component parentComponent) {
+        File chosenFile=null;
+
+        // display file chooser dialog
+        JFileChooser fileChooser=createFileOpenDialog("Choose your file...");
+        if (fileChooser.showOpenDialog(parentComponent)==JFileChooser.APPROVE_OPTION) {
+            // user confirmed the dialog
+            chosenFile=fileChooser.getSelectedFile();
+            lastDir=fileChooser.getCurrentDirectory();
+        }
+
+        return chosenFile;
+    }
+
+    public static File[] showMultiFileOpenDialog(Component parentComponent) {
+        File[] chosenFiles=null;
+
+        // display file chooser dialog
+        JFileChooser fileChooser=new JFileChooser(lastDir);
+        fileChooser.setFileSelectionMode(JFileChooser.FILES_ONLY);
+        fileChooser.setDialogTitle("Choose your files...");
+        fileChooser.setMultiSelectionEnabled(true);
+        if (fileChooser.showOpenDialog(parentComponent)==JFileChooser.APPROVE_OPTION) {
+            // user confirmed the dialog
+            chosenFiles=fileChooser.getSelectedFiles();
+            lastDir=fileChooser.getCurrentDirectory();
+        }
+
+        return chosenFiles;
+    }
+
+    public static File showFileSaveDialog(Component parentComponent) {
+        File chosenFile=null;
+        JFileChooser fileChooser=createFileSaveDialog("Choose the file to save to:");
+        if (fileChooser.showSaveDialog(parentComponent)==JFileChooser.APPROVE_OPTION) {
+            // user confirmed the dialog
+            chosenFile=fileChooser.getSelectedFile();
+            lastDir=fileChooser.getCurrentDirectory();
+            if (chosenFile.exists()) {
+                if (JOptionPane.showConfirmDialog(parentComponent,
+                                              "File already exists! Overwrite?",
+                                              "Confirm:",
+                                              JOptionPane.YES_NO_OPTION,JOptionPane.QUESTION_MESSAGE,NoiaIconRepository.createImageIcon(NoiaIconRepository.Images.IMG_32X32_ACTIONS_HELP_PNG))==1) {
+                    chosenFile=null;
+                }
+            }
+        }
+        return chosenFile;
+    }
+
+    public static JFileChooser createFileSaveDialog(String title) {
+      JFileChooser fileChooser=new JFileChooser(lastDir);
+      fileChooser.setFileSelectionMode(JFileChooser.FILES_ONLY);
+      fileChooser.setDialogTitle(title);
+      fileChooser.setMultiSelectionEnabled(false);
+      return fileChooser;
+    }
+
+    public static JFileChooser createFileOpenDialog(String title) {
+      JFileChooser fileChooser=new JFileChooser(lastDir);
+      fileChooser.setFileSelectionMode(JFileChooser.FILES_ONLY);
+      fileChooser.setDialogTitle(title);
+      fileChooser.setMultiSelectionEnabled(false);
+      return fileChooser;
+    }
+
+    public static JFileChooser createDirOpenDialog(String title) {
+      JFileChooser fileChooser=new JFileChooser(lastDir);
+      fileChooser.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
+      fileChooser.setDialogTitle(title);
+      fileChooser.setMultiSelectionEnabled(false);
+      return fileChooser;
+    }
+
+    public static void setLastDir(File newlastDir) {
+      lastDir = newlastDir;
+    }
+
+    public static void showWarningsDialog(Component parentComponent, List<? extends Throwable> warnings,String title,Icon icon) {
+      StringBuffer message=new StringBuffer();
+      for (Throwable t:warnings) {
+        message.append(t.getMessage());
+        message.append('\n');
+      }
+      JOptionPane.showMessageDialog(parentComponent,new MultiLineTextPanel(message.toString()),title,JOptionPane.ERROR_MESSAGE,icon);
+    }
+
+    public static void showErrorMessage(Component parentComponent, String errorMessage, String errorTitle, Icon icon) {
+      JOptionPane.showMessageDialog(parentComponent,new MultiLineTextPanel(errorMessage),errorTitle,JOptionPane.ERROR_MESSAGE,icon);
+    }
+
+    public static void showErrorMessage(Component parentComponent, String errorMessage, String errorTitle) {
+      JOptionPane.showMessageDialog(parentComponent,new MultiLineTextPanel(errorMessage),errorTitle,JOptionPane.ERROR_MESSAGE,NoiaIconRepository.createImageIcon(NoiaIconRepository.Images.IMG_32X32_ACTIONS_MESSAGEBOX_CRITICAL_PNG));
+    }
+
+    public static boolean showFileOverwriteConfirmDialog(File file, Component parent) {
+      if (JOptionPane.showConfirmDialog(parent,
+                                        "File '"+file.getAbsolutePath()+"' already exists.\nReplace?",
+                                        "Confirm replace",
+                                        JOptionPane.YES_NO_OPTION,
+                                        JOptionPane.QUESTION_MESSAGE)==JOptionPane.YES_OPTION) {
+        return true;
+      }
+      return false;
+    }
+
+    public static File getLastDir() {
+      return lastDir;
+    }
+
+
+    public static boolean showModalOKCancelDialog(final IView view, Component parentComponent) {
+      boolean retval=false;
+
+      final JOptionPane pane = new JOptionPane(view.getGraphicalRepresentation(),JOptionPane.PLAIN_MESSAGE,JOptionPane.OK_CANCEL_OPTION);
+
+      Window owner=null;
+      if (parentComponent instanceof Window) {
+        owner=(Window)parentComponent;
+      } else {
+        owner = SwingUtilities.windowForComponent(parentComponent);
+      }
+
+      final JDialog dlg;
+      if (owner instanceof Frame) {
+        dlg = new JDialog((Frame)owner, view.getTitle(), true);
+      } else if (owner instanceof Dialog) {
+        dlg = new JDialog((Dialog)owner, view.getTitle(), true);
+      } else {
+        dlg = new JDialog((Frame)null, view.getTitle(), true);
+      }
+      dlg.setContentPane(pane);
+      dlg.setDefaultCloseOperation(JDialog.DO_NOTHING_ON_CLOSE);
+      dlg.setResizable(true);
+      dlg.setModal(true);
+
+      dlg.addWindowListener(new WindowAdapter() {
+        public void windowClosing(WindowEvent e) {
+          pane.setValue(JOptionPane.CANCEL_OPTION);
+        }
+      });
+
+      pane.addPropertyChangeListener(new PropertyChangeListener() {
+        public void propertyChange(PropertyChangeEvent e) {
+          String prop = e.getPropertyName();
+          if (dlg.isVisible()
+              && (e.getSource() == pane)
+              && (prop.equals(JOptionPane.VALUE_PROPERTY))) {
+
+            if (e.getNewValue()==JOptionPane.UNINITIALIZED_VALUE) {
+              // ignore reset
+              return;
+            }
+
+            int value=(Integer)e.getNewValue();
+            switch (value) {
+              case JOptionPane.OK_OPTION:
+                // ok clicked
+                if(view.verify()) {
+                  view.save();
+                  dlg.setVisible(false);
+                  view.closing();
+                } else {
+                  // do reset, otherwise a second click on the same button will not raise an event
+                  pane.setValue(JOptionPane.UNINITIALIZED_VALUE);
+                }
+                break;
+              case JOptionPane.CANCEL_OPTION:
+                // cancel clicked
+                dlg.setVisible(false);
+                view.closing();
+                break;
+              default:
+                // do nothing
+            }
+          }
+        }
+      });
+
+      dlg.pack();
+      dlg.setLocation(GUIutils.getPointForCentering(dlg,false));
+      dlg.setVisible(true);
+      if (pane.getValue().equals(JOptionPane.OK_OPTION)) {
+        return true;
+      }
+      return false;
+    }
+
+    public static JDialog showModelessCloseDialog(final IDisplayable dis, Component parentComponent) {
+      JOptionPane pane = new JOptionPane(dis.getGraphicalRepresentation(),JOptionPane.PLAIN_MESSAGE,JOptionPane.OK_OPTION,null,new Object[]{"Close"});
+      JDialog dlg=pane.createDialog(parentComponent,dis.getTitle());
+      dlg.setResizable(true);
+      dlg.setModal(false);
+      dlg.setAlwaysOnTop(false);
+      dlg.addWindowListener(new WindowAdapter() {
+        public void windowClosing(WindowEvent e) {
+          dis.closing();
+        }
+      });
+      dlg.setVisible(true);
+      return dlg;
+    }
+
+    public static JFrame showInFrame(final IDisplayable dis) {
+      JFrame frm=new JFrame(dis.getTitle());
+      frm.getContentPane().add(dis.getGraphicalRepresentation());
+      //frm.setIconImage(MainFrame.getInstance().getIconImage());
+      frm.addWindowListener(new WindowAdapter() {
+        public void windowClosing(WindowEvent e) {
+          dis.closing();
+        }
+      });
+      frm.pack();
+      frm.setLocation(GUIutils.getPointForCentering(frm,false));
+      frm.setVisible(true);
+      return frm;
+    }
+
+}

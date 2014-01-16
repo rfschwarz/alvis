@@ -45,16 +45,15 @@ public class MultipleAlignmentPanel extends JPanel {
 		JScrollPane nameScroll = new JScrollPane( nameList );
 		nameScroll.setHorizontalScrollBarPolicy( JScrollPane.HORIZONTAL_SCROLLBAR_NEVER );
 		nameScroll.setVerticalScrollBarPolicy( JScrollPane.VERTICAL_SCROLLBAR_NEVER );
-		
 		alignmentView = new MultipleAlignmentView();
 		nameList.setSelectionModel( alignmentView.getSequenceSelectionModel());
-		
 		
 		alignmentScrollPane = new JScrollPane( alignmentView );
 		alignmentScrollPane.getVerticalScrollBar().setModel( nameScroll.getVerticalScrollBar().getModel() );
 		alignmentScrollPane.setHorizontalScrollBarPolicy( JScrollPane.HORIZONTAL_SCROLLBAR_NEVER );
 		alignmentScrollPane.setVerticalScrollBarPolicy( JScrollPane.VERTICAL_SCROLLBAR_NEVER );
-
+		alignmentScrollPane.getVerticalScrollBar().setUnitIncrement(20);		
+		
 		JScrollBar horizontalSequenceBar = alignmentScrollPane.getHorizontalScrollBar();
 		JScrollBar verticalSequenceBar = alignmentScrollPane.getVerticalScrollBar();
 		

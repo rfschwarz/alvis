@@ -7,30 +7,18 @@
 package gui;
 
 import actions.*;
-import de.biozentrum.bioinformatik.alignment.MultipleAlignmentPanel;
 import alvis.*;
+import com.general.gui.controls.JStatusBar;
 import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
-import de.biozentrum.bioinformatik.alignment.MultipleAlignmentView;
-import de.biozentrum.bioinformatik.sequence.SequenceColorModel;
 import java.awt.BorderLayout;
-import java.awt.Color;
 import java.awt.Dimension;
-import java.awt.Panel;
-import java.awt.ScrollPane;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
-import java.awt.event.MouseListener;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
-import javax.lang.model.SourceVersion;
-import javax.swing.JColorChooser;
-import javax.swing.JFrame;
-import javax.swing.JInternalFrame;
 import javax.swing.JPanel;
-import javax.swing.JScrollPane;
 import javax.swing.JSplitPane;
 import javax.swing.JViewport;
-import javax.swing.plaf.basic.BasicInternalFrameUI;
+import javax.swing.event.ListSelectionEvent;
+import javax.swing.event.ListSelectionListener;
 import res.ResourceManager;
 
 /**
@@ -43,6 +31,7 @@ public class MainFrame extends javax.swing.JFrame {
     JViewport vpBundles;
     JSplitPane splitMain;
     BackgroundPanel panMain;
+	JStatusBar stbStatus;
     
     /**
      * Creates new form MainFrame
@@ -54,6 +43,7 @@ public class MainFrame extends javax.swing.JFrame {
 
     private void myInitComponents() {
         panMain = new BackgroundPanel(ResourceManager.BACKGROUND_TILE.getImage(), BackgroundPanel.TILED);
+		panMain.setTransparentAdd(false);
         panMain.setOffsetX(-9);
         panMain.setOffsetY(-5);
         panMain.setScaleFactor(0.5);
@@ -72,11 +62,24 @@ public class MainFrame extends javax.swing.JFrame {
                     panAlignment.enableColorChooser();
                     bundlesView = new SequenceBundlesView(panAlignment, AlvisDataModel.GAP_CHAR);
                     splitMain.setTopComponent(bundlesView);
+					panAlignment.getNameList().addListSelectionListener(new ListSelectionListener() {
+						@Override
+						public void valueChanged(ListSelectionEvent e) {
+							int selectionCount = panAlignment.getNameList().getSelectedIndices().length;
+							if (selectionCount>0) {
+								stbStatus.setPaneText(2, selectionCount + " sequence" + (selectionCount>1?"s":"") + " selected");
+							} else {
+								stbStatus.setPaneText(2, "");
+							}
+						}
+					});
                 }
                 MultipleAlignment newvalue = (MultipleAlignment)evt.getNewValue();
                 panAlignment.setAlignment(newvalue);
                 panMain.revalidate();
-                bundlesView.redraw();
+                bundlesView.drawAllBundles();
+				stbStatus.setPaneText(0, newvalue.getSequenceCount() + " sequences");
+				stbStatus.setPaneText(1, newvalue.getLength() + " columns");
             }
         });
         splitMain = new JSplitPane(JSplitPane.VERTICAL_SPLIT);
@@ -85,6 +88,9 @@ public class MainFrame extends javax.swing.JFrame {
         splitMain.setBottomComponent(null);
         splitMain.setOpaque(false);
         panMain.add(splitMain, BorderLayout.CENTER);
+		stbStatus = new JStatusBar(3, JStatusBar.ALIGN_LEFT);
+		stbStatus.setPaneInfo(JStatusBar.ALL_PANES, JStatusBar.BORDER_STYLE_ETCHED, JStatusBar.AUTO_WIDTH);
+		panMain.add(stbStatus, BorderLayout.SOUTH);
         getContentPane().add(panMain);
         
         pack();

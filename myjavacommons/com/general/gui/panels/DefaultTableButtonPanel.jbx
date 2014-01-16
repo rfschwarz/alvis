@@ -1,0 +1,12 @@
+[PropertyInfo]
+deleteAction,Action,false,false, , ,false,<default>
+deleteButton,JButton,false,false, , ,false,<default>
+editAction,Action,false,false, , ,false,<default>
+editButton,JButton,false,false, , ,false,<default>
+newAction,Action,false,false, , ,false,<default>
+newButton,JButton,false,false, , ,false,<default>
+[IconNames]
+
+
+
+
