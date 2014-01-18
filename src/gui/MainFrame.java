@@ -32,6 +32,7 @@ public class MainFrame extends javax.swing.JFrame {
     JSplitPane splitMain;
     BackgroundPanel panMain;
 	JStatusBar stbStatus;
+	private SequenceBundlesAlignmentViewManager viewManager;
     
     /**
      * Creates new form MainFrame
@@ -62,6 +63,7 @@ public class MainFrame extends javax.swing.JFrame {
                     panAlignment.enableColorChooser();
                     bundlesView = new SequenceBundlesView(panAlignment, AlvisDataModel.GAP_CHAR);
                     splitMain.setTopComponent(bundlesView);
+					viewManager = new SequenceBundlesAlignmentViewManager(bundlesView, panAlignment);
 					panAlignment.getNameList().addListSelectionListener(new ListSelectionListener() {
 						@Override
 						public void valueChanged(ListSelectionEvent e) {
@@ -75,9 +77,7 @@ public class MainFrame extends javax.swing.JFrame {
 					});
                 }
                 MultipleAlignment newvalue = (MultipleAlignment)evt.getNewValue();
-                panAlignment.setAlignment(newvalue);
-                panMain.revalidate();
-                bundlesView.drawAllBundles();
+                viewManager.setAlignment(newvalue);
 				stbStatus.setPaneText(0, newvalue.getSequenceCount() + " sequences");
 				stbStatus.setPaneText(1, newvalue.getLength() + " columns");
             }

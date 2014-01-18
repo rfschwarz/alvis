@@ -9,19 +9,15 @@ package gui;
 import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
 import de.biozentrum.bioinformatik.alignment.MultipleAlignmentPanel;
 import de.biozentrum.bioinformatik.alignment.MultipleAlignmentView;
-import de.biozentrum.bioinformatik.alignment.events.AlignmentChangedEvent;
-import de.biozentrum.bioinformatik.alignment.events.AlignmentListener;
-import de.biozentrum.bioinformatik.alignment.events.AlignmentStructureChangedEvent;
 import de.biozentrum.bioinformatik.alignment.selection.AlignmentSelectionModel;
 import de.biozentrum.bioinformatik.sequence.Sequence;
 import de.biozentrum.bioinformatik.sequence.SequenceColorModel;
-import de.biozentrum.bioinformatik.sequence.selection.SequenceSelectionModel;
 import java.awt.BorderLayout;
 import java.awt.Color;
-import java.awt.Component;
-import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Rectangle;
+import java.awt.event.FocusAdapter;
+import java.awt.event.FocusEvent;
 import java.awt.event.ItemEvent;
 import java.awt.event.ItemListener;
 import java.awt.event.KeyEvent;
@@ -29,18 +25,15 @@ import java.awt.event.KeyListener;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
 import javax.swing.JCheckBox;
 import javax.swing.JColorChooser;
-import javax.swing.JLabel;
+import javax.swing.JComboBox;
 import javax.swing.JList;
 import javax.swing.JPanel;
-import javax.swing.JScrollPane;
-import javax.swing.JSplitPane;
 import javax.swing.JTextField;
 import javax.swing.ListSelectionModel;
 
@@ -89,11 +82,12 @@ public class MultipleAlignmentPanelExtension extends MultipleAlignmentPanel{
 	}
 	
     private class SearchPanel extends JPanel implements KeyListener{
-        private JTextField txtSearch = new JTextField();
+        private JTextField txtSearch = new JTextField("Enter search string");
 		private SequenceSearcher sequenceSearcher=new SequenceSearcher(new ArrayList<Sequence>());
-		private JPanel panOptions = new JPanel(new FlowLayout(FlowLayout.LEADING, 2, 0));
+		private JPanel panOptions = new JPanel(new FlowLayout(FlowLayout.LEADING, 8, 0));
 		private JCheckBox chkSubstring = new JCheckBox("Substring");
-		
+		private JComboBox cmbTarget = new JComboBox(sequenceSearcher.TARGETS);
+		//private JLabel lblSearch = new JLabel("Search:");
         SearchPanel(){
             super();
             init();
@@ -102,12 +96,18 @@ public class MultipleAlignmentPanelExtension extends MultipleAlignmentPanel{
         private void init() {
             this.setLayout(new BorderLayout(0, 0));
             this.setBorder(null);
-            this.add(new JLabel("Search:"), BorderLayout.NORTH);
             this.add(txtSearch, BorderLayout.CENTER);
 			panOptions.setBorder(null);
-			this.add(panOptions, BorderLayout.SOUTH);
-			panOptions.add(chkSubstring);
-            txtSearch.addKeyListener(this);
+			this.add(panOptions, BorderLayout.NORTH);
+			txtSearch.addFocusListener(new FocusAdapter() {
+				@Override
+				public void focusGained(FocusEvent e) {
+					txtSearch.selectAll();
+				}
+			});
+            txtSearch.requestFocus();			
+			txtSearch.addKeyListener(this);
+			panOptions.add(chkSubstring);			
 			chkSubstring.setBorder(null);
 			chkSubstring.setSelected(true);
 			chkSubstring.addItemListener(new ItemListener() {
@@ -116,6 +116,16 @@ public class MultipleAlignmentPanelExtension extends MultipleAlignmentPanel{
 					sequenceSearcher.setMatchingSubstring(chkSubstring.isSelected());
 				}
 			});
+			cmbTarget.setEditable(false);
+			cmbTarget.setBorder(null);
+			panOptions.add(cmbTarget);
+			cmbTarget.addItemListener(new ItemListener() {
+				@Override
+				public void itemStateChanged(ItemEvent e) {
+					sequenceSearcher.setTarget((String)e.getItem());
+				}
+			});
+			cmbTarget.setSelectedItem(sequenceSearcher.TARGET_ALL); // default is all
         }
 
         @Override
@@ -198,6 +208,11 @@ public class MultipleAlignmentPanelExtension extends MultipleAlignmentPanel{
 		private String regexp="";
 		private final List<List<Region>> sequenceHits; // list of lists of regions
 		private boolean matchingSubstring=true;
+		public final String TARGET_ALL="Name&Seq";
+		public final String TARGET_NAME="Name only";
+		public final String TARGET_SEQ="Sequence only";
+		public final String[] TARGETS={TARGET_ALL, TARGET_NAME, TARGET_SEQ};
+		private String target=TARGET_ALL;
 		
         public SequenceSearcher(List<Sequence> sequences){
             this.sequences = sequences;
@@ -216,14 +231,22 @@ public class MultipleAlignmentPanelExtension extends MultipleAlignmentPanel{
             for (Sequence s:sequences) {
 				Matcher matcherName = pattern.matcher(s.getName());
 				Matcher matcherSequence = pattern.matcher(s.getSequence());
-				boolean nameMatches;
-				boolean sequenceMatches;
+				boolean nameMatches=false;
+				boolean sequenceMatches=false;
 				if (isMatchingSubstring()) {
-					nameMatches = matcherName.find();
-					sequenceMatches = matcherSequence.find();
+					if (target==TARGET_ALL || target==TARGET_NAME) {
+						nameMatches = matcherName.find();
+					}
+					if (target==TARGET_ALL || target==TARGET_SEQ) {
+						sequenceMatches = matcherSequence.find();
+					}
 				} else {
-					nameMatches = matcherName.matches();
-					sequenceMatches = matcherSequence.matches();
+					if (target==TARGET_ALL || target==TARGET_NAME) {
+						nameMatches = matcherName.matches();
+					}
+					if (target==TARGET_ALL || target==TARGET_SEQ) {
+						sequenceMatches = matcherSequence.matches();
+					}
 				}
 				matches[i] = nameMatches || sequenceMatches;
 				if (matches[i]) {
@@ -232,7 +255,7 @@ public class MultipleAlignmentPanelExtension extends MultipleAlignmentPanel{
 				this.getSequenceHits().add(i, new ArrayList<Region>());				
 				
 				// now look where it matches
-				if (sequenceMatches) {
+				if (sequenceMatches) { // can only happen if sequence was targeted
 					Matcher matcherSequenceArea = pattern.matcher(s.getAlignedSequence());
 					while(matcherSequenceArea.find()) {
 						int start = matcherSequenceArea.start();
@@ -291,6 +314,20 @@ public class MultipleAlignmentPanelExtension extends MultipleAlignmentPanel{
 		 */
 		public void setMatchingSubstring(boolean matchingSubstring) {
 			this.matchingSubstring = matchingSubstring;
+		}
+
+		/**
+		 * @return the target
+		 */
+		public String getTarget() {
+			return target;
+		}
+
+		/**
+		 * @param target the target to set
+		 */
+		public void setTarget(String target) {
+			this.target = target;
 		}
     }
 }
