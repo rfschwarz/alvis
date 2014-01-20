@@ -12,8 +12,10 @@ import gui.event.SequenceBundlesMouseListener;
 import gui.event.SequenceBundlesMouseEvent;
 import de.biozentrum.bioinformatik.alignment.MultipleAlignmentPanel;
 import de.biozentrum.bioinformatik.alignment.selection.AlignmentSelectionModel;
+import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Font;
+import java.awt.Graphics2D;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseMotionAdapter;
@@ -21,7 +23,9 @@ import java.awt.image.BufferedImage;
 import javax.swing.DefaultListSelectionModel;
 import javax.swing.ImageIcon;
 import javax.swing.JLabel;
+import javax.swing.JPanel;
 import javax.swing.JScrollPane;
+import javax.swing.JSplitPane;
 import javax.swing.ListSelectionModel;
 import javax.swing.SwingConstants;
 import javax.swing.SwingWorker;
@@ -29,14 +33,18 @@ import javax.swing.event.EventListenerList;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
 import res.ResourceManager;
+import com.general.gui.layers.WaitLayerUI;
+import java.awt.AWTEvent;
+import javax.swing.JLayer;
 
 /**
  *
  * @author rfs
  */
-public class SequenceBundlesView extends JScrollPane implements SequenceBundlesMouseListener {
+public class SequenceBundlesView extends JPanel implements SequenceBundlesMouseListener {
     private final MultipleAlignmentPanel alignmentPanel;
-    private final JLabel lblImage;
+    private final JLabel lblImageBundles = new JLabel();
+	private final JLabel lblImageLegend = new JLabel();
     private final char gapChar;
 	private final SequenceBundlesRenderer renderer;
 	private EventListenerList listenerList = new EventListenerList();
@@ -48,33 +56,71 @@ public class SequenceBundlesView extends JScrollPane implements SequenceBundlesM
 	private BufferedImage rowSelectionMarkers=null;
 	private BufferedImage colSelectionMarkers=null;
 	private GridPoint currentMouseGridPoint;
-   
+	private JScrollPane scrBundles;
+	private JScrollPane scrLegend;
+	private JSplitPane splMain = new JSplitPane();
+	private final WaitLayerUI<JSplitPane> waitLayerUI = new WaitLayerUI<>(AWTEvent.MOUSE_EVENT_MASK | AWTEvent.MOUSE_MOTION_EVENT_MASK);
+	
     public SequenceBundlesView(MultipleAlignmentPanel alignmentPanel, char gapChar) {
         this.alignmentPanel = alignmentPanel;
         this.gapChar = gapChar;
-        this.lblImage = new JLabel();
+		this.scrBundles= new JScrollPane(lblImageBundles);
+		this.scrLegend=new JScrollPane(lblImageLegend);
 		renderer =  new SequenceBundlesRenderer(this, gapChar);		
         init();
     }
 	
     private void init() {
-		lblImage.setBackground(Color.WHITE);
+		lblImageBundles.setBackground(Color.WHITE);
+		lblImageLegend.setBackground(Color.WHITE);
 		this.setBackground(Color.WHITE);
-		this.getViewport().setBackground(Color.WHITE);
-        this.getViewport().setView(lblImage);
-        this.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
-		this.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED);
-        this.lblImage.setHorizontalAlignment(SwingConstants.LEFT);
-        this.lblImage.setFont(new Font("Sans", Font.PLAIN, 24));
-		this.lblImage.addMouseListener(new MouseAdapter() {
+		scrBundles.setBackground(Color.WHITE);
+		this.scrBundles.getViewport().setBackground(Color.WHITE);
+        this.scrBundles.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
+		this.scrBundles.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED);
+		this.scrBundles.setBorder(null);
+		this.scrLegend.getViewport().setBackground(Color.WHITE);
+        this.scrLegend.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
+		this.scrLegend.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_NEVER);
+		this.scrLegend.setBorder(null);
+		this.scrBundles.setVerticalScrollBar(this.scrLegend.getVerticalScrollBar());
+        this.lblImageBundles.setHorizontalAlignment(SwingConstants.LEFT);
+		this.lblImageBundles.setVerticalAlignment(SwingConstants.TOP);
+        this.lblImageLegend.setHorizontalAlignment(SwingConstants.LEFT);
+		this.lblImageLegend.setVerticalAlignment(SwingConstants.TOP);
+		this.splMain.setDividerSize(0);
+		this.setLayout(new BorderLayout());
+		this.splMain.setLeftComponent(this.scrLegend);
+		this.splMain.setRightComponent(this.scrBundles);
+		this.add(new JLayer<>(this.splMain, waitLayerUI), BorderLayout.CENTER);
+		
+		this.lblImageLegend.addMouseListener(new MouseAdapter(){
+			@Override
+			public void mouseClicked(MouseEvent e) {
+				GridPoint p = renderer.pixelToGrid(e.getPoint());	
+				p.x=-1;
+				fireSequenceBundlesGridClickedEvent(new SequenceBundlesMouseEvent(e, p));
+			}
+		});
+
+		this.lblImageBundles.addMouseListener(new MouseAdapter() {
 			@Override
 			public void mouseClicked(MouseEvent e) {
 				GridPoint p = renderer.pixelToGrid(e.getPoint());	
 				fireSequenceBundlesGridClickedEvent(new SequenceBundlesMouseEvent(e, p));
 			}
+			
+			@Override
+			public void mouseExited(MouseEvent e) {
+				if (lastMouseGridPosition.isValidGridPoint()) {
+					fireSequenceBundlesGridCellLeft(new SequenceBundlesMouseEvent(e, lastMouseGridPosition));
+				}
+				lastMouseGridPosition=new GridPoint(-5,-5);
+			}
+			
 		});
 		
-		this.lblImage.addMouseMotionListener(new MouseMotionAdapter() {
+		this.lblImageBundles.addMouseMotionListener(new MouseMotionAdapter() {
 			@Override
 			public void mouseMoved(MouseEvent e) {
 				GridPoint p = renderer.pixelToGrid(e.getPoint());
@@ -133,11 +179,13 @@ public class SequenceBundlesView extends JScrollPane implements SequenceBundlesM
 	}
 
 	public void setBundlesIndent(int indent){
-		renderer.setBundleIndent(indent);
+		//renderer.setBundleIndent(indent);
+		splMain.setDividerLocation(indent);
 	}
 	
     public void redraw() {
-        displaySandclock();
+        //displaySandclock();
+		waitLayerUI.start();
 		renderer.init();
 		BaseLayerRenderWorker renderWorker = new BaseLayerRenderWorker();
 		renderWorker.execute();
@@ -150,25 +198,37 @@ public class SequenceBundlesView extends JScrollPane implements SequenceBundlesM
 	
 	private void composeAndShowImages() {
 		BufferedImage img = new BufferedImage(renderer.getDrawingAreaWidth(), renderer.getDrawingAreaHeight(), BufferedImage.TYPE_INT_ARGB);
-		img.getGraphics().drawImage(renderer.getBackgroundImage(), 0,0,null);
-		img.getGraphics().drawImage(renderer.getSequenceImage(),0,0,null);
-		img.getGraphics().drawImage(renderer.getSelectedSequenceImage(),0,0,null);
-		img.getGraphics().drawImage(this.rowSelectionMarkers,0,0,null);
-		img.getGraphics().drawImage(this.colSelectionMarkers,0,0,null);
+		Graphics2D g = img.createGraphics();
+		g.drawImage(renderer.getBackgroundImageHorizontalLines(), -20,0,null);
+		g.drawImage(renderer.getBackgroundImageVerticalLines(), 0,0,null);
+		g.drawImage(renderer.getSequenceImage(),0,0,null);
+		g.drawImage(renderer.getSelectedSequenceImage(),0,0,null);
+		g.drawImage(this.rowSelectionMarkers,0,0,null);
+		g.drawImage(this.colSelectionMarkers,0,0,null);
 		if (currentMouseGridPoint!=null) {
 			int x = renderer.columnToXLeft(currentMouseGridPoint.x);
 			int y = renderer.rowToYTop(currentMouseGridPoint.y);
-			img.getGraphics().drawImage(renderer.getSelectionCaret(), x , y, null);
+			g.drawImage(renderer.getSelectionCaret(), x , y, null);
 		}
-				
-		ImageIcon imgIcon = null;
-		if (img!=null) {
-			imgIcon=new ImageIcon(img);
-		}
-		getLblImage().setHorizontalAlignment(SwingConstants.LEFT);
-		getLblImage().setVerticalAlignment(SwingConstants.TOP); // important for computing coordinates
-		getLblImage().setText("");
-		getLblImage().setIcon(imgIcon);
+		g.dispose();
+		
+		this.lblImageBundles.setHorizontalAlignment(SwingConstants.LEFT);
+		this.lblImageBundles.setVerticalAlignment(SwingConstants.TOP); // important for computing coordinates
+		this.lblImageBundles.setText("");
+		this.lblImageBundles.setIcon(new ImageIcon(img));
+
+		BufferedImage img2 = new BufferedImage(renderer.getDrawingAreaWidth(), renderer.getDrawingAreaHeight(), BufferedImage.TYPE_INT_ARGB);
+		Graphics2D g2 = img2.createGraphics();
+		g2.drawImage(renderer.getBackgroundImageHorizontalLines(), 0,0,null);
+		g2.drawImage(renderer.getBackgroundImageLegend(), 0,0,null);
+		g2.drawImage(this.rowSelectionMarkers, 0,0,null);
+		g2.dispose();
+		
+		this.lblImageLegend.setHorizontalAlignment(SwingConstants.LEFT);
+		this.lblImageLegend.setVerticalAlignment(SwingConstants.TOP); // important for computing coordinates
+		this.lblImageLegend.setText("");
+		this.lblImageLegend.setIcon(new ImageIcon(img2));
+		
 		System.out.println("compose");
 	}
 	
@@ -191,7 +251,7 @@ public class SequenceBundlesView extends JScrollPane implements SequenceBundlesM
      * @return the lblImage
      */
     public JLabel getLblImage() {
-        return lblImage;
+        return lblImageBundles;
     }
 
 	// event support
@@ -369,6 +429,13 @@ public class SequenceBundlesView extends JScrollPane implements SequenceBundlesM
 		});
 	}
 
+	/**
+	 * @return the scrBundles
+	 */
+	public JScrollPane getBundlesScrollPane() {
+		return scrBundles;
+	}
+
 	
 	// Threaded helper classes for rendering
 	private class BaseLayerRenderWorker extends SwingWorker {
@@ -382,6 +449,7 @@ public class SequenceBundlesView extends JScrollPane implements SequenceBundlesM
 		@Override
 		public void done() {
 			composeAndShowImages();
+			waitLayerUI.stop();			
 		}
 
 	};

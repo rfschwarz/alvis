@@ -14,7 +14,6 @@ import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
-import javax.swing.JPanel;
 import javax.swing.JSplitPane;
 import javax.swing.JViewport;
 import javax.swing.event.ListSelectionEvent;
@@ -80,6 +79,7 @@ public class MainFrame extends javax.swing.JFrame {
                 viewManager.setAlignment(newvalue);
 				stbStatus.setPaneText(0, newvalue.getSequenceCount() + " sequences");
 				stbStatus.setPaneText(1, newvalue.getLength() + " columns");
+				panMain.validate();
             }
         });
         splitMain = new JSplitPane(JSplitPane.VERTICAL_SPLIT);
@@ -92,7 +92,6 @@ public class MainFrame extends javax.swing.JFrame {
 		stbStatus.setPaneInfo(JStatusBar.ALL_PANES, JStatusBar.BORDER_STYLE_ETCHED, JStatusBar.AUTO_WIDTH);
 		panMain.add(stbStatus, BorderLayout.SOUTH);
         getContentPane().add(panMain);
-        
         pack();
     }
     

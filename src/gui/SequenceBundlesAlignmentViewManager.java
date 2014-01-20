@@ -6,24 +6,15 @@
 
 package gui;
 
-import com.general.utils.GeneralTools;
 import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
 import de.biozentrum.bioinformatik.alignment.MultipleAlignmentPanel;
-import de.biozentrum.bioinformatik.alignment.MultipleAlignmentView;
-import gui.event.SequenceBundlesMouseEvent;
-import gui.event.SequenceBundlesMouseListener;
 import java.awt.Point;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
-import java.util.ArrayList;
-import java.util.List;
 import javax.swing.JSplitPane;
 import javax.swing.JViewport;
-import javax.swing.ListSelectionModel;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
-import javax.swing.event.ListSelectionEvent;
-import javax.swing.event.ListSelectionListener;
 
 /**
  *
@@ -46,7 +37,6 @@ public class SequenceBundlesAlignmentViewManager {
             @Override
             public void propertyChange(PropertyChangeEvent evt) {
                 matchAlignmentPanelSliderPosition();
-				bundlesView.redraw();
             }
         });
 		
@@ -58,7 +48,7 @@ public class SequenceBundlesAlignmentViewManager {
                 if (source instanceof JViewport) {
                     JViewport vp = (JViewport) source;
                     Point position = vp.getViewPosition();
-                    bundlesView.getViewport().setViewPosition(new Point(position.x, 0));
+                    bundlesView.getBundlesScrollPane().getViewport().setViewPosition(new Point(position.x, 0));
                 }
             }
         });

@@ -6,6 +6,7 @@
 
 package gui;
 
+import com.general.gui.layers.ValidationLayerUI;
 import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
 import de.biozentrum.bioinformatik.alignment.MultipleAlignmentPanel;
 import de.biozentrum.bioinformatik.alignment.MultipleAlignmentView;
@@ -32,6 +33,8 @@ import java.util.regex.PatternSyntaxException;
 import javax.swing.JCheckBox;
 import javax.swing.JColorChooser;
 import javax.swing.JComboBox;
+import javax.swing.JFormattedTextField;
+import javax.swing.JLayer;
 import javax.swing.JList;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
@@ -87,7 +90,10 @@ public class MultipleAlignmentPanelExtension extends MultipleAlignmentPanel{
 		private JPanel panOptions = new JPanel(new FlowLayout(FlowLayout.LEADING, 8, 0));
 		private JCheckBox chkSubstring = new JCheckBox("Substring");
 		private JComboBox cmbTarget = new JComboBox(sequenceSearcher.TARGETS);
+		private ValidationLayerUI layerUI = new ValidationLayerUI();
+		
 		//private JLabel lblSearch = new JLabel("Search:");
+		
         SearchPanel(){
             super();
             init();
@@ -96,7 +102,7 @@ public class MultipleAlignmentPanelExtension extends MultipleAlignmentPanel{
         private void init() {
             this.setLayout(new BorderLayout(0, 0));
             this.setBorder(null);
-            this.add(txtSearch, BorderLayout.CENTER);
+            this.add(new JLayer(txtSearch, layerUI), BorderLayout.CENTER);
 			panOptions.setBorder(null);
 			this.add(panOptions, BorderLayout.NORTH);
 			txtSearch.addFocusListener(new FocusAdapter() {
@@ -142,11 +148,13 @@ public class MultipleAlignmentPanelExtension extends MultipleAlignmentPanel{
             String searchString = txtSearch.getText().trim();
 			try {
 				getSequenceSearcher().setRegexp(searchString);
-				if (txtSearch.getBackground().equals(Color.RED)) {
-					txtSearch.setBackground(Color.WHITE);
-				}
+				layerUI.setValid(true);
+//				if (txtSearch.getBackground().equals(Color.RED)) {
+//					txtSearch.setBackground(Color.WHITE);
+//				}
 			} catch (PatternSyntaxException ex) {
-				txtSearch.setBackground(Color.RED);
+//				txtSearch.setBackground(Color.RED);
+				layerUI.setValid(false);
 			}
 			
 			if (e.getKeyCode()==KeyEvent.VK_ENTER) {
