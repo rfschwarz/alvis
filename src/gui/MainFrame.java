@@ -14,6 +14,7 @@ import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
+import javax.swing.JPanel;
 import javax.swing.JSplitPane;
 import javax.swing.JViewport;
 import javax.swing.event.ListSelectionEvent;
@@ -29,7 +30,7 @@ public class MainFrame extends javax.swing.JFrame {
     SequenceBundlesView bundlesView;
     JViewport vpBundles;
     JSplitPane splitMain;
-    BackgroundPanel panMain;
+    JPanel panMain;
 	JStatusBar stbStatus;
 	private SequenceBundlesAlignmentViewManager viewManager;
     
@@ -42,11 +43,7 @@ public class MainFrame extends javax.swing.JFrame {
     }
 
     private void myInitComponents() {
-        panMain = new BackgroundPanel(ResourceManager.BACKGROUND_TILE.getImage(), BackgroundPanel.TILED);
-		panMain.setTransparentAdd(false);
-        panMain.setOffsetX(-9);
-        panMain.setOffsetY(-5);
-        panMain.setScaleFactor(0.5);
+		panMain = new JPanel(new BorderLayout());
         mnuFileExit.setAction(new ActionFileExit());
         mnuFileOpen.setAction(new ActionFileOpen());
         
@@ -55,7 +52,9 @@ public class MainFrame extends javax.swing.JFrame {
             @Override
             public void propertyChange(PropertyChangeEvent evt) {
                 if (evt.getOldValue()==null) { //init
-                    panAlignment = new MultipleAlignmentPanelExtension();
+					splitMain = new JSplitPane(JSplitPane.VERTICAL_SPLIT);
+					splitMain.setResizeWeight(0.75);
+					panAlignment = new MultipleAlignmentPanelExtension();
                     panAlignment.setPreferredSize(new Dimension(500,200));
                     panAlignment.getAlignmentView().setLogoHeight(60);                    
                     splitMain.setBottomComponent(panAlignment);
@@ -79,15 +78,10 @@ public class MainFrame extends javax.swing.JFrame {
                 viewManager.setAlignment(newvalue);
 				stbStatus.setPaneText(0, newvalue.getSequenceCount() + " sequences");
 				stbStatus.setPaneText(1, newvalue.getLength() + " columns");
+				panMain.add(splitMain, BorderLayout.CENTER);
 				panMain.validate();
             }
         });
-        splitMain = new JSplitPane(JSplitPane.VERTICAL_SPLIT);
-        splitMain.setResizeWeight(0.75);
-        splitMain.setTopComponent(null);
-        splitMain.setBottomComponent(null);
-        splitMain.setOpaque(false);
-        panMain.add(splitMain, BorderLayout.CENTER);
 		stbStatus = new JStatusBar(3, JStatusBar.ALIGN_LEFT);
 		stbStatus.setPaneInfo(JStatusBar.ALL_PANES, JStatusBar.BORDER_STYLE_ETCHED, JStatusBar.AUTO_WIDTH);
 		panMain.add(stbStatus, BorderLayout.SOUTH);

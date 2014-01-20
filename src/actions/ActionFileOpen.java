@@ -36,6 +36,7 @@ import java.util.concurrent.ExecutionException;
 import javax.swing.JOptionPane;
 import javax.swing.ProgressMonitor;
 import javax.swing.SwingWorker;
+
 import org.biojava.bio.BioException;
 import org.biojava.bio.program.sax.ClustalWAlignmentSAXParser;
 import org.biojava.bio.program.sax.FastaSequenceSAXParser;
@@ -44,7 +45,7 @@ import org.biojava.bio.seq.ProteinTools;
 import org.biojava.bio.seq.RNATools;
 import org.biojava.bio.seq.Sequence;
 import org.biojava.bio.seq.io.CharacterTokenization;
-import org.biojava.bio.symbol.Alignment;
+import org.biojava.bio.alignment.Alignment;
 import org.biojava.bio.symbol.AlphabetManager;
 import org.biojava.bio.symbol.FiniteAlphabet;
 import org.biojava.bio.symbol.IllegalSymbolException;
@@ -439,7 +440,7 @@ public class ActionFileOpen extends AbstractAction {
                             Alignment bjAlignment = clustalReader.readAlignment();
                             this.sequenceOrder = clustalReader.getSequenceOrder();
 
-                            Object[] labelOrder = new Object[sequenceOrder.length];
+                            String[] labelOrder = new String[sequenceOrder.length];
                             for ( int i = 0; i < sequenceOrder.length; i++) {
                                     labelOrder[i] = sequenceOrder[i].getName();
                             }

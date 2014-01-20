@@ -29,4 +29,8 @@ public class StringUtils {
   public static String noSpace(String text) {
     return noSpace(text,false);
   }
+  
+  public static String firstCharToCapital(String text) {
+	  return text.substring(0, 1).toUpperCase() + text.substring(1).toLowerCase();
+  }
 }

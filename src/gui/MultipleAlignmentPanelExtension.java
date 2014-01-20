@@ -50,6 +50,7 @@ public class MultipleAlignmentPanelExtension extends MultipleAlignmentPanel{
         super();
 		this.searchPanel = new SearchPanel();
         getSpacerPanel().add(searchPanel, BorderLayout.CENTER);
+		getSplitPane().setDividerSize(3);
     }
     
     protected void enableColorChooser() {
@@ -218,7 +219,7 @@ public class MultipleAlignmentPanelExtension extends MultipleAlignmentPanel{
 		private boolean matchingSubstring=true;
 		public final String TARGET_ALL="Name&Seq";
 		public final String TARGET_NAME="Name only";
-		public final String TARGET_SEQ="Sequence only";
+		public final String TARGET_SEQ="Seq only";
 		public final String[] TARGETS={TARGET_ALL, TARGET_NAME, TARGET_SEQ};
 		private String target=TARGET_ALL;
 		

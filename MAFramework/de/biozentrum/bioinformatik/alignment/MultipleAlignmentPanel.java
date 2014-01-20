@@ -25,8 +25,10 @@ import de.biozentrum.bioinformatik.alignment.visibility.SequenceVisibilityModel;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
 import java.awt.event.ComponentListener;
+import javax.swing.BorderFactory;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
+import javax.swing.border.EtchedBorder;
 
 public class MultipleAlignmentPanel extends JPanel {
 	
@@ -62,12 +64,13 @@ public class MultipleAlignmentPanel extends JPanel {
 		alignmentPanel.add( horizontalSequenceBar, BorderLayout.NORTH);
 		alignmentPanel.add( alignmentScrollPane, BorderLayout.CENTER );
 		
-		
 		JScrollPane headerPane = new JScrollPane( alignmentView.getLogoView() );
 		headerPane.setHorizontalScrollBarPolicy( JScrollPane.HORIZONTAL_SCROLLBAR_NEVER );
 		headerPane.setVerticalScrollBarPolicy( JScrollPane.VERTICAL_SCROLLBAR_NEVER );
 		headerPane.getHorizontalScrollBar().setModel( horizontalSequenceBar.getModel() );
 		headerPane.setBorder(null);
+		//headerPane.setBorder(BorderFactory.createEtchedBorder(EtchedBorder.LOWERED));
+		//headerPane.setBorder(BorderFactory.createLineBorder(new Color(0,0,80)));
 		
 		int scrollBarWidth = (int) verticalSequenceBar.getPreferredSize().getWidth();
 		
@@ -95,7 +98,7 @@ public class MultipleAlignmentPanel extends JPanel {
 		alignmentScroller.add( alignmentPanel, BorderLayout.CENTER );
 		//alignmentScroller.add( horizontalSequenceBar, BorderLayout.SOUTH );
 		alignmentScroller.add( verticalScrollBarWrapper, BorderLayout.EAST );
-	
+		
 		final JPanel leftPanel = new JPanel();
 		leftPanel.setLayout( new BorderLayout() );
 		leftPanel.add( nameScroll.getHorizontalScrollBar(), BorderLayout.NORTH );

@@ -34,8 +34,12 @@ import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
 import res.ResourceManager;
 import com.general.gui.layers.WaitLayerUI;
+import de.biozentrum.bioinformatik.sequence.SequenceAlphabet;
 import java.awt.AWTEvent;
+import javax.swing.BorderFactory;
 import javax.swing.JLayer;
+import javax.swing.border.Border;
+import javax.swing.border.EtchedBorder;
 
 /**
  *
@@ -46,7 +50,7 @@ public class SequenceBundlesView extends JPanel implements SequenceBundlesMouseL
     private final JLabel lblImageBundles = new JLabel();
 	private final JLabel lblImageLegend = new JLabel();
     private final char gapChar;
-	private final SequenceBundlesRenderer renderer;
+	private SequenceBundlesRenderer renderer=null;
 	private EventListenerList listenerList = new EventListenerList();
 	private boolean isSelectionEnabled=true;
 	private GridPoint lastMouseGridPosition=new GridPoint(-5,-5);
@@ -60,21 +64,23 @@ public class SequenceBundlesView extends JPanel implements SequenceBundlesMouseL
 	private JScrollPane scrLegend;
 	private JSplitPane splMain = new JSplitPane();
 	private final WaitLayerUI<JSplitPane> waitLayerUI = new WaitLayerUI<>(AWTEvent.MOUSE_EVENT_MASK | AWTEvent.MOUSE_MOTION_EVENT_MASK);
+	private MultipleAlignment alignment;
+	private SequenceAlphabet alphabet;
+	private AbstractLegendRenderer legendRenderer;
 	
     public SequenceBundlesView(MultipleAlignmentPanel alignmentPanel, char gapChar) {
         this.alignmentPanel = alignmentPanel;
         this.gapChar = gapChar;
 		this.scrBundles= new JScrollPane(lblImageBundles);
 		this.scrLegend=new JScrollPane(lblImageLegend);
-		renderer =  new SequenceBundlesRenderer(this, gapChar);		
         init();
     }
 	
     private void init() {
-		lblImageBundles.setBackground(Color.WHITE);
-		lblImageLegend.setBackground(Color.WHITE);
+		this.lblImageBundles.setBackground(Color.WHITE);
+		this.lblImageLegend.setBackground(Color.WHITE);
 		this.setBackground(Color.WHITE);
-		scrBundles.setBackground(Color.WHITE);
+		this.scrBundles.setBackground(Color.WHITE);
 		this.scrBundles.getViewport().setBackground(Color.WHITE);
         this.scrBundles.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
 		this.scrBundles.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED);
@@ -88,6 +94,7 @@ public class SequenceBundlesView extends JPanel implements SequenceBundlesMouseL
 		this.lblImageBundles.setVerticalAlignment(SwingConstants.TOP);
         this.lblImageLegend.setHorizontalAlignment(SwingConstants.LEFT);
 		this.lblImageLegend.setVerticalAlignment(SwingConstants.TOP);
+		//this.splMain.setBorder(BorderFactory.createEtchedBorder(EtchedBorder.LOWERED));
 		this.splMain.setDividerSize(0);
 		this.setLayout(new BorderLayout());
 		this.splMain.setLeftComponent(this.scrLegend);
@@ -184,19 +191,20 @@ public class SequenceBundlesView extends JPanel implements SequenceBundlesMouseL
 	}
 	
     public void redraw() {
-        //displaySandclock();
 		waitLayerUI.start();
-		renderer.init();
 		BaseLayerRenderWorker renderWorker = new BaseLayerRenderWorker();
 		renderWorker.execute();
     }
 	
 	private void drawSelectedBundles(int[] selection) {
-		SelectionLayerRenderWorker renderWorker = new SelectionLayerRenderWorker(selection);
-		renderWorker.execute();
+		if (renderer!=null) { // before we can select anything we need to have drawn something
+			SelectionLayerRenderWorker renderWorker = new SelectionLayerRenderWorker(selection);
+			renderWorker.execute();
+		}
 	}
 	
 	private void composeAndShowImages() {
+		// draw main bundles image
 		BufferedImage img = new BufferedImage(renderer.getDrawingAreaWidth(), renderer.getDrawingAreaHeight(), BufferedImage.TYPE_INT_ARGB);
 		Graphics2D g = img.createGraphics();
 		g.drawImage(renderer.getBackgroundImageHorizontalLines(), -20,0,null);
@@ -217,6 +225,7 @@ public class SequenceBundlesView extends JPanel implements SequenceBundlesMouseL
 		this.lblImageBundles.setText("");
 		this.lblImageBundles.setIcon(new ImageIcon(img));
 
+		// draw legend image
 		BufferedImage img2 = new BufferedImage(renderer.getDrawingAreaWidth(), renderer.getDrawingAreaHeight(), BufferedImage.TYPE_INT_ARGB);
 		Graphics2D g2 = img2.createGraphics();
 		g2.drawImage(renderer.getBackgroundImageHorizontalLines(), 0,0,null);
@@ -232,28 +241,6 @@ public class SequenceBundlesView extends JPanel implements SequenceBundlesMouseL
 		System.out.println("compose");
 	}
 	
-    protected void displaySandclock() {
-        if (getLblImage().getIcon()!=ResourceManager.SANDCLOCK_BLACK_SMALL) {
-            getLblImage().setHorizontalAlignment(SwingConstants.CENTER);
-			getLblImage().setVerticalAlignment(SwingConstants.CENTER);
-            getLblImage().setIcon(ResourceManager.SANDCLOCK_BLACK_SMALL);            
-        }
-    }
-    
-    /**
-     * @return the alignmentPanel
-     */
-    public MultipleAlignmentPanel getAlignmentPanel() {
-        return alignmentPanel;
-    }
-
-    /**
-     * @return the lblImage
-     */
-    public JLabel getLblImage() {
-        return lblImageBundles;
-    }
-
 	// event support
 	public void addSequenceBundlesMouseListener(SequenceBundlesMouseListener listener) {
 	  listenerList.add(SequenceBundlesMouseListener.class, listener);
@@ -292,6 +279,7 @@ public class SequenceBundlesView extends JPanel implements SequenceBundlesMouseL
 	public void clearSelection() {
 		rowSelectionModel.clearSelection();
 		colSelectionModel.clearSelection();
+		sequenceSelectionModel.clearSelection();
 	}
 	
 	// deal with mouse events, translate them to selection events
@@ -325,10 +313,10 @@ public class SequenceBundlesView extends JPanel implements SequenceBundlesMouseL
 				MultipleAlignment msa = alignmentPanel.getAlignmentView().getAlignment();
 				char[] col = msa.getColumn(p.x);		
 				char testChar;
-				if (p.y==msa.getAlphabet().size()) { // gap char
-					testChar=getGapChar();
+				if (p.y==this.alphabet.size()) { // gap char
+					testChar=this.gapChar;
 				} else {
-					testChar=msa.getAlphabet().characterAt(p.y);
+					testChar=this.alphabet.characterAt(p.y);
 				}
 
 				sequenceSelectionModel.setValueIsAdjusting(true);
@@ -386,13 +374,6 @@ public class SequenceBundlesView extends JPanel implements SequenceBundlesMouseL
 	}
 
 	/**
-	 * @return the gapChar
-	 */
-	public char getGapChar() {
-		return gapChar;
-	}
-
-	/**
 	 * @return the rowSelectionModel
 	 */
 	public ListSelectionModel getRowSelectionModel() {
@@ -436,6 +417,26 @@ public class SequenceBundlesView extends JPanel implements SequenceBundlesMouseL
 		return scrBundles;
 	}
 
+	/**
+	 * @return the alignment
+	 */
+	public MultipleAlignment getAlignment() {
+		return alignment;
+	}
+
+	/**
+	 * @param alignment the alignment to set
+	 */
+	public void setAlignment(MultipleAlignment alignment) {
+		this.alignment = alignment;
+		legendRenderer = AbstractLegendRenderer.createDefaultLegendRenderer(this.alignment.getAlphabet());
+		// this can modify the alphabet, therefore
+		this.alphabet = legendRenderer.getAlphabet();
+		renderer =  new SequenceBundlesRenderer(this.alignment, this.alignmentPanel.getAlignmentView().getCharBoxSize()+2, gapChar, legendRenderer);				
+		renderer.init();
+		redraw();
+	}
+
 	
 	// Threaded helper classes for rendering
 	private class BaseLayerRenderWorker extends SwingWorker {
@@ -448,6 +449,11 @@ public class SequenceBundlesView extends JPanel implements SequenceBundlesMouseL
     
 		@Override
 		public void done() {
+			try {
+				get();
+			} catch (Exception ex) {
+				ex.printStackTrace();
+			}
 			composeAndShowImages();
 			waitLayerUI.stop();			
 		}

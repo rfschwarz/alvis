@@ -16,12 +16,10 @@ import org.biojava.bio.BioException;
 import org.biojava.bio.seq.Sequence;
 import org.biojava.bio.seq.io.CharacterTokenization;
 import org.biojava.bio.seq.io.SymbolTokenization;
-import org.biojava.bio.symbol.Alignment;
 import org.biojava.bio.symbol.AlphabetIndex;
 import org.biojava.bio.symbol.AlphabetManager;
 import org.biojava.bio.symbol.FiniteAlphabet;
 import org.biojava.bio.symbol.IllegalSymbolException;
-import org.biojava.bio.symbol.SimpleAlignment;
 import org.biojava.bio.symbol.Symbol;
 import org.biojava.bio.symbol.SymbolList;
 import org.biojava.utils.ChangeListener;
@@ -30,6 +28,8 @@ import org.biojavax.bio.seq.RichSequence;
 import org.biojavax.bio.seq.RichSequenceIterator;
 
 import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
+import org.biojava.bio.alignment.Alignment;
+import org.biojava.bio.alignment.SimpleAlignment;
 import org.biojava.bio.seq.DNATools;
 import org.biojava.bio.seq.ProteinTools;
 import org.biojava.bio.seq.RNATools;
@@ -173,15 +173,15 @@ public class BioJavaHelper {
             }
 	}
 	
-        public static MultipleAlignment convertAlignment( Alignment alignment, Object[] labelOrder) {
+        public static MultipleAlignment convertAlignment( Alignment alignment, String[] labelOrder) {
             return convertAlignment(alignment, labelOrder, false);
         }
         
-	public static MultipleAlignment convertAlignment( Alignment alignment, Object[] labelOrder, boolean enforceUpperCase) {
+	public static MultipleAlignment convertAlignment( Alignment alignment, String[] labelOrder, boolean enforceUpperCase) {
 		ArrayList<de.biozentrum.bioinformatik.sequence.Sequence> sequences = new ArrayList<de.biozentrum.bioinformatik.sequence.Sequence>();
 		
 		FiniteAlphabet alph = null;
-		for ( Object label : labelOrder) {
+		for ( String label : labelOrder) {
 			Sequence seq = (Sequence)alignment.symbolListForLabel(label);
 			if ( alph == null) {
 				alph = (FiniteAlphabet)seq.getAlphabet();

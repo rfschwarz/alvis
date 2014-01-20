@@ -7,11 +7,9 @@
 package alvis;
 
 import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
-import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
-import java.util.List;
-import org.biojava.bio.symbol.Alignment;
+import org.biojava.bio.alignment.Alignment;
 
 /**
  *

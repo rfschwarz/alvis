@@ -7,6 +7,8 @@
 package alvis;
 
 import gui.*;
+import javax.swing.UIManager;
+import javax.swing.UIManager.LookAndFeelInfo;
 
 /**
  *
@@ -53,6 +55,16 @@ public class Alvis {
     }
     
     public void run() {
+		try {
+			for (LookAndFeelInfo info : UIManager.getInstalledLookAndFeels()) {
+				if ("Nimbus".equals(info.getName())) {
+					UIManager.setLookAndFeel(info.getClassName());
+					break;
+				}
+			}
+		} catch (Exception e) {
+		// If Nimbus is not available, you can set the GUI to another look and feel.
+		}		
         dataModel = new AlvisDataModel();
         frmMain = new MainFrame();           
         this.frmMain.setVisible(true);

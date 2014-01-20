@@ -7,12 +7,12 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import org.biojava.bio.alignment.Alignment;
+import org.biojava.bio.alignment.SimpleAlignment;
 
 import org.biojava.bio.seq.Sequence;
 import org.biojava.bio.seq.impl.SimpleSequence;
-import org.biojava.bio.symbol.Alignment;
 import org.biojava.bio.symbol.FiniteAlphabet;
-import org.biojava.bio.symbol.SimpleAlignment;
 import org.biojava.bio.symbol.SimpleSymbolList;
 import org.biojava.bio.symbol.SymbolList;
 import org.biojavax.Namespace;
@@ -30,14 +30,14 @@ public class AlignmentReader {
 	private List<Sequence> order;
 	private FiniteAlphabet alphabet;
 	private File file;
-	private Map<String, Sequence> map;
+	private Map<String, SymbolList> map;
 	private XMLReader reader;
 	
 	
 	public AlignmentReader( File file, FiniteAlphabet alphabet, XMLReader reader) {
 		this.alphabet = alphabet;
 		this.file = file;
-		this.map = new HashMap<String, Sequence>();
+		this.map = new HashMap<String, SymbolList>();
 		this.order = new ArrayList<Sequence>();
 		this.reader = reader;
 	}

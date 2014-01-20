@@ -67,6 +67,6 @@ public class SequenceBundlesAlignmentViewManager {
 		alignmentPanel.setAlignment(alignment);
 		alignmentPanel.validate();
 		bundlesView.clearSelection();
-		bundlesView.redraw();
+		bundlesView.setAlignment(alignment);
 	}
 }
