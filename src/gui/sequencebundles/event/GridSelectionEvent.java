@@ -14,20 +14,42 @@ import javax.swing.event.ListSelectionEvent;
  * @author rfs
  */
 public class GridSelectionEvent extends ListSelectionEvent {
-	public static enum Type {ROW, COLUMN, CELL};
-	
-	Type type;
+	public static enum Type {ROW, COLUMN, CELL, GLOBAL};
+	private final GridPoint firstPoint;
+	private final GridPoint lastPoint;
+	private final Type type;
 	
 	public GridSelectionEvent(Object source, Type type, int firstIndex, int lastIndex, boolean isAdjusting) {
 		super(source, firstIndex, lastIndex, isAdjusting);
 		this.type=type;
+		this.firstPoint=null;
+		this.lastPoint=null;
 	}
-	public GridSelectionEvent(Object source, Type type, boolean isAdjusting) {
+	
+	public GridSelectionEvent(Object source, Type type, GridPoint firstPoint, GridPoint lastPoint, boolean isAdjusting) {
 		super(source,-1, -1, isAdjusting);
 		this.type = type;
+		this.firstPoint = firstPoint;
+		this.lastPoint=lastPoint;
 	}
 	
 	public Type getType(){
 		return type;
 	}
+
+	
+	/**
+	 * @return the firstPoint
+	 */
+	public GridPoint getFirstPoint() {
+		return firstPoint;
+	}
+
+	/**
+	 * @return the lastPoint
+	 */
+	public GridPoint getLastPoint() {
+		return lastPoint;
+	}
+
 }

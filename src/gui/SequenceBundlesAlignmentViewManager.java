@@ -54,8 +54,6 @@ public class SequenceBundlesAlignmentViewManager {
             }
         });
 		
-		// sync selection models
-		bundlesView.setSequenceSelectionModel(alignmentPanel.getNameList().getSelectionModel()); 
 	}
 	
 	private void matchAlignmentPanelSliderPosition() {
@@ -69,5 +67,8 @@ public class SequenceBundlesAlignmentViewManager {
 		alignmentPanel.validate();
 		bundlesView.clearSelection();
 		bundlesView.setAlignment(alignment);
+		// sync selection models
+		bundlesView.setSequenceSelectionModel(alignmentPanel.getNameList().getSelectionModel()); 
+		bundlesView.setAlignmentSelectionModel(alignmentPanel.getAlignmentView().getSelectionModel());
 	}
 }

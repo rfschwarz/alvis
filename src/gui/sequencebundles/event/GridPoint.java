@@ -45,11 +45,28 @@ public class GridPoint extends Point implements Comparable{
 		return super.hashCode();
 	}
 	
-	public static List<GridPoint> rangeToGridPoints(int rowFrom, int colFrom, int rowTo, int colTo) {
-		List<GridPoint> retval = new ArrayList<>(rowTo-rowFrom * colTo-colFrom);
-		for (int i=rowFrom;i<rowTo;i++) {
-			for (int j = colFrom;j<colTo; j++) {
+	public static List<GridPoint> gridPointRaster(int rowFrom, int colFrom, int rowTo, int colTo) {
+		List<GridPoint> retval = new ArrayList<>((rowTo-rowFrom+1) * (colTo-colFrom+1));
+		for (int i=rowFrom;i<=rowTo;i++) {
+			for (int j = colFrom;j<=colTo; j++) {
 				retval.add(new GridPoint(i,j));
+			}
+		}
+		return retval;
+	}
+
+	public static List<GridPoint> gridPointRaster(GridPoint from, GridPoint to) {
+		if (from==null || to==null) {
+			return new ArrayList<>();
+		}
+		GridPoint topLeft = new GridPoint(Math.min(from.x, to.x), Math.min(from.y, to.y));
+		GridPoint bottomRight = new GridPoint(Math.max(from.x, to.x), Math.max(from.y, to.y));
+		
+		int size = (bottomRight.y-topLeft.y+1) * (bottomRight.x-topLeft.x+1);
+		List<GridPoint> retval = new ArrayList<>(size);
+		for (int i=topLeft.y;i<=bottomRight.y;i++) {
+			for (int j = topLeft.x;j<=bottomRight.x; j++) {
+				retval.add(new GridPoint(j,i));
 			}
 		}
 		return retval;

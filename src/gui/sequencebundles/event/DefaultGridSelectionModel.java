@@ -38,20 +38,35 @@ public class DefaultGridSelectionModel implements GridSelectionModel{
 			return;
 		}
 		
+		GridPoint firstPoint=null;
+		GridPoint lastPoint=null;
+		int i=0;
+		for (GridPoint p:cellModel){
+			if (i==0){
+				firstPoint = p;
+			}
+			lastPoint = p;
+			i++;
+		}
 		rowModel.clearSelection();
 		colModel.clearSelection();
 		cellModel.clear();
-		fireValueChanged(new GridSelectionEvent(this, GridSelectionEvent.Type.CELL, false));
+		fireValueChanged(new GridSelectionEvent(this, GridSelectionEvent.Type.CELL, firstPoint, lastPoint, false));
 	}
 	
 	@Override
 	public void addSelectionArea(int rowFrom, int colFrom, int rowTo, int colTo) {
+		GridPoint firstPoint = new GridPoint(colFrom, rowFrom);
+		GridPoint lastPoint = new GridPoint(colTo, rowTo);
 		for (int i=rowFrom;i<=rowTo;i++) {
 			for (int j=colFrom;j<=colTo;j++) {
-				cellModel.add(new GridPoint(j,i));
+				GridPoint p = new GridPoint(j,i);
+				if (cellModel.add(p)) {
+					fireValueChanged(new GridSelectionEvent(this, GridSelectionEvent.Type.CELL, p,p, true));
+				}
 			}
 		}
-		fireValueChanged(new GridSelectionEvent(this, GridSelectionEvent.Type.CELL, false));
+		fireValueChanged(new GridSelectionEvent(this, GridSelectionEvent.Type.CELL, firstPoint, lastPoint, false));
 	}
 
 	@Override
@@ -91,13 +106,18 @@ public class DefaultGridSelectionModel implements GridSelectionModel{
 
 	@Override
 	public void removeSelectionArea(int rowFrom, int colFrom, int rowTo, int colTo) {
+		GridPoint firstPoint = new GridPoint(colFrom, rowFrom);
+		GridPoint lastPoint = new GridPoint(colTo,rowTo);
+		
 		for (int i=rowFrom;i<=rowTo;i++) {
 			for (int j=colFrom;j<=colTo;j++) {
+				GridPoint p = new GridPoint(j,i);
 				if (cellModel.remove(new GridPoint(j,i))) {
+					fireValueChanged(new GridSelectionEvent(this, GridSelectionEvent.Type.CELL, p, p, true));
 				}
 			}
 		}
-		fireValueChanged(new GridSelectionEvent(this, GridSelectionEvent.Type.CELL, false));
+		fireValueChanged(new GridSelectionEvent(this, GridSelectionEvent.Type.CELL, firstPoint, lastPoint, false));
 	}
 
 	@Override
@@ -123,8 +143,19 @@ public class DefaultGridSelectionModel implements GridSelectionModel{
 	@Override
 	public void setValueIsAdjusting(boolean isAdjusting) {
         if (isAdjusting != this.valueIsAdjusting) {
+			GridPoint firstPoint=null;
+			GridPoint lastPoint=null;
+			int i=0;
+			for (GridPoint p:cellModel){
+				if (i==0){
+					firstPoint = p;
+				}
+				lastPoint = p;
+				i++;
+			}
+			
             this.valueIsAdjusting = isAdjusting;
-            this.fireValueChanged(new GridSelectionEvent(this, GridSelectionEvent.Type.CELL, isAdjusting));
+            this.fireValueChanged(new GridSelectionEvent(this, GridSelectionEvent.Type.GLOBAL, firstPoint, lastPoint, isAdjusting));
         }
 	}
 
