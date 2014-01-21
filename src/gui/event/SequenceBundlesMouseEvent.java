@@ -6,7 +6,7 @@
 
 package gui.event;
 
-import gui.GridPoint;
+import gui.sequencebundles.event.GridPoint;
 import java.awt.Point;
 import java.awt.event.MouseEvent;
 import java.util.EventObject;

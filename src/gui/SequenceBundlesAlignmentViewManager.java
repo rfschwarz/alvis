@@ -6,6 +6,7 @@
 
 package gui;
 
+import gui.sequencebundles.SequenceBundlesView;
 import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
 import de.biozentrum.bioinformatik.alignment.MultipleAlignmentPanel;
 import java.awt.Point;

@@ -4,8 +4,9 @@
  * and open the template in the editor.
  */
 
-package gui;
+package gui.sequencebundles;
 
+import gui.sequencebundles.event.GridPoint;
 import com.general.utils.GeneralTools;
 import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
 import gui.event.SequenceBundlesMouseListener;
@@ -35,6 +36,10 @@ import javax.swing.event.ListSelectionListener;
 import res.ResourceManager;
 import com.general.gui.layers.WaitLayerUI;
 import de.biozentrum.bioinformatik.sequence.SequenceAlphabet;
+import gui.sequencebundles.event.DefaultGridSelectionModel;
+import gui.sequencebundles.event.GridSelectionEvent;
+import gui.sequencebundles.event.GridSelectionListener;
+import gui.sequencebundles.event.GridSelectionModel;
 import java.awt.AWTEvent;
 import javax.swing.BorderFactory;
 import javax.swing.JLayer;
@@ -51,18 +56,15 @@ public class SequenceBundlesView extends JPanel implements SequenceBundlesMouseL
 	private final JLabel lblImageLegend = new JLabel();
     private final char gapChar;
 	private SequenceBundlesRenderer renderer=null;
-	private EventListenerList listenerList = new EventListenerList();
+	private final EventListenerList listenerList = new EventListenerList();
 	private boolean isSelectionEnabled=true;
 	private GridPoint lastMouseGridPosition=new GridPoint(-5,-5);
-	private final ListSelectionModel rowSelectionModel = new DefaultListSelectionModel();
-	private final ListSelectionModel colSelectionModel = new DefaultListSelectionModel();
+	private GridSelectionModel gridSelectionModel = new DefaultGridSelectionModel();
 	private ListSelectionModel sequenceSelectionModel = new DefaultListSelectionModel();
-	private BufferedImage rowSelectionMarkers=null;
-	private BufferedImage colSelectionMarkers=null;
 	private GridPoint currentMouseGridPoint;
-	private JScrollPane scrBundles;
-	private JScrollPane scrLegend;
-	private JSplitPane splMain = new JSplitPane();
+	private final JScrollPane scrBundles;
+	private final JScrollPane scrLegend;
+	private final JSplitPane splMain = new JSplitPane();
 	private final WaitLayerUI<JSplitPane> waitLayerUI = new WaitLayerUI<>(AWTEvent.MOUSE_EVENT_MASK | AWTEvent.MOUSE_MOTION_EVENT_MASK);
 	private MultipleAlignment alignment;
 	private SequenceAlphabet alphabet;
@@ -74,6 +76,7 @@ public class SequenceBundlesView extends JPanel implements SequenceBundlesMouseL
 		this.scrBundles= new JScrollPane(lblImageBundles);
 		this.scrLegend=new JScrollPane(lblImageLegend);
         init();
+		setAlignment(null);
     }
 	
     private void init() {
@@ -143,48 +146,28 @@ public class SequenceBundlesView extends JPanel implements SequenceBundlesMouseL
 			}
 		});
         
-		this.rowSelectionModel.setSelectionMode(ListSelectionModel.MULTIPLE_INTERVAL_SELECTION);
-		this.colSelectionModel.setSelectionMode(ListSelectionModel.MULTIPLE_INTERVAL_SELECTION);
-		this.rowSelectionModel.addListSelectionListener(new ListSelectionListener() {
+		this.gridSelectionModel.addGridSelectionListener(new GridSelectionListener() {
 			@Override
-			public void valueChanged(ListSelectionEvent e) {
-				if (!e.getValueIsAdjusting()){
-					ListSelectionModel source = (ListSelectionModel) e.getSource();
-					if (source.isSelectionEmpty()){
-						rowSelectionMarkers=null;
-					} else {
-						int[] rows = GeneralTools.getSelectedIndices(source);
-						rowSelectionMarkers = renderer.renderSelectionMarkers(rows, new int[0]);
-					}
-					if (!colSelectionModel.getValueIsAdjusting()) {
-						composeAndShowImages();
-					}
+			public void valueChanged(GridSelectionEvent e) {
+				if (!e.getValueIsAdjusting()) {
+					System.out.println("selection changed [not adjusting]");
+					updateSelectionLayer();
+				} else {
+					System.out.println("selection changed [adjusting]");					
 				}
 			}
 		});
 		
-		this.colSelectionModel.addListSelectionListener(new ListSelectionListener() {
-			@Override
-			public void valueChanged(ListSelectionEvent e) {
-				if (!e.getValueIsAdjusting()){
-					ListSelectionModel source = (ListSelectionModel) e.getSource();
-					if (source.isSelectionEmpty()){
-						colSelectionMarkers=null;
-					} else {
-						int[] cols = GeneralTools.getSelectedIndices(source);
-						colSelectionMarkers = renderer.renderSelectionMarkers(new int[0], cols);
-					}
-					if (!rowSelectionModel.getValueIsAdjusting()) {
-						composeAndShowImages();
-					}
-				}
-			}
-		});
-
 		this.addSequenceBundlesMouseListener(this); // fires selection events
 		setSequenceSelectionModel(new DefaultListSelectionModel());
 	}
 
+	private void updateSelectionLayer() {
+		renderer.renderSelectionMarkers(gridSelectionModel.cellSelectionIterator());
+		composeAndShowImages();
+
+	}
+	
 	public void setBundlesIndent(int indent){
 		//renderer.setBundleIndent(indent);
 		splMain.setDividerLocation(indent);
@@ -211,8 +194,7 @@ public class SequenceBundlesView extends JPanel implements SequenceBundlesMouseL
 		g.drawImage(renderer.getBackgroundImageVerticalLines(), 0,0,null);
 		g.drawImage(renderer.getSequenceImage(),0,0,null);
 		g.drawImage(renderer.getSelectedSequenceImage(),0,0,null);
-		g.drawImage(this.rowSelectionMarkers,0,0,null);
-		g.drawImage(this.colSelectionMarkers,0,0,null);
+		g.drawImage(renderer.getSelectionMarkerLayer(),0,0,null);
 		if (currentMouseGridPoint!=null) {
 			int x = renderer.columnToXLeft(currentMouseGridPoint.x);
 			int y = renderer.rowToYTop(currentMouseGridPoint.y);
@@ -230,7 +212,6 @@ public class SequenceBundlesView extends JPanel implements SequenceBundlesMouseL
 		Graphics2D g2 = img2.createGraphics();
 		g2.drawImage(renderer.getBackgroundImageHorizontalLines(), 0,0,null);
 		g2.drawImage(renderer.getBackgroundImageLegend(), 0,0,null);
-		g2.drawImage(this.rowSelectionMarkers, 0,0,null);
 		g2.dispose();
 		
 		this.lblImageLegend.setHorizontalAlignment(SwingConstants.LEFT);
@@ -238,7 +219,7 @@ public class SequenceBundlesView extends JPanel implements SequenceBundlesMouseL
 		this.lblImageLegend.setText("");
 		this.lblImageLegend.setIcon(new ImageIcon(img2));
 		
-		System.out.println("compose");
+		//System.out.println("compose");
 	}
 	
 	// event support
@@ -277,8 +258,7 @@ public class SequenceBundlesView extends JPanel implements SequenceBundlesMouseL
 	}	
 
 	public void clearSelection() {
-		rowSelectionModel.clearSelection();
-		colSelectionModel.clearSelection();
+		gridSelectionModel.clearSelection();
 		sequenceSelectionModel.clearSelection();
 	}
 	
@@ -289,25 +269,31 @@ public class SequenceBundlesView extends JPanel implements SequenceBundlesMouseL
 			AlignmentSelectionModel asm = alignmentPanel.getAlignmentView().getSelectionModel();			
 			GridPoint p = e.getGridPoint();
 			if (!p.isValidGridPoint()){
-				rowSelectionModel.clearSelection();
-				colSelectionModel.clearSelection();
+				gridSelectionModel.clearSelection();
 				sequenceSelectionModel.clearSelection();
 				asm.deselectAll();
 			} else {
+				boolean remove;
 				
 				// first update our own grid selection models
-				rowSelectionModel.setValueIsAdjusting(true);
-				colSelectionModel.setValueIsAdjusting(true);
 				if (!(e.isControlDown() || e.isShiftDown())) {
-					rowSelectionModel.clearSelection();
-					colSelectionModel.clearSelection();
+					gridSelectionModel.clearSelection();
 					sequenceSelectionModel.clearSelection();
 					asm.deselectAll();
+					remove=false;
+				} else {
+					if (gridSelectionModel.isSelectedCell(p)) {
+						remove=true;
+					} else {
+						remove=false;
+					}
 				}
-				rowSelectionModel.addSelectionInterval(p.y, p.y);
-				colSelectionModel.addSelectionInterval(p.x, p.x);
-				rowSelectionModel.setValueIsAdjusting(false);
-				colSelectionModel.setValueIsAdjusting(false);
+				
+				if (remove) {
+					gridSelectionModel.removeSelectionArea(p, p);
+				} else {
+					gridSelectionModel.addSelectionArea(p, p);
+				}
 				
 				// then update our own sequence selection model
 				MultipleAlignment msa = alignmentPanel.getAlignmentView().getAlignment();
@@ -323,8 +309,14 @@ public class SequenceBundlesView extends JPanel implements SequenceBundlesMouseL
 				for (int i=0;i<col.length;i++) {
 					// translate row index into actual char, this needs to be redone at some point
 					if (col[i]==testChar) {
-						sequenceSelectionModel.addSelectionInterval(i, i);
-						asm.select(i, p.x, false);
+						if (remove) {
+							sequenceSelectionModel.removeSelectionInterval(i, i);
+							asm.deselect(i, p.x);
+						} else {
+							sequenceSelectionModel.addSelectionInterval(i, i);
+							asm.select(i, p.x, false);
+						}
+						
 					}
 				}
 				sequenceSelectionModel.setValueIsAdjusting(false);
@@ -363,28 +355,14 @@ public class SequenceBundlesView extends JPanel implements SequenceBundlesMouseL
 	 */
 	public void setIsSelectionEnabled(boolean isSelectionEnabled) {
 		if (!isSelectionEnabled && this.isSelectionEnabled) {
-			rowSelectionModel.setValueIsAdjusting(true);
-			rowSelectionModel.clearSelection();
-			rowSelectionModel.setValueIsAdjusting(false);
-			colSelectionModel.setValueIsAdjusting(true);
-			colSelectionModel.clearSelection();
-			colSelectionModel.setValueIsAdjusting(false);
+			gridSelectionModel.setValueIsAdjusting(true);
+			gridSelectionModel.clearSelection();
+			gridSelectionModel.setValueIsAdjusting(false);
+			sequenceSelectionModel.setValueIsAdjusting(true);
+			sequenceSelectionModel.clearSelection();
+			sequenceSelectionModel.setValueIsAdjusting(false);
 		}
 		this.isSelectionEnabled = isSelectionEnabled;
-	}
-
-	/**
-	 * @return the rowSelectionModel
-	 */
-	public ListSelectionModel getRowSelectionModel() {
-		return rowSelectionModel;
-	}
-
-	/**
-	 * @return the colSelectionModel
-	 */
-	public ListSelectionModel getColSelectionModel() {
-		return colSelectionModel;
 	}
 
 	/**
@@ -429,12 +407,20 @@ public class SequenceBundlesView extends JPanel implements SequenceBundlesMouseL
 	 */
 	public void setAlignment(MultipleAlignment alignment) {
 		this.alignment = alignment;
-		legendRenderer = AbstractLegendRenderer.createDefaultLegendRenderer(this.alignment.getAlphabet());
+		if (alignment!=null) {
+			legendRenderer = AbstractLegendRenderer.createDefaultLegendRenderer(this.alignment.getAlphabet());
+		} else {
+			legendRenderer = AbstractLegendRenderer.createDefaultLegendRenderer(new SequenceAlphabet());
+		}
 		// this can modify the alphabet, therefore
 		this.alphabet = legendRenderer.getAlphabet();
 		renderer =  new SequenceBundlesRenderer(this.alignment, this.alignmentPanel.getAlignmentView().getCharBoxSize()+2, gapChar, legendRenderer);				
-		renderer.init();
-		redraw();
+		if (alignment!=null) {
+			renderer.init();
+			redraw();
+		} else {
+			// todo: implement show blank screen
+		}
 	}
 
 	

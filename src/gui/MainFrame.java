@@ -6,6 +6,7 @@
 
 package gui;
 
+import gui.sequencebundles.SequenceBundlesView;
 import actions.*;
 import alvis.*;
 import com.general.gui.controls.JStatusBar;

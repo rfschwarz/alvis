@@ -4,8 +4,9 @@
  * and open the template in the editor.
  */
 
-package gui;
+package gui.sequencebundles;
 
+import gui.sequencebundles.event.GridPoint;
 import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
 import de.biozentrum.bioinformatik.sequence.SequenceAlphabet;
 import java.awt.BasicStroke;
@@ -19,6 +20,7 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
+import java.util.Iterator;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import javax.imageio.ImageIO;
@@ -47,7 +49,7 @@ public class SequenceBundlesRenderer {
     private final int OFFSET_Y = 20; // space between top edge of drawing area and the plot
 	public final Color DEFAULT_BUNDLE_COLOR=new Color(0,0,80);
 	public final Color SELECTED_BUNDLE_COLOR=new Color(255,0,0,255);
-	public final Color SELECTION_MARKER_COLOR=new Color(255,165,0,30);
+	public final Color SELECTION_MARKER_COLOR=new Color(255,165,0,100);
 	public final Color SELECTION_CARET_COLOR=new Color(255,165,0,255);
 	private Color bundleColor;
 	
@@ -76,6 +78,8 @@ public class SequenceBundlesRenderer {
 	private int cellWidth;
 	private MultipleAlignment alignment;
 	private SequenceAlphabet alphabet;
+	private BufferedImage selectionMarker;
+	private BufferedImage selectionMarkerLayer;
     
     public SequenceBundlesRenderer(MultipleAlignment alignment, int cellWidth, char gapChar, AbstractLegendRenderer legendRenderer) {
         this.alignment = alignment;
@@ -148,27 +152,33 @@ public class SequenceBundlesRenderer {
 		selectedSequenceImage = drawSequences(selectionIndices, SELECTED_BUNDLE_COLOR);		
 	}
 	
-	public BufferedImage renderSelectionMarkers(int[] rows, int[] cols) {
-		BufferedImage selectionMarkers = new BufferedImage(drawingAreaWidth, drawingAreaHeight, BufferedImage.TYPE_INT_ARGB);			
-		for (int i=0;i<rows.length;i++) {
-			BufferedImage marker = getRowSelectionMarker(rows[i]);
-			selectionMarkers.getGraphics().drawImage(marker, 0, rowToYTop(rows[i]) , null);
+	public void renderSelectionMarkers(Iterable<GridPoint> selectedCells) {
+		if (!selectedCells.iterator().hasNext()) {
+			this.selectionMarkerLayer=null;
 		}
-		for (int i=0;i<cols.length;i++) {
-			BufferedImage marker = getColSelectionMarker(cols[i]);
-			selectionMarkers.getGraphics().drawImage(marker, columnToXLeft(cols[i]), 0 , null);
+		
+		this.selectionMarkerLayer = new BufferedImage(drawingAreaWidth, drawingAreaHeight, BufferedImage.TYPE_INT_ARGB);			
+		Graphics2D g2 = selectionMarkerLayer.createGraphics();
+		for (GridPoint gp:selectedCells) {
+			g2.drawImage(this.selectionMarker, columnToXLeft(gp.x), rowToYTop(gp.y),null);
 		}
-		return selectionMarkers;
+		g2.dispose();
 	}
+	
 	private void prerenderSelectionMarkers() {
-		this.rowSelectionMarker = new BufferedImage(drawingAreaWidth, cellHeight, BufferedImage.TYPE_INT_ARGB);
-		this.colSelectionMarker = new BufferedImage(cellWidth(), drawingAreaHeight, BufferedImage.TYPE_INT_ARGB);		
-		Graphics2D gRow = rowSelectionMarker.createGraphics();
-		Graphics2D gCol = colSelectionMarker.createGraphics();
-		gCol.setColor(SELECTION_MARKER_COLOR);
-		gRow.setColor(SELECTION_MARKER_COLOR);
-		gCol.fillRect(0, rowToYTop(0), cellWidth(), rowToYTop(alphabet.size()+1)-rowToYTop(0));
-		gRow.fillRect(0, 0, columnToXRight(alignment.getLength()-1), cellHeight);
+//		this.rowSelectionMarker = new BufferedImage(drawingAreaWidth, cellHeight, BufferedImage.TYPE_INT_ARGB);
+//		this.colSelectionMarker = new BufferedImage(cellWidth(), drawingAreaHeight, BufferedImage.TYPE_INT_ARGB);		
+//		Graphics2D gRow = rowSelectionMarker.createGraphics();
+//		Graphics2D gCol = colSelectionMarker.createGraphics();
+//		gCol.setColor(SELECTION_MARKER_COLOR);
+//		gRow.setColor(SELECTION_MARKER_COLOR);
+//		gCol.fillRect(0, rowToYTop(0), cellWidth(), rowToYTop(alphabet.size()+1)-rowToYTop(0));
+//		gRow.fillRect(0, 0, columnToXRight(alignment.getLength()-1), cellHeight);
+		this.selectionMarker = new BufferedImage(cellWidth(), cellHeight, BufferedImage.TYPE_INT_ARGB);
+		Graphics2D g = selectionMarker.createGraphics();
+		g.setColor(SELECTION_MARKER_COLOR);
+		g.fillRect(0, 0, cellWidth(), cellHeight);
+		g.dispose();
 	}
 	
 	private void prerenderSelectionCaret() {
@@ -177,6 +187,7 @@ public class SequenceBundlesRenderer {
 		g.setColor(SELECTION_CARET_COLOR);
 		g.setStroke(new BasicStroke(3));
 		g.drawRect(0, 0, cellWidth()-1, cellHeight-1);
+		g.dispose();
 	}
 	
 	public BufferedImage getRowSelectionMarker(int row) {
@@ -207,11 +218,6 @@ public class SequenceBundlesRenderer {
 	
 	private BufferedImage drawBackgroundLegend() {
 		BufferedImage legend = legendRenderer.renderLegend(this.g, cellHeight, OFFSET_Y);
-		try {
-			ImageIO.write(legend, "png", new File("./test.png"));
-		} catch (IOException ex) {
-			Logger.getLogger(SequenceBundlesRenderer.class.getName()).log(Level.SEVERE, null, ex);
-		}
 		return legend;
 	}
 	
@@ -426,6 +432,13 @@ public class SequenceBundlesRenderer {
 	 */
 	public Image getSequenceImage() {
 		return this.sequenceImage;
+	}
+
+	/**
+	 * @return the selectionMarkerLayer
+	 */
+	public BufferedImage getSelectionMarkerLayer() {
+		return selectionMarkerLayer;
 	}
 
 
