@@ -22,6 +22,8 @@ options {
   COMMON_TOKEN_ACTION = false;
   CACHE_TOKENS = false;
   OUTPUT_DIRECTORY = "./";
+  MULTI = true;
+  VISITOR = true;
 }
 
 PARSER_BEGIN(AQLParser)
@@ -49,7 +51,7 @@ SKIP:
 TOKEN:
 {
     <LBRACE: "{"> | <RBRACE: "}"> | <LPAREN: "("> | <RPAREN: ")"> | <LBRACKET: "["> | <RBRACKET: "]">
-	 | <VARNAME: "name"> |  <VARSEQ: "#"|"seq"> | <INT_LITERAL: (["0"-"9"])+> | <AND: "&"> | <OR: "|"> | <NOT: "!">
+	 | <VARNAME: "name"> |  <VARSEQ: "#"|"seq"> | <INT_LITERAL: (["0"-"9"])+> | <OP_AND: "&"> | <OP_OR: "|"> | <OP_NOT: "!">
 	 | <OP_EQUALS: "=="> | <OP_NOTEQUALS: "!="> | <OP_MATCHES: "~=">
 | 
 < CHARACTER_LITERAL:
@@ -81,53 +83,43 @@ TOKEN:
 
 }
 
-String Start(): { String retval; } { retval=Expression()<EOF> { return (retval+";"); } }
+SimpleNode Start(): {} { Expression()<EOF> { return jjtThis; } }
 
-String Expression(): { String retval=""; String ie; } 
+void Expression() #void : {} 
 { 
-    (<NOT> { retval+="!";} )? ie=InnerExpression()
-    { return (retval+ie); }
+    Term() ( <OP_OR> Term() #Term(2) )*
 }
 
-String InnerExpression(): { String ie; String e; String retval=""; }
+void Term() #void : {}
 {
-    (( <LPAREN> { retval+="("; } e=Expression() {retval+=e;} <RPAREN> { retval+=")"; })+
-     | ie=Query() { retval+=ie; } [ ( <AND> { retval += " && "; } | <OR> { retval+= " || "; } ) e=Expression() { retval += e; } ])
-	{ return retval; }
+    Primary() ( <OP_AND> Primary() #Prime(2) )*
+}
+
+void Primary() #void : {}
+{
+    Query()
+    |
+    <LPAREN> Expression() <RPAREN>
+    |
+    <OP_NOT> Primary() #OpNot(1)
 }
 
 
-String Query(): { String retval=""; String v; int type; String l; }
+
+void Query(): { Token type; String l; }
 {
-    (v=Variable() ( <OP_EQUALS> { type=0; } | <OP_NOTEQUALS> { type=1; } | <OP_MATCHES> { type=2; } ) l=Literal())
+    (Variable() ( type=<OP_EQUALS> | type=<OP_NOTEQUALS> | type=<OP_MATCHES> ) l=Literal())
     {
-	retval += v;
-	if (type==0) { // equals
-	    retval += "==";
-	    retval += l;
-	} else if (type==1) { // not equals
-	    retval += "!=";
-	    retval += l;
-	} else { // matches
-	    retval += ( ".matches(" + l + ")" );
-	}
-	return retval;
+        ASTQueryValue v = new ASTQueryValue(l, type.kind);
+        jjtThis.value = v;
     }
 }
     
-String Variable(): { boolean isName; String retval=""; Token ilFrom=null; Token ilTo=null;}
+void Variable(): { boolean isName; int from=-1; int to=-1;     Token ilFrom=null;  Token ilTo=null;    }
 {
     ( <VARNAME> { isName=true; } | <VARSEQ> {isName=false; } ) [ <LBRACKET> ilFrom=<INT_LITERAL> ["-" ilTo=<INT_LITERAL> ] <RBRACKET> ] 
 {
-    retval += "s";
-    if (isName) {
-	retval += ".getName()";
-    }  else {
-       retval += ".getAlignedSequence()";
-    }      
 
-    int from;
-    int to;
     if (ilFrom != null) { // index given
        from = Integer.parseInt(ilFrom.image);
        if (ilTo != null) { 
@@ -135,15 +127,14 @@ String Variable(): { boolean isName; String retval=""; Token ilFrom=null; Token 
        } else {
 	   to = from;
        }
-       retval+= (".substring(" + from + ", " + (to+1) + ")");
+       ASTVariableValue v = new ASTVariableValue(isName, from, to);
+       jjtThis.value = v;
     }
-
-    return retval;
 }
 
 }
 
-String Literal(): { Token l; }
+String Literal() #void :  { Token l; }
 {
     (l=<STRING_LITERAL> | l=<CHARACTER_LITERAL>) { return l.image; }
 }
