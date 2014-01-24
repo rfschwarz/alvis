@@ -6,6 +6,7 @@
 
 package gui;
 
+import com.general.Range;
 import com.general.gui.layers.ValidationLayerUI;
 import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
 import de.biozentrum.bioinformatik.alignment.MultipleAlignmentPanel;
@@ -80,7 +81,7 @@ public class MultipleAlignmentPanelExtension extends MultipleAlignmentPanel{
 	@Override
 	public void setAlignment(MultipleAlignment alignment) {
 		super.setAlignment(alignment); 
-		searchPanel.setSequenceSearcher(new SequenceSearcher(alignment.getSequences()));
+		searchPanel.setSequenceSearcher(new RegexpSequenceSearcher(alignment.getSequences()));
 		getNameList().getSelectionModel().setValueIsAdjusting(true);
 		getNameList().getSelectionModel().clearSelection();
 		getNameList().getSelectionModel().setValueIsAdjusting(false);
@@ -89,10 +90,9 @@ public class MultipleAlignmentPanelExtension extends MultipleAlignmentPanel{
 	
     private class SearchPanel extends JPanel implements KeyListener{
         private JTextField txtSearch = new JTextField("Enter search string");
-		private SequenceSearcher sequenceSearcher=new SequenceSearcher(new ArrayList<Sequence>());
+		private ISequenceSearcher sequenceSearcher=new RegexpSequenceSearcher(new ArrayList<Sequence>());
 		private JPanel panOptions = new JPanel(new FlowLayout(FlowLayout.LEADING, 8, 0));
 		private JCheckBox chkSubstring = new JCheckBox("Substring");
-		private JComboBox cmbTarget = new JComboBox(sequenceSearcher.TARGETS);
 		private ValidationLayerUI layerUI = new ValidationLayerUI();
 		
 		//private JLabel lblSearch = new JLabel("Search:");
@@ -125,16 +125,6 @@ public class MultipleAlignmentPanelExtension extends MultipleAlignmentPanel{
 					sequenceSearcher.setMatchingSubstring(chkSubstring.isSelected());
 				}
 			});
-			cmbTarget.setEditable(false);
-			cmbTarget.setBorder(null);
-			panOptions.add(cmbTarget);
-			cmbTarget.addItemListener(new ItemListener() {
-				@Override
-				public void itemStateChanged(ItemEvent e) {
-					sequenceSearcher.setTarget((String)e.getItem());
-				}
-			});
-			cmbTarget.setSelectedItem(sequenceSearcher.TARGET_ALL); // default is all
         }
 
         @Override
@@ -150,7 +140,7 @@ public class MultipleAlignmentPanelExtension extends MultipleAlignmentPanel{
         public void keyReleased(KeyEvent e) {
             String searchString = txtSearch.getText().trim();
 			try {
-				getSequenceSearcher().setRegexp(searchString);
+				getSequenceSearcher().setSearchString(searchString);
 				layerUI.setValid(true);
 			} catch (PatternSyntaxException ex) {
 				layerUI.setValid(false);
@@ -172,9 +162,9 @@ public class MultipleAlignmentPanelExtension extends MultipleAlignmentPanel{
 				for (int i=0; i<result.length; i++) {
 					listModel.addSelectionInterval(result[i], result[i]);
 					// set selected alignment areas
-					List<Region> sequenceHits = getSequenceSearcher().getSequenceHits().get(result[i]);
-					for (Region hit:sequenceHits) {
-						alignmentSelection.select(new Rectangle(hit.from, result[i], hit.to-hit.from, 1), true);
+					List<Range<Integer>> sequenceHits = getSequenceSearcher().getSequenceHits().get(result[i]);
+					for (Range<Integer> hit:sequenceHits) {
+						alignmentSelection.select(new Rectangle(hit.getFrom(), result[i], hit.getTo()-hit.getFrom(), 1), true);
 					}
 				}
 				listModel.setValueIsAdjusting(false);
@@ -204,154 +194,16 @@ public class MultipleAlignmentPanelExtension extends MultipleAlignmentPanel{
 		/**
 		 * @return the searcher
 		 */
-		public SequenceSearcher getSequenceSearcher() {
+		public ISequenceSearcher getSequenceSearcher() {
 			return sequenceSearcher;
 		}
 
 		/**
 		 * @param searcher the searcher to set
 		 */
-		public void setSequenceSearcher(SequenceSearcher searcher) {
+		public void setSequenceSearcher(ISequenceSearcher searcher) {
 			this.sequenceSearcher = searcher;
 		}
 
-    }
-
-	private class Region {
-		public int from=0;
-		public int to=0;
-		public Region(int from, int to) {
-			this.from=from;
-			this.to=to;
-		}
-	}
-
-    private class SequenceSearcher {
-        private Pattern pattern=null;
-        private final List<Sequence> sequences;
-		private String regexp="";
-		private final List<List<Region>> sequenceHits; // list of lists of regions
-		private boolean matchingSubstring=true;
-		public final String TARGET_ALL="Name&Seq";
-		public final String TARGET_NAME="Name only";
-		public final String TARGET_SEQ="Seq only";
-		public final String[] TARGETS={TARGET_ALL, TARGET_NAME, TARGET_SEQ};
-		private String target=TARGET_ALL;
-		
-        public SequenceSearcher(List<Sequence> sequences){
-            this.sequences = sequences;
-			this.sequenceHits = new ArrayList<>(sequences.size());
-        }
-        
-		private void compilePattern() throws PatternSyntaxException {
-			this.pattern = Pattern.compile(regexp, Pattern.CASE_INSENSITIVE);
-		}
-		
-        public int[] search() {
-			boolean[] matches = new boolean[sequences.size()];
-			int i = 0;
-			int nMatches=0;
-			this.sequenceHits.clear();
-            for (Sequence s:sequences) {
-				Matcher matcherName = pattern.matcher(s.getName());
-				Matcher matcherSequence = pattern.matcher(s.getSequence());
-				boolean nameMatches=false;
-				boolean sequenceMatches=false;
-				if (isMatchingSubstring()) {
-					if (target==TARGET_ALL || target==TARGET_NAME) {
-						nameMatches = matcherName.find();
-					}
-					if (target==TARGET_ALL || target==TARGET_SEQ) {
-						sequenceMatches = matcherSequence.find();
-					}
-				} else {
-					if (target==TARGET_ALL || target==TARGET_NAME) {
-						nameMatches = matcherName.matches();
-					}
-					if (target==TARGET_ALL || target==TARGET_SEQ) {
-						sequenceMatches = matcherSequence.matches();
-					}
-				}
-				matches[i] = nameMatches || sequenceMatches;
-				if (matches[i]) {
-					nMatches++;
-				}
-				this.getSequenceHits().add(i, new ArrayList<Region>());				
-				
-				// now look where it matches
-				if (sequenceMatches) { // can only happen if sequence was targeted
-					Matcher matcherSequenceArea = pattern.matcher(s.getAlignedSequence());
-					while(matcherSequenceArea.find()) {
-						int start = matcherSequenceArea.start();
-						int end = matcherSequenceArea.end();
-						this.getSequenceHits().get(i).add(new Region(start,end));
-					}
-				}
-				
-				i++;
-            }
-			
-			// translate array of boolean into array of matching indices
-			int[] result = new int[nMatches];
-			if (nMatches>0) {
-				int k=0;
-				for (int j=0;j<matches.length;j++){
-					if (matches[j]) {
-						result[k++]=j;
-					}
-				}	
-			}
-			return result;
-        }
-
-		/**
-		 * @return the regexp
-		 */
-		public String getRegexp() {
-			return regexp;
-		}
-
-		/**
-		 * @param regexp the regexp to set
-		 */
-		public void setRegexp(String regexp) throws PatternSyntaxException{
-			this.regexp = regexp;
-			compilePattern();
-		}
-
-		/**
-		 * @return the sequenceHits
-		 */
-		public List<List<Region>> getSequenceHits() {
-			return sequenceHits;
-		}
-
-		/**
-		 * @return the matchingSubstring
-		 */
-		public boolean isMatchingSubstring() {
-			return matchingSubstring;
-		}
-
-		/**
-		 * @param matchingSubstring the matchingSubstring to set
-		 */
-		public void setMatchingSubstring(boolean matchingSubstring) {
-			this.matchingSubstring = matchingSubstring;
-		}
-
-		/**
-		 * @return the target
-		 */
-		public String getTarget() {
-			return target;
-		}
-
-		/**
-		 * @param target the target to set
-		 */
-		public void setTarget(String target) {
-			this.target = target;
-		}
     }
 }
