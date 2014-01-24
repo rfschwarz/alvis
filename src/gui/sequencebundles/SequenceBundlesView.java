@@ -6,6 +6,7 @@
 
 package gui.sequencebundles;
 
+import gui.sequencebundles.tooltip.GridCellToolTipPanel;
 import gui.sequencebundles.event.GridPoint;
 import com.general.utils.GeneralTools;
 import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
@@ -43,31 +44,37 @@ import gui.sequencebundles.event.DefaultGridSelectionModel;
 import gui.sequencebundles.event.GridSelectionEvent;
 import gui.sequencebundles.event.GridSelectionListener;
 import gui.sequencebundles.event.GridSelectionModel;
+import gui.sequencebundles.tooltip.SBToolTipPanel;
+import gui.sequencebundles.tooltip.SBToolTipFactory;
 import java.awt.AWTEvent;
+import java.awt.Point;
 import java.awt.Rectangle;
 import java.util.List;
 import javax.swing.BorderFactory;
+import javax.swing.JComponent;
 import javax.swing.JLayer;
+import javax.swing.JToolTip;
+import javax.swing.ToolTipManager;
 import javax.swing.border.Border;
 import javax.swing.border.EtchedBorder;
+import prefuse.util.ui.JCustomTooltip;
 
 /**
  *
  * @author rfs
  */
 public class SequenceBundlesView extends JPanel implements SequenceBundlesMouseListener {
-    private final MultipleAlignmentPanel alignmentPanel;
-    private final JLabel lblImageBundles = new JLabel();
-	private final JLabel lblImageLegend = new JLabel();
+    private final JLabel lblImageBundles = new SequenceBundlesImageViewer();
+	private final JLabel lblImageLegend = new SequenceBundlesImageViewer();
     private final char gapChar;
 	private SequenceBundlesRenderer renderer=null;
 	private final EventListenerList listenerList = new EventListenerList();
 	private boolean isSelectionEnabled=true;
-	private GridPoint lastMouseGridPosition=new GridPoint(-5,-5);
-	private GridSelectionModel gridSelectionModel = new DefaultGridSelectionModel();
+	private GridPoint lastMouseGridPoint=GridPoint.invalidGridPoint();
+	private GridPoint currentMouseGridPoint=GridPoint.invalidGridPoint();
+	private final GridSelectionModel gridSelectionModel = new DefaultGridSelectionModel();
 	private ListSelectionModel sequenceSelectionModel = new DefaultListSelectionModel();
 	private AlignmentSelectionModel alignmentSelectionModel = null;
-	private GridPoint currentMouseGridPoint;
 	private final JScrollPane scrBundles;
 	private final JScrollPane scrLegend;
 	private final JSplitPane splMain = new JSplitPane();
@@ -76,17 +83,31 @@ public class SequenceBundlesView extends JPanel implements SequenceBundlesMouseL
 	private SequenceAlphabet alphabet;
 	private AbstractLegendRenderer legendRenderer;
 	private boolean alignmentSelectionIsUpdating;
+	private int cellWidth;
+	SBToolTipPanel ttColHeader = SBToolTipFactory.createColHeaderToolTipPanel(SequenceBundlesView.this);
+	SBToolTipPanel ttGridCell = SBToolTipFactory.createGridCellToolTipPanel(SequenceBundlesView.this);
+		
 	
-    public SequenceBundlesView(MultipleAlignmentPanel alignmentPanel, char gapChar) {
-        this.alignmentPanel = alignmentPanel;
+	
+	public SequenceBundlesView(char gapChar, int cellWidth){
+		this(null, gapChar, cellWidth);
+	}
+	
+    public SequenceBundlesView(MultipleAlignment alignment, char gapChar, int cellWidth) {
         this.gapChar = gapChar;
+		this.cellWidth = cellWidth;
 		this.scrBundles= new JScrollPane(lblImageBundles);
 		this.scrLegend=new JScrollPane(lblImageLegend);
         init();
-		setAlignment(null);
+		setAlignment(alignment);
     }
 	
     private void init() {
+		ToolTipManager.sharedInstance().registerComponent(lblImageBundles);
+		ToolTipManager.sharedInstance().registerComponent(lblImageLegend);
+		ToolTipManager.sharedInstance().setInitialDelay(100);
+		ToolTipManager.sharedInstance().setDismissDelay(5000);
+		ToolTipManager.sharedInstance().setReshowDelay(0);
 		this.lblImageBundles.setBackground(Color.WHITE);
 		this.lblImageLegend.setBackground(Color.WHITE);
 		this.setBackground(Color.WHITE);
@@ -104,7 +125,6 @@ public class SequenceBundlesView extends JPanel implements SequenceBundlesMouseL
 		this.lblImageBundles.setVerticalAlignment(SwingConstants.TOP);
         this.lblImageLegend.setHorizontalAlignment(SwingConstants.LEFT);
 		this.lblImageLegend.setVerticalAlignment(SwingConstants.TOP);
-		//this.splMain.setBorder(BorderFactory.createEtchedBorder(EtchedBorder.LOWERED));
 		this.splMain.setDividerSize(0);
 		this.setLayout(new BorderLayout());
 		this.splMain.setLeftComponent(this.scrLegend);
@@ -115,7 +135,7 @@ public class SequenceBundlesView extends JPanel implements SequenceBundlesMouseL
 			@Override
 			public void mouseClicked(MouseEvent e) {
 				GridPoint p = renderer.pixelToGrid(e.getPoint());	
-				p.x=-1;
+				p.x=GridPoint.HEADER;
 				fireSequenceBundlesGridClickedEvent(new SequenceBundlesMouseEvent(e, p));
 			}
 		});
@@ -129,10 +149,10 @@ public class SequenceBundlesView extends JPanel implements SequenceBundlesMouseL
 			
 			@Override
 			public void mouseExited(MouseEvent e) {
-				if (lastMouseGridPosition.isValidGridPoint()) {
-					fireSequenceBundlesGridCellLeft(new SequenceBundlesMouseEvent(e, lastMouseGridPosition));
+				if (lastMouseGridPoint.isValidGridPoint()) {
+					fireSequenceBundlesGridCellLeft(new SequenceBundlesMouseEvent(e, lastMouseGridPoint));
 				}
-				lastMouseGridPosition=new GridPoint(-5,-5);
+				lastMouseGridPoint=GridPoint.invalidGridPoint();
 			}
 			
 		});
@@ -141,15 +161,15 @@ public class SequenceBundlesView extends JPanel implements SequenceBundlesMouseL
 			@Override
 			public void mouseMoved(MouseEvent e) {
 				GridPoint p = renderer.pixelToGrid(e.getPoint());
-				if (!p.equals(lastMouseGridPosition)) { // 
-					if (lastMouseGridPosition.isValidGridPoint()) {
-						fireSequenceBundlesGridCellLeft(new SequenceBundlesMouseEvent(e, lastMouseGridPosition));
+				if (!p.equals(lastMouseGridPoint)) { // 
+					if (lastMouseGridPoint.isValidGridPoint()) {
+						fireSequenceBundlesGridCellLeft(new SequenceBundlesMouseEvent(e, lastMouseGridPoint));
 					}
 					if (p.isValidGridPoint()) { // grid position valid and has changed
 						fireSequenceBundlesGridCellEntered(new SequenceBundlesMouseEvent(e, p));
 					}
 				}
-				lastMouseGridPosition=p;
+				lastMouseGridPoint=p;
 			}
 		});
         
@@ -203,7 +223,7 @@ public class SequenceBundlesView extends JPanel implements SequenceBundlesMouseL
 		g.drawImage(renderer.getSequenceImage(),0,0,null);
 		g.drawImage(renderer.getSelectedSequenceImage(),0,0,null);
 		g.drawImage(renderer.getSelectionMarkerLayer(),0,0,null);
-		if (currentMouseGridPoint!=null) {
+		if (currentMouseGridPoint.isWithinGridPoint()) {
 			int x = renderer.columnToXLeft(currentMouseGridPoint.x);
 			int y = renderer.rowToYTop(currentMouseGridPoint.y);
 			g.drawImage(renderer.getSelectionCaret(), x , y, null);
@@ -315,7 +335,7 @@ public class SequenceBundlesView extends JPanel implements SequenceBundlesMouseL
 	public void sequenceBundleGridClicked(SequenceBundlesMouseEvent e) {
 		if (isSelectionEnabled) {
 			GridPoint p = e.getGridPoint();
-			if (!p.isValidGridPoint()){
+			if (!p.isWithinGridPoint()){
 				clearSelection();
 			} else {
 				boolean remove;
@@ -347,14 +367,14 @@ public class SequenceBundlesView extends JPanel implements SequenceBundlesMouseL
 	 */
 	@Override
 	public void sequenceBundleGridCellEntered(SequenceBundlesMouseEvent e) {
-		this.currentMouseGridPoint = e.getGridPoint();
+		currentMouseGridPoint = e.getGridPoint();
 		composeAndShowImages();
 		//System.out.println("Entered x="+e.getGridPoint().x + ", y="+e.getGridPoint().y);
 	}
 
 	@Override
 	public void sequenceBundleGridCellLeft(SequenceBundlesMouseEvent e) {
-		this.currentMouseGridPoint=null;
+		this.currentMouseGridPoint=GridPoint.invalidGridPoint();
 		composeAndShowImages();
 		//System.out.println("Left x="+e.getGridPoint().x + ", y="+e.getGridPoint().y);
 	}
@@ -372,12 +392,7 @@ public class SequenceBundlesView extends JPanel implements SequenceBundlesMouseL
 	 */
 	public void setIsSelectionEnabled(boolean isSelectionEnabled) {
 		if (!isSelectionEnabled && this.isSelectionEnabled) {
-			gridSelectionModel.setValueIsAdjusting(true);
-			gridSelectionModel.clearSelection();
-			gridSelectionModel.setValueIsAdjusting(false);
-			sequenceSelectionModel.setValueIsAdjusting(true);
-			sequenceSelectionModel.clearSelection();
-			sequenceSelectionModel.setValueIsAdjusting(false);
+			clearSelection();
 		}
 		this.isSelectionEnabled = isSelectionEnabled;
 	}
@@ -431,7 +446,7 @@ public class SequenceBundlesView extends JPanel implements SequenceBundlesMouseL
 		}
 		// this can modify the alphabet, therefore
 		this.alphabet = legendRenderer.getAlphabet();
-		renderer =  new SequenceBundlesRenderer(this.alignment, this.alignmentPanel.getAlignmentView().getCharBoxSize()+2, gapChar, legendRenderer);				
+		renderer =  new SequenceBundlesRenderer(this.alignment, this.cellWidth, gapChar, legendRenderer);				
 		if (alignment!=null) {
 			renderer.init();
 			redraw();
@@ -464,10 +479,10 @@ public class SequenceBundlesView extends JPanel implements SequenceBundlesMouseL
 					for (int j=sel.x;j<sel.x+sel.width;j++) {
 						char letter = alignment.characterAt(i, j);
 						int index;
-						if (letter == gapChar) {
-							index = alphabet.size();
+						if (letter == getGapChar()) {
+							index = getAlphabet().size();
 						} else {
-							index = alphabet.indexOf(letter);
+							index = getAlphabet().indexOf(letter);
 						}
 						if (alignmentSelectionModel.isSelected(i, j, false)) {
 							gridSelectionModel.addSelectionArea(index, j, index, j);
@@ -489,6 +504,27 @@ public class SequenceBundlesView extends JPanel implements SequenceBundlesMouseL
 				gridSelectionModel.setValueIsAdjusting(false);
 			}
 		});
+	}
+
+	/**
+	 * @return the alphabet
+	 */
+	public SequenceAlphabet getAlphabet() {
+		return alphabet;
+	}
+
+	/**
+	 * @return the gapChar
+	 */
+	public char getGapChar() {
+		return gapChar;
+	}
+
+	/**
+	 * @return the currentMouseGridPoint
+	 */
+	public GridPoint getCurrentMouseGridPoint() {
+		return currentMouseGridPoint;
 	}
 
 	
@@ -530,5 +566,43 @@ public class SequenceBundlesView extends JPanel implements SequenceBundlesMouseL
 		protected void done() {
 			composeAndShowImages();
 		}	
-	}	
+	}
+	
+	private class SequenceBundlesImageViewer extends JLabel {
+		SBToolTipPanel tt=SBToolTipFactory.createEmptyPanel();
+		
+		@Override
+		public JToolTip createToolTip() {
+			if (lastMouseGridPoint!=currentMouseGridPoint) { // cell changed
+				if (currentMouseGridPoint.isColHeader()) {
+					tt = ttColHeader;
+				} 
+				if (currentMouseGridPoint.isWithinGridPoint()){
+					tt = ttGridCell;
+				} 
+			}
+			tt.updateView();
+			JCustomTooltip ctt = new JCustomTooltip(this, tt, false);
+			ctt.setOpaque(false);
+			return ctt;
+		}
+		
+		@Override
+		public Point getToolTipLocation(MouseEvent event) {
+			Point p = event.getPoint();
+			p.translate(10, 10);
+			return p;
+		}
+
+		@Override
+		public String getToolTipText(MouseEvent event) {
+			return ""; // important otherwise createToolTip doesn't get called
+		}
+		
+		
+		
+		
+		
+		
+	}
 }

@@ -15,14 +15,11 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
-import org.biojava.bio.Annotation;
 import org.biojava.bio.BioException;
 import org.biojava.bio.seq.ProteinTools;
 import org.biojava.bio.symbol.AtomicSymbol;
 import org.biojava.bio.symbol.Symbol;
 import processing.core.PGraphics;
-import org.biojava3.aaproperties.PeptideProperties;
-import processing.core.PApplet;
 
 /**
  *

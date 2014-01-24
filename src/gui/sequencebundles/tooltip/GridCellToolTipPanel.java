@@ -1,0 +1,93 @@
+/*
+ * To change this license header, choose License Headers in Project Properties.
+ * To change this template file, choose Tools | Templates
+ * and open the template in the editor.
+ */
+
+package gui.sequencebundles.tooltip;
+
+import gui.sequencebundles.SequenceBundlesView;
+import gui.sequencebundles.event.GridPoint;
+import java.awt.BorderLayout;
+import java.text.DecimalFormat;
+import java.util.Map;
+import javax.swing.BorderFactory;
+import javax.swing.JLabel;
+import org.biojava.bio.BioException;
+import org.biojava.bio.seq.ProteinTools;
+import org.biojava.bio.symbol.Symbol;
+
+/**
+ *
+ * @author rfs
+ */
+public class GridCellToolTipPanel extends SBToolTipPanel{
+	private final JLabel lblText = new JLabel("bla");
+	private GridPoint gridPosition=GridPoint.invalidGridPoint();
+	
+	public GridCellToolTipPanel(SequenceBundlesView view) {
+		super(view);
+		initComponents();
+	}
+
+	private void initComponents() {
+		lblText.setOpaque(true);
+		lblText.setBorder(BorderFactory.createLineBorder(BORDER_COLOR));
+		lblText.setBackground(BACKGROUND_COLOR2);
+		this.add(lblText, BorderLayout.CENTER);		
+		updateView();
+	}
+
+	@Override
+	public void updateView() {
+		gridPosition = view.getCurrentMouseGridPoint();
+		if (gridPosition.isWithinGridPoint() || gridPosition.isColHeader()) {
+			this.lblText.setText(getText());
+		} else {
+			this.lblText.setText("");
+		}
+	}
+	
+	public String getText() { 
+		if (!gridPosition.isValidGridPoint()) {
+			return "";
+		}
+		
+		if (gridPosition.isColHeader()) {
+			return "col header";
+		}
+		
+		Character currentLetter;
+		String threeLetter="";
+		if (gridPosition.y == view.getAlphabet().size())
+			currentLetter = view.getGapChar();
+		else {
+			currentLetter = view.getAlphabet().characterAt(gridPosition.y);
+			try {
+				Symbol symbol = ProteinTools.getAlphabet().getTokenization("token").parseToken(currentLetter.toString());
+				threeLetter=symbol.getName();
+			} catch (BioException ex) {
+				threeLetter = "<unknown>";
+			}
+		}
+		Map<Character, Integer> map = view.getAlignment().getSymbolCounts(gridPosition.x);
+		Integer counts = map.get(currentLetter);
+		String countText = "";
+		if (counts== null || counts==0){
+			countText = "No occurences";
+		} else {
+			countText = counts + " occurence";
+			if (counts>1) countText+= "s ";	
+			double pc = (double)counts / view.getAlignment().getSequenceCount();
+			DecimalFormat df = new DecimalFormat("#.##");			
+			countText = countText + "(" + df.format(pc*100) + "%)";
+		}
+		
+		String text = "<html><b>" + currentLetter + " - " + threeLetter + "</b><br>" 
+				+ "Position " + (gridPosition.x+1) + "<br>"
+				+ countText + "</html>";
+		
+		return text;
+	}
+
+}

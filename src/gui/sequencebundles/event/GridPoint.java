@@ -15,6 +15,13 @@ import java.util.List;
  * @author rfs
  */
 public class GridPoint extends Point implements Comparable{
+	public static final int HEADER=-1;
+	private static final GridPoint INVALID_POINT = new GridPoint(-5,-5);
+	
+	public static GridPoint invalidGridPoint() {
+		return new GridPoint(INVALID_POINT);
+	}
+	
 	public GridPoint(){
 		super();
 	}
@@ -28,7 +35,23 @@ public class GridPoint extends Point implements Comparable{
 	}
 	
 	public boolean isValidGridPoint() {
+		return (isWithinGridPoint() || isRowHeader() || isColHeader() || isHeader());
+	}
+	
+	public boolean isWithinGridPoint() {
 		return (x>=0 && y>=0);
+	}
+	
+	public boolean isRowHeader() {
+		return (x==HEADER && y>=0);
+	}
+	
+	public boolean isColHeader() {
+		return (y==HEADER && x>=0);
+	}
+	
+	public boolean isHeader() {
+		return (x==HEADER && y==HEADER);
 	}
 
 	@Override

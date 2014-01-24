@@ -1,0 +1,149 @@
+options {
+  LOOKAHEAD = 1;
+  CHOICE_AMBIGUITY_CHECK = 2;
+  OTHER_AMBIGUITY_CHECK = 1;
+  STATIC = false;
+  DEBUG_PARSER = true;
+  DEBUG_LOOKAHEAD = false;
+  DEBUG_TOKEN_MANAGER = false;
+  ERROR_REPORTING = true;
+  JAVA_UNICODE_ESCAPE = true;
+  UNICODE_INPUT = false;
+  IGNORE_CASE = true;
+  USER_TOKEN_MANAGER = false;
+  USER_CHAR_STREAM = false;
+  BUILD_PARSER = true;
+  BUILD_TOKEN_MANAGER = true;
+  TOKEN_MANAGER_USES_PARSER = false;
+  TOKEN_EXTENDS = "";
+  TOKEN_FACTORY = "";
+  SANITY_CHECK = true;
+  FORCE_LA_CHECK = false;
+  COMMON_TOKEN_ACTION = false;
+  CACHE_TOKENS = false;
+  OUTPUT_DIRECTORY = "./";
+}
+
+PARSER_BEGIN(AQLParser)
+package gui.aql;
+
+public class AQLParser {
+    public static void main(String args[]) throws ParseException {
+	AQLParser parser = new AQLParser(new java.io.StringReader(args[0]));
+	System.out.println("Input: " + args[0]);
+	System.out.println(parser.Start());
+    }      
+}
+
+PARSER_END(AQLParser)
+
+SKIP:
+{
+  " "
+| "\t"
+| "\n"
+| "\r"
+}
+
+<DEFAULT>
+TOKEN:
+{
+    <LBRACE: "{"> | <RBRACE: "}"> | <LPAREN: "("> | <RPAREN: ")"> | <LBRACKET: "["> | <RBRACKET: "]">
+	 | <VARNAME: "name"> |  <VARSEQ: "#"|"seq"> | <INT_LITERAL: (["0"-"9"])+> | <AND: "&"> | <OR: "|"> | <NOT: "!">
+	 | <OP_EQUALS: "=="> | <OP_NOTEQUALS: "!="> | <OP_MATCHES: "~=">
+| 
+< CHARACTER_LITERAL:
+      "'"
+      (   (~["'","\\","\n","\r"])
+        | ("\\"
+            ( ["n","t","b","r","f","\\","'","\""]
+            | ["0"-"7"] ( ["0"-"7"] )?
+            | ["0"-"3"] ["0"-"7"] ["0"-"7"]
+            )
+          )
+      )
+      "'"
+  >
+|
+  < STRING_LITERAL:
+      "\""
+      (   (~["\"","\\","\n","\r"])
+        | ("\\"
+            ( ["n","t","b","r","f","\\","'","\""]
+            | ["0"-"7"] ( ["0"-"7"] )?
+            | ["0"-"3"] ["0"-"7"] ["0"-"7"]
+            )
+          )
+      )*
+      "\""
+  >
+
+
+}
+
+String Start(): { String retval; } { retval=Expression()<EOF> { return (retval+";"); } }
+
+String Expression(): { String retval=""; String ie; } 
+{ 
+    (<NOT> { retval+="!";} )? ie=InnerExpression()
+    { return (retval+ie); }
+}
+
+String InnerExpression(): { String ie; String e; String retval=""; }
+{
+    (( <LPAREN> { retval+="("; } e=Expression() {retval+=e;} <RPAREN> { retval+=")"; })+
+     | ie=Query() { retval+=ie; } [ ( <AND> { retval += " && "; } | <OR> { retval+= " || "; } ) e=Expression() { retval += e; } ])
+	{ return retval; }
+}
+
+
+String Query(): { String retval=""; String v; int type; String l; }
+{
+    (v=Variable() ( <OP_EQUALS> { type=0; } | <OP_NOTEQUALS> { type=1; } | <OP_MATCHES> { type=2; } ) l=Literal())
+    {
+	retval += v;
+	if (type==0) { // equals
+	    retval += "==";
+	    retval += l;
+	} else if (type==1) { // not equals
+	    retval += "!=";
+	    retval += l;
+	} else { // matches
+	    retval += ( ".matches(" + l + ")" );
+	}
+	return retval;
+    }
+}
+    
+String Variable(): { boolean isName; String retval=""; Token ilFrom=null; Token ilTo=null;}
+{
+    ( <VARNAME> { isName=true; } | <VARSEQ> {isName=false; } ) [ <LBRACKET> ilFrom=<INT_LITERAL> ["-" ilTo=<INT_LITERAL> ] <RBRACKET> ] 
+{
+    retval += "s";
+    if (isName) {
+	retval += ".getName()";
+    }  else {
+       retval += ".getAlignedSequence()";
+    }      
+
+    int from;
+    int to;
+    if (ilFrom != null) { // index given
+       from = Integer.parseInt(ilFrom.image);
+       if (ilTo != null) { 
+	   to = Integer.parseInt(ilTo.image);
+       } else {
+	   to = from;
+       }
+       retval+= (".substring(" + from + ", " + (to+1) + ")");
+    }
+
+    return retval;
+}
+
+}
+
+String Literal(): { Token l; }
+{
+    (l=<STRING_LITERAL> | l=<CHARACTER_LITERAL>) { return l.image; }
+}

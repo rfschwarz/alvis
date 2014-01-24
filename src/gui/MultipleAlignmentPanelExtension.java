@@ -39,6 +39,8 @@ import javax.swing.JList;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
 import javax.swing.ListSelectionModel;
+import org.codehaus.commons.compiler.CompileException;
+import org.codehaus.janino.ExpressionEvaluator;
 
 /**
  *
@@ -150,11 +152,7 @@ public class MultipleAlignmentPanelExtension extends MultipleAlignmentPanel{
 			try {
 				getSequenceSearcher().setRegexp(searchString);
 				layerUI.setValid(true);
-//				if (txtSearch.getBackground().equals(Color.RED)) {
-//					txtSearch.setBackground(Color.WHITE);
-//				}
 			} catch (PatternSyntaxException ex) {
-//				txtSearch.setBackground(Color.RED);
 				layerUI.setValid(false);
 			}
 			
@@ -183,6 +181,23 @@ public class MultipleAlignmentPanelExtension extends MultipleAlignmentPanel{
 			} else if (e.getKeyCode()== KeyEvent.VK_ESCAPE) { // clear selection
 				getNameList().clearSelection();
 				getAlignmentView().getSelectionModel().deselectAll();
+			} else if (e.getKeyCode() == KeyEvent.VK_PRINTSCREEN) { // janino test
+				String text = txtSearch.getText();
+				try{ 
+					ExpressionEvaluator ev = new ExpressionEvaluator();
+					ev.setExpressionType(boolean.class);
+					ev.setParameters(new String[]{"c"}, new Class[] {Sequence.class});
+					ev.cook(text);					
+					layerUI.setValid(true);
+					boolean[] result = new boolean[getAlignmentView().getAlignment().getSequenceCount()];
+					for (int i=0;i<getAlignmentView().getAlignment().getSequenceCount();i++){
+						char[] seq = getAlignmentView().getAlignment().getSequence(i).getAlignedSequence().toCharArray();
+//						result[i] = ev.selected(seq);
+					}
+					System.out.println(result);
+				} catch (CompileException ex) {
+					layerUI.setValid(false);
+				}
 			}
         }
 

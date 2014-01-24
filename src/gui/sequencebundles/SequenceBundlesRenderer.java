@@ -318,14 +318,14 @@ public class SequenceBundlesRenderer {
 		int row;
 		
 		if ((xTranslated<cellWidth()/2) || (p.x>columnToXRight(this.alignment.getLength()-1))) {
-			column=-1;
+			column=GridPoint.HEADER;
 		} else {
 			int tmp = xTranslated - ((cellWidth()-2) / 2);
 			column = (int) Math.floor(tmp / cellWidth());
 		}
 		
 		if ((yTranslated<0) || (yTranslated>(this.alphabet.size()+1)*cellHeight)) {
-			row = -1;
+			row = GridPoint.HEADER;
 		} else {
 			row = (int)Math.floor((yTranslated)/cellHeight);
 		}
