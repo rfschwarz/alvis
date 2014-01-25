@@ -172,24 +172,7 @@ public class MultipleAlignmentPanelExtension extends MultipleAlignmentPanel{
 			} else if (e.getKeyCode()== KeyEvent.VK_ESCAPE) { // clear selection
 				getNameList().clearSelection();
 				getAlignmentView().getSelectionModel().deselectAll();
-			} else if (e.getKeyCode() == KeyEvent.VK_PRINTSCREEN) { // janino test
-				String text = txtSearch.getText();
-				try{ 
-					ExpressionEvaluator ev = new ExpressionEvaluator();
-					ev.setExpressionType(boolean.class);
-					ev.setParameters(new String[]{"c"}, new Class[] {Sequence.class});
-					ev.cook(text);					
-					layerUI.setValid(true);
-					boolean[] result = new boolean[getAlignmentView().getAlignment().getSequenceCount()];
-					for (int i=0;i<getAlignmentView().getAlignment().getSequenceCount();i++){
-						char[] seq = getAlignmentView().getAlignment().getSequence(i).getAlignedSequence().toCharArray();
-//						result[i] = ev.selected(seq);
-					}
-					System.out.println(result);
-				} catch (CompileException ex) {
-					layerUI.setValid(false);
-				}
-			}
+			} 
         }
 
 		/**
