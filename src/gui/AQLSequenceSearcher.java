@@ -7,42 +7,65 @@
 package gui;
 
 import com.general.Range;
+import de.biozentrum.bioinformatik.sequence.Sequence;
+import gui.aql.AQLParser;
+import gui.aql.AQLPrintVisitor;
+import gui.aql.ASTStart;
+import gui.aql.ParseException;
+import gui.aql.SimpleNode;
 import java.util.List;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 /**
  *
  * @author rfs
  */
 public class AQLSequenceSearcher implements ISequenceSearcher{
+	List<Sequence> sequences;
+	boolean matchingSubstring;
+	private List<List<Range<Integer>>> sequenceHits;
+	private String searchString;
+	private ASTStart root;
+
+	public AQLSequenceSearcher(List<Sequence> sequences) {
+		this.sequences = sequences;
+	}
+	
 
 	@Override
 	public boolean isMatchingSubstring() {
-		throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+		return this.matchingSubstring;
 	}
 
 	@Override
 	public void setMatchingSubstring(boolean ms) {
-		throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+		this.matchingSubstring = ms;
 	}
 
 	@Override
 	public List<List<Range<Integer>>> getSequenceHits() {
-		throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+		return this.sequenceHits;
 	}
 
 	@Override
 	public String getSearchString() {
-		throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+		return this.searchString;
 	}
 
 	@Override
-	public void setSearchString(String expression) {
-		throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+	public void setSearchString(String expression) throws ParseException{
+		this.searchString = expression;
+		AQLParser parser = new AQLParser(new java.io.StringReader(this.searchString));
+		root = (ASTStart) parser.Start();
+		//root.dump(">");
+		AQLPrintVisitor visitor = new AQLPrintVisitor();
+		visitor.visit(root, null);
 	}
 
 	@Override
 	public int[] search() {
-		throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+		return new int[0];
 	}
 	
 }

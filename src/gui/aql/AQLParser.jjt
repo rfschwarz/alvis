@@ -127,9 +127,10 @@ void Variable(): { boolean isName; int from=-1; int to=-1;     Token ilFrom=null
        } else {
 	   to = from;
        }
-       ASTVariableValue v = new ASTVariableValue(isName, from, to);
-       jjtThis.value = v;
     }
+    ASTVariableValue v = new ASTVariableValue(isName, from, to);
+    jjtThis.value = v;
+
 }
 
 }

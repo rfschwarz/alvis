@@ -299,9 +299,9 @@ if (ilFrom != null) { // index given
        } else {
            to = from;
        }
-       ASTVariableValue v = new ASTVariableValue(isName, from, to);
-       jjtn000.value = v;
     }
+    ASTVariableValue v = new ASTVariableValue(isName, from, to);
+    jjtn000.value = v;
       } finally {
 if (jjtc000) {
         jjtree.closeNodeScope(jjtn000, true);

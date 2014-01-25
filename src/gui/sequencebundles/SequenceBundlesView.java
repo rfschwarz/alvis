@@ -444,7 +444,7 @@ public class SequenceBundlesView extends JPanel implements SequenceBundlesMouseL
 		} else {
 			legendRenderer = AbstractLegendRenderer.createDefaultLegendRenderer(new SequenceAlphabet());
 		}
-		// this can modify the alphabet, therefore
+		// renderer can modify the alphabet, therefore
 		this.alphabet = legendRenderer.getAlphabet();
 		renderer =  new SequenceBundlesRenderer(this.alignment, this.cellWidth, gapChar, legendRenderer);				
 		if (alignment!=null) {

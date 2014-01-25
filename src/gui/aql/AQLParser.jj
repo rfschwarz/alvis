@@ -285,9 +285,10 @@ void Variable(): {/*@bgen(jjtree) Variable */
        } else {
 	   to = from;
        }
-       ASTVariableValue v = new ASTVariableValue(isName, from, to);
-       jjtn000.value = v;
     }
+    ASTVariableValue v = new ASTVariableValue(isName, from, to);
+    jjtn000.value = v;
+
 }/*@bgen(jjtree)*/
     } finally {
       if (jjtc000) {

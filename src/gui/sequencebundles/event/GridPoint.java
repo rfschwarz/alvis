@@ -15,6 +15,18 @@ import java.util.List;
  * @author rfs
  */
 public class GridPoint extends Point implements Comparable{
+	public static class Rectangle { // rectangle defined by two points
+		public Rectangle(GridPoint p1, GridPoint p2) {
+			this.p1=p1;
+			this.p2=p2;
+		}
+		public GridPoint p1;
+		public GridPoint p2;
+		public int area(){ // grid area, therefore including the start point (+1)
+			int area = ((Math.abs(p1.y-p2.y)+1) * Math.abs((p1.x-p2.x)+1));
+			return area;
+		}
+	}
 	public static final int HEADER=-1;
 	private static final GridPoint INVALID_POINT = new GridPoint(-5,-5);
 	
@@ -68,6 +80,20 @@ public class GridPoint extends Point implements Comparable{
 		return super.hashCode();
 	}
 	
+	public static Rectangle enclosingRectangle(GridPoint[] gridPoints) {
+		if (gridPoints.length<1) throw new IllegalArgumentException("Need at least one point for Rectangle");
+		int xMax=0;
+		int yMax=0;
+		int yMin=Integer.MAX_VALUE;
+		int xMin=Integer.MAX_VALUE;
+		for (GridPoint g: gridPoints) {
+			xMax = Math.max(xMax, g.x);
+			yMax = Math.max(yMax, g.y);
+			xMin = Math.min(xMin, g.x);
+			yMin = Math.min(yMin, g.y);
+		}
+		return new Rectangle(new GridPoint(xMin, yMin), new GridPoint(xMax, yMax));
+	}
 	public static List<GridPoint> gridPointRaster(int rowFrom, int colFrom, int rowTo, int colTo) {
 		List<GridPoint> retval = new ArrayList<>((rowTo-rowFrom+1) * (colTo-colFrom+1));
 		for (int i=rowFrom;i<=rowTo;i++) {
@@ -79,16 +105,16 @@ public class GridPoint extends Point implements Comparable{
 	}
 
 	public static List<GridPoint> gridPointRaster(GridPoint from, GridPoint to) {
+		// column iterates first, then row
 		if (from==null || to==null) {
 			return new ArrayList<>();
 		}
-		GridPoint topLeft = new GridPoint(Math.min(from.x, to.x), Math.min(from.y, to.y));
-		GridPoint bottomRight = new GridPoint(Math.max(from.x, to.x), Math.max(from.y, to.y));
+		Rectangle r = enclosingRectangle(new GridPoint[] {from, to});
 		
-		int size = (bottomRight.y-topLeft.y+1) * (bottomRight.x-topLeft.x+1);
+		int size = r.area();
 		List<GridPoint> retval = new ArrayList<>(size);
-		for (int i=topLeft.y;i<=bottomRight.y;i++) {
-			for (int j = topLeft.x;j<=bottomRight.x; j++) {
+		for (int i=r.p1.y;i<=r.p2.y;i++) {
+			for (int j = r.p1.x;j<=r.p2.x; j++) {
 				retval.add(new GridPoint(j,i));
 			}
 		}

@@ -33,6 +33,18 @@ public class GridSelectionEvent extends ListSelectionEvent {
 		this.lastPoint=lastPoint;
 	}
 	
+	public GridSelectionEvent(Object source, Type type, GridPoint.Rectangle rect, boolean isAdjusting) {
+		super(source,-1,-1,isAdjusting);
+		this.type=type;
+		if (rect==null){
+			this.firstPoint=null;
+			this.lastPoint=null;
+		} else {
+			this.firstPoint = rect.p1;
+			this.lastPoint = rect.p2;
+		}
+	}
+	
 	public Type getType(){
 		return type;
 	}

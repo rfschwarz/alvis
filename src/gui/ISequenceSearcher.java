@@ -18,6 +18,6 @@ public interface ISequenceSearcher {
 	public void setMatchingSubstring(boolean ms);
 	public List<List<Range<Integer>>> getSequenceHits();
 	public String getSearchString();
-	public void setSearchString(String expression);
+	public void setSearchString(String expression) throws Exception;
 	public int[] search();
 }

@@ -14,6 +14,7 @@ import de.biozentrum.bioinformatik.alignment.MultipleAlignmentView;
 import de.biozentrum.bioinformatik.alignment.selection.AlignmentSelectionModel;
 import de.biozentrum.bioinformatik.sequence.Sequence;
 import de.biozentrum.bioinformatik.sequence.SequenceColorModel;
+import gui.aql.ParseException;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.FlowLayout;
@@ -28,13 +29,9 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
 import javax.swing.JCheckBox;
 import javax.swing.JColorChooser;
-import javax.swing.JComboBox;
-import javax.swing.JFormattedTextField;
 import javax.swing.JLayer;
 import javax.swing.JList;
 import javax.swing.JPanel;
@@ -81,7 +78,7 @@ public class MultipleAlignmentPanelExtension extends MultipleAlignmentPanel{
 	@Override
 	public void setAlignment(MultipleAlignment alignment) {
 		super.setAlignment(alignment); 
-		searchPanel.setSequenceSearcher(new RegexpSequenceSearcher(alignment.getSequences()));
+		searchPanel.setSequenceSearcher(new AQLSequenceSearcher(alignment.getSequences()));
 		getNameList().getSelectionModel().setValueIsAdjusting(true);
 		getNameList().getSelectionModel().clearSelection();
 		getNameList().getSelectionModel().setValueIsAdjusting(false);
@@ -142,8 +139,12 @@ public class MultipleAlignmentPanelExtension extends MultipleAlignmentPanel{
 			try {
 				getSequenceSearcher().setSearchString(searchString);
 				layerUI.setValid(true);
-			} catch (PatternSyntaxException ex) {
+				txtSearch.setToolTipText("");
+			} catch (ParseException | PatternSyntaxException ex) {
 				layerUI.setValid(false);
+				txtSearch.setToolTipText(ex.getMessage());
+			} catch (Exception ex) {
+				ex.printStackTrace();
 			}
 			
 			if (e.getKeyCode()==KeyEvent.VK_ENTER) {
