@@ -14,8 +14,8 @@ class ASTOpNot extends SimpleNode {
 
 
   /** Accept the visitor. **/
-  public Object jjtAccept(AQLParserVisitor visitor, Object data) {
+  public Object jjtAccept(AQLParserVisitor visitor, de.biozentrum.bioinformatik.sequence.Sequence data) {
     return visitor.visit(this, data);
   }
 }
-/* JavaCC - OriginalChecksum=3c3526683dd043bae52a78984d5f98e5 (do not edit this line) */
+/* JavaCC - OriginalChecksum=ac3a709b4a5a264de70142c5ba7fd1df (do not edit this line) */

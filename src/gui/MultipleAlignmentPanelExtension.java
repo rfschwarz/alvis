@@ -15,6 +15,7 @@ import de.biozentrum.bioinformatik.alignment.selection.AlignmentSelectionModel;
 import de.biozentrum.bioinformatik.sequence.Sequence;
 import de.biozentrum.bioinformatik.sequence.SequenceColorModel;
 import gui.aql.ParseException;
+import gui.aql.TokenMgrError;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.FlowLayout;
@@ -139,8 +140,8 @@ public class MultipleAlignmentPanelExtension extends MultipleAlignmentPanel{
 			try {
 				getSequenceSearcher().setSearchString(searchString);
 				layerUI.setValid(true);
-				txtSearch.setToolTipText("");
-			} catch (ParseException | PatternSyntaxException ex) {
+				txtSearch.setToolTipText(null);
+			} catch (ParseException | PatternSyntaxException | TokenMgrError ex) {
 				layerUI.setValid(false);
 				txtSearch.setToolTipText(ex.getMessage());
 			} catch (Exception ex) {
@@ -157,6 +158,7 @@ public class MultipleAlignmentPanelExtension extends MultipleAlignmentPanel{
 				listModel.clearSelection();
 				
 				AlignmentSelectionModel alignmentSelection = getAlignmentView().getSelectionModel();
+				alignmentSelection.begin();
 				alignmentSelection.deselectAll();
 				
 				// select the results from the search
@@ -168,6 +170,7 @@ public class MultipleAlignmentPanelExtension extends MultipleAlignmentPanel{
 						alignmentSelection.select(new Rectangle(hit.getFrom(), result[i], hit.getTo()-hit.getFrom(), 1), true);
 					}
 				}
+				alignmentSelection.end();
 				listModel.setValueIsAdjusting(false);
 			} else if (e.getKeyCode()== KeyEvent.VK_ESCAPE) { // clear selection
 				getNameList().clearSelection();

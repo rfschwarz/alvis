@@ -36,6 +36,6 @@ interface Node {
   public int getId();
 
   /** Accept the visitor. **/
-  public Object jjtAccept(AQLParserVisitor visitor, Object data);
+  public Object jjtAccept(AQLParserVisitor visitor, de.biozentrum.bioinformatik.sequence.Sequence data);
 }
-/* JavaCC - OriginalChecksum=7b2083ff3452381e2174afa172b689d7 (do not edit this line) */
+/* JavaCC - OriginalChecksum=81ba4d73c33e784ef25ec13f58c8a9f8 (do not edit this line) */

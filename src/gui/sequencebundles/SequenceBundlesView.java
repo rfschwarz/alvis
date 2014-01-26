@@ -6,17 +6,14 @@
 
 package gui.sequencebundles;
 
-import gui.sequencebundles.tooltip.GridCellToolTipPanel;
 import gui.sequencebundles.event.GridPoint;
 import com.general.utils.GeneralTools;
 import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
 import gui.event.SequenceBundlesMouseListener;
 import gui.event.SequenceBundlesMouseEvent;
-import de.biozentrum.bioinformatik.alignment.MultipleAlignmentPanel;
 import de.biozentrum.bioinformatik.alignment.selection.AlignmentSelectionModel;
 import java.awt.BorderLayout;
 import java.awt.Color;
-import java.awt.Font;
 import java.awt.Graphics2D;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
@@ -34,11 +31,9 @@ import javax.swing.SwingWorker;
 import javax.swing.event.EventListenerList;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
-import res.ResourceManager;
 import com.general.gui.layers.WaitLayerUI;
 import de.biozentrum.bioinformatik.alignment.events.AlignmentSelectionEvent;
 import de.biozentrum.bioinformatik.alignment.events.AlignmentSelectionListener;
-import de.biozentrum.bioinformatik.alignment.selection.DefaultAlignmentSelectionModel;
 import de.biozentrum.bioinformatik.sequence.SequenceAlphabet;
 import gui.sequencebundles.event.DefaultGridSelectionModel;
 import gui.sequencebundles.event.GridSelectionEvent;
@@ -50,13 +45,9 @@ import java.awt.AWTEvent;
 import java.awt.Point;
 import java.awt.Rectangle;
 import java.util.List;
-import javax.swing.BorderFactory;
-import javax.swing.JComponent;
 import javax.swing.JLayer;
 import javax.swing.JToolTip;
 import javax.swing.ToolTipManager;
-import javax.swing.border.Border;
-import javax.swing.border.EtchedBorder;
 import prefuse.util.ui.JCustomTooltip;
 
 /**
@@ -177,11 +168,11 @@ public class SequenceBundlesView extends JPanel implements SequenceBundlesMouseL
 			@Override
 			public void valueChanged(GridSelectionEvent e) {
 				if (!e.getValueIsAdjusting()) {
-					System.out.println("selection changed [not adjusting]");
+					System.out.println("Grid selection changed [not adjusting]: " + (e.getFirstPoint()==null?"null":e.getFirstPoint().toString()) + " to " + (e.getLastPoint()==null?"null":e.getLastPoint().toString()));
 					updateSequenceSelectionModel(e.getFirstPoint(), e.getLastPoint());
 					updateSelectionLayer();
 				} else {
-					System.out.println("selection changed [adjusting]");					
+					System.out.println("Grid selection changed [adjusting]");					
 				}
 			}
 		});
@@ -475,7 +466,7 @@ public class SequenceBundlesView extends JPanel implements SequenceBundlesMouseL
 				}
 				Rectangle sel = e.getRectangle();
 				gridSelectionModel.setValueIsAdjusting(true);
-				for (int i=sel.y;i<sel.y+sel.width;i++){
+				for (int i=sel.y;i<sel.y+sel.height;i++){
 					for (int j=sel.x;j<sel.x+sel.width;j++) {
 						char letter = alignment.characterAt(i, j);
 						int index;

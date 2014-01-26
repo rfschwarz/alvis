@@ -10,9 +10,12 @@ import com.general.Range;
 import de.biozentrum.bioinformatik.sequence.Sequence;
 import gui.aql.AQLParser;
 import gui.aql.AQLPrintVisitor;
+import gui.aql.AQLSelectionVisitor;
 import gui.aql.ASTStart;
 import gui.aql.ParseException;
 import gui.aql.SimpleNode;
+import gui.aql.TokenMgrError;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -30,6 +33,7 @@ public class AQLSequenceSearcher implements ISequenceSearcher{
 
 	public AQLSequenceSearcher(List<Sequence> sequences) {
 		this.sequences = sequences;
+		this.sequenceHits = new ArrayList<>(sequences.size());
 	}
 	
 
@@ -54,18 +58,42 @@ public class AQLSequenceSearcher implements ISequenceSearcher{
 	}
 
 	@Override
-	public void setSearchString(String expression) throws ParseException{
+	public void setSearchString(String expression) throws ParseException, TokenMgrError {
 		this.searchString = expression;
+		this.root=null;
+		
 		AQLParser parser = new AQLParser(new java.io.StringReader(this.searchString));
 		root = (ASTStart) parser.Start();
 		//root.dump(">");
-		AQLPrintVisitor visitor = new AQLPrintVisitor();
-		visitor.visit(root, null);
 	}
 
 	@Override
 	public int[] search() {
-		return new int[0];
+		if (root==null) return new int[0];
+		
+		AQLSelectionVisitor visitor = new AQLSelectionVisitor();
+		boolean[] matches = new boolean[sequences.size()];
+		
+		int i=0;
+		int nMatches=0;
+		for (Sequence s:sequences) {
+			boolean testval = (boolean) visitor.visit(root, s);
+			matches[i++] = testval;
+			if (testval) nMatches++;
+			this.sequenceHits.add(visitor.getSequenceHits());
+		}
+		
+		// translate array of boolean into array of matching indices
+		int[] result = new int[nMatches];
+		if (nMatches>0) {
+			int k=0;
+			for (int j=0;j<matches.length;j++){
+				if (matches[j]) {
+					result[k++]=j;
+				}
+			}	
+		}
+		return result;		
 	}
 	
 }

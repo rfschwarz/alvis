@@ -14,8 +14,8 @@ class ASTPrime extends SimpleNode {
 
 
   /** Accept the visitor. **/
-  public Object jjtAccept(AQLParserVisitor visitor, Object data) {
+  public Object jjtAccept(AQLParserVisitor visitor, de.biozentrum.bioinformatik.sequence.Sequence data) {
     return visitor.visit(this, data);
   }
 }
-/* JavaCC - OriginalChecksum=dd46801e6c0a256f75c6dab7434bb7fa (do not edit this line) */
+/* JavaCC - OriginalChecksum=63c6947e25506f21c4b2c3a303741fe1 (do not edit this line) */

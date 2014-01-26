@@ -9,6 +9,7 @@ package gui;
 import com.general.Range;
 import de.biozentrum.bioinformatik.sequence.Sequence;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -26,6 +27,9 @@ public class RegexpSequenceSearcher implements ISequenceSearcher{
 	public final String[] TARGETS={TARGET_ALL, TARGET_NAME, TARGET_SEQ};
 	private String target=TARGET_ALL;
 
+	public RegexpSequenceSearcher(Sequence[] sequences) {
+		this(Arrays.asList(sequences));
+	}
 	public RegexpSequenceSearcher(List<Sequence> sequences){
 		this.sequences = sequences;
 		this.sequenceHits = new ArrayList<>(sequences.size());

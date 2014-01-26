@@ -6,6 +6,8 @@
 
 package gui.aql;
 
+import de.biozentrum.bioinformatik.sequence.Sequence;
+
 /**
  *
  * @author rfs
@@ -13,37 +15,37 @@ package gui.aql;
 public class AQLPrintVisitor implements AQLParserVisitor {
 
 	@Override
-	public Object visit(SimpleNode node, Object data) {
+	public Object visit(SimpleNode node, Sequence data) {
 		throw new RuntimeException("Visit SimpleNode");
 	}
 
 	@Override
-	public Object visit(ASTStart node, Object data) {
+	public Object visit(ASTStart node, Sequence data) {
 		node.jjtGetChild(0).jjtAccept(this, data);
 		System.out.println(";");
-		return(data);
+		return(false);
 	}
 
 	@Override
-	public Object visit(ASTTerm node, Object data) {
+	public Object visit(ASTTerm node, Sequence data) {
 		throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
 	}
 
 	@Override
-	public Object visit(ASTPrime node, Object data) {
+	public Object visit(ASTPrime node, Sequence data) {
 		node.jjtGetChild(0).jjtAccept(this, data);
 		System.out.print(" && ");
 		node.jjtGetChild(1).jjtAccept(this, data);
-		return data;
+		return false;
 	}
 
 	@Override
-	public Object visit(ASTOpNot node, Object data) {
+	public Object visit(ASTOpNot node, Sequence data) {
 		throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
 	}
 
 	@Override
-	public Object visit(ASTQuery node, Object data) {
+	public Object visit(ASTQuery node, Sequence data) {
 		node.jjtGetChild(0).jjtAccept(this, data);
 		ASTQueryValue value = (ASTQueryValue) node.value;
 		boolean wasRegexp=false;
@@ -61,24 +63,13 @@ public class AQLPrintVisitor implements AQLParserVisitor {
 		}
 		System.out.print(value.getExpression());
 		if (wasRegexp) System.out.print(")");
-		return data;
+		return false;
 	}
 
 	@Override
-	public Object visit(ASTVariable node, Object data) {
+	public Object visit(ASTVariable node, Sequence data) {
 		ASTVariableValue value = (ASTVariableValue) node.value;
-		if (value.isName()) {
-			System.out.print("s.getName()");
-		} else {
-			System.out.print("s.getAlignedSequence()");
-		}
-		if (value.getFromIndex()>0) {
-			System.out.print(".substring(" + value.getFromIndex());
-		} 
-		if (value.getToIndex()>0) {
-			System.out.print("," + value.getToIndex() + ")");
-		}
-		return data;
+		return value;
 	}
 	
 }

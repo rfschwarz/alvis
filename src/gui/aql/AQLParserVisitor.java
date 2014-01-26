@@ -3,12 +3,12 @@ package gui.aql;
 
 public interface AQLParserVisitor
 {
-  public Object visit(SimpleNode node, Object data);
-  public Object visit(ASTStart node, Object data);
-  public Object visit(ASTTerm node, Object data);
-  public Object visit(ASTPrime node, Object data);
-  public Object visit(ASTOpNot node, Object data);
-  public Object visit(ASTQuery node, Object data);
-  public Object visit(ASTVariable node, Object data);
+  public Object visit(SimpleNode node, de.biozentrum.bioinformatik.sequence.Sequence data);
+  public Object visit(ASTStart node, de.biozentrum.bioinformatik.sequence.Sequence data);
+  public Object visit(ASTTerm node, de.biozentrum.bioinformatik.sequence.Sequence data);
+  public Object visit(ASTPrime node, de.biozentrum.bioinformatik.sequence.Sequence data);
+  public Object visit(ASTOpNot node, de.biozentrum.bioinformatik.sequence.Sequence data);
+  public Object visit(ASTQuery node, de.biozentrum.bioinformatik.sequence.Sequence data);
+  public Object visit(ASTVariable node, de.biozentrum.bioinformatik.sequence.Sequence data);
 }
-/* JavaCC - OriginalChecksum=aec34d1ac591f33c2c35998568f34bf9 (do not edit this line) */
+/* JavaCC - OriginalChecksum=8c4be6bbe9271d6f5dbf18f24758957e (do not edit this line) */

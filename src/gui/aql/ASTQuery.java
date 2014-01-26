@@ -14,8 +14,8 @@ class ASTQuery extends SimpleNode {
 
 
   /** Accept the visitor. **/
-  public Object jjtAccept(AQLParserVisitor visitor, Object data) {
+  public Object jjtAccept(AQLParserVisitor visitor, de.biozentrum.bioinformatik.sequence.Sequence data) {
     return visitor.visit(this, data);
   }
 }
-/* JavaCC - OriginalChecksum=e5583c12e39e6ada1b040b970afd65a1 (do not edit this line) */
+/* JavaCC - OriginalChecksum=343f5a1a6efba091c0a825758596b3c2 (do not edit this line) */

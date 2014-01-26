@@ -4,7 +4,7 @@
   CHOICE_AMBIGUITY_CHECK = 2;
   OTHER_AMBIGUITY_CHECK = 1;
   STATIC = false;
-  DEBUG_PARSER = true;
+  DEBUG_PARSER = false;
   DEBUG_LOOKAHEAD = false;
   DEBUG_TOKEN_MANAGER = false;
   ERROR_REPORTING = true;
@@ -25,10 +25,14 @@
   OUTPUT_DIRECTORY = "./";
                
                  
+                                                                      
+                                 
 }
 
 PARSER_BEGIN(AQLParser)
 package gui.aql;
+
+import de.biozentrum.bioinformatik.sequence.Sequence;
 
 public class AQLParser/*@bgen(jjtree)*/implements AQLParserTreeConstants/*@egen*/ {/*@bgen(jjtree)*/
   protected JJTAQLParserState jjtree = new JJTAQLParserState();
@@ -83,7 +87,6 @@ TOKEN:
       )*
       "\""
   >
-
 
 }
 

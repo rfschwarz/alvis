@@ -14,8 +14,8 @@ class ASTVariable extends SimpleNode {
 
 
   /** Accept the visitor. **/
-  public Object jjtAccept(AQLParserVisitor visitor, Object data) {
+  public Object jjtAccept(AQLParserVisitor visitor, de.biozentrum.bioinformatik.sequence.Sequence data) {
     return visitor.visit(this, data);
   }
 }
-/* JavaCC - OriginalChecksum=f114949e384d169545e126c00e5611b3 (do not edit this line) */
+/* JavaCC - OriginalChecksum=b025ed4d15612526aac4ef3fe8d355f9 (do not edit this line) */

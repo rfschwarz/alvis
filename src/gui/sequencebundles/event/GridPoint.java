@@ -26,6 +26,10 @@ public class GridPoint extends Point implements Comparable{
 			int area = ((Math.abs(p1.y-p2.y)+1) * Math.abs((p1.x-p2.x)+1));
 			return area;
 		}
+		@Override
+		public String toString() {
+			return "Rectangle: [" + this.p1.toString() + "; " + this.p2.toString() + "]";
+		}
 	}
 	public static final int HEADER=-1;
 	private static final GridPoint INVALID_POINT = new GridPoint(-5,-5);
@@ -140,5 +144,6 @@ public class GridPoint extends Point implements Comparable{
 			}
 		}
 		return retval;
-	}
+	}	
+	
 }

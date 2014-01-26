@@ -14,8 +14,8 @@ class ASTStart extends SimpleNode {
 
 
   /** Accept the visitor. **/
-  public Object jjtAccept(AQLParserVisitor visitor, Object data) {
+  public Object jjtAccept(AQLParserVisitor visitor, de.biozentrum.bioinformatik.sequence.Sequence data) {
     return visitor.visit(this, data);
   }
 }
-/* JavaCC - OriginalChecksum=0438596f426a5374e1f9845cfc9e5961 (do not edit this line) */
+/* JavaCC - OriginalChecksum=55883d08d62990bd2aa658f91d9f1cfc (do not edit this line) */

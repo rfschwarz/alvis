@@ -52,13 +52,13 @@ class SimpleNode implements Node {
   public Object jjtGetValue() { return value; }
 
   /** Accept the visitor. **/
-  public Object jjtAccept(AQLParserVisitor visitor, Object data)
+  public Object jjtAccept(AQLParserVisitor visitor, de.biozentrum.bioinformatik.sequence.Sequence data)
 {
     return visitor.visit(this, data);
   }
 
   /** Accept the visitor. **/
-  public Object childrenAccept(AQLParserVisitor visitor, Object data)
+  public Object childrenAccept(AQLParserVisitor visitor, de.biozentrum.bioinformatik.sequence.Sequence data)
 {
     if (children != null) {
       for (int i = 0; i < children.length; ++i) {
@@ -99,4 +99,4 @@ class SimpleNode implements Node {
   }
 }
 
-/* JavaCC - OriginalChecksum=0408be61ac9aaf95401e87d6406db4f4 (do not edit this line) */
+/* JavaCC - OriginalChecksum=60317230f26efb5a564485fcd6cb156b (do not edit this line) */

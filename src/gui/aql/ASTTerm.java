@@ -14,8 +14,8 @@ class ASTTerm extends SimpleNode {
 
 
   /** Accept the visitor. **/
-  public Object jjtAccept(AQLParserVisitor visitor, Object data) {
+  public Object jjtAccept(AQLParserVisitor visitor, de.biozentrum.bioinformatik.sequence.Sequence data) {
     return visitor.visit(this, data);
   }
 }
-/* JavaCC - OriginalChecksum=78657d4aebeaeb79340ab48c8ef7dac3 (do not edit this line) */
+/* JavaCC - OriginalChecksum=42f7b3ac03df4acb435eadd87d6a25e2 (do not edit this line) */

@@ -2,30 +2,30 @@
 package gui.aql;
 
 public class AQLParserDefaultVisitor implements AQLParserVisitor{
-  public Object defaultVisit(SimpleNode node, Object data){
+  public Object defaultVisit(SimpleNode node, de.biozentrum.bioinformatik.sequence.Sequence data){
     node.childrenAccept(this, data);
     return data;
   }
-  public Object visit(SimpleNode node, Object data){
+  public Object visit(SimpleNode node, de.biozentrum.bioinformatik.sequence.Sequence data){
     return defaultVisit(node, data);
   }
-  public Object visit(ASTStart node, Object data){
+  public Object visit(ASTStart node, de.biozentrum.bioinformatik.sequence.Sequence data){
     return defaultVisit(node, data);
   }
-  public Object visit(ASTTerm node, Object data){
+  public Object visit(ASTTerm node, de.biozentrum.bioinformatik.sequence.Sequence data){
     return defaultVisit(node, data);
   }
-  public Object visit(ASTPrime node, Object data){
+  public Object visit(ASTPrime node, de.biozentrum.bioinformatik.sequence.Sequence data){
     return defaultVisit(node, data);
   }
-  public Object visit(ASTOpNot node, Object data){
+  public Object visit(ASTOpNot node, de.biozentrum.bioinformatik.sequence.Sequence data){
     return defaultVisit(node, data);
   }
-  public Object visit(ASTQuery node, Object data){
+  public Object visit(ASTQuery node, de.biozentrum.bioinformatik.sequence.Sequence data){
     return defaultVisit(node, data);
   }
-  public Object visit(ASTVariable node, Object data){
+  public Object visit(ASTVariable node, de.biozentrum.bioinformatik.sequence.Sequence data){
     return defaultVisit(node, data);
   }
 }
-/* JavaCC - OriginalChecksum=b01a6d606ab7f650bcb5e1b88a448dbc (do not edit this line) */
+/* JavaCC - OriginalChecksum=4ed167f481770aaf79f6781e4cad0c7e (do not edit this line) */
