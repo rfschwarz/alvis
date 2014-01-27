@@ -27,7 +27,7 @@ import javax.swing.event.ListSelectionListener;
  *
  * @author rfs
  */
-public class SBEventManager {
+public class SequenceBundlesEventManager {
 	private final SequenceBundlesView view;
 	private boolean noAlignmentSelectionEvents;
 	protected GridSelectionListener gridSelectionListener;
@@ -35,7 +35,7 @@ public class SBEventManager {
 	protected ListSelectionListener sequenceSelectionListener;
 	protected AlignmentSelectionListener alignmentSelectionListener;
 	
-	public SBEventManager(SequenceBundlesView view) {
+	public SequenceBundlesEventManager(SequenceBundlesView view) {
 		this.view = view;
 		this.gridSelectionListener = new GridSelectionManager();
 		this.mouseEventListener = new MouseEventManager();
@@ -288,11 +288,9 @@ public class SBEventManager {
 		@Override
 		public void valueChanged(GridSelectionEvent e) {
 			if (!e.getValueIsAdjusting()) {
-				System.out.println("Grid selection changed [not adjusting]: " + (e.getFirstPoint()==null?"null":e.getFirstPoint().toString()) + " to " + (e.getLastPoint()==null?"null":e.getLastPoint().toString()));
-				//updateSequenceSelectionModel(e.getFirstPoint(), e.getLastPoint());
-				//view.updateSelectionLayer();
+				//System.out.println("Grid selection changed [not adjusting]: " + (e.getFirstPoint()==null?"null":e.getFirstPoint().toString()) + " to " + (e.getLastPoint()==null?"null":e.getLastPoint().toString()));
 			} else {
-				System.out.println("Grid selection changed [adjusting]");					
+				//System.out.println("Grid selection changed [adjusting]");					
 			}
 		}
 		

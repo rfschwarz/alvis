@@ -4,7 +4,7 @@
  * and open the template in the editor.
  */
 
-package gui;
+package gui.search;
 
 import com.general.Range;
 import java.util.List;

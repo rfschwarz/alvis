@@ -4,8 +4,9 @@
  * and open the template in the editor.
  */
 
-package gui;
+package gui.search;
 
+import gui.search.ISequenceSearcher;
 import com.general.Range;
 import com.general.utils.GeneralTools;
 import de.biozentrum.bioinformatik.sequence.Sequence;

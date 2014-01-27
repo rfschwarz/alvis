@@ -1,4 +1,4 @@
-package gui.aql;
+package alvis.aql;
 
 public class ASTQueryValue {
 	private int type;

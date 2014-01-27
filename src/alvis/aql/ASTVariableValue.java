@@ -1,4 +1,4 @@
-package gui.aql;
+package alvis.aql;
 
 public class ASTVariableValue {
 	private boolean name;

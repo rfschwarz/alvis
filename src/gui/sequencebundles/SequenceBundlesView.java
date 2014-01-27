@@ -76,7 +76,7 @@ public class SequenceBundlesView extends JPanel {
 	private int cellWidth;
 	private final SBToolTipPanel ttColHeader = SBToolTipFactory.createColHeaderToolTipPanel(SequenceBundlesView.this);
 	private final SBToolTipPanel ttGridCell = SBToolTipFactory.createGridCellToolTipPanel(SequenceBundlesView.this);
-	private SBEventManager eventManager;
+	private SequenceBundlesEventManager eventManager;
 	
 	
 	public SequenceBundlesView(char gapChar, int cellWidth){
@@ -88,7 +88,7 @@ public class SequenceBundlesView extends JPanel {
 		this.cellWidth = cellWidth;
 		this.scrBundles= new JScrollPane(lblImageBundles);
 		this.scrLegend=new JScrollPane(lblImageLegend);
-		this.eventManager = new SBEventManager(this);
+		this.eventManager = new SequenceBundlesEventManager(this);
         init();
 		setAlignment(alignment);
     }

@@ -4,11 +4,11 @@
  * and open the template in the editor.
  */
 
-package gui.aql;
+package alvis.aql;
 
 import com.general.Range;
 import de.biozentrum.bioinformatik.sequence.Sequence;
-import gui.RegexpSequenceSearcher;
+import gui.search.RegexpSequenceSearcher;
 import java.util.ArrayList;
 import java.util.List;
 

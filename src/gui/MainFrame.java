@@ -15,6 +15,7 @@ import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
+import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JSplitPane;
 import javax.swing.JViewport;
@@ -47,7 +48,8 @@ public class MainFrame extends javax.swing.JFrame {
 		panMain = new JPanel(new BorderLayout());
         mnuFileExit.setAction(new ActionFileExit());
         mnuFileOpen.setAction(new ActionFileOpen());
-        
+        mnuViewGroupings.setAction(new ActionViewGroupings(panMain, new JLabel("This is a text string")));
+		
         // Only initialize the component if there is data to show, so listen for change in the data model
         Alvis.getInstance().getDataModel().addPropertyChangeListener(AlvisDataModel.ALIGNMENT, new PropertyChangeListener() {
             @Override
@@ -103,6 +105,8 @@ public class MainFrame extends javax.swing.JFrame {
         mnuFile = new javax.swing.JMenu();
         mnuFileOpen = new javax.swing.JMenuItem();
         mnuFileExit = new javax.swing.JMenuItem();
+        mnuView = new javax.swing.JMenu();
+        mnuViewGroupings = new javax.swing.JCheckBoxMenuItem();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setTitle("Alvis");
@@ -117,6 +121,13 @@ public class MainFrame extends javax.swing.JFrame {
         mnuFile.add(mnuFileExit);
 
         mnuMain.add(mnuFile);
+
+        mnuView.setText("View");
+
+        mnuViewGroupings.setText("Groupings");
+        mnuView.add(mnuViewGroupings);
+
+        mnuMain.add(mnuView);
 
         setJMenuBar(mnuMain);
 
@@ -163,5 +174,7 @@ public class MainFrame extends javax.swing.JFrame {
     private javax.swing.JMenuItem mnuFileExit;
     private javax.swing.JMenuItem mnuFileOpen;
     private javax.swing.JMenuBar mnuMain;
+    private javax.swing.JMenu mnuView;
+    private javax.swing.JCheckBoxMenuItem mnuViewGroupings;
     // End of variables declaration//GEN-END:variables
 }

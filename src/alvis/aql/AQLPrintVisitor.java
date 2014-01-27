@@ -4,7 +4,7 @@
  * and open the template in the editor.
  */
 
-package gui.aql;
+package alvis.aql;
 
 import de.biozentrum.bioinformatik.sequence.Sequence;
 

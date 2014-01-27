@@ -4,15 +4,15 @@
  * and open the template in the editor.
  */
 
-package gui;
+package gui.search;
 
 import com.general.Range;
 import de.biozentrum.bioinformatik.sequence.Sequence;
-import gui.aql.AQLParser;
-import gui.aql.AQLSelectionVisitor;
-import gui.aql.ASTStart;
-import gui.aql.ParseException;
-import gui.aql.TokenMgrError;
+import alvis.aql.AQLParser;
+import alvis.aql.AQLSelectionVisitor;
+import alvis.aql.ASTStart;
+import alvis.aql.ParseException;
+import alvis.aql.TokenMgrError;
 import java.util.ArrayList;
 import java.util.List;
 

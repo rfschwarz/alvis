@@ -4,7 +4,7 @@
  * and open the template in the editor.
  */
 
-package gui;
+package gui.sequencebundles;
 
 import de.biozentrum.bioinformatik.sequence.SequenceAlphabet;
 import java.util.Collection;

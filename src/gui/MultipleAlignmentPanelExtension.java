@@ -6,6 +6,9 @@
 
 package gui;
 
+import gui.search.RegexpSequenceSearcher;
+import gui.search.ISequenceSearcher;
+import gui.search.AQLSequenceSearcher;
 import com.general.Range;
 import com.general.gui.layers.ValidationLayerUI;
 import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
@@ -14,8 +17,8 @@ import de.biozentrum.bioinformatik.alignment.MultipleAlignmentView;
 import de.biozentrum.bioinformatik.alignment.selection.AlignmentSelectionModel;
 import de.biozentrum.bioinformatik.sequence.Sequence;
 import de.biozentrum.bioinformatik.sequence.SequenceColorModel;
-import gui.aql.ParseException;
-import gui.aql.TokenMgrError;
+import alvis.aql.ParseException;
+import alvis.aql.TokenMgrError;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.FlowLayout;
