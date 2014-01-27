@@ -59,7 +59,6 @@ public class MainFrame extends javax.swing.JFrame {
                     panAlignment.setPreferredSize(new Dimension(500,200));
                     panAlignment.getAlignmentView().setLogoHeight(60);                    
                     splitMain.setBottomComponent(panAlignment);
-                    panAlignment.enableColorChooser();
                     bundlesView = new SequenceBundlesView(AlvisDataModel.GAP_CHAR, panAlignment.getAlignmentView().getCharBoxSize()+2);
                     splitMain.setTopComponent(bundlesView);
 					viewManager = new SequenceBundlesAlignmentViewManager(bundlesView, panAlignment);

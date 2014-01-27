@@ -9,16 +9,12 @@ package gui;
 import com.general.Range;
 import de.biozentrum.bioinformatik.sequence.Sequence;
 import gui.aql.AQLParser;
-import gui.aql.AQLPrintVisitor;
 import gui.aql.AQLSelectionVisitor;
 import gui.aql.ASTStart;
 import gui.aql.ParseException;
-import gui.aql.SimpleNode;
 import gui.aql.TokenMgrError;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 
 /**
  *
@@ -26,7 +22,7 @@ import java.util.logging.Logger;
  */
 public class AQLSequenceSearcher implements ISequenceSearcher{
 	List<Sequence> sequences;
-	boolean matchingSubstring;
+	boolean matchingSubstring=true;
 	private List<List<Range<Integer>>> sequenceHits;
 	private String searchString;
 	private ASTStart root;
@@ -69,18 +65,24 @@ public class AQLSequenceSearcher implements ISequenceSearcher{
 
 	@Override
 	public int[] search() {
-		if (root==null) return new int[0];
-		
-		AQLSelectionVisitor visitor = new AQLSelectionVisitor();
+		if (root==null) {
+			return new int[0];
+		}
+		this.sequenceHits.clear();
 		boolean[] matches = new boolean[sequences.size()];
 		
 		int i=0;
 		int nMatches=0;
 		for (Sequence s:sequences) {
+			AQLSelectionVisitor visitor = new AQLSelectionVisitor(matchingSubstring);
 			boolean testval = (boolean) visitor.visit(root, s);
 			matches[i++] = testval;
-			if (testval) nMatches++;
-			this.sequenceHits.add(visitor.getSequenceHits());
+			if (testval) {
+				nMatches++;
+				this.sequenceHits.add(visitor.getSequenceHits());				
+			} else {
+				this.sequenceHits.add(new ArrayList<Range<Integer>>());
+			}
 		}
 		
 		// translate array of boolean into array of matching indices

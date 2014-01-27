@@ -32,6 +32,7 @@ public class GridPoint extends Point implements Comparable{
 		}
 	}
 	public static final int HEADER=-1;
+	public static final int OUT_OF_RANGE=-2;
 	private static final GridPoint INVALID_POINT = new GridPoint(-5,-5);
 	
 	public static GridPoint invalidGridPoint() {

@@ -34,4 +34,23 @@ public class GeneralTools {
         System.arraycopy(rvTmp, 0, rv, 0, n);
         return rv;
 	}
+	
+	public static int[] whichTrue(boolean[] in) {
+		// translate array of boolean into array of matching indices
+		int nMatches=0;
+		for (int i=0;i<in.length;i++){
+			if (in[i]) nMatches++;
+		}
+		
+		int[] result = new int[nMatches];
+		if (nMatches>0) {
+			int k=0;
+			for (int j=0;j<in.length;j++){
+				if (in[j]) {
+					result[k++]=j;
+				}
+			}	
+		}
+		return result;
+	}
 }

@@ -640,7 +640,7 @@ public class MultipleAlignmentView extends JPanel implements AlignmentEditor, Ke
 			draggedCursorRect = null;
 			setCursorRect( new Rectangle( minX, minY, maxX-minX + 1, maxY-minY + 1 ));
 		}
-		repaint();
+		//repaint();
 	}
 
 	public void mouseDragged(MouseEvent e) {

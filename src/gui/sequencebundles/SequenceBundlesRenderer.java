@@ -317,15 +317,19 @@ public class SequenceBundlesRenderer {
 		int column;
 		int row;
 		
-		if ((xTranslated<cellWidth()/2) || (p.x>columnToXRight(this.alignment.getLength()-1))) {
+		if (xTranslated<(cellWidth()/2)) {
 			column=GridPoint.HEADER;
+		} else if (p.x>columnToXRight(this.alignment.getLength()-1)) {
+			column=GridPoint.OUT_OF_RANGE;
 		} else {
 			int tmp = xTranslated - ((cellWidth()-2) / 2);
 			column = (int) Math.floor(tmp / cellWidth());
 		}
 		
-		if ((yTranslated<0) || (yTranslated>(this.alphabet.size()+1)*cellHeight)) {
+		if (yTranslated<0) {
 			row = GridPoint.HEADER;
+		} else if (yTranslated>(this.alphabet.size()+1)*cellHeight) {
+			row = GridPoint.OUT_OF_RANGE;
 		} else {
 			row = (int)Math.floor((yTranslated)/cellHeight);
 		}

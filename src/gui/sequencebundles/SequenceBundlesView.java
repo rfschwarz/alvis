@@ -54,30 +54,29 @@ import prefuse.util.ui.JCustomTooltip;
  *
  * @author rfs
  */
-public class SequenceBundlesView extends JPanel implements SequenceBundlesMouseListener {
+public class SequenceBundlesView extends JPanel {
     private final JLabel lblImageBundles = new SequenceBundlesImageViewer();
 	private final JLabel lblImageLegend = new SequenceBundlesImageViewer();
-    private final char gapChar;
+    protected final char gapChar;
 	private SequenceBundlesRenderer renderer=null;
 	private final EventListenerList listenerList = new EventListenerList();
-	private boolean isSelectionEnabled=true;
-	private GridPoint lastMouseGridPoint=GridPoint.invalidGridPoint();
-	private GridPoint currentMouseGridPoint=GridPoint.invalidGridPoint();
-	private final GridSelectionModel gridSelectionModel = new DefaultGridSelectionModel();
-	private ListSelectionModel sequenceSelectionModel = new DefaultListSelectionModel();
-	private AlignmentSelectionModel alignmentSelectionModel = null;
+	protected boolean isSelectionEnabled=true;
+	protected GridPoint lastMouseGridPoint=GridPoint.invalidGridPoint();
+	protected GridPoint currentMouseGridPoint=GridPoint.invalidGridPoint();
+	protected final GridSelectionModel gridSelectionModel = new DefaultGridSelectionModel();
+	protected ListSelectionModel sequenceSelectionModel = new DefaultListSelectionModel();
+	protected AlignmentSelectionModel alignmentSelectionModel = null;
 	private final JScrollPane scrBundles;
 	private final JScrollPane scrLegend;
 	private final JSplitPane splMain = new JSplitPane();
 	private final WaitLayerUI<JSplitPane> waitLayerUI = new WaitLayerUI<>(AWTEvent.MOUSE_EVENT_MASK | AWTEvent.MOUSE_MOTION_EVENT_MASK);
-	private MultipleAlignment alignment;
-	private SequenceAlphabet alphabet;
+	protected MultipleAlignment alignment;
+	protected SequenceAlphabet alphabet;
 	private AbstractLegendRenderer legendRenderer;
-	private boolean alignmentSelectionIsUpdating;
 	private int cellWidth;
-	SBToolTipPanel ttColHeader = SBToolTipFactory.createColHeaderToolTipPanel(SequenceBundlesView.this);
-	SBToolTipPanel ttGridCell = SBToolTipFactory.createGridCellToolTipPanel(SequenceBundlesView.this);
-		
+	private final SBToolTipPanel ttColHeader = SBToolTipFactory.createColHeaderToolTipPanel(SequenceBundlesView.this);
+	private final SBToolTipPanel ttGridCell = SBToolTipFactory.createGridCellToolTipPanel(SequenceBundlesView.this);
+	private SBEventManager eventManager;
 	
 	
 	public SequenceBundlesView(char gapChar, int cellWidth){
@@ -89,6 +88,7 @@ public class SequenceBundlesView extends JPanel implements SequenceBundlesMouseL
 		this.cellWidth = cellWidth;
 		this.scrBundles= new JScrollPane(lblImageBundles);
 		this.scrLegend=new JScrollPane(lblImageLegend);
+		this.eventManager = new SBEventManager(this);
         init();
 		setAlignment(alignment);
     }
@@ -164,24 +164,24 @@ public class SequenceBundlesView extends JPanel implements SequenceBundlesMouseL
 			}
 		});
         
-		this.gridSelectionModel.addGridSelectionListener(new GridSelectionListener() {
+		this.lblImageLegend.addMouseListener(new MouseAdapter() {
 			@Override
-			public void valueChanged(GridSelectionEvent e) {
-				if (!e.getValueIsAdjusting()) {
-					System.out.println("Grid selection changed [not adjusting]: " + (e.getFirstPoint()==null?"null":e.getFirstPoint().toString()) + " to " + (e.getLastPoint()==null?"null":e.getLastPoint().toString()));
-					updateSequenceSelectionModel(e.getFirstPoint(), e.getLastPoint());
-					updateSelectionLayer();
-				} else {
-					System.out.println("Grid selection changed [adjusting]");					
-				}
+			public void mouseEntered(MouseEvent e){
+				currentMouseGridPoint = new GridPoint(GridPoint.HEADER, renderer.pixelToGrid(e.getPoint()).y);
 			}
+			@Override
+			public void mouseExited(MouseEvent e){
+				currentMouseGridPoint = new GridPoint(GridPoint.invalidGridPoint());
+			}
+			
 		});
 		
-		this.addSequenceBundlesMouseListener(this); // fires selection events
+		this.gridSelectionModel.addGridSelectionListener(eventManager.gridSelectionListener);
+		this.addSequenceBundlesMouseListener(eventManager.mouseEventListener); // fires selection events
 		setSequenceSelectionModel(new DefaultListSelectionModel());
 	}
 
-	private void updateSelectionLayer() {
+	protected void updateSelectionLayer() {
 		renderer.renderSelectionMarkers(gridSelectionModel.cellSelectionIterator());
 		composeAndShowImages();
 
@@ -198,14 +198,14 @@ public class SequenceBundlesView extends JPanel implements SequenceBundlesMouseL
 		renderWorker.execute();
     }
 	
-	private void drawSelectedBundles(int[] selection) {
+	void drawSelectedBundles(int[] selection) {
 		if (renderer!=null) { // before we can select anything we need to have drawn something
 			SelectionLayerRenderWorker renderWorker = new SelectionLayerRenderWorker(selection);
 			renderWorker.execute();
 		}
 	}
 	
-	private void composeAndShowImages() {
+	void composeAndShowImages() {
 		// draw main bundles image
 		BufferedImage img = new BufferedImage(renderer.getDrawingAreaWidth(), renderer.getDrawingAreaHeight(), BufferedImage.TYPE_INT_ARGB);
 		Graphics2D g = img.createGraphics();
@@ -277,99 +277,13 @@ public class SequenceBundlesView extends JPanel implements SequenceBundlesMouseL
 	}	
 
 	public void clearSelection() {
-		this.alignmentSelectionIsUpdating=true;
 		gridSelectionModel.clearSelection();
 		sequenceSelectionModel.clearSelection();
 		if (alignmentSelectionModel!=null) {
 			alignmentSelectionModel.deselectAll();
 		}
-		this.alignmentSelectionIsUpdating=false;
 	}
 
-	private void updateSequenceSelectionModel(GridPoint firstPoint, GridPoint lastPoint) {
-		this.alignmentSelectionIsUpdating = true;
-		sequenceSelectionModel.setValueIsAdjusting(true);		
-		List<GridPoint> raster = GridPoint.gridPointRaster(firstPoint, lastPoint);
-		for (GridPoint p:raster) {
-			boolean remove = !gridSelectionModel.isSelectedCell(p);
-			// then update our own sequence selection model
-			char[] col = this.alignment.getColumn(p.x);		
-			char testChar;
-			if (p.y==this.alphabet.size()) { // gap char
-				testChar=this.gapChar;
-			} else {
-				testChar=this.alphabet.characterAt(p.y);
-			}
-
-			for (int i=0;i<col.length;i++) {
-				// translate row index into actual char, this needs to be redone at some point
-				if (col[i]==testChar) {
-					if (remove) {
-						sequenceSelectionModel.removeSelectionInterval(i, i);
-						if (alignmentSelectionModel!=null) {
-							alignmentSelectionModel.deselect(i, p.x);
-						}
-					} else {
-						sequenceSelectionModel.addSelectionInterval(i, i);
-						if (alignmentSelectionModel!=null) {
-							alignmentSelectionModel.select(i,p.x,false);
-						}
-					}
-				}
-			}
-		}
-		sequenceSelectionModel.setValueIsAdjusting(false);		
-		this.alignmentSelectionIsUpdating=false;
-	}
-	// deal with mouse events, translate them to selection events
-	@Override
-	public void sequenceBundleGridClicked(SequenceBundlesMouseEvent e) {
-		if (isSelectionEnabled) {
-			GridPoint p = e.getGridPoint();
-			if (!p.isWithinGridPoint()){
-				clearSelection();
-			} else {
-				boolean remove;
-				
-				// first update our own grid selection models
-				if (!(e.isControlDown() || e.isShiftDown())) {
-					clearSelection();
-					remove=false;
-				} else {
-					if (gridSelectionModel.isSelectedCell(p)) {
-						remove=true;
-					} else {
-						remove=false;
-					}
-				}
-				
-				if (remove) {
-					gridSelectionModel.removeSelectionArea(p, p);
-				} else {
-					gridSelectionModel.addSelectionArea(p, p);
-				}
-			}
-		}
-	}
-
-	/**
-	 *
-	 * @param e
-	 */
-	@Override
-	public void sequenceBundleGridCellEntered(SequenceBundlesMouseEvent e) {
-		currentMouseGridPoint = e.getGridPoint();
-		composeAndShowImages();
-		//System.out.println("Entered x="+e.getGridPoint().x + ", y="+e.getGridPoint().y);
-	}
-
-	@Override
-	public void sequenceBundleGridCellLeft(SequenceBundlesMouseEvent e) {
-		this.currentMouseGridPoint=GridPoint.invalidGridPoint();
-		composeAndShowImages();
-		//System.out.println("Left x="+e.getGridPoint().x + ", y="+e.getGridPoint().y);
-	}
-	// end mouse events
 
 	/**
 	 * @return the isSelectionEnabled
@@ -400,15 +314,7 @@ public class SequenceBundlesView extends JPanel implements SequenceBundlesMouseL
 	 */
 	public void setSequenceSelectionModel(ListSelectionModel lsm) {
 		this.sequenceSelectionModel = lsm;
-		sequenceSelectionModel.addListSelectionListener(new ListSelectionListener() {
-			@Override
-			public void valueChanged(ListSelectionEvent e) {
-				if (!e.getValueIsAdjusting()) {
-					int[] selected = GeneralTools.getSelectedIndices(sequenceSelectionModel);
-					drawSelectedBundles(selected);
-				}
-			}
-		});
+		sequenceSelectionModel.addListSelectionListener(eventManager.sequenceSelectionListener);
 	}
 
 	/**
@@ -458,43 +364,7 @@ public class SequenceBundlesView extends JPanel implements SequenceBundlesMouseL
 	 */
 	public void setAlignmentSelectionModel(AlignmentSelectionModel asm) {
 		this.alignmentSelectionModel = asm;
-		this.alignmentSelectionModel.addAlignmentSelectionListener(new AlignmentSelectionListener() {
-			@Override
-			public void selectionChanged(AlignmentSelectionEvent e) {
-				if (alignmentSelectionIsUpdating) { // avoid looping of events
-					return;
-				}
-				Rectangle sel = e.getRectangle();
-				gridSelectionModel.setValueIsAdjusting(true);
-				for (int i=sel.y;i<sel.y+sel.height;i++){
-					for (int j=sel.x;j<sel.x+sel.width;j++) {
-						char letter = alignment.characterAt(i, j);
-						int index;
-						if (letter == getGapChar()) {
-							index = getAlphabet().size();
-						} else {
-							index = getAlphabet().indexOf(letter);
-						}
-						if (alignmentSelectionModel.isSelected(i, j, false)) {
-							gridSelectionModel.addSelectionArea(index, j, index, j);
-						} else {
-							gridSelectionModel.removeSelectionArea(index, j, index, j);
-						}
-					}
-				}
-				gridSelectionModel.setValueIsAdjusting(false);
-			}
-
-			@Override
-			public void selectionWillBegin() {
-				gridSelectionModel.setValueIsAdjusting(true);
-			}
-
-			@Override
-			public void selectionDidEnd() {
-				gridSelectionModel.setValueIsAdjusting(false);
-			}
-		});
+		this.alignmentSelectionModel.addAlignmentSelectionListener(eventManager.alignmentSelectionListener);
 	}
 
 	/**
@@ -587,6 +457,7 @@ public class SequenceBundlesView extends JPanel implements SequenceBundlesMouseL
 
 		@Override
 		public String getToolTipText(MouseEvent event) {
+			if (!currentMouseGridPoint.isValidGridPoint() || currentMouseGridPoint.isRowHeader()) return null;
 			return ""; // important otherwise createToolTip doesn't get called
 		}
 		

@@ -52,27 +52,30 @@ public class MultipleAlignmentPanelExtension extends MultipleAlignmentPanel{
 		this.searchPanel = new SearchPanel();
         getSpacerPanel().add(searchPanel, BorderLayout.CENTER);
 		getSplitPane().setDividerSize(3);
+		addColorChooserAndDoubleClickFunctionality();
     }
     
-    protected void enableColorChooser() {
+    private void addColorChooserAndDoubleClickFunctionality() {
         this.getAlignmentView().addMouseListener( new MouseAdapter() {
-                public void mouseClicked(MouseEvent e) {
-                        System.out.println("mouse clicked");
-                        MultipleAlignmentView view = (MultipleAlignmentView)e.getSource();
-                        int seqPos = view.yToSequence( e.getY());
-                        int sitePos = view.xToColumn( e.getX());
-
-                        if (e.getButton() == MouseEvent.BUTTON3) {
-                                char c = view.getAlignment().getSequence( seqPos).charAt( sitePos);
-                                SequenceColorModel colorModel = view.getSequenceColorModel();
-                                Color newColor = JColorChooser.showDialog(
-                                getParent(),
-                                "Choose Character Color",
-                                colorModel.getColorForChar( c));
-                                if (newColor != null)
-                                        colorModel.setColorForChar( newColor, c);
-                        }
-                }
+			public void mouseClicked(MouseEvent e) {
+				MultipleAlignmentView view = (MultipleAlignmentView)e.getSource();
+				int seqPos = view.yToSequence( e.getY());
+				int sitePos = view.xToColumn( e.getX());
+				if (e.getClickCount()==2 && e.getButton() == MouseEvent.BUTTON1) {
+					selectAllMatchesInSameColumn(seqPos, sitePos);
+				} else { 
+					if (e.getButton() == MouseEvent.BUTTON3) {
+							char c = view.getAlignment().getSequence( seqPos).charAt( sitePos);
+							SequenceColorModel colorModel = view.getSequenceColorModel();
+							Color newColor = JColorChooser.showDialog(
+							getParent(),
+							"Choose Character Color",
+							colorModel.getColorForChar( c));
+							if (newColor != null)
+									colorModel.setColorForChar( newColor, c);
+					}
+				}
+			}
         });
     }
 
@@ -85,7 +88,29 @@ public class MultipleAlignmentPanelExtension extends MultipleAlignmentPanel{
 		getNameList().getSelectionModel().setValueIsAdjusting(false);
 		getAlignmentView().getSelectionModel().deselectAll();
 	}
-	
+
+		/** If a cell is selected in the AlignmentSelection model all other cells that have
+	 * the same character in the affected columns need to be selected as well. That's what
+	 * this method does.
+	 * 
+	 * @param sel the rectangle in which the AlignmentSelectionModel changed
+	 */
+	private void selectAllMatchesInSameColumn(int i, int j) {
+		getAlignmentView().getSelectionModel().begin();
+		char letter = getAlignmentView().getAlignment().characterAt(i, j);
+		boolean select = !getAlignmentView().getSelectionModel().isSelected(i, j, false);
+		for (int row=0;row<getAlignmentView().getAlignment().rows();row++){
+			if (getAlignmentView().getAlignment().characterAt(row, j)==letter) {
+				if (select) {
+					getAlignmentView().getSelectionModel().select(row, j,false);
+				} else {
+					getAlignmentView().getSelectionModel().deselect(row, j);
+				}
+			}
+		}
+		getAlignmentView().getSelectionModel().end();
+	}
+
     private class SearchPanel extends JPanel implements KeyListener{
         private JTextField txtSearch = new JTextField("Enter search string");
 		private ISequenceSearcher sequenceSearcher=new RegexpSequenceSearcher(new ArrayList<Sequence>());

@@ -18,7 +18,16 @@ import java.util.List;
  */
 public class AQLSelectionVisitor implements AQLParserVisitor {
 	private final List<Range<Integer>> sequenceHits = new ArrayList<>(); // list of regions	
-
+	private boolean matchSubstring=true;
+	private int currentFromIndex;
+	private int currentToIndex;
+	public AQLSelectionVisitor() {
+		
+	}
+	public AQLSelectionVisitor(boolean matchSubstring){
+		this.matchSubstring = matchSubstring;
+	}
+	
 	@Override
 	public Object visit(SimpleNode node, Sequence data) {
 		throw new RuntimeException("Visit SimpleNode");
@@ -60,20 +69,29 @@ public class AQLSelectionVisitor implements AQLParserVisitor {
 		switch (value.getType()) {
 			case AQLParserConstants.OP_EQUALS:
 				retval = varValue.equals(expr.toUpperCase());
+				if (retval){
+					this.sequenceHits.add(new Range(currentFromIndex, currentToIndex));
+				}
 				break;
 			case AQLParserConstants.OP_NOTEQUALS:
 				retval = !varValue.equals(expr.toUpperCase());
+				if (retval){
+					this.sequenceHits.add(new Range(currentFromIndex, currentToIndex));
+				}
 				break;
 			case AQLParserConstants.OP_MATCHES:
 				RegexpSequenceSearcher rss = new RegexpSequenceSearcher(new Sequence[]{data});
-				rss.setMatchingSubstring(true);
+				rss.setMatchingSubstring(matchSubstring);
 				rss.setSearchString(expr);
 				retval = (rss.search().length==1);
-				this.sequenceHits.addAll(rss.getSequenceHits().get(0));
+				if (retval) {
+					this.sequenceHits.addAll(rss.getSequenceHits().get(0));
+				}
 				break;
 			default:
 				retval = false;
 		}
+		
 		return retval;
 	}
 
@@ -88,15 +106,13 @@ public class AQLSelectionVisitor implements AQLParserVisitor {
 		}
 		
 		if (value.getFromIndex()>0){
-			int from;
-			int to;
-			from=value.getFromIndex()+1;
+			currentFromIndex=value.getFromIndex()-1;
 			if (value.getToIndex()>0){
-				to=value.getToIndex()+1;
+				currentToIndex=value.getToIndex()-1 +1;
 			} else {
-				to=from;
+				currentToIndex=currentFromIndex+1;
 			}
-			retval = retval.substring(from, to);
+			retval = retval.substring(currentFromIndex, currentToIndex);
 		}
 		return retval.toUpperCase();
 	}

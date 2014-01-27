@@ -7,6 +7,7 @@
 package gui;
 
 import com.general.Range;
+import com.general.utils.GeneralTools;
 import de.biozentrum.bioinformatik.sequence.Sequence;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -42,7 +43,6 @@ public class RegexpSequenceSearcher implements ISequenceSearcher{
 	public int[] search() {
 		boolean[] matches = new boolean[sequences.size()];
 		int i = 0;
-		int nMatches=0;
 		this.sequenceHits.clear();
 		for (Sequence s:sequences) {
 			Matcher matcherName = pattern.matcher(s.getName());
@@ -65,9 +65,6 @@ public class RegexpSequenceSearcher implements ISequenceSearcher{
 				}
 			}
 			matches[i] = nameMatches || sequenceMatches;
-			if (matches[i]) {
-				nMatches++;
-			}
 			this.getSequenceHits().add(i, new ArrayList<Range<Integer>>());				
 
 			// now look where it matches
@@ -83,17 +80,7 @@ public class RegexpSequenceSearcher implements ISequenceSearcher{
 			i++;
 		}
 
-		// translate array of boolean into array of matching indices
-		int[] result = new int[nMatches];
-		if (nMatches>0) {
-			int k=0;
-			for (int j=0;j<matches.length;j++){
-				if (matches[j]) {
-					result[k++]=j;
-				}
-			}	
-		}
-		return result;
+		return GeneralTools.whichTrue(matches);
 	}
 
 	/**
