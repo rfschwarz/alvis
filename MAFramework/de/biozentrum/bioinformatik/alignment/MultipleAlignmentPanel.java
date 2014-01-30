@@ -4,7 +4,6 @@ import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Font;
-import java.awt.GridLayout;
 import java.awt.event.MouseWheelListener;
 
 import javax.swing.DefaultListModel;
@@ -17,18 +16,14 @@ import javax.swing.ListModel;
 import javax.swing.ListSelectionModel;
 import javax.swing.SwingConstants;
 
-import de.biozentrum.bioinformatik.alignment.AlignmentEditor.EditorMode;
 import de.biozentrum.bioinformatik.alignment.events.AlignmentChangedEvent;
 import de.biozentrum.bioinformatik.alignment.events.AlignmentListener;
 import de.biozentrum.bioinformatik.alignment.events.AlignmentStructureChangedEvent;
 import de.biozentrum.bioinformatik.alignment.visibility.SequenceVisibilityModel;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
-import java.awt.event.ComponentListener;
 import javax.swing.BorderFactory;
-import javax.swing.JComponent;
-import javax.swing.JLabel;
-import javax.swing.border.EtchedBorder;
+import javax.swing.border.Border;
 
 public class MultipleAlignmentPanel extends JPanel {
 	
@@ -47,6 +42,8 @@ public class MultipleAlignmentPanel extends JPanel {
 		JScrollPane nameScroll = new JScrollPane( nameList );
 		nameScroll.setHorizontalScrollBarPolicy( JScrollPane.HORIZONTAL_SCROLLBAR_NEVER );
 		nameScroll.setVerticalScrollBarPolicy( JScrollPane.VERTICAL_SCROLLBAR_NEVER );
+		Border b = BorderFactory.createMatteBorder(1, 0, 1, 0, Color.GRAY);
+		nameScroll.setBorder(b);
 		alignmentView = new MultipleAlignmentView();
 		nameList.setSelectionModel( alignmentView.getSequenceSelectionModel());
 		
@@ -54,7 +51,9 @@ public class MultipleAlignmentPanel extends JPanel {
 		alignmentScrollPane.getVerticalScrollBar().setModel( nameScroll.getVerticalScrollBar().getModel() );
 		alignmentScrollPane.setHorizontalScrollBarPolicy( JScrollPane.HORIZONTAL_SCROLLBAR_NEVER );
 		alignmentScrollPane.setVerticalScrollBarPolicy( JScrollPane.VERTICAL_SCROLLBAR_NEVER );
-		alignmentScrollPane.getVerticalScrollBar().setUnitIncrement(20);		
+		alignmentScrollPane.getVerticalScrollBar().setUnitIncrement(20);	
+//		BorderFactory.createCompoundBorder(null, null)
+		alignmentScrollPane.setBorder(b);
 		
 		JScrollBar horizontalSequenceBar = alignmentScrollPane.getHorizontalScrollBar();
 		JScrollBar verticalSequenceBar = alignmentScrollPane.getVerticalScrollBar();
@@ -63,12 +62,14 @@ public class MultipleAlignmentPanel extends JPanel {
 		alignmentPanel.setLayout( new BorderLayout() );
 		alignmentPanel.add( horizontalSequenceBar, BorderLayout.NORTH);
 		alignmentPanel.add( alignmentScrollPane, BorderLayout.CENTER );
+//		alignmentPanel.setBorder(BorderFactory.createLineBorder(Color.BLACK));
 		
 		JScrollPane headerPane = new JScrollPane( alignmentView.getLogoView() );
 		headerPane.setHorizontalScrollBarPolicy( JScrollPane.HORIZONTAL_SCROLLBAR_NEVER );
 		headerPane.setVerticalScrollBarPolicy( JScrollPane.VERTICAL_SCROLLBAR_NEVER );
 		headerPane.getHorizontalScrollBar().setModel( horizontalSequenceBar.getModel() );
 		headerPane.setBorder(null);
+//		headerPane.setViewportBorder(null);
 		//headerPane.setBorder(BorderFactory.createEtchedBorder(EtchedBorder.LOWERED));
 		//headerPane.setBorder(BorderFactory.createLineBorder(new Color(0,0,80)));
 		

@@ -29,7 +29,7 @@ options {
 }
 
 PARSER_BEGIN(AQLParser)
-package gui.aql;
+package alvis.aql;
 
 import de.biozentrum.bioinformatik.sequence.Sequence;
 
@@ -118,9 +118,15 @@ void Query(): { Token type; String l; }
     }
 }
     
-void Variable(): { boolean isName; int from=-1; int to=-1;     Token ilFrom=null;  Token ilTo=null;    }
+void Variable(): { 
+    boolean isName; 
+    int from=-1; 
+    int to=-1;     
+    Token ilFrom=null;  
+    Token ilTo=null;
+}
 {
-    ( <VARNAME> { isName=true; } | <VARSEQ> {isName=false; } ) [ <LBRACKET> ilFrom=<INT_LITERAL> ["-" ilTo=<INT_LITERAL> ] <RBRACKET> ] 
+    ( <VARNAME> {isName=true;} | <VARSEQ> {isName=false;} ) [ <LBRACKET> ilFrom=<INT_LITERAL> ["-" ilTo=<INT_LITERAL> ] <RBRACKET> ] 
 {
 
     if (ilFrom != null) { // index given
@@ -131,6 +137,7 @@ void Variable(): { boolean isName; int from=-1; int to=-1;     Token ilFrom=null
 	   to = from;
        }
     }
+
     ASTVariableValue v = new ASTVariableValue(isName, from, to);
     jjtThis.value = v;
 

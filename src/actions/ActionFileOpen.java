@@ -460,7 +460,7 @@ public class ActionFileOpen extends AbstractAction {
 
                     public void done() {
                             try {
-                                    Alvis.getInstance().getDataModel().setBzAlignment(this.getMultipleAlignment());
+                                    Alvis.getInstance().getDataModel().setAlignment(this.getMultipleAlignment());
                                     Alvis.getInstance().getDataModel().setBjAlignment(this.get());
                                     progressMonitor.setProgress(1);
 

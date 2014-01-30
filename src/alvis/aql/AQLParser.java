@@ -224,9 +224,13 @@ if (jjtc000) {
   }
 
   final public void Variable() throws ParseException {/*@bgen(jjtree) Variable */
-                   ASTVariable jjtn000 = new ASTVariable(JJTVARIABLE);
-                   boolean jjtc000 = true;
-                   jjtree.openNodeScope(jjtn000);boolean isName; int from=-1; int to=-1;     Token ilFrom=null;  Token ilTo=null;
+    ASTVariable jjtn000 = new ASTVariable(JJTVARIABLE);
+    boolean jjtc000 = true;
+    jjtree.openNodeScope(jjtn000);boolean isName;
+    int from=-1;
+    int to=-1;
+    Token ilFrom=null;
+    Token ilTo=null;
     try {
       switch ((jj_ntk==-1)?jj_ntk_f():jj_ntk) {
       case VARNAME:{
@@ -275,6 +279,7 @@ if (ilFrom != null) { // index given
            to = from;
        }
     }
+
     ASTVariableValue v = new ASTVariableValue(isName, from, to);
     jjtn000.value = v;
     } finally {

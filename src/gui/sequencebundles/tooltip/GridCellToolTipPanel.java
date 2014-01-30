@@ -6,7 +6,8 @@
 
 package gui.sequencebundles.tooltip;
 
-import gui.sequencebundles.SequenceBundlesView;
+import gui.GUIConstants;
+import gui.sequencebundles.SequenceBundlesPanel;
 import gui.sequencebundles.event.GridPoint;
 import java.awt.BorderLayout;
 import java.text.DecimalFormat;
@@ -25,15 +26,15 @@ public class GridCellToolTipPanel extends SBToolTipPanel{
 	private final JLabel lblText = new JLabel("bla");
 	private GridPoint gridPosition=GridPoint.invalidGridPoint();
 	
-	public GridCellToolTipPanel(SequenceBundlesView view) {
+	public GridCellToolTipPanel(SequenceBundlesPanel view) {
 		super(view);
 		initComponents();
 	}
 
 	private void initComponents() {
 		lblText.setOpaque(true);
-		lblText.setBorder(BorderFactory.createLineBorder(BORDER_COLOR));
-		lblText.setBackground(BACKGROUND_COLOR2);
+		lblText.setBorder(BorderFactory.createLineBorder(GUIConstants.BORDER_COLOR));
+		lblText.setBackground(GUIConstants.BACKGROUND_COLOR);
 		this.add(lblText, BorderLayout.CENTER);		
 		updateView();
 	}

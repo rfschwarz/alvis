@@ -6,8 +6,11 @@
 
 package gui.sequencebundles;
 
+import com.general.containerModel.CollectionEvent;
+import com.general.containerModel.CollectionListener;
+import com.general.containerModel.ListenableCollection;
+import com.general.containerModel.impl.MapListenerDecorator;
 import gui.sequencebundles.event.GridPoint;
-import com.general.utils.GeneralTools;
 import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
 import gui.event.SequenceBundlesMouseListener;
 import gui.event.SequenceBundlesMouseEvent;
@@ -29,35 +32,35 @@ import javax.swing.ListSelectionModel;
 import javax.swing.SwingConstants;
 import javax.swing.SwingWorker;
 import javax.swing.event.EventListenerList;
-import javax.swing.event.ListSelectionEvent;
-import javax.swing.event.ListSelectionListener;
 import com.general.gui.layers.WaitLayerUI;
-import de.biozentrum.bioinformatik.alignment.events.AlignmentSelectionEvent;
-import de.biozentrum.bioinformatik.alignment.events.AlignmentSelectionListener;
+import de.biozentrum.bioinformatik.sequence.Sequence;
 import de.biozentrum.bioinformatik.sequence.SequenceAlphabet;
+import gui.TransferableSequences;
 import gui.sequencebundles.event.DefaultGridSelectionModel;
-import gui.sequencebundles.event.GridSelectionEvent;
-import gui.sequencebundles.event.GridSelectionListener;
 import gui.sequencebundles.event.GridSelectionModel;
 import gui.sequencebundles.tooltip.SBToolTipPanel;
 import gui.sequencebundles.tooltip.SBToolTipFactory;
 import java.awt.AWTEvent;
+import java.awt.Image;
 import java.awt.Point;
-import java.awt.Rectangle;
-import java.util.List;
+import java.awt.datatransfer.Transferable;
+import java.util.Map;
+import javax.swing.JComponent;
 import javax.swing.JLayer;
 import javax.swing.JToolTip;
 import javax.swing.ToolTipManager;
+import javax.swing.TransferHandler;
+import static javax.swing.TransferHandler.COPY;
 import prefuse.util.ui.JCustomTooltip;
+import res.AlvisResources;
 
 /**
  *
  * @author rfs
  */
-public class SequenceBundlesView extends JPanel {
+public class SequenceBundlesPanel extends JPanel {
     private final JLabel lblImageBundles = new SequenceBundlesImageViewer();
 	private final JLabel lblImageLegend = new SequenceBundlesImageViewer();
-    protected final char gapChar;
 	private SequenceBundlesRenderer renderer=null;
 	private final EventListenerList listenerList = new EventListenerList();
 	protected boolean isSelectionEnabled=true;
@@ -70,27 +73,30 @@ public class SequenceBundlesView extends JPanel {
 	private final JScrollPane scrLegend;
 	private final JSplitPane splMain = new JSplitPane();
 	private final WaitLayerUI<JSplitPane> waitLayerUI = new WaitLayerUI<>(AWTEvent.MOUSE_EVENT_MASK | AWTEvent.MOUSE_MOTION_EVENT_MASK);
-	protected MultipleAlignment alignment;
-	protected SequenceAlphabet alphabet;
-	private AbstractLegendRenderer legendRenderer;
-	private int cellWidth;
-	private final SBToolTipPanel ttColHeader = SBToolTipFactory.createColHeaderToolTipPanel(SequenceBundlesView.this);
-	private final SBToolTipPanel ttGridCell = SBToolTipFactory.createGridCellToolTipPanel(SequenceBundlesView.this);
+	private final SBToolTipPanel ttColHeader = SBToolTipFactory.createColHeaderToolTipPanel(SequenceBundlesPanel.this);
+	private final SBToolTipPanel ttGridCell = SBToolTipFactory.createGridCellToolTipPanel(SequenceBundlesPanel.this);
 	private SequenceBundlesEventManager eventManager;
 	
+	Map<Sequence, Integer> sequenceGroups;
+	AbstractLegendRenderer legendRenderer;	
+    final char gapChar;
+	MultipleAlignment alignment;
+	SequenceAlphabet alphabet;
 	
-	public SequenceBundlesView(char gapChar, int cellWidth){
-		this(null, gapChar, cellWidth);
+	public SequenceBundlesPanel(char gapChar, int cellWidth){
+		this(null, null, gapChar, cellWidth);
 	}
 	
-    public SequenceBundlesView(MultipleAlignment alignment, char gapChar, int cellWidth) {
+    public SequenceBundlesPanel(MultipleAlignment alignment, Map<Sequence,Integer> sequenceGroups, char gapChar, int cellWidth) {
         this.gapChar = gapChar;
-		this.cellWidth = cellWidth;
 		this.scrBundles= new JScrollPane(lblImageBundles);
 		this.scrLegend=new JScrollPane(lblImageLegend);
 		this.eventManager = new SequenceBundlesEventManager(this);
+		this.sequenceGroups=sequenceGroups;
         init();
 		setAlignment(alignment);
+		renderer =  new SequenceBundlesRenderer(this);						
+		renderer.setCellWidth(cellWidth);
     }
 	
     private void init() {
@@ -114,6 +120,7 @@ public class SequenceBundlesView extends JPanel {
 		this.scrBundles.setVerticalScrollBar(this.scrLegend.getVerticalScrollBar());
         this.lblImageBundles.setHorizontalAlignment(SwingConstants.LEFT);
 		this.lblImageBundles.setVerticalAlignment(SwingConstants.TOP);
+		this.lblImageBundles.setTransferHandler(new SequenceTransferHandler());
         this.lblImageLegend.setHorizontalAlignment(SwingConstants.LEFT);
 		this.lblImageLegend.setVerticalAlignment(SwingConstants.TOP);
 		this.splMain.setDividerSize(0);
@@ -162,6 +169,15 @@ public class SequenceBundlesView extends JPanel {
 				}
 				lastMouseGridPoint=p;
 			}
+
+			@Override
+			public void mouseDragged(MouseEvent e) {
+				JComponent c = (JComponent)e.getSource();
+				TransferHandler h = c.getTransferHandler();
+				h.exportAsDrag(c, e, TransferHandler.COPY);
+			}
+			
+			
 		});
         
 		this.lblImageLegend.addMouseListener(new MouseAdapter() {
@@ -343,7 +359,6 @@ public class SequenceBundlesView extends JPanel {
 		}
 		// renderer can modify the alphabet, therefore
 		this.alphabet = legendRenderer.getAlphabet();
-		renderer =  new SequenceBundlesRenderer(this.alignment, this.cellWidth, gapChar, legendRenderer);				
 		if (alignment!=null) {
 			renderer.init();
 			redraw();
@@ -386,6 +401,37 @@ public class SequenceBundlesView extends JPanel {
 	 */
 	public GridPoint getCurrentMouseGridPoint() {
 		return currentMouseGridPoint;
+	}
+
+	/**
+	 * @return the sequenceGroups
+	 */
+	public Map<Sequence, Integer> getSequenceGroups() {
+		return sequenceGroups;
+	}
+
+	/**
+	 * @param sequenceGroups the sequenceGroups to set
+	 */
+	public void setSequenceGroups(Map<Sequence, Integer> sequenceGroups) {
+		MapListenerDecorator l = MapListenerDecorator.getInstance(sequenceGroups);
+		l.addCollectionListener(new CollectionListener() {
+			@Override
+			public void itemAdded(CollectionEvent e) {
+				redraw();
+			}
+
+			@Override
+			public void itemRemoved(CollectionEvent e) {
+				redraw();
+			}
+
+			@Override
+			public void itemChanged(CollectionEvent e) {
+				redraw();
+			}
+		});
+		this.sequenceGroups=l;
 	}
 
 	
@@ -459,12 +505,39 @@ public class SequenceBundlesView extends JPanel {
 		public String getToolTipText(MouseEvent event) {
 			if (!currentMouseGridPoint.isValidGridPoint() || currentMouseGridPoint.isRowHeader()) return null;
 			return ""; // important otherwise createToolTip doesn't get called
+		}	
+	}
+
+	private class SequenceTransferHandler extends TransferHandler {
+		int seqCount=0;
+		
+		@Override
+		public int getSourceActions(JComponent c) {
+			return COPY;
+		}
+
+		@Override
+		public Transferable createTransferable(JComponent c) {
+			int[] selectedIndices = eventManager.gridPointToSequenceIndices(currentMouseGridPoint);
+			seqCount=selectedIndices.length;
+			Sequence[] selectedSequences = new Sequence[selectedIndices.length];
+			for (int i=0;i<selectedIndices.length;i++){
+				selectedSequences[i]=alignment.getSequence(selectedIndices[i]);
+			}
+			return new TransferableSequences(selectedSequences);
+		}
+
+		@Override
+		public void exportDone(JComponent c, Transferable t, int action) {
+			seqCount=0;
+		}
+
+		@Override
+		public Image getDragImage() {
+			return AlvisResources.createDnDIcon(seqCount);
 		}
 		
 		
-		
-		
-		
-		
 	}
+	
 }

@@ -18,13 +18,9 @@ import java.util.Collection;
 public class CollectionEvent<S> extends EventObject {
   private Collection<S> changedElements;
 
-  public CollectionEvent(ListenableCollection<S> source, Collection<S> changedElements) {
+  public CollectionEvent(Object source, Collection<S> changedElements) {
     super(source);
     this.changedElements=changedElements;
-  }
-
-  public ListenableCollection<S> getSource() {
-    return (ListenableCollection<S>)super.getSource();
   }
 
   public Collection<S> getChangedElements() {

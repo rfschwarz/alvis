@@ -11,4 +11,4 @@ public interface AQLParserVisitor
   public Object visit(ASTQuery node, de.biozentrum.bioinformatik.sequence.Sequence data);
   public Object visit(ASTVariable node, de.biozentrum.bioinformatik.sequence.Sequence data);
 }
-/* JavaCC - OriginalChecksum=8c4be6bbe9271d6f5dbf18f24758957e (do not edit this line) */
+/* JavaCC - OriginalChecksum=bda491ca25093737dc448c67ff83a1e4 (do not edit this line) */

@@ -1,18 +1,17 @@
+/*
+ * To change this license header, choose License Headers in Project Properties.
+ * To change this template file, choose Tools | Templates
+ * and open the template in the editor.
+ */
+
 package com.general.containerModel;
 
 import java.util.List;
 
 /**
- * <p>Title: YANA - Yet Another Network Analyzer</p>
  *
- * <p>Description: </p>
- *
- * <p>Copyright: Copyright (c) 2005</p>
- *
- * <p>Company: Dep. of Bioinformatics, University Wuerzburg</p>
- *
- * @author not attributable
- * @version 0.8
+ * @author rfs
  */
-public interface ListenableList<E> extends ListenableCollection<E>, List<E>{
+public interface ListenableList<E> extends List<E>, ListenableCollection<E> {
+	
 }

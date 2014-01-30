@@ -18,4 +18,4 @@ class ASTOpNot extends SimpleNode {
     return visitor.visit(this, data);
   }
 }
-/* JavaCC - OriginalChecksum=ac3a709b4a5a264de70142c5ba7fd1df (do not edit this line) */
+/* JavaCC - OriginalChecksum=0e43527b03a52badd4e3c1194e2214f3 (do not edit this line) */

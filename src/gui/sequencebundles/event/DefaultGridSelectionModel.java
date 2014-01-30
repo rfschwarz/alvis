@@ -21,7 +21,7 @@ public class DefaultGridSelectionModel implements GridSelectionModel{
 	private final DefaultListSelectionModelDelegate rowModel = new DefaultListSelectionModelDelegate(GridSelectionEvent.Type.ROW);
 	private final DefaultListSelectionModelDelegate colModel = new DefaultListSelectionModelDelegate(GridSelectionEvent.Type.COLUMN);
 	private final Collection<GridPoint> cellModel = new TreeSet<>();
-	private GridPoint.Rectangle modifiedArea = null;
+	private GridPoint.GridRectangle modifiedArea = null;
 	
 	public DefaultGridSelectionModel() {
 		
@@ -29,7 +29,7 @@ public class DefaultGridSelectionModel implements GridSelectionModel{
 
 	private void addToModifiedArea(GridPoint p) {
 		if (modifiedArea==null) {
-			modifiedArea=new GridPoint.Rectangle(p, p);
+			modifiedArea=new GridPoint.GridRectangle(p, p);
 		} else {
 			modifiedArea=GridPoint.enclosingRectangle(new GridPoint[] {modifiedArea.p1, modifiedArea.p2, p});
 		}
@@ -48,7 +48,7 @@ public class DefaultGridSelectionModel implements GridSelectionModel{
 		
 		GridPoint[] all = new GridPoint[cellModel.size()];
 		cellModel.toArray(all);
-		GridPoint.Rectangle rect = GridPoint.enclosingRectangle(all);
+		GridPoint.GridRectangle rect = GridPoint.enclosingRectangle(all);
 
 		if (this.valueIsAdjusting){
 			addToModifiedArea(rect.p1);

@@ -19,7 +19,7 @@ import com.general.containerModel.*;
  * @author not attributable
  * @version 0.8
  */
-public class ListenableSortedSetImpl<E> implements ListenableSortedSet<E> {
+public class ListenableSortedSetImpl<E> implements ListenableCollection<E>, SortedSet<E> {
   private SortedSet<E> delegate;
   private EventListenerList listenerList=new EventListenerList();
   private boolean hasFastNameSearch=false;

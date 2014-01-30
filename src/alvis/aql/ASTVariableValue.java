@@ -6,7 +6,7 @@ public class ASTVariableValue {
 	private int toIndex;
 
 	public ASTVariableValue(boolean isname, int fromIndex, int toIndex) {
-		this.name=name;
+		this.name=isname;
 		this.fromIndex = fromIndex;
 		this.toIndex = toIndex;
 	}

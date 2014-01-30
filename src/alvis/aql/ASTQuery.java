@@ -18,4 +18,4 @@ class ASTQuery extends SimpleNode {
     return visitor.visit(this, data);
   }
 }
-/* JavaCC - OriginalChecksum=343f5a1a6efba091c0a825758596b3c2 (do not edit this line) */
+/* JavaCC - OriginalChecksum=57a4bd31e05296ddb201d58ed0c4437b (do not edit this line) */

@@ -19,10 +19,29 @@ import de.biozentrum.bioinformatik.sequence.Sequence;
 import de.biozentrum.bioinformatik.sequence.SequenceColorModel;
 import alvis.aql.ParseException;
 import alvis.aql.TokenMgrError;
+import com.general.containerModel.CollectionEvent;
+import com.general.containerModel.CollectionListener;
+import com.general.containerModel.ListenableCollection;
+import com.general.containerModel.impl.IndexedMapListenerDecorator;
+import com.general.utils.GUIutils;
+import de.biozentrum.bioinformatik.alignment.RenderUtils;
+import de.biozentrum.bioinformatik.alignment.events.AlignmentChangedEvent;
+import de.biozentrum.bioinformatik.alignment.events.AlignmentListener;
+import de.biozentrum.bioinformatik.alignment.events.AlignmentSelectionEvent;
+import de.biozentrum.bioinformatik.alignment.events.AlignmentSelectionListener;
+import de.biozentrum.bioinformatik.alignment.events.AlignmentStructureChangedEvent;
+import gui.sequencebundles.event.GridPoint;
 import java.awt.BorderLayout;
 import java.awt.Color;
+import java.awt.Component;
+import java.awt.Container;
+import java.awt.Dimension;
 import java.awt.FlowLayout;
+import java.awt.Font;
+import java.awt.Image;
+import java.awt.Point;
 import java.awt.Rectangle;
+import java.awt.datatransfer.Transferable;
 import java.awt.event.FocusAdapter;
 import java.awt.event.FocusEvent;
 import java.awt.event.ItemEvent;
@@ -33,16 +52,22 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.regex.PatternSyntaxException;
+import javax.swing.BorderFactory;
+import javax.swing.DefaultListModel;
 import javax.swing.JCheckBox;
 import javax.swing.JColorChooser;
+import javax.swing.JComponent;
+import javax.swing.JLabel;
 import javax.swing.JLayer;
 import javax.swing.JList;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
+import javax.swing.ListCellRenderer;
 import javax.swing.ListSelectionModel;
-import org.codehaus.commons.compiler.CompileException;
-import org.codehaus.janino.ExpressionEvaluator;
+import javax.swing.TransferHandler;
+import res.AlvisResources;
 
 /**
  *
@@ -50,35 +75,89 @@ import org.codehaus.janino.ExpressionEvaluator;
  */
 public class MultipleAlignmentPanelExtension extends MultipleAlignmentPanel{
 	SearchPanel searchPanel;
+	SequenceListModel listModel = new SequenceListModel();
+	JList<Sequence> lstSequences = new JList<>(listModel);
+	private Map<Sequence, Integer> sequenceGroups=null;
+	private boolean alignmentLinkedToSequenceSelection=true;	
+	
     public MultipleAlignmentPanelExtension() {
         super();
 		this.searchPanel = new SearchPanel();
         getSpacerPanel().add(searchPanel, BorderLayout.CENTER);
-		getSplitPane().setDividerSize(3);
+		getSpacerPanel().setBorder(null);
+		getSplitPane().setDividerSize(8);
 		addColorChooserAndDoubleClickFunctionality();
+		lstSequences.setDragEnabled(true);
+		lstSequences.setTransferHandler(new SequenceTransferHandler());
+		lstSequences.setCellRenderer(new SequenceListCellRenderer());
+		lstSequences.setFixedCellHeight(getAlignmentView().getCharBoxSize()+3);
+		Container c = super.getNameList().getParent();
+		c.remove(super.getNameList());
+		c.add(lstSequences);
+		this.setBackground(Color.WHITE);
+		this.setBorder(null);
+		getAlignmentView().getLogoView().setFont(new Font("Arial", Font.BOLD, 15));
     }
     
+	
     private void addColorChooserAndDoubleClickFunctionality() {
         this.getAlignmentView().addMouseListener( new MouseAdapter() {
+			@Override
 			public void mouseClicked(MouseEvent e) {
 				MultipleAlignmentView view = (MultipleAlignmentView)e.getSource();
 				int seqPos = view.yToSequence( e.getY());
 				int sitePos = view.xToColumn( e.getX());
-				if (e.getClickCount()==2 && e.getButton() == MouseEvent.BUTTON1) {
-					selectAllMatchesInSameColumn(seqPos, sitePos);
-				} else { 
-					if (e.getButton() == MouseEvent.BUTTON3) {
-							char c = view.getAlignment().getSequence( seqPos).charAt( sitePos);
-							SequenceColorModel colorModel = view.getSequenceColorModel();
-							Color newColor = JColorChooser.showDialog(
-							getParent(),
-							"Choose Character Color",
-							colorModel.getColorForChar( c));
-							if (newColor != null)
-									colorModel.setColorForChar( newColor, c);
+				if (e.getButton() == MouseEvent.BUTTON1) {
+					if (e.getClickCount()==2) {
+						selectAllMatchesInSameColumn(seqPos, sitePos);
+					} else {
+						// make sure if any column in a row in the alignment is selected, the sequence gets selected too.
+						if (alignmentLinkedToSequenceSelection) {
+							if (!e.isShiftDown() && !e.isControlDown()) {
+								lstSequences.getSelectionModel().clearSelection();
+							}
+							if (getAlignmentView().getSelectionModel().isAnySiteSelected(seqPos, false)) {
+								lstSequences.getSelectionModel().addSelectionInterval(seqPos, seqPos);
+							} else {
+								lstSequences.getSelectionModel().removeSelectionInterval(seqPos, seqPos);
+							}
+						}
+					} 
+				} else if (e.getButton() == MouseEvent.BUTTON3) {
+					char c = view.getAlignment().getSequence( seqPos).charAt( sitePos);
+					SequenceColorModel colorModel = view.getSequenceColorModel();
+					Color newColor = JColorChooser.showDialog(
+					getParent(),
+					"Choose Character Color",
+					colorModel.getColorForChar( c));
+					if (newColor != null)
+						colorModel.setColorForChar( newColor, c);
+				}
+			}
+
+			@Override
+			public void mouseReleased(MouseEvent e) {
+				if (!alignmentLinkedToSequenceSelection) return;
+				
+				// after dragging a rectangle
+				Point from = getAlignmentView().getStartDrag();
+				Point to = getAlignmentView().getEndDrag();
+				GridPoint gFrom = new GridPoint(getAlignmentView().xToColumn(from.x), getAlignmentView().yToSequence(from.y));
+				GridPoint gTo = new GridPoint(getAlignmentView().xToColumn(to.x), getAlignmentView().yToSequence(to.y));
+				GridPoint.GridRectangle r = GridPoint.enclosingRectangle(new GridPoint[]{gFrom, gTo});
+				if (!e.isShiftDown() && !e.isControlDown()) {
+					lstSequences.getSelectionModel().clearSelection();
+				}
+				for (int row=r.p1.y;row<=r.p2.y;row++) {
+					if (getAlignmentView().getSelectionModel().isAnySiteSelected(row, false)) {
+						lstSequences.getSelectionModel().addSelectionInterval(row, row);
+					} else {
+						lstSequences.getSelectionModel().removeSelectionInterval(row, row);
 					}
 				}
 			}
+			
+			
         });
     }
 
@@ -86,9 +165,8 @@ public class MultipleAlignmentPanelExtension extends MultipleAlignmentPanel{
 	public void setAlignment(MultipleAlignment alignment) {
 		super.setAlignment(alignment); 
 		searchPanel.setSequenceSearcher(new AQLSequenceSearcher(alignment.getSequences()));
-		getNameList().getSelectionModel().setValueIsAdjusting(true);
-		getNameList().getSelectionModel().clearSelection();
-		getNameList().getSelectionModel().setValueIsAdjusting(false);
+		lstSequences.clearSelection();
+		listModel.setModel(alignment);
 		getAlignmentView().getSelectionModel().deselectAll();
 	}
 
@@ -99,25 +177,85 @@ public class MultipleAlignmentPanelExtension extends MultipleAlignmentPanel{
 	 * @param sel the rectangle in which the AlignmentSelectionModel changed
 	 */
 	private void selectAllMatchesInSameColumn(int i, int j) {
-		getAlignmentView().getSelectionModel().begin();
+		AlignmentSelectionModel asm = getAlignmentView().getSelectionModel();
+		asm.begin();
+		lstSequences.getSelectionModel().setValueIsAdjusting(true);
 		char letter = getAlignmentView().getAlignment().characterAt(i, j);
-		boolean select = !getAlignmentView().getSelectionModel().isSelected(i, j, false);
+		boolean select = !asm.isSelected(i, j, false);
 		for (int row=0;row<getAlignmentView().getAlignment().rows();row++){
 			if (getAlignmentView().getAlignment().characterAt(row, j)==letter) {
 				if (select) {
-					getAlignmentView().getSelectionModel().select(row, j,false);
+					asm.select(row, j,false);
+					if (alignmentLinkedToSequenceSelection) {
+						lstSequences.getSelectionModel().addSelectionInterval(row, row);
+					}
 				} else {
-					getAlignmentView().getSelectionModel().deselect(row, j);
+					asm.deselect(row, j);
+					if (alignmentLinkedToSequenceSelection && !asm.isAnySiteSelected(row, false)) {
+						lstSequences.getSelectionModel().removeSelectionInterval(row, row);
+					}
 				}
 			}
 		}
+		lstSequences.getSelectionModel().setValueIsAdjusting(false);
 		getAlignmentView().getSelectionModel().end();
 	}
 
+	@Override
+	public JList getNameList(){
+		return lstSequences;
+	}
+
+	/**
+	 * @return the sequenceGroups
+	 */
+	public Map<Sequence, Integer> getSequenceGroups() {
+		return sequenceGroups;
+	}
+
+	/**
+	 * @param sequenceGroups the sequenceGroups to set
+	 */
+	public void setSequenceGroups(Map<Sequence, Integer> sequenceGroups) {
+		lstSequences.setCellRenderer(new SequenceListCellRenderer(sequenceGroups));
+		ListenableCollection<Sequence> listenable = IndexedMapListenerDecorator.getInstance(sequenceGroups);
+		listenable.addCollectionListener(new CollectionListener<Sequence>() {
+			@Override
+			public void itemAdded(CollectionEvent<Sequence> e) {
+				lstSequences.revalidate();
+				lstSequences.repaint();
+			}
+			@Override
+			public void itemRemoved(CollectionEvent<Sequence> e) {
+				lstSequences.revalidate();
+				lstSequences.repaint();
+			}
+			@Override
+			public void itemChanged(CollectionEvent<Sequence> e) {
+				lstSequences.revalidate();
+				lstSequences.repaint();
+			}
+		});
+	}
+
+	/**
+	 * @return the alignmentLinkedToSequenceSelection
+	 */
+	public boolean isAlignmentLinkedToSequenceSelection() {
+		return alignmentLinkedToSequenceSelection;
+	}
+
+	/**
+	 * @param alignmentLinkedToSequenceSelection the alignmentLinkedToSequenceSelection to set
+	 */
+	public void setAlignmentLinkedToSequenceSelection(boolean alignmentLinkedToSequenceSelection) {
+		this.alignmentLinkedToSequenceSelection = alignmentLinkedToSequenceSelection;
+	}
+	
     private class SearchPanel extends JPanel implements KeyListener{
         private JTextField txtSearch = new JTextField("Enter search string");
 		private ISequenceSearcher sequenceSearcher=new RegexpSequenceSearcher(new ArrayList<Sequence>());
-		private JPanel panOptions = new JPanel(new FlowLayout(FlowLayout.LEADING, 8, 0));
+		private JPanel panOptions = new JPanel(new FlowLayout(FlowLayout.LEADING, 0, 0));
 		private JCheckBox chkSubstring = new JCheckBox("Substring");
 		private ValidationLayerUI layerUI = new ValidationLayerUI();
 		
@@ -125,15 +263,13 @@ public class MultipleAlignmentPanelExtension extends MultipleAlignmentPanel{
 		
         SearchPanel(){
             super();
-            init();
-        }
-        
-        private void init() {
             this.setLayout(new BorderLayout(0, 0));
-            this.setBorder(null);
-            this.add(new JLayer(txtSearch, layerUI), BorderLayout.CENTER);
-			panOptions.setBorder(null);
-			this.add(panOptions, BorderLayout.NORTH);
+            this.setBorder(BorderFactory.createEmptyBorder(2,2,2,2));
+			panOptions.setBorder(BorderFactory.createEmptyBorder(0,0,2,0));
+			panOptions.setBackground(Color.WHITE);
+			this.setBackground(Color.WHITE);
+            this.add(new JLayer(panOptions, layerUI), BorderLayout.NORTH);			
+			this.add(txtSearch, BorderLayout.CENTER);
 			txtSearch.addFocusListener(new FocusAdapter() {
 				@Override
 				public void focusGained(FocusEvent e) {
@@ -142,6 +278,7 @@ public class MultipleAlignmentPanelExtension extends MultipleAlignmentPanel{
 			});
             txtSearch.requestFocus();			
 			txtSearch.addKeyListener(this);
+			txtSearch.setBorder(BorderFactory.createLineBorder(GUIConstants.BORDER_COLOR,1));
 			panOptions.add(chkSubstring);			
 			chkSubstring.setBorder(null);
 			chkSubstring.setSelected(true);
@@ -169,9 +306,13 @@ public class MultipleAlignmentPanelExtension extends MultipleAlignmentPanel{
 				getSequenceSearcher().setSearchString(searchString);
 				layerUI.setValid(true);
 				txtSearch.setToolTipText(null);
+				panOptions.revalidate();
+				panOptions.repaint();
 			} catch (ParseException | PatternSyntaxException | TokenMgrError ex) {
 				layerUI.setValid(false);
 				txtSearch.setToolTipText(ex.getMessage());
+				panOptions.revalidate();
+				panOptions.repaint();
 			} catch (Exception ex) {
 				ex.printStackTrace();
 			}
@@ -186,7 +327,6 @@ public class MultipleAlignmentPanelExtension extends MultipleAlignmentPanel{
 				listModel.clearSelection();
 				
 				AlignmentSelectionModel alignmentSelection = getAlignmentView().getSelectionModel();
-				alignmentSelection.begin();
 				alignmentSelection.deselectAll();
 				
 				// select the results from the search
@@ -198,7 +338,6 @@ public class MultipleAlignmentPanelExtension extends MultipleAlignmentPanel{
 						alignmentSelection.select(new Rectangle(hit.getFrom(), result[i], hit.getTo()-hit.getFrom(), 1), true);
 					}
 				}
-				alignmentSelection.end();
 				listModel.setValueIsAdjusting(false);
 			} else if (e.getKeyCode()== KeyEvent.VK_ESCAPE) { // clear selection
 				getNameList().clearSelection();
@@ -221,4 +360,70 @@ public class MultipleAlignmentPanelExtension extends MultipleAlignmentPanel{
 		}
 
     }
+	private class SequenceListModel extends DefaultListModel<Sequence> implements AlignmentListener {
+		private MultipleAlignment model;
+		public SequenceListModel(MultipleAlignment model){
+			super();
+			this.model=model;
+			model.addAlignmentListener(this);
+		}
+		public SequenceListModel() {
+			super();
+		}
+		
+		public void setModel( MultipleAlignment model ) {
+			this.model = model;
+			model.addAlignmentListener( this);
+			fireContentsChanged( this, 0, model.getLength() );
+		}
+		
+		public int getSize() {
+			if (model == null)
+				return 0;
+			return model.rows();
+		}
+ 
+		public Sequence getElementAt(int index) {
+			return model.getSequence(index);
+		}
+
+		public void alignmentChanged(AlignmentChangedEvent e) {
+			// TODO Auto-generated method stub
+			
+		}
+
+		public void alignmentStructureChanged(AlignmentStructureChangedEvent e) {
+			fireContentsChanged( this, 0, model.getLength() );
+		}
+
+	}
+	
+	private class SequenceTransferHandler extends TransferHandler {
+		int seqCount=0;
+		
+		@Override
+		public int getSourceActions(JComponent c) {
+			return COPY;
+		}
+
+		@Override
+		public Transferable createTransferable(JComponent c) {
+			JList<Sequence> list = (JList<Sequence>)c;
+			List<Sequence> values = list.getSelectedValuesList();
+			seqCount=values.size();
+			return new TransferableSequences(values);
+		}
+
+		@Override
+		public void exportDone(JComponent c, Transferable t, int action) {
+			seqCount=0;
+		}
+
+		@Override
+		public Image getDragImage() {
+			return AlvisResources.createDnDIcon(seqCount);
+		}
+		
+		
+	}
 }

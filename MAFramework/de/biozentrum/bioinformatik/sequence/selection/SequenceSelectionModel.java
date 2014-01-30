@@ -24,6 +24,7 @@ public interface SequenceSelectionModel extends Iterable<SequenceRange> {
 	
 	public boolean isSelected(int from, int to, boolean ignoreGaps );
 	public boolean isSelected(SequenceRange range, boolean ignoreGaps );
+	public boolean isAnySiteSelected(boolean ignoreGaps);
 	
 	public void deselect( int start, int end );
 	public void deselect( SequenceRange range );

@@ -38,4 +38,4 @@ interface Node {
   /** Accept the visitor. **/
   public Object jjtAccept(AQLParserVisitor visitor, de.biozentrum.bioinformatik.sequence.Sequence data);
 }
-/* JavaCC - OriginalChecksum=81ba4d73c33e784ef25ec13f58c8a9f8 (do not edit this line) */
+/* JavaCC - OriginalChecksum=78b3e33d4853058c51cb81c813c95232 (do not edit this line) */

@@ -25,4 +25,5 @@ public interface AlignmentSelectionModel {
 	public void deselect( int sequence, int column );
 	public boolean isSelected( int sequence, int column, boolean ignoreGaps );
 	public boolean isDeselected( int sequence, int column, boolean ignoreGaps );
+	public boolean isAnySiteSelected(int sequence, boolean ignoreGaps);
 }

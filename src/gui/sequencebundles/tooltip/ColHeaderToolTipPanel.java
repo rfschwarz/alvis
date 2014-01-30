@@ -6,7 +6,9 @@
 
 package gui.sequencebundles.tooltip;
 
-import gui.sequencebundles.SequenceBundlesView;
+import com.general.utils.GUIutils;
+import gui.GUIConstants;
+import gui.sequencebundles.SequenceBundlesPanel;
 import gui.sequencebundles.event.GridPoint;
 import java.awt.BasicStroke;
 import java.awt.BorderLayout;
@@ -30,14 +32,14 @@ public class ColHeaderToolTipPanel extends SBToolTipPanel{
 	List<Map<Character, Integer>> datasets=null;
 	JLabel lblImage = new JLabel();
 	JLabel lblText = new JLabel();
-	public ColHeaderToolTipPanel(SequenceBundlesView view) {
+	public ColHeaderToolTipPanel(SequenceBundlesPanel view) {
 		super(view);
-		this.setBorder(BorderFactory.createLineBorder(BORDER_COLOR));
+		this.setBorder(BorderFactory.createLineBorder(GUIConstants.BORDER_COLOR));
 		lblImage.setBorder(null);
 		this.add(lblImage);
 		lblText.setOpaque(true);
-		lblText.setBackground(BACKGROUND_COLOR2);
-		lblText.setForeground(BORDER_COLOR.darker());
+		lblText.setBackground(GUIConstants.BACKGROUND_COLOR);
+		lblText.setForeground(GUIConstants.BORDER_COLOR.darker());
 		this.add(lblText, BorderLayout.NORTH);
 	}
 	
@@ -82,13 +84,14 @@ public class ColHeaderToolTipPanel extends SBToolTipPanel{
 		plotWidth=imgWidth;
 		BufferedImage img = new BufferedImage(imgWidth, imgHeight, BufferedImage.TYPE_INT_ARGB);
 		Graphics2D g = img.createGraphics();
-		g.setColor(BACKGROUND_COLOR2);
+		GUIutils.setQualityRenderingHints(g);
+		g.setColor(GUIConstants.BACKGROUND_COLOR);
 		g.fillRect(0, 0, imgWidth, imgHeight);
 		Font legendFont = new Font(Font.SANS_SERIF, Font.BOLD, 10);
 		// draw y legend
-		g.setColor(BACKGROUND_COLOR2.darker());
+		g.setColor(GUIConstants.BACKGROUND_COLOR.darker());
 		//g.drawLine(0, 0, plotWidth, 0);
-		g.setColor(BORDER_COLOR);
+		g.setColor(GUIConstants.BORDER_COLOR);
 		g.setFont(legendFont);
 		for (int i=0;i<=80;i+=20){
 			DecimalFormat df = new DecimalFormat("#.#");

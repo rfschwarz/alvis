@@ -6,11 +6,8 @@
 
 package gui.sequencebundles.tooltip;
 
-import gui.sequencebundles.SequenceBundlesView;
+import gui.sequencebundles.SequenceBundlesPanel;
 import gui.sequencebundles.event.GridPoint;
-import javax.swing.JComponent;
-import javax.swing.JLabel;
-import javax.swing.JPanel;
 
 /**
  *
@@ -20,7 +17,7 @@ public class SBToolTipFactory {
 
 	private SBToolTipFactory(){}
 	
-	public static SBToolTipPanel createToolTipPanel(SequenceBundlesView view, GridPoint position){
+	public static SBToolTipPanel createToolTipPanel(SequenceBundlesPanel view, GridPoint position){
 		if (position.isWithinGridPoint()) {
 			return createGridCellToolTipPanel(view);
 		} else if (position.isColHeader()) {
@@ -30,11 +27,11 @@ public class SBToolTipFactory {
 		}
 	}
 	
-	public static SBToolTipPanel createGridCellToolTipPanel(SequenceBundlesView view) {
+	public static SBToolTipPanel createGridCellToolTipPanel(SequenceBundlesPanel view) {
 		return new GridCellToolTipPanel(view);
 	}
 
-	public static SBToolTipPanel createColHeaderToolTipPanel(SequenceBundlesView view) {
+	public static SBToolTipPanel createColHeaderToolTipPanel(SequenceBundlesPanel view) {
 		return new ColHeaderToolTipPanel(view);
 	}
 	

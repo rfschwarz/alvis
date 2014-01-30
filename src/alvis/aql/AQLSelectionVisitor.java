@@ -11,6 +11,8 @@ import de.biozentrum.bioinformatik.sequence.Sequence;
 import gui.search.RegexpSequenceSearcher;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  *
@@ -63,7 +65,25 @@ public class AQLSelectionVisitor implements AQLParserVisitor {
 	@Override
 	public Object visit(ASTQuery node, Sequence data) {
 		boolean retval;
-		String varValue = (String) node.jjtGetChild(0).jjtAccept(this, data);
+		ASTVariableValue variable = (ASTVariableValue) node.jjtGetChild(0).jjtAccept(this, data);
+		String varValue;
+		if (variable.isName()){
+			varValue=data.getName();
+		} else{
+			varValue=data.getAlignedSequence();
+		}
+
+		int fromIndex=0, toIndex=varValue.length();
+		if (variable.getFromIndex()>0){
+			fromIndex=variable.getFromIndex()-1;
+			if (variable.getToIndex()>0){
+				toIndex=variable.getToIndex()-1 +1;
+			} else {
+				toIndex=fromIndex+1;
+			}
+		}
+		varValue = varValue.substring(fromIndex, toIndex);
+		
 		ASTQueryValue value = (ASTQueryValue) node.value;
 		String expr = value.getExpression().substring(1, value.getExpression().length()-1); // remove quotation marks
 		switch (value.getType()) {
@@ -80,12 +100,20 @@ public class AQLSelectionVisitor implements AQLParserVisitor {
 				}
 				break;
 			case AQLParserConstants.OP_MATCHES:
-				RegexpSequenceSearcher rss = new RegexpSequenceSearcher(new Sequence[]{data});
-				rss.setMatchingSubstring(matchSubstring);
-				rss.setSearchString(expr);
-				retval = (rss.search().length==1);
-				if (retval) {
-					this.sequenceHits.addAll(rss.getSequenceHits().get(0));
+				Pattern pattern = Pattern.compile(expr, Pattern.CASE_INSENSITIVE);
+				Matcher matcher = pattern.matcher(varValue);
+				if (matchSubstring) {
+					retval = matcher.find();
+				} else {
+					retval = matcher.matches();
+				}
+				if (!variable.isName() && retval){ // find sequence hits
+					matcher.reset();
+					while(matcher.find()) {
+						int start = matcher.start();
+						int end = matcher.end();
+						this.getSequenceHits().add(new Range(start,end));
+					}
 				}
 				break;
 			default:
@@ -97,24 +125,7 @@ public class AQLSelectionVisitor implements AQLParserVisitor {
 
 	@Override
 	public Object visit(ASTVariable node, Sequence data) {
-		String retval;
-		ASTVariableValue value = (ASTVariableValue) node.value;
-		if (value.isName()){
-			retval = data.getName();
-		} else {
-			retval = data.getAlignedSequence();
-		}
-		
-		if (value.getFromIndex()>0){
-			currentFromIndex=value.getFromIndex()-1;
-			if (value.getToIndex()>0){
-				currentToIndex=value.getToIndex()-1 +1;
-			} else {
-				currentToIndex=currentFromIndex+1;
-			}
-			retval = retval.substring(currentFromIndex, currentToIndex);
-		}
-		return retval.toUpperCase();
+		return node.value;
 	}
 
 	/**

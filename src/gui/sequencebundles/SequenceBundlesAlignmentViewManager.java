@@ -4,16 +4,19 @@
  * and open the template in the editor.
  */
 
-package gui;
+package gui.sequencebundles;
 
-import gui.sequencebundles.SequenceBundlesView;
+import gui.sequencebundles.SequenceBundlesPanel;
 import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
 import de.biozentrum.bioinformatik.alignment.MultipleAlignmentPanel;
+import de.biozentrum.bioinformatik.sequence.Sequence;
+import gui.MultipleAlignmentPanelExtension;
 import java.awt.Point;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
+import java.util.Map;
 import javax.swing.JSplitPane;
 import javax.swing.JViewport;
 import javax.swing.event.ChangeEvent;
@@ -25,10 +28,10 @@ import javax.swing.event.ChangeListener;
  * Coordinates synchronisation of a SequenceBundlesView and a MultipleAlignmentPanel
  */
 public class SequenceBundlesAlignmentViewManager {
-	private final SequenceBundlesView bundlesView;
-	private final MultipleAlignmentPanel alignmentPanel;
+	private final SequenceBundlesPanel bundlesView;
+	private final MultipleAlignmentPanelExtension alignmentPanel;
 	
-	public SequenceBundlesAlignmentViewManager(SequenceBundlesView bv, MultipleAlignmentPanel ap) {
+	public SequenceBundlesAlignmentViewManager(SequenceBundlesPanel bv, MultipleAlignmentPanelExtension ap) {
 		this.bundlesView = bv;
 		this.alignmentPanel = ap;
 		matchAlignmentPanelSliderPosition();
@@ -72,5 +75,10 @@ public class SequenceBundlesAlignmentViewManager {
 		// sync selection models
 		bundlesView.setSequenceSelectionModel(alignmentPanel.getNameList().getSelectionModel()); 
 		bundlesView.setAlignmentSelectionModel(alignmentPanel.getAlignmentView().getSelectionModel());
+	}
+	
+	public void setSequenceGroups(Map<Sequence,Integer> groups) {
+		alignmentPanel.setSequenceGroups(groups);
+		bundlesView.setSequenceGroups(groups);
 	}
 }

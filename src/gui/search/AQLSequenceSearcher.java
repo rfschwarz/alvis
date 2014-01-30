@@ -13,6 +13,7 @@ import alvis.aql.AQLSelectionVisitor;
 import alvis.aql.ASTStart;
 import alvis.aql.ParseException;
 import alvis.aql.TokenMgrError;
+import com.general.utils.GeneralTools;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -72,13 +73,11 @@ public class AQLSequenceSearcher implements ISequenceSearcher{
 		boolean[] matches = new boolean[sequences.size()];
 		
 		int i=0;
-		int nMatches=0;
 		for (Sequence s:sequences) {
 			AQLSelectionVisitor visitor = new AQLSelectionVisitor(matchingSubstring);
 			boolean testval = (boolean) visitor.visit(root, s);
 			matches[i++] = testval;
 			if (testval) {
-				nMatches++;
 				this.sequenceHits.add(visitor.getSequenceHits());				
 			} else {
 				this.sequenceHits.add(new ArrayList<Range<Integer>>());
@@ -86,16 +85,7 @@ public class AQLSequenceSearcher implements ISequenceSearcher{
 		}
 		
 		// translate array of boolean into array of matching indices
-		int[] result = new int[nMatches];
-		if (nMatches>0) {
-			int k=0;
-			for (int j=0;j<matches.length;j++){
-				if (matches[j]) {
-					result[k++]=j;
-				}
-			}	
-		}
-		return result;		
+		return GeneralTools.whichTrue(matches);
 	}
 	
 }

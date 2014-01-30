@@ -18,4 +18,4 @@ class ASTTerm extends SimpleNode {
     return visitor.visit(this, data);
   }
 }
-/* JavaCC - OriginalChecksum=42f7b3ac03df4acb435eadd87d6a25e2 (do not edit this line) */
+/* JavaCC - OriginalChecksum=fb4b682262eb28c07921905e3f4dbb85 (do not edit this line) */

@@ -89,7 +89,6 @@ public class DefaultAminoAcidLegendRenderer extends AbstractLegendRenderer{
 
 	@Override
 	public BufferedImage renderLegend(PGraphics g, int cellHeight, int offsetY) {
-		
         g.beginDraw();
 
 		g.background (0,0,0,0);

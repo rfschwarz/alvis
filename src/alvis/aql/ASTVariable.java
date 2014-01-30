@@ -18,4 +18,4 @@ class ASTVariable extends SimpleNode {
     return visitor.visit(this, data);
   }
 }
-/* JavaCC - OriginalChecksum=b025ed4d15612526aac4ef3fe8d355f9 (do not edit this line) */
+/* JavaCC - OriginalChecksum=faf2cfa558c58273382e01d82926de40 (do not edit this line) */

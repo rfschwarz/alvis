@@ -6,11 +6,9 @@
 
 package gui.sequencebundles.tooltip;
 
-import gui.sequencebundles.SequenceBundlesView;
-import gui.sequencebundles.event.GridPoint;
+import gui.sequencebundles.SequenceBundlesPanel;
 import java.awt.BorderLayout;
 import java.awt.Color;
-import javax.swing.BorderFactory;
 import javax.swing.JPanel;
 
 /**
@@ -18,12 +16,9 @@ import javax.swing.JPanel;
  * @author rfs
  */
 public abstract class SBToolTipPanel extends JPanel {
-	protected static final Color BACKGROUND_COLOR1 = new Color(255, 255, 255, 100);
-	protected static final Color BACKGROUND_COLOR2 = new Color(194, 224, 255, 200); //Color(44,127,184,100);
-	protected static final Color BORDER_COLOR = new Color(100, 110, 182, 255);
-	protected final SequenceBundlesView view;
+	protected final SequenceBundlesPanel view;
 
-	public SBToolTipPanel(SequenceBundlesView view) {
+	public SBToolTipPanel(SequenceBundlesPanel view) {
 		this.view = view;
 		this.setOpaque(true);
 		this.setLayout(new BorderLayout());

@@ -143,6 +143,10 @@ public class DefaultAlignmentSelectionModel implements AlignmentSelectionModel, 
 	public boolean isSelected( int sequence, int column, boolean ignoreGaps )  {
 		return this.isSelected( new Rectangle(column,sequence,1,1), ignoreGaps);	
 	}
+	
+	public boolean isAnySiteSelected(int sequence, boolean ignoreGaps) {
+		return alignment.getSequence(sequence).getSelectionModel().isAnySiteSelected(ignoreGaps);
+	}
 
 	public boolean isDeselected( int sequence, int column, boolean ignoreGaps )  {
 		return this.isDeselected( new Rectangle(column,sequence,1,1), ignoreGaps);	

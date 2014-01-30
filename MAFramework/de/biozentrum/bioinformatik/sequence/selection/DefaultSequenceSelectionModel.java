@@ -171,6 +171,21 @@ public class DefaultSequenceSelectionModel implements SequenceListener, Sequence
 		while ( i <= to && temp );
 		return temp;
 	}
+	
+	public boolean isAnySiteSelected(boolean ignoreGaps ) {
+		boolean temp = true;
+		int from = 0;
+		int to = sequence.length()-1;
+		
+		int i = from;
+		do {
+			if ( !ignoreGaps || sequence.charAt( i ) != '-' )
+				temp = selectionMask.get( i );
+			i++;
+		}
+		while ( i <= to && !temp );
+		return temp;
+	}
 
 
 	public boolean isSelected(SequenceRange range, boolean ignoreGaps) {

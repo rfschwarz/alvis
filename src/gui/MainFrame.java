@@ -6,7 +6,8 @@
 
 package gui;
 
-import gui.sequencebundles.SequenceBundlesView;
+import gui.sequencebundles.SequenceBundlesAlignmentViewManager;
+import gui.sequencebundles.SequenceBundlesPanel;
 import actions.*;
 import alvis.*;
 import com.general.gui.controls.JStatusBar;
@@ -21,7 +22,6 @@ import javax.swing.JSplitPane;
 import javax.swing.JViewport;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
-import res.ResourceManager;
 
 /**
  *
@@ -29,12 +29,13 @@ import res.ResourceManager;
  */
 public class MainFrame extends javax.swing.JFrame {
     MultipleAlignmentPanelExtension panAlignment;
-    SequenceBundlesView bundlesView;
+    SequenceBundlesPanel bundlesView;
     JViewport vpBundles;
     JSplitPane splitMain;
     JPanel panMain;
 	JStatusBar stbStatus;
 	private SequenceBundlesAlignmentViewManager viewManager;
+	SequenceGroupsPanel panGroups;
     
     /**
      * Creates new form MainFrame
@@ -46,22 +47,24 @@ public class MainFrame extends javax.swing.JFrame {
 
     private void myInitComponents() {
 		panMain = new JPanel(new BorderLayout());
+		panGroups = new SequenceGroupsPanel(Alvis.getInstance().getDataModel().getSequenceGroupMap());
         mnuFileExit.setAction(new ActionFileExit());
         mnuFileOpen.setAction(new ActionFileOpen());
-        mnuViewGroupings.setAction(new ActionViewGroupings(panMain, new JLabel("This is a text string")));
+        mnuViewGroupings.setAction(new ActionViewGroupings(panMain, panGroups));
 		
         // Only initialize the component if there is data to show, so listen for change in the data model
-        Alvis.getInstance().getDataModel().addPropertyChangeListener(AlvisDataModel.ALIGNMENT, new PropertyChangeListener() {
+        Alvis.getInstance().getDataModel().addPropertyChangeListener(AlvisDataModel.PROPERTY_ALIGNMENT, new PropertyChangeListener() {
             @Override
             public void propertyChange(PropertyChangeEvent evt) {
                 if (evt.getOldValue()==null) { //init
 					splitMain = new JSplitPane(JSplitPane.VERTICAL_SPLIT);
 					splitMain.setResizeWeight(0.75);
+					splitMain.setDividerSize(8);
 					panAlignment = new MultipleAlignmentPanelExtension();
                     panAlignment.setPreferredSize(new Dimension(500,200));
                     panAlignment.getAlignmentView().setLogoHeight(60);                    
                     splitMain.setBottomComponent(panAlignment);
-                    bundlesView = new SequenceBundlesView(AlvisDataModel.GAP_CHAR, panAlignment.getAlignmentView().getCharBoxSize()+2);
+                    bundlesView = new SequenceBundlesPanel(AlvisDataModel.GAP_CHAR, panAlignment.getAlignmentView().getCharBoxSize()+2);
                     splitMain.setTopComponent(bundlesView);
 					viewManager = new SequenceBundlesAlignmentViewManager(bundlesView, panAlignment);
 					panAlignment.getNameList().addListSelectionListener(new ListSelectionListener() {
@@ -78,6 +81,7 @@ public class MainFrame extends javax.swing.JFrame {
                 }
                 MultipleAlignment newvalue = (MultipleAlignment)evt.getNewValue();
                 viewManager.setAlignment(newvalue);
+				panAlignment.setSequenceGroups(Alvis.getInstance().getDataModel().getSequenceGroupMap());
 				stbStatus.setPaneText(0, newvalue.getSequenceCount() + " sequences");
 				stbStatus.setPaneText(1, newvalue.getLength() + " columns");
 				panMain.add(splitMain, BorderLayout.CENTER);

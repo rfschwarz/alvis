@@ -6,6 +6,7 @@
 
 package gui.sequencebundles;
 
+import com.general.utils.GUIutils;
 import gui.sequencebundles.event.GridPoint;
 import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
 import de.biozentrum.bioinformatik.sequence.SequenceAlphabet;
@@ -18,9 +19,7 @@ import java.awt.image.BufferedImage;
 import java.awt.image.RenderedImage;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
-import java.io.File;
 import java.io.IOException;
-import java.util.Iterator;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import javax.imageio.ImageIO;
@@ -71,43 +70,36 @@ public class SequenceBundlesRenderer {
 	private PGraphics primaryGraphics;
 	private PAppletHack papplet = new PAppletHack();
     private int[][] cumulativeOffset;
-    private final char gapChar;
 	private int cellHeight;
 
-	private AbstractLegendRenderer legendRenderer;
-	private int cellWidth;
-	private MultipleAlignment alignment;
-	private SequenceAlphabet alphabet;
 	private BufferedImage selectionMarker;
 	private BufferedImage selectionMarkerLayer;
+	private final SequenceBundlesPanel panel;
+	private int cellWidth=15;
     
-    public SequenceBundlesRenderer(MultipleAlignment alignment, int cellWidth, char gapChar, AbstractLegendRenderer legendRenderer) {
-        this.alignment = alignment;
-		this.cellWidth = cellWidth;
-        this.gapChar=gapChar;
-		this.legendRenderer=legendRenderer;
+    public SequenceBundlesRenderer(SequenceBundlesPanel panel) {
+		this.panel=panel;
     }
-
 
 	private PGraphics createProcessingGraphics() {
 		PGraphics g = papplet.createGraphics(getDrawingAreaWidth(), getDrawingAreaHeight(), PApplet.JAVA2D);
 		return g;
 	}
 
-	private void initializeArrays() {
-        cumulativeOffset = new int [alignment.getLength()] [alphabet.size()+1]; // acount for the GAP char, and for not found characters which will return -1 in the index
-        yPositions = new int[alignment.getSequenceCount()][alignment.getLength()];
+	private void setupArraysAndPositions() {
+        cumulativeOffset = new int [panel.alignment.getLength()] [panel.alphabet.size()+1]; // acount for the GAP char, and for not found characters which will return -1 in the index
+        yPositions = new int[panel.alignment.getSequenceCount()][panel.alignment.getLength()];
         
-        for (int z = 0; z < alignment.getSequenceCount(); z = z + 1) {
-            String Seq = alignment.getSequence(z).getAlignedSequence();
+        for (int z = 0; z < panel.alignment.getSequenceCount(); z = z + 1) {
+            String Seq = panel.alignment.getSequence(z).getAlignedSequence();
 
-            for (int ii=0; ii<alignment.getLength(); ii++) {
+            for (int ii=0; ii<panel.alignment.getLength(); ii++) {
                 char position = Seq.charAt(ii);
                 int alphabetIndex=0;
-                if (position == gapChar) {
-                    alphabetIndex = alphabet.size();
+                if (position == panel.gapChar) {
+                    alphabetIndex = panel.alphabet.size();
                 } else {
-                    alphabetIndex = alphabet.indexOf(position);
+                    alphabetIndex = panel.alphabet.indexOf(position);
                 }
                 yPositions[z][ii] = calculateYPosition(ii, alphabetIndex);
             }
@@ -115,18 +107,17 @@ public class SequenceBundlesRenderer {
 	}
 	
 	public void init() { // should be called once after the alignment has been set
-		//this.legendRenderer = AbstractLegendRenderer.createDefaultLegendRenderer(alignment.getAlphabet());
-        this.alphabet = this.legendRenderer.getAlphabet(); // Alphabet might be modified by the renderer
-		
 	    calculateSize();		
-		initializeArrays();
+		setupArraysAndPositions();
 		if (primaryGraphics==null) { // draw for the first time
 			PGraphics gp = papplet.createPrimaryGraphics(getDrawingAreaWidth(), getDrawingAreaHeight(), PApplet.JAVA2D);
 			papplet.g = gp;
 			papplet.noLoop();
 		}
-		this.g = createProcessingGraphics();
-		int alpha=min(255, 6000 / alignment.getSequenceCount());
+		if (g==null) {
+			this.g = createProcessingGraphics();
+		}
+		int alpha=min(255, 6000 / panel.alignment.getSequenceCount());
 		this.bundleColor = new Color(DEFAULT_BUNDLE_COLOR.getRed(), DEFAULT_BUNDLE_COLOR.getGreen(), DEFAULT_BUNDLE_COLOR.getBlue(), alpha);
 		prerenderSelectionMarkers();
 		prerenderSelectionCaret();
@@ -140,12 +131,12 @@ public class SequenceBundlesRenderer {
 	}
 	
 	public void renderAllSequences() {
-		int seqCount = alignment.getSequenceCount();
-		int[] selectedSequences = new int[seqCount];
+		int seqCount = panel.alignment.getSequenceCount();
+		int[] allSequences = new int[seqCount];
 		for (int i=0;i<seqCount;i++){
-			selectedSequences[i]=i;
+			allSequences[i]=i;
 		}
-		sequenceImage = drawSequences(selectedSequences, bundleColor);
+		sequenceImage = drawSequences(allSequences, bundleColor);
 	}
 	
 	public void renderSelectedSequences(int[] selectionIndices) {
@@ -159,6 +150,7 @@ public class SequenceBundlesRenderer {
 		
 		this.selectionMarkerLayer = new BufferedImage(drawingAreaWidth, drawingAreaHeight, BufferedImage.TYPE_INT_ARGB);			
 		Graphics2D g2 = selectionMarkerLayer.createGraphics();
+		GUIutils.setQualityRenderingHints(g2);
 		for (GridPoint gp:selectedCells) {
 			g2.drawImage(this.selectionMarker, columnToXLeft(gp.x), rowToYTop(gp.y),null);
 		}
@@ -166,28 +158,22 @@ public class SequenceBundlesRenderer {
 	}
 	
 	private void prerenderSelectionMarkers() {
-//		this.rowSelectionMarker = new BufferedImage(drawingAreaWidth, cellHeight, BufferedImage.TYPE_INT_ARGB);
-//		this.colSelectionMarker = new BufferedImage(cellWidth(), drawingAreaHeight, BufferedImage.TYPE_INT_ARGB);		
-//		Graphics2D gRow = rowSelectionMarker.createGraphics();
-//		Graphics2D gCol = colSelectionMarker.createGraphics();
-//		gCol.setColor(SELECTION_MARKER_COLOR);
-//		gRow.setColor(SELECTION_MARKER_COLOR);
-//		gCol.fillRect(0, rowToYTop(0), cellWidth(), rowToYTop(alphabet.size()+1)-rowToYTop(0));
-//		gRow.fillRect(0, 0, columnToXRight(alignment.getLength()-1), cellHeight);
 		this.selectionMarker = new BufferedImage(cellWidth(), cellHeight, BufferedImage.TYPE_INT_ARGB);
-		Graphics2D g = selectionMarker.createGraphics();
-		g.setColor(SELECTION_MARKER_COLOR);
-		g.fillRect(0, 0, cellWidth(), cellHeight);
-		g.dispose();
+		Graphics2D g2 = selectionMarker.createGraphics();
+		GUIutils.setQualityRenderingHints(g2);
+		g2.setColor(SELECTION_MARKER_COLOR);
+		g2.fillRect(0, 0, cellWidth(), cellHeight);
+		g2.dispose();
 	}
 	
 	private void prerenderSelectionCaret() {
 		this.selectionCaret = new BufferedImage(cellWidth(), cellHeight, BufferedImage.TYPE_INT_ARGB);
-		Graphics2D g = selectionCaret.createGraphics();
-		g.setColor(SELECTION_CARET_COLOR);
-		g.setStroke(new BasicStroke(3));
-		g.drawRect(0, 0, cellWidth()-1, cellHeight-1);
-		g.dispose();
+		Graphics2D g2 = selectionCaret.createGraphics();
+		GUIutils.setQualityRenderingHints(g2);
+		g2.setColor(SELECTION_CARET_COLOR);
+		g2.setStroke(new BasicStroke(3));
+		g2.drawRect(0, 0, cellWidth()-1, cellHeight-1);
+		g2.dispose();
 	}
 	
 	public BufferedImage getRowSelectionMarker(int row) {
@@ -208,7 +194,7 @@ public class SequenceBundlesRenderer {
         g.stroke(0,0,80,25);
 		g.noFill();
 		g.line(OFFSET_X, rowToYTop(0), getDrawingAreaWidth(), rowToYTop(0));
-        for (int i=0; i<=this.alphabet.size(); i++) {
+        for (int i=0; i<=panel.alphabet.size(); i++) {
 			g.line(OFFSET_X, rowToYTop(i+1), getDrawingAreaWidth(), rowToYTop(i+1));
 		}
         // end draw legend
@@ -217,7 +203,7 @@ public class SequenceBundlesRenderer {
 	}
 	
 	private BufferedImage drawBackgroundLegend() {
-		BufferedImage legend = legendRenderer.renderLegend(this.g, cellHeight, OFFSET_Y);
+		BufferedImage legend = panel.legendRenderer.renderLegend(this.g, cellHeight, OFFSET_Y);
 		return legend;
 	}
 	
@@ -231,13 +217,13 @@ public class SequenceBundlesRenderer {
         // begin draw vertical divider lines
         g.stroke(0,0,80,25);
 		g.fill(0,0,80,255);
-		g.textAlign(g.CENTER);
+		g.textAlign(PGraphics.CENTER);
 		g.textSize(TEXT_SIZE_COL_NUMBERS);
         int xpos = columnToXLeft(0); //getBundleIndent()-getAlignmentPanel().getSplitPane().getDividerSize()/2;
-        g.line(xpos, OFFSET_Y, xpos, rowToYTop(alphabet.size()+1));
-        for (int i=0;i<alignment.length();i++) {
+        g.line(xpos, OFFSET_Y, xpos, rowToYTop(panel.alphabet.size()+1));
+        for (int i=0;i<panel.alignment.length();i++) {
             xpos = columnToXLeft(i+1);
-            g.line(xpos, OFFSET_Y, xpos, rowToYTop(alphabet.size()+1));
+            g.line(xpos, OFFSET_Y, xpos, rowToYTop(panel.alphabet.size()+1));
 			int xposchar = columnToXCenter(i);
 			g.text(i+1, xposchar, OFFSET_Y-5);
         }
@@ -249,20 +235,20 @@ public class SequenceBundlesRenderer {
 		
 	}
 	
-	private Image drawSequences(int[] selectedSequences, Color color) {
+	private Image drawSequences(int[] sequenceIndices, Color color) {
 		g.beginDraw();
 		g.background (0, 0, 0,0);
         g.smooth();
 		g.noFill();
 		
-        for (int z : selectedSequences) {
+        for (int z : sequenceIndices) {
             g.beginShape();
 			g.stroke(color.getRed(),color.getGreen(),color.getBlue(),color.getAlpha());
 			g.vertex(columnToXLeft(0), yPositions[z][0]);
-            for (int y = 1; y < alignment.getLength()-1; y++) {
+            for (int y = 1; y < panel.alignment.getLength()-1; y++) {
                 g.bezierVertex (columnToXCenter(y-1)+tangL,  yPositions[z][y-1], columnToXCenter(y)-tangR,  yPositions[z][y], columnToXCenter(y),  yPositions[z][y]);
             }
-			int y = alignment.getLength()-1; // last vertex
+			int y = panel.alignment.getLength()-1; // last vertex
 			g.bezierVertex (columnToXCenter(y-1)+tangL,  yPositions[z][y-1], columnToXRight(y)-tangR,  yPositions[z][y], columnToXRight(y),  yPositions[z][y]);
 			g.endShape();
         }
@@ -274,15 +260,15 @@ public class SequenceBundlesRenderer {
 		return OFFSET_Y + row*cellHeight;
 	} 
 	
-	private int cellWidth() {
+	int cellWidth() {
 		//return view.getAlignmentPanel().getAlignmentView().getCharBoxSize()+2;
 		return this.cellWidth;
 	}
    	private void calculateSize() {
 		cellHeight = maxBundleWidth + 4;
 		baseY = maxBundleWidth + 1;
-		drawingAreaHeight = 2 * OFFSET_Y + (alphabet.size()+1) * cellHeight;
-		drawingAreaWidth = columnToXRight(alignment.getLength())+20;
+		drawingAreaHeight = 2 * OFFSET_Y + (panel.alphabet.size()+1) * cellHeight;
+		drawingAreaWidth = columnToXRight(panel.alignment.getLength())+20;
     }
 
     private int calculateYPosition(int colIndex, int alphabetIndex) {
@@ -295,9 +281,6 @@ public class SequenceBundlesRenderer {
     protected int columnToXCenter(int column) {
         int x;
         x = (columnToXLeft(column)+columnToXRight(column))/2;            
-        if (column==alignment.getLength()-1) {
-            //x+=view.getAlignmentPanel().getAlignmentView().getCharBoxSize()/2;            
-        }
         return x;
     }
     
@@ -319,7 +302,7 @@ public class SequenceBundlesRenderer {
 		
 		if (xTranslated<(cellWidth()/2)) {
 			column=GridPoint.HEADER;
-		} else if (p.x>columnToXRight(this.alignment.getLength()-1)) {
+		} else if (p.x>columnToXRight(panel.alignment.getLength()-1)) {
 			column=GridPoint.OUT_OF_RANGE;
 		} else {
 			int tmp = xTranslated - ((cellWidth()-2) / 2);
@@ -328,7 +311,7 @@ public class SequenceBundlesRenderer {
 		
 		if (yTranslated<0) {
 			row = GridPoint.HEADER;
-		} else if (yTranslated>(this.alphabet.size()+1)*cellHeight) {
+		} else if (yTranslated>(panel.alphabet.size()+1)*cellHeight) {
 			row = GridPoint.OUT_OF_RANGE;
 		} else {
 			row = (int)Math.floor((yTranslated)/cellHeight);
@@ -443,6 +426,20 @@ public class SequenceBundlesRenderer {
 	 */
 	public BufferedImage getSelectionMarkerLayer() {
 		return selectionMarkerLayer;
+	}
+
+	/**
+	 * @return the cellWidth
+	 */
+	public int getCellWidth() {
+		return cellWidth;
+	}
+
+	/**
+	 * @param cellWidth the cellWidth to set
+	 */
+	public void setCellWidth(int cellWidth) {
+		this.cellWidth = cellWidth;
 	}
 
 

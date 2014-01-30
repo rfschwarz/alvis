@@ -14,8 +14,7 @@ import java.util.Collection;
  * @author not attributable
  * @version 0.8
  */
-public interface ListenableCollection<E> extends Collection<E>{
-  public void addCollectionListener(CollectionListener l);
-  public void removeCollectionListener(CollectionListener l);
-  public void fireItemChanged(E item);
+public interface ListenableCollection<E> {
+  public void addCollectionListener(CollectionListener<E> l);
+  public void removeCollectionListener(CollectionListener<E> l);
 }

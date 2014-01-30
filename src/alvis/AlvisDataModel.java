@@ -7,8 +7,11 @@
 package alvis;
 
 import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
+import de.biozentrum.bioinformatik.sequence.Sequence;
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
+import java.util.HashMap;
+import java.util.Map;
 import org.biojava.bio.alignment.Alignment;
 
 /**
@@ -16,16 +19,18 @@ import org.biojava.bio.alignment.Alignment;
  * @author rfs
  */
 public class AlvisDataModel {
-    private Alignment bjAlignment;
+    public static String PROPERTY_ALIGNMENT="alignment";
+    public static final char GAP_CHAR = '-';
+	private Alignment bjAlignment;
     private MultipleAlignment bzAlignment;
     private final PropertyChangeSupport pcs = new PropertyChangeSupport(this);
-    public static String ALIGNMENT="alignment";
-    public static final char GAP_CHAR = '-';
-    
+	private final Map<Sequence, Integer> sequenceGroupMap = new HashMap<>();
+	
     public AlvisDataModel() {
         
     }
 
+	
     public void addPropertyChangeListener(PropertyChangeListener listener) {
     }
     public void addPropertyChangeListener(String property, PropertyChangeListener listener) {
@@ -53,15 +58,23 @@ public class AlvisDataModel {
     /**
      * @return the bzAlignment
      */
-    public MultipleAlignment getBzAlignment() {
+    public MultipleAlignment getAlignment() {
         return bzAlignment;
     }
 
     /**
      * @param bzAlignment the bzAlignment to set
      */
-    public void setBzAlignment(MultipleAlignment bzAlignment) {
-        this.pcs.firePropertyChange(ALIGNMENT, this.bzAlignment, this.bzAlignment=bzAlignment);
+    public void setAlignment(MultipleAlignment bzAlignment) {
+		sequenceGroupMap.clear();
+        this.pcs.firePropertyChange(PROPERTY_ALIGNMENT, this.bzAlignment, this.bzAlignment=bzAlignment);
     }
+
+	/**
+	 * @return the sequenceGroupMap
+	 */
+	public Map<Sequence, Integer> getSequenceGroupMap() {
+		return sequenceGroupMap;
+	}
 
 }

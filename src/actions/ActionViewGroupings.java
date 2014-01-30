@@ -39,7 +39,8 @@ public class ActionViewGroupings extends AbstractAction{
 		} else {
 			container.remove(component);
 		}
-		container.validate();
+		container.revalidate();
+		container.repaint();
 	}
 	
 }

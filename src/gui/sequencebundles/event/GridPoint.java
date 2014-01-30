@@ -15,8 +15,8 @@ import java.util.List;
  * @author rfs
  */
 public class GridPoint extends Point implements Comparable{
-	public static class Rectangle { // rectangle defined by two points
-		public Rectangle(GridPoint p1, GridPoint p2) {
+	public static class GridRectangle { // rectangle defined by two points
+		public GridRectangle(GridPoint p1, GridPoint p2) {
 			this.p1=p1;
 			this.p2=p2;
 		}
@@ -85,7 +85,14 @@ public class GridPoint extends Point implements Comparable{
 		return super.hashCode();
 	}
 	
-	public static Rectangle enclosingRectangle(GridPoint[] gridPoints) {
+	/**
+	 * Returns the enclosing rectangle in the grid, i.e. the two points that span all given points.
+	 * p1 of the rectangle is guaranteed to be the top left, p2 the bottom right point.
+	 * 
+	 * @param gridPoints The grid points around which to construct the rectangle
+	 * @return 
+	 */
+	public static GridRectangle enclosingRectangle(GridPoint[] gridPoints) {
 		if (gridPoints.length<1) throw new IllegalArgumentException("Need at least one point for Rectangle");
 		int xMax=0;
 		int yMax=0;
@@ -97,7 +104,7 @@ public class GridPoint extends Point implements Comparable{
 			xMin = Math.min(xMin, g.x);
 			yMin = Math.min(yMin, g.y);
 		}
-		return new Rectangle(new GridPoint(xMin, yMin), new GridPoint(xMax, yMax));
+		return new GridRectangle(new GridPoint(xMin, yMin), new GridPoint(xMax, yMax));
 	}
 	public static List<GridPoint> gridPointRaster(int rowFrom, int colFrom, int rowTo, int colTo) {
 		List<GridPoint> retval = new ArrayList<>((rowTo-rowFrom+1) * (colTo-colFrom+1));
@@ -114,7 +121,7 @@ public class GridPoint extends Point implements Comparable{
 		if (from==null || to==null) {
 			return new ArrayList<>();
 		}
-		Rectangle r = enclosingRectangle(new GridPoint[] {from, to});
+		GridRectangle r = enclosingRectangle(new GridPoint[] {from, to});
 		
 		int size = r.area();
 		List<GridPoint> retval = new ArrayList<>(size);

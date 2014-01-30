@@ -28,14 +28,14 @@ import javax.swing.event.ListSelectionListener;
  * @author rfs
  */
 public class SequenceBundlesEventManager {
-	private final SequenceBundlesView view;
+	private final SequenceBundlesPanel view;
 	private boolean noAlignmentSelectionEvents;
 	protected GridSelectionListener gridSelectionListener;
 	protected SequenceBundlesMouseListener mouseEventListener;
 	protected ListSelectionListener sequenceSelectionListener;
 	protected AlignmentSelectionListener alignmentSelectionListener;
 	
-	public SequenceBundlesEventManager(SequenceBundlesView view) {
+	public SequenceBundlesEventManager(SequenceBundlesPanel view) {
 		this.view = view;
 		this.gridSelectionListener = new GridSelectionManager();
 		this.mouseEventListener = new MouseEventManager();
@@ -50,7 +50,8 @@ public class SequenceBundlesEventManager {
 	protected void enableAlignmentSelectionEvents() {
 		this.noAlignmentSelectionEvents=false;
 	}
-	private int[] gridPointToSequenceIndices(GridPoint p){
+	
+	int[] gridPointToSequenceIndices(GridPoint p){
 		boolean[] matches = new boolean[view.alignment.getSequenceCount()];
 		
 		char[] col = view.alignment.getColumn(p.x);		
@@ -244,7 +245,7 @@ public class SequenceBundlesEventManager {
 			}
 			//updateSelf(null);
 			updateGridSelection(null);
-			updateSequenceSelection(null);
+//			updateSequenceSelection(null);
 			view.updateSelectionLayer();
 			
 			view.gridSelectionModel.setValueIsAdjusting(false);
