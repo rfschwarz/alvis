@@ -17,4 +17,6 @@ import java.util.Collection;
 public interface ListenableCollection<E> {
   public void addCollectionListener(CollectionListener<E> l);
   public void removeCollectionListener(CollectionListener<E> l);
+  public void setValueIsAdjusting(boolean value);
+  public boolean getValueIsAdjusting();
 }

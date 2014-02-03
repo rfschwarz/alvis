@@ -130,6 +130,7 @@ public class DefaultAminoAcidLegendRenderer extends AbstractLegendRenderer{
             } else {
 				g.fill(0,0,80,255);
                 g.text(DEFAULT_GAP_CHAR, DEFAULT_OFFSET_X, pos);
+				g.text("Gap", DEFAULT_OFFSET_X + 30, pos);				
             }
         }
 		

@@ -1,6 +1,5 @@
 package com.general.gui.layers;
 
-import java.awt.AWTEvent;
 import java.awt.AlphaComposite;
 import java.awt.BasicStroke;
 import java.awt.Color;
@@ -10,9 +9,6 @@ import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
-import java.awt.event.ComponentEvent;
-import java.awt.event.FocusEvent;
-import java.awt.event.HierarchyEvent;
 import java.awt.event.InputMethodEvent;
 import java.awt.event.KeyEvent;
 import java.awt.event.MouseEvent;
@@ -21,7 +17,6 @@ import java.beans.PropertyChangeEvent;
 import javax.swing.Timer;
 import javax.swing.JComponent;
 import javax.swing.JLayer;
-import javax.swing.JPanel;
 import javax.swing.plaf.LayerUI;
 
 /*

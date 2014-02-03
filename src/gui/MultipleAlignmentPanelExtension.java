@@ -19,23 +19,18 @@ import de.biozentrum.bioinformatik.sequence.Sequence;
 import de.biozentrum.bioinformatik.sequence.SequenceColorModel;
 import alvis.aql.ParseException;
 import alvis.aql.TokenMgrError;
+import com.general.containerModel.CollectionAdapter;
 import com.general.containerModel.CollectionEvent;
 import com.general.containerModel.CollectionListener;
 import com.general.containerModel.ListenableCollection;
 import com.general.containerModel.impl.IndexedMapListenerDecorator;
-import com.general.utils.GUIutils;
-import de.biozentrum.bioinformatik.alignment.RenderUtils;
 import de.biozentrum.bioinformatik.alignment.events.AlignmentChangedEvent;
 import de.biozentrum.bioinformatik.alignment.events.AlignmentListener;
-import de.biozentrum.bioinformatik.alignment.events.AlignmentSelectionEvent;
-import de.biozentrum.bioinformatik.alignment.events.AlignmentSelectionListener;
 import de.biozentrum.bioinformatik.alignment.events.AlignmentStructureChangedEvent;
 import gui.sequencebundles.event.GridPoint;
 import java.awt.BorderLayout;
 import java.awt.Color;
-import java.awt.Component;
 import java.awt.Container;
-import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.Image;
@@ -59,12 +54,11 @@ import javax.swing.DefaultListModel;
 import javax.swing.JCheckBox;
 import javax.swing.JColorChooser;
 import javax.swing.JComponent;
-import javax.swing.JLabel;
 import javax.swing.JLayer;
 import javax.swing.JList;
 import javax.swing.JPanel;
+import javax.swing.JScrollPane;
 import javax.swing.JTextField;
-import javax.swing.ListCellRenderer;
 import javax.swing.ListSelectionModel;
 import javax.swing.TransferHandler;
 import res.AlvisResources;
@@ -91,9 +85,9 @@ public class MultipleAlignmentPanelExtension extends MultipleAlignmentPanel{
 		lstSequences.setTransferHandler(new SequenceTransferHandler());
 		lstSequences.setCellRenderer(new SequenceListCellRenderer());
 		lstSequences.setFixedCellHeight(getAlignmentView().getCharBoxSize()+3);
-		Container c = super.getNameList().getParent();
-		c.remove(super.getNameList());
-		c.add(lstSequences);
+		JScrollPane c = (JScrollPane) super.getNameList().getParent().getParent();
+		
+		c.setViewportView(lstSequences);
 		this.setBackground(Color.WHITE);
 		this.setBorder(null);
 		getAlignmentView().getLogoView().setFont(new Font("Arial", Font.BOLD, 15));
@@ -219,7 +213,7 @@ public class MultipleAlignmentPanelExtension extends MultipleAlignmentPanel{
 	public void setSequenceGroups(Map<Sequence, Integer> sequenceGroups) {
 		lstSequences.setCellRenderer(new SequenceListCellRenderer(sequenceGroups));
 		ListenableCollection<Sequence> listenable = IndexedMapListenerDecorator.getInstance(sequenceGroups);
-		listenable.addCollectionListener(new CollectionListener<Sequence>() {
+		listenable.addCollectionListener(new CollectionAdapter<Sequence>() {
 			@Override
 			public void itemAdded(CollectionEvent<Sequence> e) {
 				lstSequences.revalidate();

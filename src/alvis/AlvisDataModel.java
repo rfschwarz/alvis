@@ -6,6 +6,8 @@
 
 package alvis;
 
+import com.general.containerModel.impl.MapDefaultValueDecorator;
+import com.general.containerModel.impl.MapListenerDecorator;
 import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
 import de.biozentrum.bioinformatik.sequence.Sequence;
 import java.beans.PropertyChangeListener;
@@ -24,10 +26,10 @@ public class AlvisDataModel {
 	private Alignment bjAlignment;
     private MultipleAlignment bzAlignment;
     private final PropertyChangeSupport pcs = new PropertyChangeSupport(this);
-	private final Map<Sequence, Integer> sequenceGroupMap = new HashMap<>();
+	private final Map<Sequence, Integer> sequenceGroups;
 	
     public AlvisDataModel() {
-        
+		this.sequenceGroups = new MapDefaultValueDecorator<>(new HashMap<Sequence,Integer>(), 0);
     }
 
 	
@@ -63,18 +65,33 @@ public class AlvisDataModel {
     }
 
     /**
-     * @param bzAlignment the bzAlignment to set
+     * @param newAlignment the alignment to set
      */
-    public void setAlignment(MultipleAlignment bzAlignment) {
-		sequenceGroupMap.clear();
-        this.pcs.firePropertyChange(PROPERTY_ALIGNMENT, this.bzAlignment, this.bzAlignment=bzAlignment);
+    public void setAlignment(MultipleAlignment newAlignment) {
+		MultipleAlignment oldAlignment = this.bzAlignment;
+		this.bzAlignment=newAlignment;
+		initSequenceGroups();
+        this.pcs.firePropertyChange(PROPERTY_ALIGNMENT, oldAlignment, newAlignment);
     }
 
 	/**
 	 * @return the sequenceGroupMap
 	 */
-	public Map<Sequence, Integer> getSequenceGroupMap() {
-		return sequenceGroupMap;
+	public Map<Sequence, Integer> getSequenceGroups() {
+		return sequenceGroups;
+	}
+
+	/**
+	 * Called after the alignment is set to put all sequences in the default group
+	 */
+	private void initSequenceGroups() {
+		MapListenerDecorator<Sequence, Integer> map = MapListenerDecorator.getInstance(sequenceGroups);
+		map.setValueIsAdjusting(true);
+		map.clear();
+		for (Sequence s:bzAlignment.getSequences()) {
+			map.put(s, 0);
+		}
+		map.setValueIsAdjusting(false);
 	}
 
 }

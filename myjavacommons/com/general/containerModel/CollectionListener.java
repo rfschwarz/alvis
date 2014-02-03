@@ -18,4 +18,5 @@ public interface CollectionListener<S> extends EventListener {
   public void itemAdded(CollectionEvent<S> e);
   public void itemRemoved(CollectionEvent<S> e);
   public void itemChanged(CollectionEvent<S> e);
+  public void collectionChanged(CollectionEvent<S> e);
 }

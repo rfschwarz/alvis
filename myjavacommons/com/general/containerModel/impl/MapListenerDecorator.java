@@ -7,12 +7,15 @@
 package com.general.containerModel.impl;
 
 import com.dictiography.collections.IndexedNavigableMap;
+import com.general.containerModel.CollectionEvent;
 import com.general.containerModel.CollectionListener;
 import com.general.containerModel.CollectionListenerSupport;
 import com.general.containerModel.ListenableCollection;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.NavigableMap;
 import java.util.NavigableSet;
@@ -23,14 +26,13 @@ import java.util.SortedMap;
  *
  * @author rfs
  */
-public class MapListenerDecorator<E,F> implements Map<E,F>, ListenableCollection<E> {
+public class MapListenerDecorator<E,F> extends MapDecorator<E, F> implements ListenableCollection<E> {
 	protected final CollectionListenerSupport<E> cls;
-	private final Map<E,F> map;
 	protected static final Map<Integer, MapListenerDecorator> instanceMap = new HashMap<>();
 
 	public MapListenerDecorator(Map<E,F> map) {
+		super(map);
 		this.cls=new CollectionListenerSupport<>(this);
-		this.map = map;
 	}
 	
 	public static MapListenerDecorator getInstance(Map map) {
@@ -44,52 +46,12 @@ public class MapListenerDecorator<E,F> implements Map<E,F>, ListenableCollection
 	}
 	
 	@Override
-	public Set<E> keySet() {
-		return map.keySet();
-	}
-
-	@Override
-	public Collection<F> values() {
-		return map.values();
-	}
-
-	@Override
-	public Set<Entry<E, F>> entrySet() {
-		return map.entrySet();
-	}
-
-	@Override
-	public int size() {
-		return map.size();
-	}
-
-	@Override
-	public boolean isEmpty() {
-		return map.isEmpty();
-	}
-
-	@Override
-	public boolean containsKey(Object key) {
-		return map.containsKey(key);
-	}
-
-	@Override
-	public boolean containsValue(Object value) {
-		return map.containsValue(value);
-	}
-
-	@Override
-	public F get(Object key) {
-		return map.get(key);
-	}
-
-	@Override
 	public F put(E key, F value) {
 		F retval = map.put(key, value);
 		if (retval==null) { //new entry
-			cls.fireItemAdded(key);
+			cls.fireItemAdded(Collections.singleton(key));
 		} else {
-			cls.fireItemChanged(key);
+			cls.fireItemChanged(Collections.singleton(key));
 		}
 		return retval;
 	}
@@ -98,25 +60,22 @@ public class MapListenerDecorator<E,F> implements Map<E,F>, ListenableCollection
 	public F remove(Object key) {
 		F retval = map.remove(key);
 		if (retval!=null){
-			cls.fireItemRemoved((E)key);
+			cls.fireItemRemoved(Collections.singleton((E)key));
 		}
 		return retval;
 	}
 
 	@Override
 	public void putAll(Map<? extends E, ? extends F> m) {
-		for (Entry<? extends E,? extends F> entry:m.entrySet()) {
-			this.put(entry.getKey(), entry.getValue());
-			// this will fire the appropriate events
-		}
+		map.putAll(m);
+		cls.fireItemAdded((Set<E>)m.keySet());
 	}
 
 	@Override
 	public void clear() {
-		for (Entry<E,F> entry:map.entrySet()){
-			remove(entry.getKey());
-			// this will fire the appropriate events
-		}
+		Set<E> set = new HashSet<E>(map.keySet());
+		map.clear();
+		cls.fireItemRemoved(set);
 	}
 
 	@Override
@@ -128,5 +87,16 @@ public class MapListenerDecorator<E,F> implements Map<E,F>, ListenableCollection
 	public void removeCollectionListener(CollectionListener<E> l){
 		cls.removeCollectionListener(l);
 	}
+
+	@Override
+	public void setValueIsAdjusting(boolean value) {
+		cls.setValueIsAdjusting(value);
+	}
+
+	@Override
+	public boolean getValueIsAdjusting() {
+		return cls.getValueIsAdjusting();
+	}
+	
 	
 }

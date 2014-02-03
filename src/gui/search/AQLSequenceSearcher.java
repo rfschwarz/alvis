@@ -13,7 +13,7 @@ import alvis.aql.AQLSelectionVisitor;
 import alvis.aql.ASTStart;
 import alvis.aql.ParseException;
 import alvis.aql.TokenMgrError;
-import com.general.utils.GeneralTools;
+import com.general.utils.GeneralUtils;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -85,7 +85,7 @@ public class AQLSequenceSearcher implements ISequenceSearcher{
 		}
 		
 		// translate array of boolean into array of matching indices
-		return GeneralTools.whichTrue(matches);
+		return GeneralUtils.whichTrue(matches);
 	}
 	
 }

@@ -7,12 +7,11 @@
 package gui;
 
 import alvis.SequenceComparator;
-import com.dictiography.collections.IndexedNavigableMap;
 import com.general.containerModel.CollectionEvent;
 import com.general.containerModel.CollectionListener;
-import com.general.containerModel.impl.IndexedMapListenerDecorator;
 import com.general.containerModel.impl.MapListenerDecorator;
 import com.general.gui.IndexedTreeSetListModel;
+import com.general.gui.layers.ListButtonLayerUI;
 import de.biozentrum.bioinformatik.sequence.Sequence;
 import java.awt.BorderLayout;
 import java.awt.Color;
@@ -27,12 +26,19 @@ import java.awt.GridLayout;
 import java.awt.Image;
 import java.awt.datatransfer.Transferable;
 import java.awt.datatransfer.UnsupportedFlavorException;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+import java.awt.event.KeyAdapter;
+import java.awt.event.KeyEvent;
+import java.awt.event.KeyListener;
 import java.io.IOException;
 import java.util.Collections;
 import java.util.Map;
 import java.util.NoSuchElementException;
 import javax.swing.DropMode;
+import javax.swing.JButton;
 import javax.swing.JComponent;
+import javax.swing.JLayer;
 import javax.swing.JScrollPane;
 import javax.swing.JSpinner;
 import javax.swing.JSpinner.DefaultEditor;
@@ -41,29 +47,31 @@ import javax.swing.TransferHandler;
 import javax.swing.border.Border;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
+import javax.swing.plaf.LayerUI;
 import res.AlvisResources;
 /**
  *
  * @author rfs
  */
 public class SequenceGroupsPanel extends JPanel implements CollectionListener<Sequence>{
-	private static final int INITIAL_GROUPS=2;
-	private static final int MAX_GROUPS=6;
+	private static final int INITIAL_GROUPS=4;
+	private static final int MAX_GROUPS=7;
 	private final JPanel panBoxes=new JPanel();
-	private final MapListenerDecorator<Sequence, Integer> sequenceGroupMap;
+	private final MapListenerDecorator<Sequence, Integer> sequenceGroups;
 	private final List<IndexedTreeSetListModel<Sequence>> listModels;
 	private final JSpinner spnGroups;
 	private final JPanel panTop;
+	private final JButton cmdClearAll;
 	
 	public SequenceGroupsPanel(Map<Sequence, Integer> sequenceGroupMap){
 		super(new BorderLayout());
-		this.sequenceGroupMap = MapListenerDecorator.getInstance(sequenceGroupMap);
-		this.sequenceGroupMap.addCollectionListener(this);
+		this.sequenceGroups = MapListenerDecorator.getInstance(sequenceGroupMap);
+		this.sequenceGroups.addCollectionListener(this);
 		int ngroups;
 		try{
-			ngroups = Collections.max(this.sequenceGroupMap.values())+1;
+			ngroups = Math.max(INITIAL_GROUPS, Collections.max(this.sequenceGroups.values()));
 		} catch (NoSuchElementException ex){
-			ngroups =INITIAL_GROUPS;
+			ngroups = INITIAL_GROUPS;
 		}
 		this.listModels = new ArrayList<>(ngroups);
 		Border border = BorderFactory.createTitledBorder(BorderFactory.createEmptyBorder(), "Sequence groups:");
@@ -91,8 +99,20 @@ public class SequenceGroupsPanel extends JPanel implements CollectionListener<Se
 		panBoxes.setBorder(null);
 		this.setBackground(Color.WHITE);
 		panTop = new JPanel(new FlowLayout());
-		panTop.add(new JLabel("Number of groups:"));
+		panTop.add(new JLabel("# Groups:"));
 		panTop.add(spnGroups);
+		cmdClearAll = new JButton("Clear all");
+		cmdClearAll.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				sequenceGroups.setValueIsAdjusting(true);
+				for (Sequence s:sequenceGroups.keySet()) {
+					sequenceGroups.put(s, 0);
+				}
+				sequenceGroups.setValueIsAdjusting(false);
+			}
+		});
+		panTop.add(cmdClearAll);
 		panTop.setBackground(Color.WHITE);
 		this.add(panTop, BorderLayout.NORTH);
 		panBoxes.setPreferredSize(panTop.getPreferredSize());
@@ -116,17 +136,50 @@ public class SequenceGroupsPanel extends JPanel implements CollectionListener<Se
 		list.setTransferHandler(new SequenceTransferHandler());
 		list.setDropMode(DropMode.INSERT);
 		list.setDragEnabled(true);
-		list.setCellRenderer(new SequenceListCellRenderer(this.sequenceGroupMap));
-		JScrollPane scroll = new JScrollPane(list);
+		list.setCellRenderer(new SequenceListCellRenderer(this.sequenceGroups));
+		JScrollPane scroll;
+		if (listModels.size()>1) { // default group not editable
+			list.addKeyListener(new KeyAdapter() {
+				@Override
+				public void keyPressed(KeyEvent e) {
+					if (e.getKeyCode()==KeyEvent.VK_DELETE){
+						removeSelectedItems((JList)e.getSource());
+					}
+				}
+			});
+			ListButtonLayerUI layerui = new ListButtonLayerUI(GUIConstants.BACKGROUND_COLOR);
+			layerui.setDeleteButtonActionListener(new ActionListener() {
+				@Override
+				public void actionPerformed(ActionEvent e) {
+					removeSelectedItems((JList)((JLayer)e.getSource()).getView());
+				}
+			});
+			JLayer<JList> layer = new JLayer<>(list, layerui);
+			scroll = new JScrollPane(layer);
+		} else {
+			scroll = new JScrollPane(list);
+		}
 		scroll.setBorder(BorderFactory.createLineBorder(c, 1, false));
 		scroll.setViewportBorder(null);
 		panBoxes.add(scroll);
 		this.revalidate();
 	}
+
+	private void removeSelectedItems(JList<Sequence> list) {
+		List<Sequence> todel = list.getSelectedValuesList();
+		sequenceGroups.setValueIsAdjusting(true);
+		for (Sequence s:todel) {
+			sequenceGroups.put(s,0);
+		}
+		sequenceGroups.setValueIsAdjusting(false);
+	}
 	
 	private void removeListBox() {
+		if (listModels.size()==1) { // can't remove default group
+			throw new ArrayIndexOutOfBoundsException("Can't remove default group!");
+		}
 		GridLayout layout = (GridLayout)panBoxes.getLayout();
-		layout.setRows(layout.getRows()-11);
+		layout.setRows(layout.getRows()-1);
 		listModels.remove(listModels.size()-1);
 		panBoxes.remove(panBoxes.getComponentCount()-1);
 		this.revalidate();
@@ -136,29 +189,35 @@ public class SequenceGroupsPanel extends JPanel implements CollectionListener<Se
 	@Override
 	public void itemAdded(CollectionEvent<Sequence> e) {
 		for (Sequence s:e.getChangedElements()){
-			int group = sequenceGroupMap.get(s);
+			int group = sequenceGroups.get(s);
 			listModels.get(group).addElement(s);
 		}
 	}
 
 	@Override
 	public void itemRemoved(CollectionEvent<Sequence> e) {
-		for (Sequence s:e.getChangedElements()){
-			int group = sequenceGroupMap.get(s);
-			listModels.get(group).removeElement(s);
-		}
+//		for (Sequence s:e.getChangedElements()){
+//			for (int i=1;i<listModels.size();i++){
+//				listModels.get(i).removeElement(s);
+//			}
+//		}
+//		throw new IllegalStateException("itemRemoved should never happen");
 	}
 
 	@Override
 	public void itemChanged(CollectionEvent<Sequence> e) {
 		for (Sequence s:e.getChangedElements()){
-			int group = sequenceGroupMap.get(s);
+			int group = sequenceGroups.get(s);
 			for (int i=0;i<listModels.size();i++){
 				listModels.get(i).removeElement(s);
 			}
 			listModels.get(group).addElement(s);
 		}
 	}
+
+	@Override
+	public void collectionChanged(CollectionEvent<Sequence> e) {}
+
 	
 	private class SequenceTransferHandler extends TransferHandler {
 		int seqCount=0;
@@ -178,17 +237,6 @@ public class SequenceGroupsPanel extends JPanel implements CollectionListener<Se
 
 		@Override
 		public void exportDone(JComponent c, Transferable t, int action) {
-//			JList<Sequence> list = (JList)c;
-//			IndexedTreeSetListModel<Sequence> model = (IndexedTreeSetListModel) list.getModel();
-//			int group = listModels.indexOf(model);
-//			try {
-//				List<Sequence> sequences = (List) t.getTransferData(GUIConstants.SEQUENCE_FLAVOR);
-//				for (Sequence s: sequences) {
-//					model.removeElement(s);
-//				}
-//			} catch (UnsupportedFlavorException | IOException ex) {
-//				ex.printStackTrace();
-//			}
 			this.seqCount=0;
 		}
 		
@@ -212,9 +260,11 @@ public class SequenceGroupsPanel extends JPanel implements CollectionListener<Se
 			int group = listModels.indexOf(targetModel);
 			try {
 				List<Sequence> data = (List) support.getTransferable().getTransferData(GUIConstants.SEQUENCE_FLAVOR);
+				sequenceGroups.setValueIsAdjusting(true);
 				for (Sequence s:data) {
-					sequenceGroupMap.put(s, group);
+					sequenceGroups.put(s, group); // if group is default the map will remove the key instead
 				}
+				sequenceGroups.setValueIsAdjusting(false);
 			} catch (UnsupportedFlavorException | IOException ex) {
 				ex.printStackTrace();
 			} 

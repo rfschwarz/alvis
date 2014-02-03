@@ -6,14 +6,10 @@
 
 package gui.sequencebundles;
 
-import gui.sequencebundles.SequenceBundlesPanel;
 import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
-import de.biozentrum.bioinformatik.alignment.MultipleAlignmentPanel;
 import de.biozentrum.bioinformatik.sequence.Sequence;
 import gui.MultipleAlignmentPanelExtension;
 import java.awt.Point;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.util.Map;

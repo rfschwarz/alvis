@@ -6,14 +6,15 @@
 
 package gui.sequencebundles;
 
-import com.general.utils.GeneralTools;
+import com.general.utils.GUIutils;
+import com.general.utils.GeneralUtils;
 import de.biozentrum.bioinformatik.alignment.events.AlignmentSelectionEvent;
 import de.biozentrum.bioinformatik.alignment.events.AlignmentSelectionListener;
-import gui.event.SequenceBundlesMouseEvent;
-import gui.event.SequenceBundlesMouseListener;
 import gui.sequencebundles.event.GridPoint;
 import gui.sequencebundles.event.GridSelectionEvent;
 import gui.sequencebundles.event.GridSelectionListener;
+import gui.sequencebundles.event.SequenceBundlesMouseEvent;
+import gui.sequencebundles.event.SequenceBundlesMouseListener;
 import java.awt.Point;
 import java.awt.Rectangle;
 import java.util.ArrayList;
@@ -52,6 +53,8 @@ public class SequenceBundlesEventManager {
 	}
 	
 	int[] gridPointToSequenceIndices(GridPoint p){
+		if (!p.isWithinGridPoint()) return new int[0];
+		
 		boolean[] matches = new boolean[view.alignment.getSequenceCount()];
 		
 		char[] col = view.alignment.getColumn(p.x);		
@@ -68,7 +71,7 @@ public class SequenceBundlesEventManager {
 				matches[i]=true;
 			}
 		}
-		return GeneralTools.whichTrue(matches);
+		return GeneralUtils.whichTrue(matches);
 	}
 	
 	/**
@@ -278,7 +281,7 @@ public class SequenceBundlesEventManager {
 			@Override
 			public void valueChanged(ListSelectionEvent e) {
 				if (!e.getValueIsAdjusting()) {
-					int[] selected = GeneralTools.getSelectedIndices(view.sequenceSelectionModel);
+					int[] selected = GUIutils.getSelectedIndices(view.sequenceSelectionModel);
 					view.drawSelectedBundles(selected);
 				}
 			}

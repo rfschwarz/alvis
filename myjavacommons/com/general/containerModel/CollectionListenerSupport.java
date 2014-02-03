@@ -19,6 +19,8 @@ import javax.swing.event.EventListenerList;
 public class CollectionListenerSupport<E> {
 	EventListenerList listenerList = new EventListenerList();
 	private Object source;
+	private boolean valueIsAdjusting=false;
+	
 	
 	public CollectionListenerSupport(Object source) {
 		this.source=source;
@@ -34,37 +36,69 @@ public class CollectionListenerSupport<E> {
   }
 
 // fire... methods
-  public void fireItemChanged(E item) {
-    CollectionEvent<E> e=new CollectionEvent<>(source,Collections.singleton(item));
+  public void fireItemChanged(CollectionEvent<E> e) {
     CollectionListener[] listeners=listenerList.getListeners(CollectionListener.class);
     for (CollectionListener l:listeners) {
       l.itemChanged(e);
     }
   }
 
-  public void fireItemAdded(E item) {
-    fireItemAdded(Collections.singleton(item));
-  }
-
-  public void fireItemAdded(Collection<E> items) {
-    CollectionEvent<E> e=new CollectionEvent<>(source,items);
+  public void fireItemAdded(CollectionEvent<E> e) {
     CollectionListener[] listeners=listenerList.getListeners(CollectionListener.class);
     for (CollectionListener l:listeners) {
       l.itemAdded(e);
     }
+	
   }
 
-  public void fireItemRemoved(E item) {
-    fireItemRemoved(Collections.singleton(item));
-  }
-
-  public void fireItemRemoved(Collection<E> items) {
-    CollectionEvent<E> e=new CollectionEvent<E>(source,items);
+  public void fireItemRemoved(CollectionEvent<E> e) {
     CollectionListener[] listeners=listenerList.getListeners(CollectionListener.class);
     for (CollectionListener l:listeners) {
       l.itemRemoved(e);
     }
   }
+  
+  public void fireCollectionChanged(CollectionEvent<E> e) {
+	CollectionListener[] listeners=listenerList.getListeners(CollectionListener.class);
+	for (CollectionListener l:listeners) {
+	  l.collectionChanged(e);
+	}
+  }
+
+    public void fireItemChanged(Collection<E> items) {
+		fireItemChanged(new CollectionEvent<>(source, items, getValueIsAdjusting()));
+	}
+
+  public void fireItemAdded(Collection<E> items) {
+		fireItemAdded(new CollectionEvent<>(source, items, getValueIsAdjusting()));
+  }
+
+  public void fireItemRemoved(Collection<E> items) {
+		fireItemRemoved(new CollectionEvent<>(source, items, getValueIsAdjusting()));  }
+  
+  public void fireCollectionChanged() {
+		fireCollectionChanged(new CollectionEvent<>(source, Collections.EMPTY_LIST, getValueIsAdjusting()));
+  }
+
+	/**
+	 * @return the valueIsAdjusting
+	 */
+	public boolean getValueIsAdjusting() {
+		return valueIsAdjusting;
+	}
+
+	/**
+	 * @param valueIsAdjusting the valueIsAdjusting to set
+	 */
+	public void setValueIsAdjusting(boolean valueIsAdjusting) {
+		if (valueIsAdjusting!=this.valueIsAdjusting) {
+			this.valueIsAdjusting = valueIsAdjusting;
+			if(!this.valueIsAdjusting) {
+				CollectionEvent<E> e = new CollectionEvent(source, Collections.EMPTY_LIST, false);
+				fireCollectionChanged(e);
+			}
+		}
+	}
   
 	
 }

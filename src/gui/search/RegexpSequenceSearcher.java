@@ -8,7 +8,7 @@ package gui.search;
 
 import gui.search.ISequenceSearcher;
 import com.general.Range;
-import com.general.utils.GeneralTools;
+import com.general.utils.GeneralUtils;
 import de.biozentrum.bioinformatik.sequence.Sequence;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -81,7 +81,7 @@ public class RegexpSequenceSearcher implements ISequenceSearcher{
 			i++;
 		}
 
-		return GeneralTools.whichTrue(matches);
+		return GeneralUtils.whichTrue(matches);
 	}
 
 	/**

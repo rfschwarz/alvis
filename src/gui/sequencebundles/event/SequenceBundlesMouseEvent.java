@@ -4,9 +4,8 @@
  * and open the template in the editor.
  */
 
-package gui.event;
+package gui.sequencebundles.event;
 
-import gui.sequencebundles.event.GridPoint;
 import java.awt.Point;
 import java.awt.event.MouseEvent;
 import java.util.EventObject;

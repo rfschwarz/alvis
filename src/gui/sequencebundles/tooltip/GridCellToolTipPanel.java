@@ -6,6 +6,8 @@
 
 package gui.sequencebundles.tooltip;
 
+import com.general.utils.StringUtils;
+import de.biozentrum.bioinformatik.sequence.SequenceAlphabet;
 import gui.GUIConstants;
 import gui.sequencebundles.SequenceBundlesPanel;
 import gui.sequencebundles.event.GridPoint;
@@ -15,6 +17,7 @@ import java.util.Map;
 import javax.swing.BorderFactory;
 import javax.swing.JLabel;
 import org.biojava.bio.BioException;
+import org.biojava.bio.seq.DNATools;
 import org.biojava.bio.seq.ProteinTools;
 import org.biojava.bio.symbol.Symbol;
 
@@ -42,7 +45,7 @@ public class GridCellToolTipPanel extends SBToolTipPanel{
 	@Override
 	public void updateView() {
 		gridPosition = view.getCurrentMouseGridPoint();
-		if (gridPosition.isWithinGridPoint() || gridPosition.isColHeader()) {
+		if (gridPosition.isWithinGridPoint()) {
 			this.lblText.setText(getText());
 		} else {
 			this.lblText.setText("");
@@ -50,23 +53,26 @@ public class GridCellToolTipPanel extends SBToolTipPanel{
 	}
 	
 	public String getText() { 
-		if (!gridPosition.isValidGridPoint()) {
+		if (!gridPosition.isWithinGridPoint()) {
 			return "";
-		}
-		
-		if (gridPosition.isColHeader()) {
-			return "col header";
-		}
+		} 
 		
 		Character currentLetter;
 		String threeLetter="";
-		if (gridPosition.y == view.getAlphabet().size())
+		if (gridPosition.y == view.getAlphabet().size()) {
 			currentLetter = view.getGapChar();
-		else {
+			threeLetter = "<GAP>";
+		} else {
 			currentLetter = view.getAlphabet().characterAt(gridPosition.y);
 			try {
-				Symbol symbol = ProteinTools.getAlphabet().getTokenization("token").parseToken(currentLetter.toString());
-				threeLetter=symbol.getName();
+				Symbol symbol;
+				if (view.getAlignment().getAlphabet().equals(SequenceAlphabet.AMINOACIDS)) {
+					symbol = ProteinTools.getAlphabet().getTokenization("token").parseToken(currentLetter.toString());
+					threeLetter=symbol.getName();					
+				} else if (view.getAlignment().getAlphabet().equals(SequenceAlphabet.NUCLEOTIDES)) {
+					symbol = DNATools.getDNA().getAlphabets().get(0).getTokenization("token").parseToken(currentLetter.toString());					
+					threeLetter=StringUtils.firstCharToCapital(symbol.getName());
+				} 
 			} catch (BioException ex) {
 				threeLetter = "<unknown>";
 			}

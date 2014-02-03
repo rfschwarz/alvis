@@ -4,9 +4,8 @@
  * and open the template in the editor.
  */
 
-package gui.event;
+package gui.sequencebundles.event;
 
-import gui.event.SequenceBundlesMouseEvent;
 import java.util.EventListener;
 
 /**

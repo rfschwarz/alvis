@@ -47,7 +47,7 @@ public class MainFrame extends javax.swing.JFrame {
 
     private void myInitComponents() {
 		panMain = new JPanel(new BorderLayout());
-		panGroups = new SequenceGroupsPanel(Alvis.getInstance().getDataModel().getSequenceGroupMap());
+		panGroups = new SequenceGroupsPanel(Alvis.getInstance().getDataModel().getSequenceGroups());
         mnuFileExit.setAction(new ActionFileExit());
         mnuFileOpen.setAction(new ActionFileOpen());
         mnuViewGroupings.setAction(new ActionViewGroupings(panMain, panGroups));
@@ -81,7 +81,7 @@ public class MainFrame extends javax.swing.JFrame {
                 }
                 MultipleAlignment newvalue = (MultipleAlignment)evt.getNewValue();
                 viewManager.setAlignment(newvalue);
-				panAlignment.setSequenceGroups(Alvis.getInstance().getDataModel().getSequenceGroupMap());
+				viewManager.setSequenceGroups(Alvis.getInstance().getDataModel().getSequenceGroups());
 				stbStatus.setPaneText(0, newvalue.getSequenceCount() + " sequences");
 				stbStatus.setPaneText(1, newvalue.getLength() + " columns");
 				panMain.add(splitMain, BorderLayout.CENTER);

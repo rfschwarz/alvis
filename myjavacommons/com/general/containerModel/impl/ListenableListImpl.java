@@ -243,4 +243,14 @@ public class ListenableListImpl<E> implements ListenableList<E> {
     return hasFastNameSearch;
   }
 
+	@Override
+	public void setValueIsAdjusting(boolean value) {
+		throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+	}
+
+	@Override
+	public boolean getValueIsAdjusting() {
+		throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+	}
+
 }

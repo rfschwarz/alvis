@@ -17,13 +17,36 @@ import java.util.Collection;
  */
 public class CollectionEvent<S> extends EventObject {
   private Collection<S> changedElements;
-
+  private boolean valueIsAdjusting;
+  
   public CollectionEvent(Object source, Collection<S> changedElements) {
     super(source);
     this.changedElements=changedElements;
+	this.valueIsAdjusting=true;
   }
+  
+  public CollectionEvent(Object source, Collection<S> changedElements, boolean adjusting) {
+    super(source);
+    this.changedElements=changedElements;
+	this.valueIsAdjusting=adjusting;
+  }
+  
 
   public Collection<S> getChangedElements() {
     return changedElements;
   }
+
+	/**
+	 * @return the valueIsAdjusting
+	 */
+	public boolean getValueIsAdjusting() {
+		return valueIsAdjusting;
+	}
+
+	/**
+	 * @param valueIsAdjusting the valueIsAdjusting to set
+	 */
+	public void setValueIsAdjusting(boolean valueIsAdjusting) {
+		this.valueIsAdjusting = valueIsAdjusting;
+	}
 }

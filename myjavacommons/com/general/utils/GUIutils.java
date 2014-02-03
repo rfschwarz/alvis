@@ -7,6 +7,24 @@ import javax.swing.*;
 import com.general.mvc.windowManaging.*;
 
 public class GUIutils {
+
+	public static int[] getSelectedIndices(ListSelectionModel sm) {
+		int iMin = sm.getMinSelectionIndex();
+		int iMax = sm.getMaxSelectionIndex();
+		if ((iMin < 0) || (iMax < 0)) {
+			return new int[0];
+		}
+		int[] rvTmp = new int[1 + (iMax - iMin)];
+		int n = 0;
+		for (int i = iMin; i <= iMax; i++) {
+			if (sm.isSelectedIndex(i)) {
+				rvTmp[n++] = i;
+			}
+		}
+		int[] rv = new int[n];
+		System.arraycopy(rvTmp, 0, rv, 0, n);
+		return rv;
+	}
     public GUIutils() {
     }
 

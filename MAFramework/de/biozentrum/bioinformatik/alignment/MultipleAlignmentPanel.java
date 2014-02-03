@@ -22,6 +22,7 @@ import de.biozentrum.bioinformatik.alignment.events.AlignmentStructureChangedEve
 import de.biozentrum.bioinformatik.alignment.visibility.SequenceVisibilityModel;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
+import java.awt.event.MouseWheelEvent;
 import javax.swing.BorderFactory;
 import javax.swing.border.Border;
 
@@ -51,9 +52,21 @@ public class MultipleAlignmentPanel extends JPanel {
 		alignmentScrollPane.getVerticalScrollBar().setModel( nameScroll.getVerticalScrollBar().getModel() );
 		alignmentScrollPane.setHorizontalScrollBarPolicy( JScrollPane.HORIZONTAL_SCROLLBAR_NEVER );
 		alignmentScrollPane.setVerticalScrollBarPolicy( JScrollPane.VERTICAL_SCROLLBAR_NEVER );
-		alignmentScrollPane.getVerticalScrollBar().setUnitIncrement(20);	
+		nameScroll.getVerticalScrollBar().setUnitIncrement(alignmentView.getCharBoxSize()+3);			
+		alignmentScrollPane.getVerticalScrollBar().setUnitIncrement(alignmentView.getCharBoxSize()+3);	
+		alignmentScrollPane.getVerticalScrollBar().setBlockIncrement(1);	
 //		BorderFactory.createCompoundBorder(null, null)
 		alignmentScrollPane.setBorder(b);
+		nameScroll.addMouseWheelListener(new MouseWheelListener() {
+			@Override
+			public void mouseWheelMoved(MouseWheelEvent e) {
+				MouseWheelListener[] listeners = alignmentScrollPane.getMouseWheelListeners();
+				e.setSource(alignmentScrollPane);
+				for (MouseWheelListener l:listeners) {
+					l.mouseWheelMoved(e);
+				}
+			}
+		});
 		
 		JScrollBar horizontalSequenceBar = alignmentScrollPane.getHorizontalScrollBar();
 		JScrollBar verticalSequenceBar = alignmentScrollPane.getVerticalScrollBar();

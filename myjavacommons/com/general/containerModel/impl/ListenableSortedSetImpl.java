@@ -219,4 +219,14 @@ public class ListenableSortedSetImpl<E> implements ListenableCollection<E>, Sort
     return hasFastNameSearch;
   }
 
+	@Override
+	public void setValueIsAdjusting(boolean value) {
+		throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+	}
+
+	@Override
+	public boolean getValueIsAdjusting() {
+		throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+	}
+
 }

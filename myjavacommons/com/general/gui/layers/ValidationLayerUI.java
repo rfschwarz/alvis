@@ -18,7 +18,7 @@ import javax.swing.JLayer;
 import javax.swing.JTextField;
 import javax.swing.plaf.LayerUI;
 
-public class ValidationLayerUI extends LayerUI<JTextField> {
+public class ValidationLayerUI extends LayerUI {
 	private boolean valid=true;
 
 	@Override
