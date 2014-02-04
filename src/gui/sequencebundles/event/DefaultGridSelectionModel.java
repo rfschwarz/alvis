@@ -161,7 +161,7 @@ public class DefaultGridSelectionModel implements GridSelectionModel{
 	}
 
 	@Override
-	public Iterable<GridPoint> cellSelectionIterator() {
+	public Iterable<GridPoint> getSelectedGridPoints() {
 		return cellModel;
 	}
 

@@ -6,8 +6,12 @@
 
 package gui.sequencebundles;
 
+import com.general.utils.GUIutils;
 import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
 import de.biozentrum.bioinformatik.sequence.SequenceAlphabet;
+import gui.GUIConstants;
+import java.awt.Font;
+import java.awt.Graphics2D;
 import java.awt.Image;
 import java.awt.image.BufferedImage;
 import processing.core.PGraphics;
@@ -18,30 +22,34 @@ public class DefaultLegendRenderer extends AbstractLegendRenderer {
 		super(alphabet);
 	}
 
+	DefaultLegendRenderer() {
+		throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+	}
+
 	@Override
-	public BufferedImage renderLegend(PGraphics g, int cellHeight, int offsetY) {
-        g.beginDraw();
-
-		g.background (0,0,0,0);
-        g.smooth();
-
+	public BufferedImage renderLegend(int cellHeight, int offsetY) {
+		BufferedImage img = new BufferedImage(DEFAULT_OFFSET_X + 50, offsetY + (alphabet.size()+1)*cellHeight, BufferedImage.TYPE_INT_ARGB);
+		Graphics2D g = img.createGraphics();
+		GUIutils.setQualityRenderingHints(g);
+		
 		// begin draw legend and horizontal lines
-        g.textSize(DEFAULT_TEXT_SIZE_ALPHABET);
-        g.stroke(0,0,80,25);
-		g.fill(0,0,80,255);
+		Font f = new Font(g.getFont().getName(), g.getFont().getStyle(), DEFAULT_TEXT_SIZE_ALPHABET);
+		g.setFont(f);
+		g.setColor(GUIConstants.BUNDLE_COLOR);
+
 		int fontSize = cellHeight - 2;
-		//g.textSize(fontSize);
+
         for (int i=0; i<=getAlphabet().size(); i++) {
 			int pos = offsetY + (i+1) * cellHeight - (cellHeight-(fontSize-5))/2; 
             if (i<getAlphabet().size()) {
-                g.text(getAlphabet().characterAt(i).toString().toUpperCase(), DEFAULT_OFFSET_X, pos);
+                g.drawString(getAlphabet().characterAt(i).toString().toUpperCase(), DEFAULT_OFFSET_X, pos);
             } else {
-                g.text(DEFAULT_GAP_CHAR, DEFAULT_OFFSET_X, pos);
+                g.drawString(Character.toString(DEFAULT_GAP_CHAR), DEFAULT_OFFSET_X, pos);
             }
         }
         // end draw legend
-		g.endDraw();
-		return (BufferedImage) g.get().getNative();        		
+		g.dispose();
+		return img;        		
 		
 	}
 	

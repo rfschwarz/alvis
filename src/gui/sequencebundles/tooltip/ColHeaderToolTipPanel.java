@@ -8,6 +8,7 @@ package gui.sequencebundles.tooltip;
 
 import com.general.utils.GUIutils;
 import gui.GUIConstants;
+import gui.sequencebundles.JSequenceBundle;
 import gui.sequencebundles.SequenceBundlesPanel;
 import gui.sequencebundles.event.GridPoint;
 import java.awt.BasicStroke;
@@ -32,7 +33,7 @@ public class ColHeaderToolTipPanel extends SBToolTipPanel{
 	List<Map<Character, Integer>> datasets=null;
 	JLabel lblImage = new JLabel();
 	JLabel lblText = new JLabel();
-	public ColHeaderToolTipPanel(SequenceBundlesPanel view) {
+	public ColHeaderToolTipPanel(JSequenceBundle view) {
 		super(view);
 		this.setBorder(BorderFactory.createLineBorder(GUIConstants.BORDER_COLOR));
 		lblImage.setBorder(null);

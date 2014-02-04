@@ -32,8 +32,8 @@ public class GridPoint extends Point implements Comparable{
 		}
 	}
 	public static final int HEADER=-1;
-	public static final int OUT_OF_RANGE=-2;
-	private static final GridPoint INVALID_POINT = new GridPoint(-5,-5);
+	public static final int OUT_OF_RANGE=-5;
+	private static final GridPoint INVALID_POINT = new GridPoint(OUT_OF_RANGE,OUT_OF_RANGE);
 	
 	public static GridPoint invalidGridPoint() {
 		return new GridPoint(INVALID_POINT);
@@ -52,10 +52,10 @@ public class GridPoint extends Point implements Comparable{
 	}
 	
 	public boolean isValidGridPoint() {
-		return (isWithinGridPoint() || isRowHeader() || isColHeader() || isHeader());
+		return (isWithinGrid() || isRowHeader() || isColHeader() || isHeader());
 	}
 	
-	public boolean isWithinGridPoint() {
+	public boolean isWithinGrid() {
 		return (x>=0 && y>=0);
 	}
 	

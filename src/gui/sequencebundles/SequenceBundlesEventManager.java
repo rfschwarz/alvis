@@ -17,10 +17,6 @@ import gui.sequencebundles.event.SequenceBundlesMouseEvent;
 import gui.sequencebundles.event.SequenceBundlesMouseListener;
 import java.awt.Point;
 import java.awt.Rectangle;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Set;
-import java.util.TreeSet;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
 
@@ -29,14 +25,14 @@ import javax.swing.event.ListSelectionListener;
  * @author rfs
  */
 public class SequenceBundlesEventManager {
-	private final SequenceBundlesPanel view;
+	private final JSequenceBundle view;
 	private boolean noAlignmentSelectionEvents;
 	protected GridSelectionListener gridSelectionListener;
 	protected SequenceBundlesMouseListener mouseEventListener;
 	protected ListSelectionListener sequenceSelectionListener;
 	protected AlignmentSelectionListener alignmentSelectionListener;
 	
-	public SequenceBundlesEventManager(SequenceBundlesPanel view) {
+	public SequenceBundlesEventManager(JSequenceBundle view) {
 		this.view = view;
 		this.gridSelectionListener = new GridSelectionManager();
 		this.mouseEventListener = new MouseEventManager();
@@ -53,7 +49,7 @@ public class SequenceBundlesEventManager {
 	}
 	
 	int[] gridPointToSequenceIndices(GridPoint p){
-		if (!p.isWithinGridPoint()) return new int[0];
+		if (!p.isWithinGrid()) return new int[0];
 		
 		boolean[] matches = new boolean[view.alignment.getSequenceCount()];
 		
@@ -93,7 +89,6 @@ public class SequenceBundlesEventManager {
 		return new GridPoint(column, alphabetIndex);
 	}
 	
-	
 	// SB MOUSE EVENT LISTENER
 	private class MouseEventManager implements SequenceBundlesMouseListener {
 		// deal with mouse events, translate them to selection events
@@ -103,7 +98,6 @@ public class SequenceBundlesEventManager {
 				updateGridSelection(e);
 				updateSequenceSelection(e.getGridPoint());
 				updateAlignmentSelection(e.getGridPoint());
-				view.updateSelectionLayer();
 			}
 		}
 
@@ -116,7 +110,7 @@ public class SequenceBundlesEventManager {
 		 */
 		private void updateGridSelection(SequenceBundlesMouseEvent e) {
 			GridPoint p = e.getGridPoint();
-			if (!p.isWithinGridPoint()){
+			if (!p.isWithinGrid()){
 				view.clearSelection();
 			} else {
 				boolean remove;
@@ -150,7 +144,7 @@ public class SequenceBundlesEventManager {
 		 * @param p The GridPoint that was clicked.
 		 */
 		private void updateSequenceSelection(GridPoint p) {
-			if (!p.isWithinGridPoint()) return;
+			if (!p.isWithinGrid()) return;
 			
 			view.sequenceSelectionModel.setValueIsAdjusting(true);		
 			boolean remove = !view.gridSelectionModel.isSelectedCell(p);
@@ -172,7 +166,7 @@ public class SequenceBundlesEventManager {
 		 * @param p The GridPoint that was clicked
 		 */
 		private void updateAlignmentSelection(GridPoint p){
-			if (!p.isWithinGridPoint()) return;
+			if (!p.isWithinGrid()) return;
 			
 			noAlignmentSelectionEvents = true;
 			boolean remove = !view.gridSelectionModel.isSelectedCell(p);
@@ -194,14 +188,14 @@ public class SequenceBundlesEventManager {
 		@Override
 		public void sequenceBundleGridCellEntered(SequenceBundlesMouseEvent e) {
 			view.currentMouseGridPoint = e.getGridPoint();
-			view.composeAndShowImages();
+			view.repaint();
 			//System.out.println("Entered x="+e.getGridPoint().x + ", y="+e.getGridPoint().y);
 		}
 
 		@Override
 		public void sequenceBundleGridCellLeft(SequenceBundlesMouseEvent e) {
 			view.currentMouseGridPoint=GridPoint.invalidGridPoint();
-			view.composeAndShowImages();
+			view.repaint();
 			//System.out.println("Left x="+e.getGridPoint().x + ", y="+e.getGridPoint().y);
 		}
 		// end mouse events
@@ -246,10 +240,7 @@ public class SequenceBundlesEventManager {
 			if (noAlignmentSelectionEvents) { // avoid looping of events
 				return;
 			}
-			//updateSelf(null);
 			updateGridSelection(null);
-//			updateSequenceSelection(null);
-			view.updateSelectionLayer();
 			
 			view.gridSelectionModel.setValueIsAdjusting(false);
 		}
@@ -282,7 +273,7 @@ public class SequenceBundlesEventManager {
 			public void valueChanged(ListSelectionEvent e) {
 				if (!e.getValueIsAdjusting()) {
 					int[] selected = GUIutils.getSelectedIndices(view.sequenceSelectionModel);
-					view.drawSelectedBundles(selected);
+					view.bundleRenderer.renderSelectedSequences(selected);
 				}
 			}
 		
@@ -292,6 +283,7 @@ public class SequenceBundlesEventManager {
 		@Override
 		public void valueChanged(GridSelectionEvent e) {
 			if (!e.getValueIsAdjusting()) {
+				view.repaint();
 				//System.out.println("Grid selection changed [not adjusting]: " + (e.getFirstPoint()==null?"null":e.getFirstPoint().toString()) + " to " + (e.getLastPoint()==null?"null":e.getLastPoint().toString()));
 			} else {
 				//System.out.println("Grid selection changed [adjusting]");					

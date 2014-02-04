@@ -9,6 +9,7 @@ package gui.sequencebundles.tooltip;
 import com.general.utils.StringUtils;
 import de.biozentrum.bioinformatik.sequence.SequenceAlphabet;
 import gui.GUIConstants;
+import gui.sequencebundles.JSequenceBundle;
 import gui.sequencebundles.SequenceBundlesPanel;
 import gui.sequencebundles.event.GridPoint;
 import java.awt.BorderLayout;
@@ -29,7 +30,7 @@ public class GridCellToolTipPanel extends SBToolTipPanel{
 	private final JLabel lblText = new JLabel("bla");
 	private GridPoint gridPosition=GridPoint.invalidGridPoint();
 	
-	public GridCellToolTipPanel(SequenceBundlesPanel view) {
+	public GridCellToolTipPanel(JSequenceBundle view) {
 		super(view);
 		initComponents();
 	}
@@ -45,7 +46,7 @@ public class GridCellToolTipPanel extends SBToolTipPanel{
 	@Override
 	public void updateView() {
 		gridPosition = view.getCurrentMouseGridPoint();
-		if (gridPosition.isWithinGridPoint()) {
+		if (gridPosition.isWithinGrid()) {
 			this.lblText.setText(getText());
 		} else {
 			this.lblText.setText("");
@@ -53,7 +54,7 @@ public class GridCellToolTipPanel extends SBToolTipPanel{
 	}
 	
 	public String getText() { 
-		if (!gridPosition.isWithinGridPoint()) {
+		if (!gridPosition.isWithinGrid()) {
 			return "";
 		} 
 		

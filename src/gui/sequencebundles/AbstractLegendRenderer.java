@@ -30,7 +30,7 @@ public abstract class AbstractLegendRenderer {
 		this.alphabet = alphabet;
 	}
 
-	public abstract BufferedImage renderLegend(PGraphics g, int cellHeight, int offsetY);
+	public abstract BufferedImage renderLegend(int cellHeight, int offsetY);
 	
 	public static AbstractLegendRenderer createDefaultLegendRenderer(SequenceAlphabet alpha) {
 		if (alpha.equals(SequenceAlphabet.AMINOACIDS)) {

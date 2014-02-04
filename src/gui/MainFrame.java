@@ -12,12 +12,14 @@ import actions.*;
 import alvis.*;
 import com.general.gui.controls.JStatusBar;
 import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
+import gui.sequencebundles.JSequenceBundle;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.JScrollPane;
 import javax.swing.JSplitPane;
 import javax.swing.JViewport;
 import javax.swing.event.ListSelectionEvent;
@@ -29,7 +31,8 @@ import javax.swing.event.ListSelectionListener;
  */
 public class MainFrame extends javax.swing.JFrame {
     MultipleAlignmentPanelExtension panAlignment;
-    SequenceBundlesPanel bundlesView;
+    JSequenceBundle bundlesView;
+	JScrollPane scrBundles;
     JViewport vpBundles;
     JSplitPane splitMain;
     JPanel panMain;
@@ -51,7 +54,6 @@ public class MainFrame extends javax.swing.JFrame {
         mnuFileExit.setAction(new ActionFileExit());
         mnuFileOpen.setAction(new ActionFileOpen());
         mnuViewGroupings.setAction(new ActionViewGroupings(panMain, panGroups));
-		
         // Only initialize the component if there is data to show, so listen for change in the data model
         Alvis.getInstance().getDataModel().addPropertyChangeListener(AlvisDataModel.PROPERTY_ALIGNMENT, new PropertyChangeListener() {
             @Override
@@ -64,8 +66,10 @@ public class MainFrame extends javax.swing.JFrame {
                     panAlignment.setPreferredSize(new Dimension(500,200));
                     panAlignment.getAlignmentView().setLogoHeight(60);                    
                     splitMain.setBottomComponent(panAlignment);
-                    bundlesView = new SequenceBundlesPanel(AlvisDataModel.GAP_CHAR, panAlignment.getAlignmentView().getCharBoxSize()+2);
-                    splitMain.setTopComponent(bundlesView);
+                    bundlesView = new JSequenceBundle(AlvisDataModel.GAP_CHAR, panAlignment.getAlignmentView().getCharBoxSize()+2);
+					scrBundles = new JScrollPane(bundlesView, JScrollPane.VERTICAL_SCROLLBAR_ALWAYS, JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
+					scrBundles.getHorizontalScrollBar().setModel(panAlignment.getAlignmentScrollPane().getHorizontalScrollBar().getModel());
+                    splitMain.setTopComponent(scrBundles);
 					viewManager = new SequenceBundlesAlignmentViewManager(bundlesView, panAlignment);
 					panAlignment.getNameList().addListSelectionListener(new ListSelectionListener() {
 						@Override

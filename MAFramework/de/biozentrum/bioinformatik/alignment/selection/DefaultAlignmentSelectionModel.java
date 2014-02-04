@@ -37,8 +37,7 @@ public class DefaultAlignmentSelectionModel implements AlignmentSelectionModel, 
 			sequence.getSelectionModel().addSequenceSelectionListener(this);
 		}
 	}
-	
-	
+
 	public MultipleAlignment getAlignment() {
 		return alignment;
 	}

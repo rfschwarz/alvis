@@ -31,6 +31,6 @@ public interface GridSelectionModel {
 	public void removeRowSelectionInterval(int from, int to);
 	public void removeColSelectionInterval(int from, int to);
 	public boolean isSelectionEmpty();
-	public Iterable<GridPoint> cellSelectionIterator();
+	public Iterable<GridPoint> getSelectedGridPoints();
 	
 }

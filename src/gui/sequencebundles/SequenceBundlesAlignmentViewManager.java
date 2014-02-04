@@ -9,14 +9,10 @@ package gui.sequencebundles;
 import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
 import de.biozentrum.bioinformatik.sequence.Sequence;
 import gui.MultipleAlignmentPanelExtension;
-import java.awt.Point;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.util.Map;
 import javax.swing.JSplitPane;
-import javax.swing.JViewport;
-import javax.swing.event.ChangeEvent;
-import javax.swing.event.ChangeListener;
 
 /**
  *
@@ -24,10 +20,10 @@ import javax.swing.event.ChangeListener;
  * Coordinates synchronisation of a SequenceBundlesView and a MultipleAlignmentPanel
  */
 public class SequenceBundlesAlignmentViewManager {
-	private final SequenceBundlesPanel bundlesView;
+	private final JSequenceBundle bundlesView;
 	private final MultipleAlignmentPanelExtension alignmentPanel;
 	
-	public SequenceBundlesAlignmentViewManager(SequenceBundlesPanel bv, MultipleAlignmentPanelExtension ap) {
+	public SequenceBundlesAlignmentViewManager(JSequenceBundle bv, MultipleAlignmentPanelExtension ap) {
 		this.bundlesView = bv;
 		this.alignmentPanel = ap;
 		matchAlignmentPanelSliderPosition();
@@ -42,31 +38,17 @@ public class SequenceBundlesAlignmentViewManager {
             }
         });
 		
-		
-        alignmentPanel.getAlignmentScrollPane().getViewport().addChangeListener(new ChangeListener() {
-            @Override
-            public void stateChanged(ChangeEvent e) {
-                Object source = e.getSource();
-                if (source instanceof JViewport) {
-                    JViewport vp = (JViewport) source;
-                    Point position = vp.getViewPosition();
-                    bundlesView.getBundlesScrollPane().getViewport().setViewPosition(new Point(position.x, 0));
-                }
-            }
-        });
-		
 	}
 	
 	private void matchAlignmentPanelSliderPosition() {
         JSplitPane split = alignmentPanel.getSplitPane();
         int offsetX = split.getDividerLocation() + split.getDividerSize();        
-        bundlesView.setBundlesIndent(offsetX);
+        bundlesView.setBundleIndent(offsetX);
     }
 
 	public void setAlignment(MultipleAlignment alignment) {
 		alignmentPanel.setAlignment(alignment);
 		alignmentPanel.validate();
-		bundlesView.clearSelection();
 		bundlesView.setAlignment(alignment);
 		// sync selection models
 		bundlesView.setSequenceSelectionModel(alignmentPanel.getNameList().getSelectionModel()); 

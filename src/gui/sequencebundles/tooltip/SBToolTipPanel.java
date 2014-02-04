@@ -6,6 +6,7 @@
 
 package gui.sequencebundles.tooltip;
 
+import gui.sequencebundles.JSequenceBundle;
 import gui.sequencebundles.SequenceBundlesPanel;
 import java.awt.BorderLayout;
 import java.awt.Color;
@@ -16,9 +17,9 @@ import javax.swing.JPanel;
  * @author rfs
  */
 public abstract class SBToolTipPanel extends JPanel {
-	protected final SequenceBundlesPanel view;
+	protected final JSequenceBundle view;
 
-	public SBToolTipPanel(SequenceBundlesPanel view) {
+	public SBToolTipPanel(JSequenceBundle view) {
 		this.view = view;
 		this.setOpaque(true);
 		this.setLayout(new BorderLayout());
