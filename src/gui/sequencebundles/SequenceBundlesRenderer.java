@@ -9,6 +9,7 @@ package gui.sequencebundles;
 import com.dictiography.collections.IndexedNavigableSet;
 import com.dictiography.collections.IndexedTreeSet;
 import com.general.utils.GUIutils;
+import com.general.utils.GeneralUtils;
 import de.biozentrum.bioinformatik.sequence.Sequence;
 import gui.GUIConstants;
 import java.awt.BasicStroke;
@@ -18,17 +19,19 @@ import java.awt.Graphics2D;
 import java.awt.font.TextLayout;
 import java.awt.geom.CubicCurve2D;
 import java.awt.image.BufferedImage;
+import java.awt.image.ColorModel;
 import java.awt.image.RenderedImage;
+import java.awt.image.SampleModel;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.util.Observable;
+import java.util.Observer;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import javax.imageio.ImageIO;
-import processing.core.PApplet;
-import static processing.core.PApplet.min;
-import processing.core.PGraphics;
-import processing.data.StringList;
+import org.jaitools.tilecache.DiskCachedTile;
+import org.jaitools.tiledimage.DiskMemImage;
 
 /**
  *
@@ -36,7 +39,7 @@ import processing.data.StringList;
  */
 public class SequenceBundlesRenderer {
 	boolean initialised=false;
-	private BufferedImage sequenceImage;
+	private DiskMemImage sequenceImage;
 	private BufferedImage selectedSequenceImage;
 	private BufferedImage rowSelectionMarker;
 	private BufferedImage colSelectionMarker;
@@ -63,7 +66,6 @@ public class SequenceBundlesRenderer {
 
     int maxBundleWidth = 15;
 
-    StringList inventory;
     int [] [] Err;
 
     private int drawingAreaHeight = 300;
@@ -78,7 +80,7 @@ public class SequenceBundlesRenderer {
 	private int numberOfGroups;
 	private BufferedImage backgroundImageColumnHeader;
     private CubicCurve2D[][] curves;
-				
+			
     public SequenceBundlesRenderer(JSequenceBundle view) {
 		this.view=view;
     }
@@ -87,7 +89,7 @@ public class SequenceBundlesRenderer {
 	public void init() { // should be called once after the alignment has been set
 	    calculateSize();		
 		setupArraysAndPositions();
-		alpha=min(255, 6000 / (view.alignment.getSequenceCount()+1));
+		alpha=Math.min(255, 6000 / (view.alignment.getSequenceCount()+1));
 		prerenderSelectionMarker();
 		prerenderSelectionCaret();
 		prerenderBackgroundHorizontalLines();
@@ -152,6 +154,8 @@ public class SequenceBundlesRenderer {
 				curves[z][ii]=new CubicCurve2D.Double(xfrom, yPositions[z][ii], xfrom+tangL, yPositions[z][ii], xto-tangR, yPositions[z][ii+1], xto, yPositions[z][ii+1]);
 			}
 		}		
+		
+		
 	}
 	
     private int calculateYPosition(int colIndex, int alphabetIndex, int groupIndex) {
@@ -192,7 +196,28 @@ public class SequenceBundlesRenderer {
 			Integer group = view.sequenceGroups.get(view.alignment.getSequence(i));
 			sequenceColors[i] = GUIConstants.GROUP_COLORS[group];
 		}
-		sequenceImage = new BufferedImage(getDrawingAreaWidth(), getDrawingAreaHeight(), BufferedImage.TYPE_INT_ARGB);
+
+		//sequenceImage = new BufferedImage(getDrawingAreaWidth(), getDrawingAreaHeight(), BufferedImage.TYPE_INT_ARGB);
+		ColorModel cm = ColorModel.getRGBdefault();
+		SampleModel sm = cm.createCompatibleSampleModel(128, 128);
+		sequenceImage = new DiskMemImage(getDrawingAreaWidth(), getDrawingAreaHeight(), sm, cm);
+//		sequenceImage.getTileCache().setDiagnostics(true);
+//		sequenceImage.getTileCache().addObserver(new Observer() {
+//			@Override
+//			public void update(Observable o, Object otile) {
+//				DiskCachedTile tile = (DiskCachedTile)otile;
+//
+//				StringBuffer sb = new StringBuffer();
+//				sb.append("Tile at ");
+//				sb.append(tile.getLocation());
+//				sb.append(" ");
+//
+//				int actionValue = tile.getAction();
+//				sb.append(DiskCachedTile.TileAction.get(actionValue).getDescription());
+//
+//				System.out.println(sb.toString() + " - " + String.format("%d tiles cached; %d resident in memory", sequenceImage.getTileCache().getNumTiles(), sequenceImage.getTileCache().getNumResidentTiles()));				
+//			}
+//		});
 		Graphics2D g = sequenceImage.createGraphics();
 		GUIutils.setQualityRenderingHints(g);
 		drawSequences(g,allSequences, sequenceColors, true);
@@ -215,8 +240,8 @@ public class SequenceBundlesRenderer {
 	
 	
 	public void renderSelectedSequences(int[] selectionIndices) {
-		sequenceImage = new BufferedImage(getDrawingAreaWidth(), getDrawingAreaHeight(), BufferedImage.TYPE_INT_ARGB);
-		Graphics2D g = sequenceImage.createGraphics();
+		selectedSequenceImage = new BufferedImage(getDrawingAreaWidth(), getDrawingAreaHeight(), BufferedImage.TYPE_INT_ARGB);
+		Graphics2D g = selectedSequenceImage.createGraphics();
 		GUIutils.setQualityRenderingHints(g);
 		drawSequences(g,selectionIndices, new Color[]{SELECTED_BUNDLE_COLOR}, false);
 	}
@@ -258,7 +283,6 @@ public class SequenceBundlesRenderer {
 
         // begin draw vertical divider lines
 		g.setColor(LINE_COLOR);
-		
 		Font f = new Font(g.getFont().getName(), g.getFont().getStyle(), TEXT_SIZE_COL_NUMBERS);
 		g.setFont(f);
 
@@ -268,8 +292,13 @@ public class SequenceBundlesRenderer {
 		this.backgroundImageVerticalLines=img;
 	}
 	
-	private void drawSequences(Graphics2D g, int[] sequenceIndices, Color[] colors, boolean adjustAlpha) {
-		
+	void drawSequences(Graphics2D g, int[] sequenceIndices, Color[] colors, boolean adjustAlpha) {	
+		int[] columnIndices = GeneralUtils.range(0, view.alignment.getLength()-1);
+		drawBundleSegments(g, sequenceIndices, columnIndices, colors, adjustAlpha);
+		g.dispose();
+    }
+
+	void drawBundleSegments(Graphics2D g, int[] sequenceIndices, int[] segmentIndices, Color[] colors, boolean adjustAlpha) {	
         for (int i=0;i<sequenceIndices.length;i++) {
 			int z=sequenceIndices[i];
 			Color color = colors[i % colors.length]; // recycle if necessary
@@ -278,7 +307,7 @@ public class SequenceBundlesRenderer {
 			} else {
 				g.setColor(new Color(color.getRed(), color.getGreen(), color.getBlue(), this.alpha));
 			}
-            for (int y = 0; y < view.alignment.getLength()-1; y++) {
+            for (int y:segmentIndices) {
                 g.draw(curves[z][y]);
             }
         }
@@ -403,7 +432,7 @@ public class SequenceBundlesRenderer {
 	/**
 	 * @return the sequenceImages
 	 */
-	public BufferedImage getSequenceImage() {
+	public DiskMemImage getSequenceImage() {
 		return this.sequenceImage;
 	}
 

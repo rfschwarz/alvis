@@ -7,14 +7,11 @@
 package gui.sequencebundles;
 
 import com.general.utils.GUIutils;
-import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
 import de.biozentrum.bioinformatik.sequence.SequenceAlphabet;
 import gui.GUIConstants;
 import java.awt.Font;
 import java.awt.Graphics2D;
-import java.awt.Image;
 import java.awt.image.BufferedImage;
-import processing.core.PGraphics;
 
 
 public class DefaultLegendRenderer extends AbstractLegendRenderer {	

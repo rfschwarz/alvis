@@ -274,6 +274,7 @@ public class SequenceBundlesEventManager {
 				if (!e.getValueIsAdjusting()) {
 					int[] selected = GUIutils.getSelectedIndices(view.sequenceSelectionModel);
 					view.bundleRenderer.renderSelectedSequences(selected);
+					view.repaint();
 				}
 			}
 		

@@ -26,7 +26,6 @@ import org.biojava.bio.BioException;
 import org.biojava.bio.seq.ProteinTools;
 import org.biojava.bio.symbol.AtomicSymbol;
 import org.biojava.bio.symbol.Symbol;
-import processing.core.PGraphics;
 
 /**
  *

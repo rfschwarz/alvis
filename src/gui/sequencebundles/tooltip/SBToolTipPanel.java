@@ -7,7 +7,6 @@
 package gui.sequencebundles.tooltip;
 
 import gui.sequencebundles.JSequenceBundle;
-import gui.sequencebundles.SequenceBundlesPanel;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import javax.swing.JPanel;

@@ -77,7 +77,7 @@ public class CollectionListenerSupport<E> {
 		fireItemRemoved(new CollectionEvent<>(source, items, getValueIsAdjusting()));  }
   
   public void fireCollectionChanged() {
-		fireCollectionChanged(new CollectionEvent<>(source, Collections.EMPTY_LIST, getValueIsAdjusting()));
+		fireCollectionChanged(new CollectionEvent<E>(source, Collections.EMPTY_LIST, getValueIsAdjusting()));
   }
 
 	/**

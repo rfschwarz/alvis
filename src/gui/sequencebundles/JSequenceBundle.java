@@ -36,8 +36,12 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseMotionAdapter;
 import java.awt.image.BufferedImage;
+import java.awt.image.WritableRenderedImage;
+import java.awt.image.renderable.ParameterBlock;
 import java.util.HashMap;
 import java.util.Map;
+import javax.media.jai.JAI;
+import javax.media.jai.RenderedOp;
 import javax.swing.DefaultListSelectionModel;
 import javax.swing.JComponent;
 import javax.swing.JToolTip;
@@ -45,6 +49,8 @@ import javax.swing.ListSelectionModel;
 import javax.swing.ToolTipManager;
 import javax.swing.TransferHandler;
 import static javax.swing.TransferHandler.COPY;
+import org.biojava.bio.gui.sequence.LabelledSequenceRenderer;
+import org.jaitools.tiledimage.DiskMemImage;
 import prefuse.util.ui.JCustomTooltip;
 import res.AlvisResources;
 
@@ -171,14 +177,20 @@ public class JSequenceBundle extends JComponent {
 	}
 
 	
-	private BufferedImage visibleSubImage(BufferedImage img) {
+	private BufferedImage visibleSubImage(WritableRenderedImage img) {
 		if (img==null) return null;
 		Rectangle visibleRect = getVisibleRect();
-		int x = visibleRect.x;
-		int y = visibleRect.y;
-		int subImgWidth = Math.min(visibleRect.width, img.getWidth()-visibleRect.x);
-		int subImgHeight = Math.min(bundleRenderer.getDrawingAreaHeight(), img.getHeight());
-		return img.getSubimage(x,0,subImgWidth, subImgHeight);
+		if (img instanceof BufferedImage) {
+			int x = visibleRect.x;
+			int subImgWidth = Math.min(visibleRect.width, img.getWidth()-visibleRect.x);
+			int subImgHeight = Math.min(bundleRenderer.getDrawingAreaHeight(), img.getHeight());			
+			return ((BufferedImage)img).getSubimage(x,0,subImgWidth, subImgHeight);
+		} else if (img instanceof DiskMemImage){
+			DiskMemImage dmimg = (DiskMemImage)img;
+			return dmimg.getAsBufferedImage(visibleRect, null);
+		} else {
+			throw new IllegalArgumentException("Image must be BufferedImage or DiskMemImage!");
+		}
 	}
 	
 	@Override
@@ -336,6 +348,7 @@ public class JSequenceBundle extends JComponent {
 	}	
 
 	public void clearSelection() {
+		alignmentSelectionModel.deselectAll();
 		gridSelectionModel.clearSelection();
 		sequenceSelectionModel.clearSelection();
 	}
@@ -464,7 +477,7 @@ public class JSequenceBundle extends JComponent {
 
 	@Override
 	public JToolTip createToolTip() {
-		if (lastMouseGridPoint!=currentMouseGridPoint) { // cell changed
+		if (lastMouseGridPoint!=currentMouseGridPoint || tt==null) { // cell changed
 			if (currentMouseGridPoint.isColHeader()) {
 				tt = ttColHeader;
 			} 

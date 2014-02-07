@@ -9,7 +9,6 @@ package gui.sequencebundles.tooltip;
 import com.general.utils.GUIutils;
 import gui.GUIConstants;
 import gui.sequencebundles.JSequenceBundle;
-import gui.sequencebundles.SequenceBundlesPanel;
 import gui.sequencebundles.event.GridPoint;
 import java.awt.BasicStroke;
 import java.awt.BorderLayout;

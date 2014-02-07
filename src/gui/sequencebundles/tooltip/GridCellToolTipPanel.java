@@ -10,7 +10,6 @@ import com.general.utils.StringUtils;
 import de.biozentrum.bioinformatik.sequence.SequenceAlphabet;
 import gui.GUIConstants;
 import gui.sequencebundles.JSequenceBundle;
-import gui.sequencebundles.SequenceBundlesPanel;
 import gui.sequencebundles.event.GridPoint;
 import java.awt.BorderLayout;
 import java.text.DecimalFormat;

@@ -65,5 +65,15 @@ public class GeneralUtils {
 		}
 		return retval;
 	}
+	
+	public static int[] range(int from, int length) {
+		if (length<0) length=0;
+		int[] retval = new int[length];
+		int count=0;
+		for (int i=from;count<length;count++){
+			retval[count]=i++;
+		}
+		return retval;
+	}
 
 }

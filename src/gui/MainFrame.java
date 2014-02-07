@@ -7,7 +7,6 @@
 package gui;
 
 import gui.sequencebundles.SequenceBundlesAlignmentViewManager;
-import gui.sequencebundles.SequenceBundlesPanel;
 import actions.*;
 import alvis.*;
 import com.general.gui.controls.JStatusBar;
@@ -17,7 +16,6 @@ import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
-import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JSplitPane;
