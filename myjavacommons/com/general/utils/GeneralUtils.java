@@ -66,8 +66,9 @@ public class GeneralUtils {
 		return retval;
 	}
 	
-	public static int[] range(int from, int length) {
-		if (length<0) length=0;
+	public static int[] range(int from, int to) {
+		if (to<=from) return new int[0];
+		int length = Math.abs(to-from);
 		int[] retval = new int[length];
 		int count=0;
 		for (int i=from;count<length;count++){

@@ -21,6 +21,7 @@ public class ProgressEvent extends EventObject {
     super(source);
   }
 
+  @Override
   public Progressable getSource() {
     return (Progressable)super.getSource();
   }

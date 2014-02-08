@@ -22,6 +22,7 @@ public class DefaultProgressable extends DefaultBoundedRangeModel implements Pro
   private EventListenerList listenerList=new EventListenerList();
   private String statusText="";
   private boolean indeterminate=false;
+  private int state=Progressable.STATE_IDLE;
 
   public DefaultProgressable() {
     this("");
@@ -78,4 +79,14 @@ public class DefaultProgressable extends DefaultBoundedRangeModel implements Pro
     this.indeterminate=flag;
     fireProgressChanged();
   }
+
+	@Override
+	public int getState() {
+		return state;
+	}
+	
+	public void setState(int state) {
+		this.state=state;
+		fireProgressChanged();
+	}
 }

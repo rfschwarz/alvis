@@ -17,5 +17,5 @@ import com.general.gui.*;
  * @version 0.8
  */
 public interface ProgressListener extends EventListener{
-  public void progressChanged(ProgressEvent e);
+	public void progressChanged(ProgressEvent e);
 }

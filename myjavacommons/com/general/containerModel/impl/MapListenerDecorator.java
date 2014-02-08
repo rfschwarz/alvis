@@ -36,6 +36,8 @@ public class MapListenerDecorator<E,F> extends MapDecorator<E, F> implements Lis
 	}
 	
 	public static MapListenerDecorator getInstance(Map map) {
+		if (map==null) return null;
+		
 		int id = System.identityHashCode(map);
 		MapListenerDecorator instance = instanceMap.get(id);
 		if (instance==null){

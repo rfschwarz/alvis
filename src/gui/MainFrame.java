@@ -10,6 +10,7 @@ import gui.sequencebundles.SequenceBundlesAlignmentViewManager;
 import actions.*;
 import alvis.*;
 import com.general.gui.controls.JStatusBar;
+import com.general.gui.progress.ProgressView;
 import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
 import gui.sequencebundles.JSequenceBundle;
 import java.awt.BorderLayout;
@@ -37,6 +38,7 @@ public class MainFrame extends javax.swing.JFrame {
 	JStatusBar stbStatus;
 	private SequenceBundlesAlignmentViewManager viewManager;
 	SequenceGroupsPanel panGroups;
+	ProgressView progressView=new ProgressView();
     
     /**
      * Creates new form MainFrame
@@ -48,9 +50,9 @@ public class MainFrame extends javax.swing.JFrame {
 
     private void myInitComponents() {
 		panMain = new JPanel(new BorderLayout());
-		panGroups = new SequenceGroupsPanel(Alvis.getInstance().getDataModel().getSequenceGroups());
+		panGroups = new SequenceGroupsPanel();
         mnuFileExit.setAction(new ActionFileExit());
-        mnuFileOpen.setAction(new ActionFileOpen());
+        mnuFileOpen.setAction(new ActionImportAlignment());
         mnuViewGroupings.setAction(new ActionViewGroupings(panMain, panGroups));
         // Only initialize the component if there is data to show, so listen for change in the data model
         Alvis.getInstance().getDataModel().addPropertyChangeListener(AlvisDataModel.PROPERTY_ALIGNMENT, new PropertyChangeListener() {
@@ -82,17 +84,22 @@ public class MainFrame extends javax.swing.JFrame {
 					});
                 }
                 MultipleAlignment newvalue = (MultipleAlignment)evt.getNewValue();
+				progressView.setModel(bundlesView.getProgressModel());
                 viewManager.setAlignment(newvalue);
 				viewManager.setSequenceGroups(Alvis.getInstance().getDataModel().getSequenceGroups());
+				panGroups.setSequenceGroups(Alvis.getInstance().getDataModel().getSequenceGroups());
 				stbStatus.setPaneText(0, newvalue.getSequenceCount() + " sequences");
 				stbStatus.setPaneText(1, newvalue.getLength() + " columns");
 				panMain.add(splitMain, BorderLayout.CENTER);
 				panMain.validate();
             }
         });
+		JPanel southPanel = new JPanel(new BorderLayout());
 		stbStatus = new JStatusBar(3, JStatusBar.ALIGN_LEFT);
 		stbStatus.setPaneInfo(JStatusBar.ALL_PANES, JStatusBar.BORDER_STYLE_ETCHED, JStatusBar.AUTO_WIDTH);
-		panMain.add(stbStatus, BorderLayout.SOUTH);
+		southPanel.add(stbStatus, BorderLayout.CENTER);
+		southPanel.add(progressView,  BorderLayout.EAST);
+		panMain.add(southPanel, BorderLayout.SOUTH);
         getContentPane().add(panMain);
         pack();
     }

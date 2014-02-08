@@ -34,6 +34,7 @@ import java.awt.event.KeyListener;
 import java.io.IOException;
 import java.util.Collections;
 import java.util.Map;
+import java.util.Map.Entry;
 import java.util.NoSuchElementException;
 import javax.swing.DropMode;
 import javax.swing.JButton;
@@ -56,27 +57,38 @@ import res.AlvisResources;
 public class SequenceGroupsPanel extends JPanel implements CollectionListener<Sequence>{
 	private static final int INITIAL_GROUPS=4;
 	private static final int MAX_GROUPS=7;
-	private final JPanel panBoxes=new JPanel();
-	private final MapListenerDecorator<Sequence, Integer> sequenceGroups;
-	private final List<IndexedTreeSetListModel<Sequence>> listModels;
-	private final JSpinner spnGroups;
-	private final JPanel panTop;
-	private final JButton cmdClearAll;
+	private JPanel panBoxes;
+	MapListenerDecorator<Sequence, Integer> sequenceGroups;
+	private List<IndexedTreeSetListModel<Sequence>> listModels;
+	private JSpinner spnGroups;
+	private JPanel panTop;
+	private JButton cmdClearAll;
+	
+	public SequenceGroupsPanel() {
+		this(null);
+	}
 	
 	public SequenceGroupsPanel(Map<Sequence, Integer> sequenceGroupMap){
 		super(new BorderLayout());
 		this.sequenceGroups = MapListenerDecorator.getInstance(sequenceGroupMap);
-		this.sequenceGroups.addCollectionListener(this);
-		int ngroups;
-		try{
-			ngroups = Math.max(INITIAL_GROUPS, Collections.max(this.sequenceGroups.values()));
-		} catch (NoSuchElementException ex){
-			ngroups = INITIAL_GROUPS;
+		init();
+	}
+	
+	private void init() {
+		this.removeAll();
+		int ngroups=0;
+		if (sequenceGroups != null) {
+			try{
+				ngroups = Math.max(INITIAL_GROUPS, Collections.max(this.sequenceGroups.values()));
+			} catch (NoSuchElementException ex){
+				ngroups = INITIAL_GROUPS;
+			}
+			this.sequenceGroups.addCollectionListener(this);		
 		}
 		this.listModels = new ArrayList<>(ngroups);
 		Border border = BorderFactory.createTitledBorder(BorderFactory.createEmptyBorder(), "Sequence groups:");
 		setBorder(border);
-		this.spnGroups = new JSpinner(new SpinnerNumberModel(ngroups, 1, MAX_GROUPS, 1));		
+		this.spnGroups = new JSpinner(new SpinnerNumberModel(ngroups, 0, MAX_GROUPS, 1));		
 		this.spnGroups.addChangeListener(new ChangeListener() {
 			@Override
 			public void stateChanged(ChangeEvent e) {
@@ -90,6 +102,8 @@ public class SequenceGroupsPanel extends JPanel implements CollectionListener<Se
 			}
 		});
 		((DefaultEditor)spnGroups.getEditor()).getTextField().setEditable(false);
+		spnGroups.setEnabled(sequenceGroups!=null);
+		panBoxes = new JPanel();
 		panBoxes.setLayout(new GridLayout(0,1,0,3));		
 		for (int i=0;i<ngroups;i++){
 			addListBox();
@@ -112,10 +126,20 @@ public class SequenceGroupsPanel extends JPanel implements CollectionListener<Se
 				sequenceGroups.setValueIsAdjusting(false);
 			}
 		});
+		cmdClearAll.setEnabled(sequenceGroups!=null);
 		panTop.add(cmdClearAll);
 		panTop.setBackground(Color.WHITE);
 		this.add(panTop, BorderLayout.NORTH);
 		panBoxes.setPreferredSize(panTop.getPreferredSize());
+		
+		// now fill the list boxes
+		if (sequenceGroups!=null) {
+			for (Entry<Sequence,Integer>e:sequenceGroups.entrySet()) {
+				int group = e.getValue();
+				Sequence seq = e.getKey();
+				listModels.get(group).addElement(seq);
+			}
+		}
 	}
 
 	/**
@@ -218,7 +242,22 @@ public class SequenceGroupsPanel extends JPanel implements CollectionListener<Se
 	@Override
 	public void collectionChanged(CollectionEvent<Sequence> e) {}
 
-	
+	/**
+	 * @return the sequenceGroups
+	 */
+	public Map<Sequence, Integer> getSequenceGroups() {
+		return sequenceGroups;
+	}
+
+	/**
+	 * @param sequenceGroups the sequenceGroups to set
+	 */
+	public void setSequenceGroups(Map<Sequence, Integer> sequenceGroups) {
+		this.sequenceGroups = MapListenerDecorator.getInstance(sequenceGroups);
+		init();
+	}
+
+	// DRAG AND DROP SUPPORT
 	private class SequenceTransferHandler extends TransferHandler {
 		int seqCount=0;
 		// EXPORT

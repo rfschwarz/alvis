@@ -10,6 +10,8 @@ import com.general.containerModel.CollectionEvent;
 import com.general.containerModel.CollectionListener;
 import com.general.containerModel.impl.MapDefaultValueDecorator;
 import com.general.containerModel.impl.MapListenerDecorator;
+import com.general.gui.progress.DefaultProgressable;
+import com.general.gui.progress.Progressable;
 import com.general.utils.GeneralUtils;
 import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
 import de.biozentrum.bioinformatik.alignment.selection.AlignmentSelectionModel;
@@ -36,6 +38,7 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseMotionAdapter;
 import java.awt.image.BufferedImage;
+import java.awt.image.RenderedImage;
 import java.awt.image.WritableRenderedImage;
 import java.awt.image.renderable.ParameterBlock;
 import java.util.HashMap;
@@ -77,6 +80,7 @@ public class JSequenceBundle extends JComponent {
 	private SBToolTipPanel tt;
 	private BufferedImage legendImage;
 	int bundleIndent = 150;
+	DefaultProgressable progressModel = new DefaultProgressable();
 			
 	public JSequenceBundle(char gapChar, int cellWidth) {
 		this(null, null, gapChar, cellWidth);
@@ -177,7 +181,7 @@ public class JSequenceBundle extends JComponent {
 	}
 
 	
-	private BufferedImage visibleSubImage(WritableRenderedImage img) {
+	private Image visibleSubImage(WritableRenderedImage img) {
 		if (img==null) return null;
 		Rectangle visibleRect = getVisibleRect();
 		if (img instanceof BufferedImage) {
@@ -187,7 +191,18 @@ public class JSequenceBundle extends JComponent {
 			return ((BufferedImage)img).getSubimage(x,0,subImgWidth, subImgHeight);
 		} else if (img instanceof DiskMemImage){
 			DiskMemImage dmimg = (DiskMemImage)img;
-			return dmimg.getAsBufferedImage(visibleRect, null);
+			ParameterBlock pb = new ParameterBlock();
+			pb.addSource(img);
+     
+			pb.add((float)visibleRect.getX());
+			pb.add((float)visibleRect.getY());
+			pb.add((float)visibleRect.getWidth());
+			pb.add((float)visibleRect.getHeight());
+
+			//Creates the cropped area
+			RenderedOp image = JAI.create("crop", pb);			
+			//return dmimg.getAsBufferedImage(visibleRect, null);
+			return image.getAsBufferedImage();
 		} else {
 			throw new IllegalArgumentException("Image must be BufferedImage or DiskMemImage!");
 		}
@@ -249,7 +264,7 @@ public class JSequenceBundle extends JComponent {
 		
 		if (xTranslated<(bundleRenderer.getCellWidth()/2)) {
 			column=GridPoint.HEADER;
-		} else if (p.x>=bundleRenderer.columnToXRight(alignment.getLength()-1)) {
+		} else if (xTranslated>=bundleRenderer.columnToXRight(alignment.getLength()-1)) {
 			column=GridPoint.OUT_OF_RANGE;
 		} else {
 			int tmp = xTranslated - ((bundleRenderer.getCellWidth()-2) / 2);
@@ -428,6 +443,7 @@ public class JSequenceBundle extends JComponent {
 		// renderer can modify the alphabet, therefore
 		this.alphabet = legendRenderer.getAlphabet();
 		ttColHeader = SBToolTipFactory.createColHeaderToolTipPanel(this);
+		tt=null;
 		if (alignment!=null) {
 			bundleRenderer.init();
 			repaint();
@@ -547,6 +563,13 @@ public class JSequenceBundle extends JComponent {
 	public void setBundleIndent(int bundleIndent) {
 		this.bundleIndent = bundleIndent;
 		repaint();
+	}
+
+	/**
+	 * @return the progressModel
+	 */
+	public Progressable getProgressModel() {
+		return progressModel;
 	}
 
 	private class SequenceTransferHandler extends TransferHandler {

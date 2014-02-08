@@ -27,18 +27,18 @@ public class ProgressView extends JPanel implements IView, ProgressListener{
   GridBagLayout layout = new GridBagLayout();
   JProgressBar progressBar = new JProgressBar();
   JLabel lblStatusText = new JLabel();
-  private Progressable subject=null;
+  Progressable model=null;
 
   public ProgressView(Progressable subject) {
-    this.subject=subject;
-    this.subject.addProgressListener(this);
-    progressBar.setModel(subject);
-    try {
-      jbInit();
-    } catch (Exception ex) {
-      ex.printStackTrace();
-    }
-    update();
+	setModel(subject);  
+	init();
+	update();
+  }
+  
+  public ProgressView() {
+	  this.model=null;
+	  init();
+	  update();
   }
 
   public Component getGraphicalRepresentation() {
@@ -46,11 +46,11 @@ public class ProgressView extends JPanel implements IView, ProgressListener{
   }
 
   public String getTitle() {
-    return subject.toString();
+    return model.toString();
   }
 
   public void closing() {
-    this.subject.removeProgressListener(this);
+    this.model.removeProgressListener(this);
   }
 
   public void save() {
@@ -64,7 +64,7 @@ public class ProgressView extends JPanel implements IView, ProgressListener{
     return null;
   }
 
-  private void jbInit() throws Exception {
+  private void init() {
     this.setLayout(layout);
     progressBar.setStringPainted(true);
     this.add(lblStatusText, new GridBagConstraints(0,0,1,1,0.0,0.0,GridBagConstraints.WEST,GridBagConstraints.NONE,new Insets(0,5,0,5),0,0));
@@ -72,13 +72,48 @@ public class ProgressView extends JPanel implements IView, ProgressListener{
   }
 
   private void update() {
-    lblStatusText.setText(subject.getStatusText());
-    progressBar.setStringPainted(!subject.isIndeterminate());
-    progressBar.setIndeterminate(subject.isIndeterminate());
+		if (model!=null) {
+			lblStatusText.setText(model.getStatusText());
+			progressBar.setStringPainted(!model.isIndeterminate());
+			progressBar.setIndeterminate(model.isIndeterminate());
+			this.setVisible(model.getState()==Progressable.STATE_RUNNING);
+			this.revalidate();
+			this.repaint();
+		} else {
+			lblStatusText.setText("");
+			progressBar.setStringPainted(false);
+			progressBar.setIndeterminate(true);
+			this.setVisible(false);
+		}
   }
 
+  @Override
   public void progressChanged(ProgressEvent e) {
     update();
   }
+
+	/**
+	 * @return the model
+	 */
+	public Progressable getModel() {
+		return model;
+	}
+
+	/**
+	 * @param model the model to set
+	 */
+	public void setModel(Progressable model) {
+		if (model!=this.model && this.model!=null) {
+			this.model.removeProgressListener(this);
+		}
+		
+		this.model = model;
+		progressBar.setModel(model);
+		
+		if (this.model!=null) {
+			this.model.addProgressListener(this);
+		}
+		update();
+	}
 
 }

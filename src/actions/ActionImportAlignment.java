@@ -57,7 +57,7 @@ import org.xml.sax.XMLReader;
  *
  * @author rfs
  */
-public class ActionFileOpen extends AbstractAction {
+public class ActionImportAlignment extends AbstractAction {
     
     class GenericFileFilter extends FileFilter {
             private Set<String> extensions;
@@ -116,8 +116,8 @@ public class ActionFileOpen extends AbstractAction {
 
     static File currentDirectory=new File("./");
     
-    public ActionFileOpen() {
-        super("Open...");
+    public ActionImportAlignment() {
+        super("Import alignment...");
     }
 
     private FiniteAlphabet guessAlphabet( File f) throws IOException {
