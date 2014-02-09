@@ -6,6 +6,7 @@
 
 package com.general.containerModel.impl;
 
+import java.io.Serializable;
 import java.util.Collection;
 import java.util.Map;
 import java.util.Set;
@@ -16,7 +17,8 @@ import java.util.Set;
  * @param <E>
  * @param <F>
  */
-public class MapDecorator<E,F> implements Map<E,F>{
+public class MapDecorator<E,F> implements Map<E,F>, Serializable{
+	private final static long serialVersionUID=1L;
 	protected final Map<E,F> map;
 	
 	public MapDecorator(Map<E,F> map) {

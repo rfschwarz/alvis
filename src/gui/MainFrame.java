@@ -6,7 +6,6 @@
 
 package gui;
 
-import gui.sequencebundles.SequenceBundlesAlignmentViewManager;
 import actions.*;
 import alvis.*;
 import com.general.gui.controls.JStatusBar;
@@ -28,11 +27,10 @@ import javax.swing.event.ListSelectionListener;
  *
  * @author rfs
  */
-public class MainFrame extends javax.swing.JFrame {
+public final class MainFrame extends javax.swing.JFrame {
     MultipleAlignmentPanelExtension panAlignment;
     JSequenceBundle bundlesView;
 	JScrollPane scrBundles;
-    JViewport vpBundles;
     JSplitPane splitMain;
     JPanel panMain;
 	JStatusBar stbStatus;
@@ -44,17 +42,34 @@ public class MainFrame extends javax.swing.JFrame {
      * Creates new form MainFrame
      */
     public MainFrame() {
+		init();
+	}
+
+	public void init() {
+		this.getContentPane().removeAll();
         initComponents(); // generated code
         myInitComponents(); // my custom code
-    }
-
+	}
+	
     private void myInitComponents() {
 		panMain = new JPanel(new BorderLayout());
 		panGroups = new SequenceGroupsPanel();
         mnuFileExit.setAction(new ActionFileExit());
-        mnuFileOpen.setAction(new ActionImportAlignment());
+        mnuImportAlignment.setAction(new ActionImportAlignment());
         mnuViewGroupings.setAction(new ActionViewGroupings(panMain, panGroups));
-        // Only initialize the component if there is data to show, so listen for change in the data model
+		mnuFileOpen.setAction(new ActionFileOpen());
+		mnuFileSave.setAction(new ActionFileSave());
+		mnuFileClose.setAction(new ActionFileClose());
+		JPanel southPanel = new JPanel(new BorderLayout());
+		stbStatus = new JStatusBar(3, JStatusBar.ALIGN_LEFT);
+		stbStatus.setPaneInfo(JStatusBar.ALL_PANES, JStatusBar.BORDER_STYLE_ETCHED, JStatusBar.AUTO_WIDTH);
+		southPanel.add(stbStatus, BorderLayout.CENTER);
+		southPanel.add(progressView,  BorderLayout.EAST);
+		panMain.add(southPanel, BorderLayout.SOUTH);
+        getContentPane().add(panMain);
+        pack();
+		
+		// Only initialize the component if there is data to show, so listen for change in the data model
         Alvis.getInstance().getDataModel().addPropertyChangeListener(AlvisDataModel.PROPERTY_ALIGNMENT, new PropertyChangeListener() {
             @Override
             public void propertyChange(PropertyChangeEvent evt) {
@@ -83,25 +98,20 @@ public class MainFrame extends javax.swing.JFrame {
 						}
 					});
                 }
-                MultipleAlignment newvalue = (MultipleAlignment)evt.getNewValue();
-				progressView.setModel(bundlesView.getProgressModel());
-                viewManager.setAlignment(newvalue);
-				viewManager.setSequenceGroups(Alvis.getInstance().getDataModel().getSequenceGroups());
-				panGroups.setSequenceGroups(Alvis.getInstance().getDataModel().getSequenceGroups());
-				stbStatus.setPaneText(0, newvalue.getSequenceCount() + " sequences");
-				stbStatus.setPaneText(1, newvalue.getLength() + " columns");
-				panMain.add(splitMain, BorderLayout.CENTER);
-				panMain.validate();
+				if (evt.getNewValue()!=null) {
+					MultipleAlignment newvalue = (MultipleAlignment)evt.getNewValue();
+					progressView.setModel(bundlesView.getProgressModel());
+					viewManager.setAlignment(newvalue);
+					viewManager.setSequenceGroups(Alvis.getInstance().getDataModel().getSequenceGroups());
+					panGroups.setSequenceGroups(Alvis.getInstance().getDataModel().getSequenceGroups());
+					stbStatus.setPaneText(0, newvalue.getSequenceCount() + " sequences");
+					stbStatus.setPaneText(1, newvalue.getLength() + " columns");
+					panMain.add(splitMain, BorderLayout.CENTER);
+					panMain.validate();
+				}
             }
         });
-		JPanel southPanel = new JPanel(new BorderLayout());
-		stbStatus = new JStatusBar(3, JStatusBar.ALIGN_LEFT);
-		stbStatus.setPaneInfo(JStatusBar.ALL_PANES, JStatusBar.BORDER_STYLE_ETCHED, JStatusBar.AUTO_WIDTH);
-		southPanel.add(stbStatus, BorderLayout.CENTER);
-		southPanel.add(progressView,  BorderLayout.EAST);
-		panMain.add(southPanel, BorderLayout.SOUTH);
-        getContentPane().add(panMain);
-        pack();
+		
     }
     
     
@@ -117,6 +127,11 @@ public class MainFrame extends javax.swing.JFrame {
         mnuMain = new javax.swing.JMenuBar();
         mnuFile = new javax.swing.JMenu();
         mnuFileOpen = new javax.swing.JMenuItem();
+        mnuFileSave = new javax.swing.JMenuItem();
+        mnuFileClose = new javax.swing.JMenuItem();
+        jSeparator1 = new javax.swing.JPopupMenu.Separator();
+        mnuImportAlignment = new javax.swing.JMenuItem();
+        jSeparator2 = new javax.swing.JPopupMenu.Separator();
         mnuFileExit = new javax.swing.JMenuItem();
         mnuView = new javax.swing.JMenu();
         mnuViewGroupings = new javax.swing.JCheckBoxMenuItem();
@@ -127,10 +142,21 @@ public class MainFrame extends javax.swing.JFrame {
 
         mnuFile.setText("File");
 
-        mnuFileOpen.setText("jMenuItem1");
+        mnuFileOpen.setText("Open...");
         mnuFile.add(mnuFileOpen);
 
-        mnuFileExit.setText("jMenuItem1");
+        mnuFileSave.setText("Save...");
+        mnuFile.add(mnuFileSave);
+
+        mnuFileClose.setText("Close");
+        mnuFile.add(mnuFileClose);
+        mnuFile.add(jSeparator1);
+
+        mnuImportAlignment.setText("Import Alignment...");
+        mnuFile.add(mnuImportAlignment);
+        mnuFile.add(jSeparator2);
+
+        mnuFileExit.setText("Exit");
         mnuFile.add(mnuFileExit);
 
         mnuMain.add(mnuFile);
@@ -147,45 +173,15 @@ public class MainFrame extends javax.swing.JFrame {
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
-    /**
-     * @param args the command line arguments
-     */
-    public static void main(String args[]) {
-        /* Set the Nimbus look and feel */
-        //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
-        /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
-         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
-         */
-        try {
-            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
-                if ("Nimbus".equals(info.getName())) {
-                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
-                    break;
-                }
-            }
-        } catch (ClassNotFoundException ex) {
-            java.util.logging.Logger.getLogger(MainFrame.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
-        } catch (InstantiationException ex) {
-            java.util.logging.Logger.getLogger(MainFrame.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
-        } catch (IllegalAccessException ex) {
-            java.util.logging.Logger.getLogger(MainFrame.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
-        } catch (javax.swing.UnsupportedLookAndFeelException ex) {
-            java.util.logging.Logger.getLogger(MainFrame.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
-        }
-        //</editor-fold>
-
-        /* Create and display the form */
-        java.awt.EventQueue.invokeLater(new Runnable() {
-            public void run() {
-                new MainFrame().setVisible(true);
-            }
-        });
-    }
-
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JPopupMenu.Separator jSeparator1;
+    private javax.swing.JPopupMenu.Separator jSeparator2;
     private javax.swing.JMenu mnuFile;
+    private javax.swing.JMenuItem mnuFileClose;
     private javax.swing.JMenuItem mnuFileExit;
     private javax.swing.JMenuItem mnuFileOpen;
+    private javax.swing.JMenuItem mnuFileSave;
+    private javax.swing.JMenuItem mnuImportAlignment;
     private javax.swing.JMenuBar mnuMain;
     private javax.swing.JMenu mnuView;
     private javax.swing.JCheckBoxMenuItem mnuViewGroupings;

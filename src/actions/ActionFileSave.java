@@ -1,0 +1,51 @@
+/*
+ * To change this license header, choose License Headers in Project Properties.
+ * To change this template file, choose Tools | Templates
+ * and open the template in the editor.
+ */
+
+package actions;
+
+import alvis.Alvis;
+import com.general.gui.dialog.DialogFactory;
+import java.awt.event.ActionEvent;
+import java.awt.event.InputEvent;
+import java.awt.event.KeyEvent;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.ObjectOutputStream;
+import javax.swing.AbstractAction;
+import static javax.swing.Action.ACCELERATOR_KEY;
+import javax.swing.KeyStroke;
+
+/**
+ *
+ * @author rfs
+ */
+public class ActionFileSave extends AbstractAction{
+	public ActionFileSave() {
+		super("Save...");
+		putValue(ACCELERATOR_KEY, KeyStroke.getKeyStroke(KeyEvent.VK_S, InputEvent.CTRL_DOWN_MASK));		
+	}
+
+	@Override
+	public void actionPerformed(ActionEvent e) {
+		File chosenFile = DialogFactory.showFileSaveDialog(Alvis.getInstance().getMainFrame());
+		if (chosenFile!=null) {
+			try {
+				FileOutputStream fos = new FileOutputStream(chosenFile);
+				ObjectOutputStream oos = new ObjectOutputStream(fos);
+				oos.writeObject(Alvis.getInstance().getDataModel());				
+				oos.close();
+				fos.close();
+			} catch (IOException ex) {
+				DialogFactory.showErrorMessage(Alvis.getInstance().getMainFrame(), ex.getMessage(), "File save error:");
+			}
+		}
+
+
+	}
+	
+	
+}

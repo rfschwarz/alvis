@@ -6,34 +6,34 @@
 
 package com.general.containerModel.impl;
 
-import com.dictiography.collections.IndexedNavigableMap;
-import com.general.containerModel.CollectionEvent;
 import com.general.containerModel.CollectionListener;
 import com.general.containerModel.CollectionListenerSupport;
 import com.general.containerModel.ListenableCollection;
-import java.util.Collection;
+import java.io.IOException;
+import java.io.ObjectInputStream;
 import java.util.Collections;
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
-import java.util.NavigableMap;
-import java.util.NavigableSet;
 import java.util.Set;
-import java.util.SortedMap;
 
 /**
  *
  * @author rfs
  */
 public class MapListenerDecorator<E,F> extends MapDecorator<E, F> implements ListenableCollection<E> {
-	protected final CollectionListenerSupport<E> cls;
+	protected transient CollectionListenerSupport<E> cls;
 	protected static final Map<Integer, MapListenerDecorator> instanceMap = new HashMap<>();
 
 	public MapListenerDecorator(Map<E,F> map) {
 		super(map);
 		this.cls=new CollectionListenerSupport<>(this);
 	}
+
+	private void readObject(ObjectInputStream in) throws IOException, ClassNotFoundException {
+        in.defaultReadObject();
+		this.cls=new CollectionListenerSupport<>(this);
+    }
 	
 	public static MapListenerDecorator getInstance(Map map) {
 		if (map==null) return null;

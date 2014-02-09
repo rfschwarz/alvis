@@ -14,7 +14,7 @@ import java.util.ArrayList;
  * @author rfs
  */
 public class MultipleAlignmentCached extends MultipleAlignment {
-    private IAlignmentCachingStrategy cachingStrategy;
+    private final IAlignmentCachingStrategy cachingStrategy;
     public MultipleAlignmentCached(IAlignmentCachingStrategy cachingStrategy) {
         super();
         this.cachingStrategy = cachingStrategy;

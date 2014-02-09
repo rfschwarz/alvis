@@ -16,18 +16,23 @@ import de.biozentrum.bioinformatik.sequence.events.SequenceChangedEvent;
 import de.biozentrum.bioinformatik.sequence.events.SequenceListener;
 import de.biozentrum.bioinformatik.sequence.selection.DefaultSequenceSelectionModel;
 import de.biozentrum.bioinformatik.sequence.selection.SequenceSelectionModel;
+import java.io.IOException;
+import java.io.ObjectInputStream;
+import java.io.Serializable;
+import java.util.Objects;
 
 /**
  * @author pseibelTODO To change the template for this generated type comment go toWindow - Preferences - Java - Code Style - Code Templates
  */
 
-public class Sequence  {
+public class Sequence  implements Serializable{
 
 	protected transient ArrayList<SequenceListener> listeners;
 	
 	protected StringBuffer sequence;
-	protected SequenceSelectionModel selectionModel;
+	protected transient SequenceSelectionModel selectionModel;
 	protected HashMap<String,Object> attributeList;
+	private final static long serialVersionUID=1L;
 	
 	/**
 	 * 
@@ -47,6 +52,12 @@ public class Sequence  {
 		this.listeners = new ArrayList<SequenceListener>();
 		this.selectionModel = new DefaultSequenceSelectionModel( this );
 	}
+
+	private void readObject(ObjectInputStream in) throws IOException, ClassNotFoundException {
+        in.defaultReadObject();
+		this.listeners = new ArrayList<SequenceListener>();
+		this.selectionModel = new DefaultSequenceSelectionModel( this );
+    }	
 	
 	public void setAttribute( String key, Object value ) {
 		attributeList.put( key, value );
@@ -154,4 +165,33 @@ public class Sequence  {
 		}
 		insert(this, gaps, length());
 	}
+
+	@Override
+	public boolean equals(Object obj) {
+		if (obj == null) {
+			return false;
+		}
+		if (getClass() != obj.getClass()) {
+			return false;
+		}
+		final Sequence other = (Sequence) obj;
+		if (!Objects.equals(this.name, other.name)) {
+			return false;
+		}
+		if (!Objects.equals(this.sequence.toString(), other.sequence.toString())) {
+			return false;
+		}
+		return true;
+	}
+
+	@Override
+	public int hashCode() {
+		int hash = 7;
+		hash = 37 * hash + Objects.hashCode(this.sequence.toString());
+		hash = 37 * hash + Objects.hashCode(this.name);
+//		System.out.println("hashcode [" + this.sequence + "/" + this.name + "] = [" + Objects.hashCode(this.sequence) + "/" + Objects.hashCode(this.name) + "] = " + hash);
+		return hash;
+	}
+	
+	
 }

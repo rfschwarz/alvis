@@ -151,6 +151,17 @@ public class DialogFactory {
       return false;
     }
 
+    public static boolean showConfirmDialog(String message, Component parent) {
+      if (JOptionPane.showConfirmDialog(parent,
+                                        message,
+                                        "Confirm",
+                                        JOptionPane.OK_CANCEL_OPTION,
+                                        JOptionPane.QUESTION_MESSAGE)==JOptionPane.OK_OPTION) {
+        return true;
+      }
+      return false;
+    }
+	
     public static File getLastDir() {
       return lastDir;
     }

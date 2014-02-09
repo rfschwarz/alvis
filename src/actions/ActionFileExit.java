@@ -10,6 +10,10 @@ import java.awt.event.ActionEvent;
 import javax.swing.AbstractAction;
 import javax.swing.JOptionPane;
 import alvis.Alvis;
+import java.awt.event.InputEvent;
+import java.awt.event.KeyEvent;
+import static javax.swing.Action.ACCELERATOR_KEY;
+import javax.swing.KeyStroke;
 
 /**
  *
@@ -18,6 +22,7 @@ import alvis.Alvis;
 public class ActionFileExit extends AbstractAction {
     public ActionFileExit() {
         super("Exit");
+		putValue(ACCELERATOR_KEY, KeyStroke.getKeyStroke(KeyEvent.VK_X, InputEvent.CTRL_DOWN_MASK));
     }
 
     @Override

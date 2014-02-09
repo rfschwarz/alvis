@@ -6,15 +6,16 @@
 
 package com.general.containerModel.impl;
 
-import java.util.HashMap;
 import java.util.Map;
 
 /**
  * Provides a default value for the "get" method of the Map interface.
  * 
  * @author rfs
+ * @param <E>
+ * @param <F>
  */
-public class MapDefaultValueDecorator<E,F> extends MapDecorator<E, F>{
+public class MapDefaultValueDecorator<E,F> extends MapDecorator<E, F> {
 	F defaultValue;
 	private boolean allowDefaultValue;
 	

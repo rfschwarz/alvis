@@ -9,21 +9,30 @@ package de.biozentrum.bioinformatik.alignment;
 import de.biozentrum.bioinformatik.alignment.events.AlignmentChangedEvent;
 import de.biozentrum.bioinformatik.alignment.events.AlignmentListener;
 import de.biozentrum.bioinformatik.alignment.events.AlignmentStructureChangedEvent;
+import java.io.IOException;
+import java.io.ObjectInputStream;
+import java.io.Serializable;
 
 /**
  *
  * @author rfs
  */
-public class SimpleAlignmentCache implements IAlignmentCachingStrategy, AlignmentListener{
+public class SimpleAlignmentCache implements IAlignmentCachingStrategy, AlignmentListener, Serializable{
     private MultipleAlignment alignment;
-    private char[][] columnCache;
-    
+    private transient char[][] columnCache;
+    private static final long serialVersionUID=1L;
+	
     public SimpleAlignmentCache() {}
     
     public SimpleAlignmentCache(MultipleAlignment alignment) {
         register(alignment);
     }
 
+	private void readObject(ObjectInputStream in) throws IOException, ClassNotFoundException {
+        in.defaultReadObject();
+		rebuildCache();
+    }
+	
     @Override
     public char[] columnAt(int position) {
         return this.columnCache[position];

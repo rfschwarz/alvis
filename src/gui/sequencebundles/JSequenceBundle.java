@@ -91,7 +91,8 @@ public class JSequenceBundle extends JComponent {
 		if (sequenceGroups==null) {
 			sequenceGroups = new MapDefaultValueDecorator<>(new HashMap<Sequence, Integer>(), 0);
 		} 
-		setSequenceGroups(sequenceGroups);			
+		this.sequenceGroups = sequenceGroups;
+		MapListenerDecorator.getInstance(this.sequenceGroups).addCollectionListener(new SequenceGroupsListener());		
 		if (alignment!=null) {
 			this.alignment = alignment;
 			this.alphabet = alignment.getAlphabet();
@@ -191,18 +192,18 @@ public class JSequenceBundle extends JComponent {
 			return ((BufferedImage)img).getSubimage(x,0,subImgWidth, subImgHeight);
 		} else if (img instanceof DiskMemImage){
 			DiskMemImage dmimg = (DiskMemImage)img;
-			ParameterBlock pb = new ParameterBlock();
-			pb.addSource(img);
-     
-			pb.add((float)visibleRect.getX());
-			pb.add((float)visibleRect.getY());
-			pb.add((float)visibleRect.getWidth());
-			pb.add((float)visibleRect.getHeight());
-
-			//Creates the cropped area
-			RenderedOp image = JAI.create("crop", pb);			
-			//return dmimg.getAsBufferedImage(visibleRect, null);
-			return image.getAsBufferedImage();
+//			ParameterBlock pb = new ParameterBlock();
+//			pb.addSource(img);
+//     
+//			pb.add((float)visibleRect.getX());
+//			pb.add((float)visibleRect.getY());
+//			pb.add((float)visibleRect.getWidth());
+//			pb.add((float)visibleRect.getHeight());
+//
+//			//Creates the cropped area
+//			RenderedOp image = JAI.create("crop", pb);			
+			return dmimg.getAsBufferedImage(visibleRect, null);
+//			return image.getAsBufferedImage();
 		} else {
 			throw new IllegalArgumentException("Image must be BufferedImage or DiskMemImage!");
 		}
@@ -464,31 +465,10 @@ public class JSequenceBundle extends JComponent {
 	 */
 	public void setSequenceGroups(Map<Sequence, Integer> sequenceGroups) {
 		MapListenerDecorator l = MapListenerDecorator.getInstance(sequenceGroups);
-		l.addCollectionListener(new CollectionListener() {
-			private void process(CollectionEvent e) {
-				if (!e.getValueIsAdjusting()) {
-					bundleRenderer.init();
-					repaint();
-				}
-			}
-			@Override
-			public void collectionChanged(CollectionEvent e) {
-				process(e);
-			}		
-			@Override
-			public void itemAdded(CollectionEvent e) {
-				process(e);
-			}
-			@Override
-			public void itemRemoved(CollectionEvent e) {
-				process(e);
-			}
-			@Override
-			public void itemChanged(CollectionEvent e) {
-				process(e);
-			}
-		});
+		l.addCollectionListener(new SequenceGroupsListener());
 		this.sequenceGroups=l;
+		bundleRenderer.init();
+		repaint();
 	}
 
 	@Override
@@ -572,6 +552,31 @@ public class JSequenceBundle extends JComponent {
 		return progressModel;
 	}
 
+	private class SequenceGroupsListener implements CollectionListener {
+			private void process(CollectionEvent e) {
+				if (!e.getValueIsAdjusting()) {
+					bundleRenderer.init();
+					repaint();
+				}
+			}
+			@Override
+			public void collectionChanged(CollectionEvent e) {
+				process(e);
+			}		
+			@Override
+			public void itemAdded(CollectionEvent e) {
+				process(e);
+			}
+			@Override
+			public void itemRemoved(CollectionEvent e) {
+				process(e);
+			}
+			@Override
+			public void itemChanged(CollectionEvent e) {
+				process(e);
+			}
+	}
+	
 	private class SequenceTransferHandler extends TransferHandler {
 		int seqCount=0;
 		

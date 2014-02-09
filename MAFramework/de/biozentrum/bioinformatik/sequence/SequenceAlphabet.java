@@ -6,13 +6,11 @@
  */
 package de.biozentrum.bioinformatik.sequence;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Iterator;
-import java.util.List;
 import java.util.Objects;
-import java.util.Set;
-import java.util.TreeSet;
 
 
 
@@ -22,13 +20,14 @@ import java.util.TreeSet;
  * TODO To change the template for this generated type comment go to
  * Window - Preferences - Java - Code Style - Code Templates
  */
-public class SequenceAlphabet implements Collection<Character>{
+public class SequenceAlphabet implements Collection<Character>, Serializable {
+	private final static long serialVersionUID=1L;
 	public static SequenceAlphabet NUCLEOTIDES;
 	public static SequenceAlphabet AMINOACIDS;
 	public static SequenceAlphabet RNA;
 	public static SequenceAlphabet RNA_STRUCTURE;
 	
-	private List<Character> list;
+	private ArrayList<Character> list;
 	
 	static {
 		NUCLEOTIDES = new SequenceAlphabet();

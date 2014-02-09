@@ -12,6 +12,9 @@ import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
 import de.biozentrum.bioinformatik.sequence.Sequence;
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
+import java.io.IOException;
+import java.io.ObjectInputStream;
+import java.io.Serializable;
 import java.util.HashMap;
 import java.util.Map;
 import org.biojava.bio.alignment.Alignment;
@@ -20,16 +23,17 @@ import org.biojava.bio.alignment.Alignment;
  *
  * @author rfs
  */
-public class AlvisDataModel {
+public class AlvisDataModel implements Serializable {
     public static String PROPERTY_ALIGNMENT="alignment";
+	public static String PROPERTY_SEQUENCE_GROUPS="sequenceGroups";
     public static final char GAP_CHAR = '-';
-	private Alignment bjAlignment;
+	private transient Alignment bjAlignment;
     private MultipleAlignment bzAlignment;
-    private final PropertyChangeSupport pcs = new PropertyChangeSupport(this);
-	private final Map<Sequence, Integer> sequenceGroups;
+    private transient PropertyChangeSupport pcs = new PropertyChangeSupport(this);
+	private Map<Sequence, Integer> sequenceGroups;
+	private final static long serialVersionUID=1L;
 	
     public AlvisDataModel() {
-		this.sequenceGroups = new MapDefaultValueDecorator<>(new HashMap<Sequence,Integer>(), 0);
     }
 
 	
@@ -85,6 +89,8 @@ public class AlvisDataModel {
 	 * Called after the alignment is set to put all sequences in the default group
 	 */
 	private void initSequenceGroups() {
+		Map<Sequence,Integer> oldGroups = this.sequenceGroups;
+		this.sequenceGroups = new MapDefaultValueDecorator<>(new HashMap<Sequence,Integer>(), 0);
 		MapListenerDecorator<Sequence, Integer> map = MapListenerDecorator.getInstance(sequenceGroups);
 		map.setValueIsAdjusting(true);
 		map.clear();
@@ -92,6 +98,15 @@ public class AlvisDataModel {
 			map.put(s, 0);
 		}
 		map.setValueIsAdjusting(false);
+		this.pcs.firePropertyChange(PROPERTY_SEQUENCE_GROUPS, oldGroups, this.sequenceGroups);
 	}
 
+	public void fireInitialisationEvents() {
+		this.pcs.firePropertyChange(PROPERTY_ALIGNMENT, null, this.bzAlignment);
+	}
+	
+	private void readObject(ObjectInputStream in) throws IOException, ClassNotFoundException {
+        in.defaultReadObject();
+		pcs = new PropertyChangeSupport(this);
+    }	
 }

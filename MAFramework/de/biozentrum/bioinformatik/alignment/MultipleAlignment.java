@@ -23,15 +23,18 @@ import de.biozentrum.bioinformatik.sequence.Sequence;
 import de.biozentrum.bioinformatik.sequence.SequenceAlphabet;
 import de.biozentrum.bioinformatik.sequence.events.SequenceChangedEvent;
 import de.biozentrum.bioinformatik.sequence.events.SequenceListener;
+import java.io.IOException;
+import java.io.ObjectInputStream;
+import java.io.Serializable;
 
 
 /**
  * @author pseibelTODO To change the template for this generated type comment go toWindow - Preferences - Java - Code Style - Code Templates
  */
 
-public class MultipleAlignment implements Iterable<Sequence>, SequenceListener {
-	
-	protected ArrayList<AlignmentListener> listeners;
+public class MultipleAlignment implements Iterable<Sequence>, SequenceListener, Serializable {
+	private final static long serialVersionUID=1L;	
+	protected transient ArrayList<AlignmentListener> listeners;
 	
 	protected ArrayList<Sequence> sequences;
 	private SequenceAlphabet alphabet;
@@ -345,5 +348,10 @@ public class MultipleAlignment implements Iterable<Sequence>, SequenceListener {
 		AlignmentStructureChangedEvent e = new AlignmentStructureChangedEvent(this,Math.min(from,to),Math.max(from,to),ModifiedStructure.ROWS,MAEventType.UPDATE);
 		fireAlignmentModelEvent( e);
 	}
+	
+	private void readObject(ObjectInputStream in) throws IOException, ClassNotFoundException {
+        in.defaultReadObject();
+        this.listeners = new ArrayList<AlignmentListener>();
+    }
 	
 }

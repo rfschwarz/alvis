@@ -7,7 +7,6 @@
 package alvis;
 
 import gui.*;
-import java.awt.Color;
 import javax.swing.UIManager;
 import javax.swing.UIManager.LookAndFeelInfo;
 
@@ -23,6 +22,12 @@ public class Alvis {
     public AlvisDataModel getDataModel() {
         return dataModel;
     }
+	public void setDataModel(AlvisDataModel model) {
+		this.dataModel=model;
+		frmMain.init();		
+		this.dataModel.fireInitialisationEvents();
+	}
+	
     public enum AlignmentFormat {
             FASTA,
             CLUSTAL

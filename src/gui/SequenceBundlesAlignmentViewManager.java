@@ -4,11 +4,11 @@
  * and open the template in the editor.
  */
 
-package gui.sequencebundles;
+package gui;
 
 import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
 import de.biozentrum.bioinformatik.sequence.Sequence;
-import gui.MultipleAlignmentPanelExtension;
+import gui.sequencebundles.JSequenceBundle;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.util.Map;
