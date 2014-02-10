@@ -82,7 +82,7 @@ public class SequenceBundlesRenderer {
 	private int alpha=255;
 	private int numberOfGroups;
     private CubicCurve2D[][] curves;
-	private int tileWidth = cellWidth * COLUMNS_PER_TILE;
+	int tileWidth = cellWidth * COLUMNS_PER_TILE;
 
 			
     public SequenceBundlesRenderer(JSequenceBundle view) {

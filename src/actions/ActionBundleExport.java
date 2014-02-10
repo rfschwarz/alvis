@@ -11,11 +11,15 @@ import com.general.gui.dialog.DialogFactory;
 import gui.GUIConstants;
 import gui.sequencebundles.JSequenceBundle;
 import java.awt.event.ActionEvent;
+import java.awt.image.renderable.ParameterBlock;
 import java.io.File;
 import java.io.IOException;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import javax.imageio.ImageIO;
+import javax.media.jai.JAI;
+import javax.media.jai.RenderedOp;
+import javax.media.jai.util.ImagingListener;
 import javax.swing.AbstractAction;
 import javax.swing.filechooser.FileFilter;
 

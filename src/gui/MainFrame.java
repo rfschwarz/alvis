@@ -143,6 +143,8 @@ public final class MainFrame extends javax.swing.JFrame {
 			actionBundleExport.setEnabled(false);	
 			actionFileSave.setEnabled(false);
 		} else {
+			barManager = new StatusBarManager();
+			barManager.update();
 			actionBundleExport.setEnabled(true);
 			actionFileSave.setEnabled(true);
 			bundlesView.setAutomaticRedraw(false);
@@ -295,15 +297,20 @@ public final class MainFrame extends javax.swing.JFrame {
 		}
 		@Override
 		public void propertyChange(PropertyChangeEvent evt) {
-			if (evt.getNewValue()!=null) {
-				MultipleAlignment newvalue = (MultipleAlignment)evt.getNewValue();					
-				stbStatus.setPaneText(0, newvalue.getSequenceCount() + " sequences");
-				stbStatus.setPaneText(1, newvalue.getLength() + " columns");
-			}
+			update();
 		}
 		
 		@Override
 		public void valueChanged(ListSelectionEvent e) {
+			update();
+		}
+		
+		public void update() {
+			MultipleAlignment newvalue = Alvis.getInstance().getDataModel().getAlignment();
+			if (newvalue!=null) {
+				stbStatus.setPaneText(0, newvalue.getSequenceCount() + " sequences");
+				stbStatus.setPaneText(1, newvalue.getLength() + " columns");
+			}
 			int selectionCount = alignmentPanel.getNameList().getSelectedIndices().length;
 			if (selectionCount>0) {
 				stbStatus.setPaneText(2, selectionCount + " sequence" + (selectionCount>1?"s":"") + " selected");

@@ -38,13 +38,21 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseMotionAdapter;
 import java.awt.image.BufferedImage;
+import java.awt.image.ColorModel;
 import java.awt.image.RenderedImage;
+import java.awt.image.SampleModel;
 import java.awt.image.WritableRenderedImage;
 import java.awt.image.renderable.ParameterBlock;
+import java.io.File;
+import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
+import javax.imageio.ImageIO;
+import javax.media.jai.InterpolationBicubic;
 import javax.media.jai.JAI;
+import javax.media.jai.RenderableOp;
 import javax.media.jai.RenderedOp;
+import javax.media.jai.operator.CompositeDescriptor;
 import javax.swing.DefaultListSelectionModel;
 import javax.swing.JComponent;
 import javax.swing.JToolTip;
@@ -266,36 +274,26 @@ public class JSequenceBundle extends JComponent {
 		repaint();
 	}
 	
-	public BufferedImage getSequenceBundleImage() {
-		if (!bundleRenderer.isInitialised()) {
-			return new BufferedImage(0,0,BufferedImage.TYPE_INT_ARGB);
-		}
-		BufferedImage theImage = new BufferedImage(bundleRenderer.getDrawingAreaWidth() + legendImage.getWidth(), bundleRenderer.getDrawingAreaHeight(), BufferedImage.TYPE_INT_ARGB);
-		Graphics2D gc = (Graphics2D)theImage.createGraphics();
-		gc.setColor(getBackground());
-		gc.fillRect(0, 0, getWidth(), getHeight());
-
-		BufferedImage img = new BufferedImage(bundleRenderer.getDrawingAreaWidth(), bundleRenderer.getDrawingAreaHeight(), BufferedImage.TYPE_INT_ARGB);
-		Graphics2D g2 = img.createGraphics();
-		fillToRight(g2, bundleRenderer.getBackgroundImageHorizontalLines(),getVisibleRect().width, 0);
-		g2.drawImage(bundleRenderer.getBackgroundImageColumnHeader(), 0,0, null);
-		g2.drawImage(bundleRenderer.getSequenceImage().getAsBufferedImage(),0,0,null);
-		g2.dispose();
-
-		// draw legend image
-		BufferedImage img2 = new BufferedImage(legendImage.getWidth(), bundleRenderer.getDrawingAreaHeight(), BufferedImage.TYPE_INT_ARGB);
-		g2 = img2.createGraphics();
-		g2.setColor(getBackground());
-		g2.fillRect(0, 0, img2.getWidth(), img2.getHeight()); // make background opaque
-		fillToRight(g2, bundleRenderer.getBackgroundImageHorizontalLines(), bundleIndent, bundleRenderer.OFFSET_X);
-		g2.drawImage(legendImage, 0,0,null);
-		g2.dispose();
-
-		fillToRight(gc, bundleRenderer.getBackgroundImageVerticalLines(),theImage.getWidth(),0);				
-		gc.drawImage(img, legendImage.getWidth(), 0, this);		
+	public RenderedImage getSequenceBundleImage() {
+		int width = bundleRenderer.getDrawingAreaWidth() + legendImage.getWidth();
+		int height = bundleRenderer.getDrawingAreaHeight();
 		
-		gc.drawImage(img2, getVisibleRect().x, 0, this); 
+		ColorModel cm = ColorModel.getRGBdefault();
+		SampleModel sm = cm.createCompatibleSampleModel(bundleRenderer.tileWidth, bundleRenderer.getDrawingAreaHeight());
+		DiskMemImage theImage = new DiskMemImage(width, height, sm, cm);
+		Graphics2D gc = theImage.createGraphics();
+		gc.setColor(getBackground());
+		gc.fillRect(0, 0, width, height);
+		
+		fillToRight(gc, bundleRenderer.getBackgroundImageHorizontalLines(), width, 0);
+ 		gc.drawImage(legendImage, 0,0,null);		
+		gc.drawImage(bundleRenderer.getBackgroundImageColumnHeader(), legendImage.getWidth(), 0, null);
+		fillToRight(gc, bundleRenderer.getBackgroundImageVerticalLines(), width , legendImage.getWidth());				
+
+		gc.drawImage(bundleRenderer.getSequenceImage().getAsBufferedImage(), legendImage.getWidth(), 0, null);
+		
 		gc.dispose();
+		
 		return theImage;
 	}
 
