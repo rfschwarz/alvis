@@ -13,6 +13,7 @@ import com.general.gui.progress.ProgressView;
 import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
 import de.biozentrum.bioinformatik.sequence.Sequence;
 import gui.sequencebundles.JSequenceBundle;
+import gui.sequencebundles.SequenceBundleColorModel;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Dimension;
@@ -112,8 +113,8 @@ public final class MainFrame extends javax.swing.JFrame {
 					actionFileSave.setEnabled(true);
 					bundlesView.setAutomaticRedraw(false);
 					viewManager.setAlignment(newvalue);
-					viewManager.setSequenceGroups(Alvis.getInstance().getDataModel().getSequenceGroups(), Alvis.getInstance().getDataModel().getGroupColors());
-					panGroups.setSequenceGroups(Alvis.getInstance().getDataModel().getSequenceGroups(), Alvis.getInstance().getDataModel().getGroupColors());			
+					viewManager.setSequenceGroups(Alvis.getInstance().getDataModel().getSequenceGroups(), Alvis.getInstance().getDataModel().getColorModel());
+					panGroups.setSequenceGroups(Alvis.getInstance().getDataModel().getSequenceGroups(), Alvis.getInstance().getDataModel().getColorModel());			
 					panMain.add(splitMain, BorderLayout.CENTER);
 					panMain.validate();
 					bundlesView.setAutomaticRedraw(true);
@@ -125,9 +126,23 @@ public final class MainFrame extends javax.swing.JFrame {
 		Alvis.getInstance().getDataModel().addPropertyChangeListener(AlvisDataModel.PROPERTY_SEQUENCE_GROUPS, new PropertyChangeListener() {
 			@Override
 			public void propertyChange(PropertyChangeEvent evt) {
-				// sequence groups can also change on their own
-				viewManager.setSequenceGroups(Alvis.getInstance().getDataModel().getSequenceGroups(), Alvis.getInstance().getDataModel().getGroupColors());
-				panGroups.setSequenceGroups(Alvis.getInstance().getDataModel().getSequenceGroups(), Alvis.getInstance().getDataModel().getGroupColors());
+				// sequence groups can also change on their own (currently never happens)
+				bundlesView.setAutomaticRedraw(false);
+				viewManager.setSequenceGroups(Alvis.getInstance().getDataModel().getSequenceGroups(), Alvis.getInstance().getDataModel().getColorModel());
+				panGroups.setSequenceGroups(Alvis.getInstance().getDataModel().getSequenceGroups(), Alvis.getInstance().getDataModel().getColorModel());
+				bundlesView.setAutomaticRedraw(true);				
+				bundlesView.redraw();
+			}
+		});
+
+		Alvis.getInstance().getDataModel().addPropertyChangeListener(AlvisDataModel.PROPERTY_COLOR_MODEL, new PropertyChangeListener() {
+			@Override
+			public void propertyChange(PropertyChangeEvent evt) {
+				bundlesView.setAutomaticRedraw(false);				
+				viewManager.setSequenceGroups(Alvis.getInstance().getDataModel().getSequenceGroups(), Alvis.getInstance().getDataModel().getColorModel());
+				panGroups.setSequenceGroups(Alvis.getInstance().getDataModel().getSequenceGroups(), Alvis.getInstance().getDataModel().getColorModel());
+				bundlesView.setAutomaticRedraw(true);				
+				bundlesView.redraw();
 			}
 		});
 		
@@ -149,8 +164,8 @@ public final class MainFrame extends javax.swing.JFrame {
 			actionFileSave.setEnabled(true);
 			bundlesView.setAutomaticRedraw(false);
 			viewManager.setAlignment(msa);
-			viewManager.setSequenceGroups(Alvis.getInstance().getDataModel().getSequenceGroups(), Alvis.getInstance().getDataModel().getGroupColors());
-			panGroups.setSequenceGroups(Alvis.getInstance().getDataModel().getSequenceGroups(), Alvis.getInstance().getDataModel().getGroupColors());
+			viewManager.setSequenceGroups(Alvis.getInstance().getDataModel().getSequenceGroups(), Alvis.getInstance().getDataModel().getColorModel());
+			panGroups.setSequenceGroups(Alvis.getInstance().getDataModel().getSequenceGroups(), Alvis.getInstance().getDataModel().getColorModel());
 			panMain.add(splitMain, BorderLayout.CENTER);
 			panMain.validate();
 			bundlesView.setAutomaticRedraw(true);
@@ -271,7 +286,7 @@ public final class MainFrame extends javax.swing.JFrame {
 
 		private void matchAlignmentPanelSliderPosition() {
 			JSplitPane split = alignmentPanel.getSplitPane();
-			int offsetX = split.getDividerLocation() + split.getDividerSize();        
+			int offsetX = split.getDividerLocation() + split.getDividerSize()/2;        
 			bundlesView.setBundleIndent(offsetX);
 		}
 
@@ -284,9 +299,10 @@ public final class MainFrame extends javax.swing.JFrame {
 			bundlesView.setAlignmentSelectionModel(alignmentPanel.getAlignmentView().getSelectionModel());
 		}
 
-		public void setSequenceGroups(Map<Sequence,Integer> groups, Map<Integer, Color> groupColors) {
+		public void setSequenceGroups(Map<Sequence,Integer> groups, SequenceBundleColorModel groupColors) {
 			alignmentPanel.setSequenceGroups(groups, groupColors);
-			bundlesView.setSequenceGroups(groups, groupColors);
+			bundlesView.setSequenceGroups(groups);
+			bundlesView.setBundleColorModel(groupColors);
 		}
 	}
 

@@ -23,7 +23,7 @@ public class ActionOptionsColors extends AbstractAction{
 	
 	@Override
 	public void actionPerformed(ActionEvent e) {
-		DialogFactory.showModalOKCancelDialog(new ColorOptionsPanel(Alvis.getInstance().getDataModel().getGroupColors()), Alvis.getInstance().getMainFrame());
+		DialogFactory.showModalOKCancelDialog(new ColorOptionsPanel(Alvis.getInstance().getDataModel().getColorModel()), Alvis.getInstance().getMainFrame());
 	}
 	
 	

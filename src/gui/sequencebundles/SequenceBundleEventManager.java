@@ -24,7 +24,7 @@ import javax.swing.event.ListSelectionListener;
  *
  * @author rfs
  */
-public class SequenceBundlesEventManager {
+public class SequenceBundleEventManager {
 	private final JSequenceBundle view;
 	private boolean noAlignmentSelectionEvents;
 	protected GridSelectionListener gridSelectionListener;
@@ -32,7 +32,7 @@ public class SequenceBundlesEventManager {
 	protected ListSelectionListener sequenceSelectionListener;
 	protected AlignmentSelectionListener alignmentSelectionListener;
 	
-	public SequenceBundlesEventManager(JSequenceBundle view) {
+	public SequenceBundleEventManager(JSequenceBundle view) {
 		this.view = view;
 		this.gridSelectionListener = new GridSelectionManager();
 		this.mouseEventListener = new MouseEventManager();

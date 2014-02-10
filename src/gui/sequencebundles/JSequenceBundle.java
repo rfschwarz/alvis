@@ -16,6 +16,8 @@ import com.general.utils.GeneralUtils;
 import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
 import de.biozentrum.bioinformatik.alignment.selection.AlignmentSelectionModel;
 import de.biozentrum.bioinformatik.alignment.selection.DefaultAlignmentSelectionModel;
+import de.biozentrum.bioinformatik.color.ColorChangedEvent;
+import de.biozentrum.bioinformatik.color.ColorModelListener;
 import de.biozentrum.bioinformatik.sequence.Sequence;
 import de.biozentrum.bioinformatik.sequence.SequenceAlphabet;
 import gui.TransferableSequences;
@@ -42,17 +44,8 @@ import java.awt.image.ColorModel;
 import java.awt.image.RenderedImage;
 import java.awt.image.SampleModel;
 import java.awt.image.WritableRenderedImage;
-import java.awt.image.renderable.ParameterBlock;
-import java.io.File;
-import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
-import javax.imageio.ImageIO;
-import javax.media.jai.InterpolationBicubic;
-import javax.media.jai.JAI;
-import javax.media.jai.RenderableOp;
-import javax.media.jai.RenderedOp;
-import javax.media.jai.operator.CompositeDescriptor;
 import javax.swing.DefaultListSelectionModel;
 import javax.swing.JComponent;
 import javax.swing.JToolTip;
@@ -60,7 +53,6 @@ import javax.swing.ListSelectionModel;
 import javax.swing.ToolTipManager;
 import javax.swing.TransferHandler;
 import static javax.swing.TransferHandler.COPY;
-import org.biojava.bio.gui.sequence.LabelledSequenceRenderer;
 import org.jaitools.tiledimage.DiskMemImage;
 import prefuse.util.ui.JCustomTooltip;
 import res.AlvisResources;
@@ -73,7 +65,7 @@ public class JSequenceBundle extends JComponent {
 	char gapChar;
 	Map<Sequence, Integer> sequenceGroups;
 	MultipleAlignment alignment;
-	final SequenceBundlesRenderer bundleRenderer;
+	final SequenceBundleRenderer bundleRenderer;
 	private AbstractLegendRenderer legendRenderer;
 	GridPoint lastMouseGridPoint=GridPoint.invalidGridPoint();
 	GridPoint currentMouseGridPoint=GridPoint.invalidGridPoint();
@@ -82,21 +74,22 @@ public class JSequenceBundle extends JComponent {
 	AlignmentSelectionModel alignmentSelectionModel;
 	boolean selectionEnabled=true;
 	SequenceAlphabet alphabet;
-	SequenceBundlesEventManager eventManager;
+	SequenceBundleEventManager eventManager;
 	private SBToolTipPanel ttColHeader = SBToolTipFactory.createColHeaderToolTipPanel(this);
 	private final SBToolTipPanel ttGridCell = SBToolTipFactory.createGridCellToolTipPanel(this);
 	private SBToolTipPanel tt;
 	private BufferedImage legendImage;
 	int bundleIndent = 150;
 	DefaultProgressable progressModel = new DefaultProgressable();
-	Map<Integer, Color> groupColors;
+	SequenceBundleColorModel colorModel;
 	boolean automaticRedraw=true;
 			
 	public JSequenceBundle(char gapChar, int cellWidth) {
 		this(null, null, null, gapChar, cellWidth);
 	}
 	
-	public JSequenceBundle(MultipleAlignment alignment, Map<Sequence,Integer> sequenceGroups, Map<Integer, Color> groupColors, char gapChar, int cellWidth) {
+	public JSequenceBundle(MultipleAlignment alignment, Map<Sequence,Integer> sequenceGroups, SequenceBundleColorModel colorModel, char gapChar, int cellWidth) {
+		setOpaque(true);
 		this.gapChar = gapChar;
 		// setup groups
 		if (sequenceGroups==null) {
@@ -105,10 +98,10 @@ public class JSequenceBundle extends JComponent {
 		this.sequenceGroups = sequenceGroups;
 		// and colors
 		MapListenerDecorator.getInstance(this.sequenceGroups).addCollectionListener(new SequenceGroupsListener());		
-		if (groupColors==null) {
-			groupColors = new MapDefaultValueDecorator<>(new HashMap<Integer, Color>(), SequenceBundlesRenderer.DEFAULT_BUNDLE_COLOR);
+		if (colorModel==null) {
+			colorModel = new SequenceBundleColorModel();
 		} 
-		this.groupColors = groupColors;
+		this.colorModel = colorModel;
 		
 		if (alignment!=null) {
 			this.alignment = alignment;
@@ -118,12 +111,12 @@ public class JSequenceBundle extends JComponent {
 			this.alphabet = new SequenceAlphabet();
 		}
 		alignmentSelectionModel = new DefaultAlignmentSelectionModel(this.alignment);
-		bundleRenderer =  new SequenceBundlesRenderer(this);						
+		bundleRenderer =  new SequenceBundleRenderer(this);						
 		bundleRenderer.setCellWidth(cellWidth);
 		legendRenderer = AbstractLegendRenderer.createDefaultLegendRenderer(this.alphabet);
 		this.alphabet = legendRenderer.alphabet; // might have changed
 		bundleRenderer.init();
-		legendImage = legendRenderer.renderLegend(bundleRenderer.getCellHeight(), SequenceBundlesRenderer.OFFSET_Y);
+		legendImage = legendRenderer.renderLegend(bundleRenderer.getCellHeight(), SequenceBundleRenderer.OFFSET_Y);
 		
 		ToolTipManager.sharedInstance().registerComponent(this);
 		ToolTipManager.sharedInstance().setInitialDelay(100);
@@ -184,7 +177,7 @@ public class JSequenceBundle extends JComponent {
 			}
 		});
 
-		eventManager = new SequenceBundlesEventManager(this);
+		eventManager = new SequenceBundleEventManager(this);
 		this.sequenceSelectionModel.addListSelectionListener(eventManager.sequenceSelectionListener);
 		this.gridSelectionModel.addGridSelectionListener(eventManager.gridSelectionListener);
 		this.addSequenceBundlesMouseListener(eventManager.mouseEventListener); // fires selection events
@@ -204,6 +197,7 @@ public class JSequenceBundle extends JComponent {
 	private Image visibleSubImage(WritableRenderedImage img) {
 		if (img==null) return null;
 		Rectangle visibleRect = getVisibleRect();
+		
 		if (img instanceof BufferedImage) {
 			int x = visibleRect.x;
 			int subImgWidth = Math.min(visibleRect.width, img.getWidth()-visibleRect.x);
@@ -211,18 +205,7 @@ public class JSequenceBundle extends JComponent {
 			return ((BufferedImage)img).getSubimage(x,0,subImgWidth, subImgHeight);
 		} else if (img instanceof DiskMemImage){
 			DiskMemImage dmimg = (DiskMemImage)img;
-//			ParameterBlock pb = new ParameterBlock();
-//			pb.addSource(img);
-//     
-//			pb.add((float)visibleRect.getX());
-//			pb.add((float)visibleRect.getY());
-//			pb.add((float)visibleRect.getWidth());
-//			pb.add((float)visibleRect.getHeight());
-//
-//			//Creates the cropped area
-//			RenderedOp image = JAI.create("crop", pb);			
 			return dmimg.getAsBufferedImage(visibleRect, null);
-//			return image.getAsBufferedImage();
 		} else {
 			throw new IllegalArgumentException("Image must be BufferedImage or DiskMemImage!");
 		}
@@ -230,29 +213,21 @@ public class JSequenceBundle extends JComponent {
 	
 	@Override
 	protected void paintComponent(Graphics g) {
+		int width=getVisibleRect().width;
+		int height=bundleRenderer.getDrawingAreaHeight();
+		
 		Graphics2D gc = (Graphics2D)g.create();
-		gc.setColor(getBackground());
-		gc.fillRect(0, 0, getWidth(), getHeight());
+		gc.setColor(colorModel.getBackgroundColor());
+//		gc.setColor(Color.red);
+		gc.fillRect(getVisibleRect().x, 0, width, height);
 
-		BufferedImage img = new BufferedImage(getVisibleRect().width, bundleRenderer.getDrawingAreaHeight(), BufferedImage.TYPE_INT_ARGB);
-		Graphics2D g2 = img.createGraphics();
-		fillToRight(g2, bundleRenderer.getBackgroundImageHorizontalLines(),getVisibleRect().width, 0);
-		g2.drawImage(visibleSubImage(bundleRenderer.getBackgroundImageColumnHeader()), 0,0, null);
-		g2.drawImage(visibleSubImage(bundleRenderer.getSequenceImage()),0,0,null);
-		g2.drawImage(visibleSubImage(bundleRenderer.getSelectedSequenceImage()),0,0,null);
-		g2.dispose();
-
-		// draw legend image
-		BufferedImage img2 = new BufferedImage(bundleIndent, bundleRenderer.getDrawingAreaHeight(), BufferedImage.TYPE_INT_ARGB);
-		g2 = img2.createGraphics();
-		g2.setColor(getBackground());
-		g2.fillRect(0, 0, img2.getWidth(), img2.getHeight()); // make background opaque
-		fillToRight(g2, bundleRenderer.getBackgroundImageHorizontalLines(), bundleIndent, bundleRenderer.OFFSET_X);
-		g2.drawImage(legendImage, 0,0,null);
-		g2.dispose();
-
-		fillToRight(gc, bundleRenderer.getBackgroundImageVerticalLines(), getVisibleRect().width+getVisibleRect().x, bundleIndent);				
-		gc.drawImage(img, bundleIndent+ getVisibleRect().x, 0, this);		
+		fillToRight(gc, bundleRenderer.getBackgroundImageHorizontalLines(), width, SequenceBundleRenderer.OFFSET_X+getVisibleRect().x,0);
+		gc.drawImage(legendImage, getVisibleRect().x,0,null);		
+		gc.drawImage(visibleSubImage(bundleRenderer.getBackgroundImageColumnHeader()), bundleIndent+getVisibleRect().x,0, null);
+		fillToRight(gc, bundleRenderer.getBackgroundImageVerticalLines(), getVisibleRect().width+getVisibleRect().x, bundleIndent, bundleIndent+getVisibleRect().x-bundleRenderer.getCellWidth()/2);				
+		
+		gc.drawImage(visibleSubImage(bundleRenderer.getSequenceImage()),bundleIndent + getVisibleRect().x,0,null);
+		gc.drawImage(visibleSubImage(bundleRenderer.getSelectedSequenceImage()),bundleIndent + getVisibleRect().x,0,null);		
 		
 		// draw selection caret
 		if (currentMouseGridPoint.isWithinGrid()) {
@@ -265,8 +240,7 @@ public class JSequenceBundle extends JComponent {
 			Point p = gridToPixel(gp);
 			gc.drawImage(bundleRenderer.getSelectionMarker(), p.x, p.y, null);
 		}
-
-		gc.drawImage(img2, getVisibleRect().x, 0, this); 
+		gc.dispose();
 	}
 	
 	public void redraw() {
@@ -285,10 +259,10 @@ public class JSequenceBundle extends JComponent {
 		gc.setColor(getBackground());
 		gc.fillRect(0, 0, width, height);
 		
-		fillToRight(gc, bundleRenderer.getBackgroundImageHorizontalLines(), width, 0);
+		fillToRight(gc, bundleRenderer.getBackgroundImageHorizontalLines(), width, 0,0);
  		gc.drawImage(legendImage, 0,0,null);		
 		gc.drawImage(bundleRenderer.getBackgroundImageColumnHeader(), legendImage.getWidth(), 0, null);
-		fillToRight(gc, bundleRenderer.getBackgroundImageVerticalLines(), width , legendImage.getWidth());				
+		fillToRight(gc, bundleRenderer.getBackgroundImageVerticalLines(), width , legendImage.getWidth(),0);				
 
 		gc.drawImage(bundleRenderer.getSequenceImage().getAsBufferedImage(), legendImage.getWidth(), 0, null);
 		
@@ -298,9 +272,12 @@ public class JSequenceBundle extends JComponent {
 	}
 
 	
-	private void fillToRight(Graphics2D g, BufferedImage img, int targetWidth, int offset) {
+	private void fillToRight(Graphics2D g, BufferedImage img, int targetWidth, int offset, int threshold) {
 		for (int i=0;i<Math.ceil((float)targetWidth/img.getWidth());i++) {
-			g.drawImage(img, offset + i * img.getWidth(),0, null);
+			int xpos = offset + i * img.getWidth();
+			if (xpos>=threshold) {
+				g.drawImage(img, xpos,0, null);
+			}
 		}
 	}
 	
@@ -487,22 +464,36 @@ public class JSequenceBundle extends JComponent {
 
 	/**
 	 * @param sequenceGroups the sequenceGroups to set
-	 * @param groupColors
 	 */
-	public void setSequenceGroups(Map<Sequence, Integer> sequenceGroups, Map<Integer, Color> groupColors) {
+	public void setSequenceGroups(Map<Sequence, Integer> sequenceGroups) {
 		MapListenerDecorator l = MapListenerDecorator.getInstance(sequenceGroups);
 		l.addCollectionListener(new SequenceGroupsListener());
 		this.sequenceGroups=l;
-		
-		MapListenerDecorator l2 = MapListenerDecorator.getInstance(groupColors);
-		l2.addCollectionListener(new SequenceGroupsListener());
-		this.groupColors=l2;
 		
 		if (automaticRedraw) {
 			redraw();
 		}
 	}
 
+	public void setBundleColorModel(SequenceBundleColorModel cm) {
+		this.colorModel=cm;
+		this.colorModel.addColorModelListener(new ColorModelListener() {
+			@Override
+			public void colorModelChanged(ColorChangedEvent e) {
+				setBackground(colorModel.getBackgroundColor());
+				if (automaticRedraw) {
+					redraw();
+				}
+			}
+		});
+		setBackground(colorModel.getBackgroundColor());
+		if (automaticRedraw) redraw();
+	}
+	
+	public SequenceBundleColorModel getBundleColorModel() {
+		return this.colorModel;
+	}
+	
 	@Override
 	public JToolTip createToolTip() {
 		if (lastMouseGridPoint!=currentMouseGridPoint || tt==null) { // cell changed

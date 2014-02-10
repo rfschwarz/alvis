@@ -111,12 +111,16 @@ public class ColorModel<E> implements Serializable, Map<E, Color> {
 
 	@Override
 	public void putAll(Map<? extends E, ? extends Color> m) {
-		throw new UnsupportedOperationException("Bulk operations not supported yet."); //To change body of generated methods, choose Tools | Templates.
+		colorMap.putAll(m);
+		ColorChangedEvent<E> event = new ColorChangedEvent<>(this);
+		fireColorModelChanged(event);
 	}
 
 	@Override
 	public void clear() {
-		throw new UnsupportedOperationException("Bulk operations not supported yet."); //To change body of generated methods, choose Tools | Templates.
+		colorMap.clear();
+		ColorChangedEvent<E> event = new ColorChangedEvent<>(this);
+		fireColorModelChanged(event);
 	}
 
 	@Override

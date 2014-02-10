@@ -37,16 +37,15 @@ import org.jaitools.tiledimage.DiskMemImage;
  *
  * @author rfs
  */
-public class SequenceBundlesRenderer {
+public class SequenceBundleRenderer {
 	// CONSTANTS
 	private static final int TEXT_SIZE_COL_NUMBERS=11;
     static final int OFFSET_X=10; // space between left edge of drawing area and the legend
     static final int OFFSET_Y = 20; // space between top edge of drawing area and the plot
-	public static final Color DEFAULT_BUNDLE_COLOR=new Color(0,0,80);
-	public static final Color SELECTED_BUNDLE_COLOR=new Color(255,0,0,255);
 	public static final Color SELECTION_MARKER_COLOR=new Color(255,165,0,100);
 	public static final Color SELECTION_CARET_COLOR=new Color(255,165,0,255);
 	public static final Color LINE_COLOR = new Color(0,0,80,25);
+	public static final Color TEXT_COLOR = new Color(0,0,80,255);
 	private static final int COLUMNS_PER_TILE = 5;
 	private static final int MAX_NUMBER_OF_THREADS=1;
     static final int TANG_L = 20; // curvature of the bundles
@@ -85,7 +84,7 @@ public class SequenceBundlesRenderer {
 	int tileWidth = cellWidth * COLUMNS_PER_TILE;
 
 			
-    public SequenceBundlesRenderer(JSequenceBundle view) {
+    public SequenceBundleRenderer(JSequenceBundle view) {
 		this.view=view;
     }
 
@@ -212,7 +211,7 @@ public class SequenceBundlesRenderer {
 		for (int i=0;i<seqCount;i++){
 			allSequences[i]=i;
 			Integer group = view.sequenceGroups.get(view.alignment.getSequence(i));
-			sequenceColors[i] = view.groupColors.get(group);
+			sequenceColors[i] = view.colorModel.get(group);
 		}
 
 		ColorModel cm = ColorModel.getRGBdefault();
@@ -244,11 +243,16 @@ public class SequenceBundlesRenderer {
 		BufferedImage img = new BufferedImage(getDrawingAreaWidth(), 50, BufferedImage.TYPE_INT_ARGB);
 		Graphics2D g = img.createGraphics();
 		GUIutils.setQualityRenderingHints(g);
-		g.setColor(DEFAULT_BUNDLE_COLOR);
+		g.setColor(TEXT_COLOR);
         for (int i=0;i<view.alignment.length();i++) {
 			int xposchar = columnToXCenter(i);
 			String text = Integer.toString(i+1);
-			TextLayout layout = new TextLayout(text, g.getFont(), g.getFontRenderContext());
+			Font f = g.getFont();
+			TextLayout layout = new TextLayout(text, f, g.getFontRenderContext());							
+			while (layout.getBounds().getWidth()>=(cellWidth-4)) {
+				f = new Font(f.getName(), f.getStyle(), f.getSize()-1);
+				layout = new TextLayout(text, f, g.getFontRenderContext());								
+			}
 			g.drawString(text, xposchar - (int)layout.getBounds().getWidth()/2, OFFSET_Y-5);
         }
 		g.dispose();
@@ -260,7 +264,7 @@ public class SequenceBundlesRenderer {
 		ColorModel cm = ColorModel.getRGBdefault();
 		SampleModel sm = cm.createCompatibleSampleModel(tileWidth, getDrawingAreaHeight());
 		selectedSequenceImage = new DiskMemImage(getDrawingAreaWidth(), getDrawingAreaHeight(), sm, cm);
-		drawSequencesInBackground(selectedSequenceImage,selectionIndices, new Color[]{SELECTED_BUNDLE_COLOR}, false);
+		drawSequencesInBackground(selectedSequenceImage,selectionIndices, new Color[]{view.colorModel.getSelectionColor()}, false);
 	}
 	
 	private void prerenderBackgroundHorizontalLines() {
@@ -379,7 +383,7 @@ public class SequenceBundlesRenderer {
 		try {
 			ImageIO.write(img, "png", bos);
 		} catch (IOException ex) {
-			Logger.getLogger(SequenceBundlesRenderer.class.getName()).log(Level.SEVERE, null, ex);
+			Logger.getLogger(SequenceBundleRenderer.class.getName()).log(Level.SEVERE, null, ex);
 		}
 		return bos.toByteArray();
 	}
@@ -391,7 +395,7 @@ public class SequenceBundlesRenderer {
 		try {
 			img = ImageIO.read(bis);
 		} catch (IOException ex) {
-			Logger.getLogger(SequenceBundlesRenderer.class.getName()).log(Level.SEVERE, null, ex);
+			Logger.getLogger(SequenceBundleRenderer.class.getName()).log(Level.SEVERE, null, ex);
 		}
 		return img;
 	}

@@ -11,6 +11,7 @@ import com.dictiography.collections.IndexedNavigableMap;
 import com.dictiography.collections.IndexedTreeMap;
 import com.general.containerModel.impl.MapListenerDecorator;
 import com.general.mvc.view.IView;
+import gui.sequencebundles.SequenceBundleColorModel;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
@@ -21,6 +22,7 @@ import java.util.Map;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JColorChooser;
+import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.border.EtchedBorder;
 
@@ -33,41 +35,84 @@ public class ColorOptionsPanel extends JPanel implements IView, ActionListener{
 	JColorChooser colorChooser;
 	
 	private IndexedNavigableMap<Integer, Color> groupColors;
-	public ColorOptionsPanel(Map<Integer, Color> groupColors) {
+	private Color selectionColor;
+	private Color backgroundColor;
+	private JPanel otherColorPanel;
+	
+	public ColorOptionsPanel(SequenceBundleColorModel colorModel) {
 		this.groupColors = new IndexedTreeMap<>();
-		this.groupColors.putAll(groupColors);
+		this.groupColors.putAll(colorModel);
+		this.selectionColor = colorModel.getSelectionColor();
+		this.backgroundColor = colorModel.getBackgroundColor();
 		init();
 	}
 	
 	private void init() {
 		this.setLayout(new BorderLayout());
-		groupColorPanel = new JPanel(new GridLayout(0,1));
+		groupColorPanel = new JPanel(new GridLayout(0,2));
 		groupColorPanel.setBorder(BorderFactory.createTitledBorder(BorderFactory.createEtchedBorder(EtchedBorder.LOWERED),"Group colors"));
 		for (Integer group:groupColors.keySet()) {
 			((GridLayout)groupColorPanel.getLayout()).setRows(((GridLayout)groupColorPanel.getLayout()).getRows()+1);
-			JButton cmd = new JButton(String.valueOf(group+1));
+			JButton cmd = new JButton("...");
 			cmd.setActionCommand(String.valueOf(group));
 			cmd.addActionListener(this);
 			cmd.setBackground(groupColors.get(group));
+			groupColorPanel.add(new JLabel("Group " + (group+1) + ":"));
 			groupColorPanel.add(cmd);
 		}
 		this.add(groupColorPanel, BorderLayout.CENTER);
+		
+		JButton cmd;
+		otherColorPanel = new JPanel(new GridLayout(2,2));
+		otherColorPanel.setBorder(BorderFactory.createTitledBorder(BorderFactory.createEtchedBorder(EtchedBorder.LOWERED),"Other colors"));
+		
+		// selection color
+		otherColorPanel.add(new JLabel("Selection: "));
+		cmd = new JButton("...");
+		cmd.setActionCommand(String.valueOf(SequenceBundleColorModel.SELECTION_COLOR));
+		cmd.addActionListener(this);
+		cmd.setBackground(selectionColor);
+		otherColorPanel.add(cmd);
+		// background color
+		otherColorPanel.add(new JLabel("Background: "));
+		cmd = new JButton("...");
+		cmd.addActionListener(this);
+		cmd.setActionCommand(String.valueOf(SequenceBundleColorModel.BACKGROUND_COLOR));
+		cmd.setBackground(backgroundColor);
+		otherColorPanel.add(cmd);
+		
+		this.add(otherColorPanel, BorderLayout.SOUTH);
 	}
 
 	@Override
 	public void actionPerformed(ActionEvent e) {
 		JButton cmd = (JButton)e.getSource();
-		Color selectedColor = JColorChooser.showDialog(this, "Choose color for group " + cmd.getText() + ":", cmd.getBackground());
+		Integer group = Integer.valueOf(e.getActionCommand());		
+		String title;
+		if (group==SequenceBundleColorModel.BACKGROUND_COLOR) {
+			title="Choose background color:";
+		} else if (group==SequenceBundleColorModel.SELECTION_COLOR) {
+			title="Choose color for selected sequences:";
+		} else {
+			title = "Choose color for group " + group + ":";
+		}
+		Color selectedColor = JColorChooser.showDialog(this, title, cmd.getBackground());
 		if (selectedColor!=null) {
 			cmd.setBackground(selectedColor);
-			Integer group = Integer.valueOf(e.getActionCommand());
-			groupColors.put(group, selectedColor);
+			if (group==SequenceBundleColorModel.BACKGROUND_COLOR) {
+				backgroundColor=selectedColor;
+			} else if (group==SequenceBundleColorModel.SELECTION_COLOR) {
+				selectionColor=selectedColor;
+			} else {
+				groupColors.put(group, selectedColor);
+			}
 		}
 	}
 
 	@Override
 	public void save() {
-		MapListenerDecorator.getInstance(Alvis.getInstance().getDataModel().getGroupColors()).putAll(groupColors);
+		SequenceBundleColorModel newModel = new SequenceBundleColorModel(this.groupColors, this.selectionColor, this.backgroundColor);
+		Alvis.getInstance().getDataModel().setColorModel(newModel);
 	}
 
 	@Override
