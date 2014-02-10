@@ -72,7 +72,7 @@ public class JSequenceBundle extends JComponent {
 	GridSelectionModel gridSelectionModel = new DefaultGridSelectionModel();
 	ListSelectionModel sequenceSelectionModel = new DefaultListSelectionModel();
 	AlignmentSelectionModel alignmentSelectionModel;
-	boolean isSelectionEnabled=true;
+	boolean selectionEnabled=true;
 	SequenceAlphabet alphabet;
 	SequenceBundlesEventManager eventManager;
 	private SBToolTipPanel ttColHeader = SBToolTipFactory.createColHeaderToolTipPanel(this);
@@ -81,18 +81,27 @@ public class JSequenceBundle extends JComponent {
 	private BufferedImage legendImage;
 	int bundleIndent = 150;
 	DefaultProgressable progressModel = new DefaultProgressable();
+	Map<Integer, Color> groupColors;
+	boolean automaticRedraw=true;
 			
 	public JSequenceBundle(char gapChar, int cellWidth) {
-		this(null, null, gapChar, cellWidth);
+		this(null, null, null, gapChar, cellWidth);
 	}
 	
-	public JSequenceBundle(MultipleAlignment alignment, Map<Sequence,Integer> sequenceGroups, char gapChar, int cellWidth) {
+	public JSequenceBundle(MultipleAlignment alignment, Map<Sequence,Integer> sequenceGroups, Map<Integer, Color> groupColors, char gapChar, int cellWidth) {
 		this.gapChar = gapChar;
+		// setup groups
 		if (sequenceGroups==null) {
 			sequenceGroups = new MapDefaultValueDecorator<>(new HashMap<Sequence, Integer>(), 0);
 		} 
 		this.sequenceGroups = sequenceGroups;
+		// and colors
 		MapListenerDecorator.getInstance(this.sequenceGroups).addCollectionListener(new SequenceGroupsListener());		
+		if (groupColors==null) {
+			groupColors = new MapDefaultValueDecorator<>(new HashMap<Integer, Color>(), SequenceBundlesRenderer.DEFAULT_BUNDLE_COLOR);
+		} 
+		this.groupColors = groupColors;
+		
 		if (alignment!=null) {
 			this.alignment = alignment;
 			this.alphabet = alignment.getAlphabet();
@@ -106,6 +115,8 @@ public class JSequenceBundle extends JComponent {
 		legendRenderer = AbstractLegendRenderer.createDefaultLegendRenderer(this.alphabet);
 		this.alphabet = legendRenderer.alphabet; // might have changed
 		bundleRenderer.init();
+		legendImage = legendRenderer.renderLegend(bundleRenderer.getCellHeight(), SequenceBundlesRenderer.OFFSET_Y);
+		
 		ToolTipManager.sharedInstance().registerComponent(this);
 		ToolTipManager.sharedInstance().setInitialDelay(100);
 		ToolTipManager.sharedInstance().setDismissDelay(5000);
@@ -249,6 +260,44 @@ public class JSequenceBundle extends JComponent {
 
 		gc.drawImage(img2, getVisibleRect().x, 0, this); 
 	}
+	
+	public void redraw() {
+		bundleRenderer.init();
+		repaint();
+	}
+	
+	public BufferedImage getSequenceBundleImage() {
+		if (!bundleRenderer.isInitialised()) {
+			return new BufferedImage(0,0,BufferedImage.TYPE_INT_ARGB);
+		}
+		BufferedImage theImage = new BufferedImage(bundleRenderer.getDrawingAreaWidth() + legendImage.getWidth(), bundleRenderer.getDrawingAreaHeight(), BufferedImage.TYPE_INT_ARGB);
+		Graphics2D gc = (Graphics2D)theImage.createGraphics();
+		gc.setColor(getBackground());
+		gc.fillRect(0, 0, getWidth(), getHeight());
+
+		BufferedImage img = new BufferedImage(bundleRenderer.getDrawingAreaWidth(), bundleRenderer.getDrawingAreaHeight(), BufferedImage.TYPE_INT_ARGB);
+		Graphics2D g2 = img.createGraphics();
+		fillToRight(g2, bundleRenderer.getBackgroundImageHorizontalLines(),getVisibleRect().width, 0);
+		g2.drawImage(bundleRenderer.getBackgroundImageColumnHeader(), 0,0, null);
+		g2.drawImage(bundleRenderer.getSequenceImage().getAsBufferedImage(),0,0,null);
+		g2.dispose();
+
+		// draw legend image
+		BufferedImage img2 = new BufferedImage(legendImage.getWidth(), bundleRenderer.getDrawingAreaHeight(), BufferedImage.TYPE_INT_ARGB);
+		g2 = img2.createGraphics();
+		g2.setColor(getBackground());
+		g2.fillRect(0, 0, img2.getWidth(), img2.getHeight()); // make background opaque
+		fillToRight(g2, bundleRenderer.getBackgroundImageHorizontalLines(), bundleIndent, bundleRenderer.OFFSET_X);
+		g2.drawImage(legendImage, 0,0,null);
+		g2.dispose();
+
+		fillToRight(gc, bundleRenderer.getBackgroundImageVerticalLines(),theImage.getWidth(),0);				
+		gc.drawImage(img, legendImage.getWidth(), 0, this);		
+		
+		gc.drawImage(img2, getVisibleRect().x, 0, this); 
+		gc.dispose();
+		return theImage;
+	}
 
 	
 	private void fillToRight(Graphics2D g, BufferedImage img, int targetWidth, int offset) {
@@ -309,25 +358,6 @@ public class JSequenceBundle extends JComponent {
 		return GeneralUtils.whichTrue(matches);
 	}
 	
-	/**
-	 * Translates an alignment position into a GridPoint in the sequence bundle
-	 * 
-	 * @param p The point in the alignment (y=sequence, x=column)
-	 * @return 
-	 */
-	private GridPoint alignmentPointToSBGridPoint(Point p){
-		int	sequenceIndex = p.y;
-		int column = p.x;
-		char letter = alignment.characterAt(sequenceIndex, column);
-		int alphabetIndex;
-		if (letter == gapChar) {
-			alphabetIndex = alphabet.size();
-		} else {
-			alphabetIndex = alphabet.indexOf(letter);
-		}
-		return new GridPoint(column, alphabetIndex);
-	}
-	
 	// event support
 	public void addSequenceBundlesMouseListener(SequenceBundlesMouseListener listener) {
 	  listenerList.add(SequenceBundlesMouseListener.class, listener);
@@ -373,18 +403,18 @@ public class JSequenceBundle extends JComponent {
 	/**
 	 * @return the isSelectionEnabled
 	 */
-	public boolean isIsSelectionEnabled() {
-		return isSelectionEnabled;
+	public boolean isSelectionEnabled() {
+		return selectionEnabled;
 	}
 
 	/**
 	 * @param isSelectionEnabled the isSelectionEnabled to set
 	 */
 	public void setIsSelectionEnabled(boolean isSelectionEnabled) {
-		if (!isSelectionEnabled && this.isSelectionEnabled) {
+		if (!isSelectionEnabled && this.selectionEnabled) {
 			clearSelection();
 		}
-		this.isSelectionEnabled = isSelectionEnabled;
+		this.selectionEnabled = isSelectionEnabled;
 	}
 
 	/**
@@ -445,11 +475,8 @@ public class JSequenceBundle extends JComponent {
 		this.alphabet = legendRenderer.getAlphabet();
 		ttColHeader = SBToolTipFactory.createColHeaderToolTipPanel(this);
 		tt=null;
-		if (alignment!=null) {
-			bundleRenderer.init();
-			repaint();
-		} else {
-			// todo: implement show blank screen
+		if (automaticRedraw) {
+			redraw();
 		}
 	}
 
@@ -462,13 +489,20 @@ public class JSequenceBundle extends JComponent {
 
 	/**
 	 * @param sequenceGroups the sequenceGroups to set
+	 * @param groupColors
 	 */
-	public void setSequenceGroups(Map<Sequence, Integer> sequenceGroups) {
+	public void setSequenceGroups(Map<Sequence, Integer> sequenceGroups, Map<Integer, Color> groupColors) {
 		MapListenerDecorator l = MapListenerDecorator.getInstance(sequenceGroups);
 		l.addCollectionListener(new SequenceGroupsListener());
 		this.sequenceGroups=l;
-		bundleRenderer.init();
-		repaint();
+		
+		MapListenerDecorator l2 = MapListenerDecorator.getInstance(groupColors);
+		l2.addCollectionListener(new SequenceGroupsListener());
+		this.groupColors=l2;
+		
+		if (automaticRedraw) {
+			redraw();
+		}
 	}
 
 	@Override
@@ -550,6 +584,20 @@ public class JSequenceBundle extends JComponent {
 	 */
 	public Progressable getProgressModel() {
 		return progressModel;
+	}
+
+	/**
+	 * @return the automaticRedraw
+	 */
+	public boolean getAutomaticRedraw() {
+		return automaticRedraw;
+	}
+
+	/**
+	 * @param automaticRedraw the automaticRedraw to set
+	 */
+	public void setAutomaticRedraw(boolean automaticRedraw) {
+		this.automaticRedraw = automaticRedraw;
 	}
 
 	private class SequenceGroupsListener implements CollectionListener {

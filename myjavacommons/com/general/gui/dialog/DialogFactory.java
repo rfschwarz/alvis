@@ -1,18 +1,29 @@
 package com.general.gui.dialog;
 
-import java.beans.*;
-import java.io.*;
+import com.general.gui.noia.NoiaIconRepository;
+import com.general.gui.panels.MultiLineTextPanel;
+import com.general.mvc.view.IView;
+import com.general.mvc.windowManaging.IDisplayable;
+import com.general.utils.GUIutils;
+import java.awt.Component;
+import java.awt.Dialog;
+import java.awt.Frame;
+import java.awt.Window;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
+import java.beans.PropertyChangeEvent;
+import java.beans.PropertyChangeListener;
+import java.io.File;
 import java.util.List;
 
-import java.awt.*;
-import java.awt.event.*;
-import javax.swing.*;
+import javax.swing.filechooser.FileFilter;
 
-import com.general.gui.noia.*;
-import com.general.gui.panels.*;
-import com.general.mvc.view.*;
-import com.general.mvc.windowManaging.*;
-import com.general.utils.*;
+import javax.swing.Icon;
+import javax.swing.JDialog;
+import javax.swing.JFileChooser;
+import javax.swing.JFrame;
+import javax.swing.JOptionPane;
+import javax.swing.SwingUtilities;
 
 /**
  * <p>�berschrift: Ridom MLST2</p>
@@ -45,11 +56,13 @@ public class DialogFactory {
         return chosenDirectory;
     }
 
-    public static File showSingleFileOpenDialog(Component parentComponent) {
+	public static File showSingleFileOpenDialog(Component parentComponent) { return showSingleFileOpenDialog(parentComponent, null); }
+	
+    public static File showSingleFileOpenDialog(Component parentComponent, FileFilter[] filters) {
         File chosenFile=null;
 
         // display file chooser dialog
-        JFileChooser fileChooser=createFileOpenDialog("Choose your file...");
+		JFileChooser fileChooser=createFileOpenDialog("Choose your file...",  filters);
         if (fileChooser.showOpenDialog(parentComponent)==JFileChooser.APPROVE_OPTION) {
             // user confirmed the dialog
             chosenFile=fileChooser.getSelectedFile();
@@ -59,7 +72,9 @@ public class DialogFactory {
         return chosenFile;
     }
 
-    public static File[] showMultiFileOpenDialog(Component parentComponent) {
+    public static File[] showMultiFileOpenDialog(Component parentComponent) { return showMultiFileOpenDialog(parentComponent, null); }
+	
+	public static File[] showMultiFileOpenDialog(Component parentComponent, FileFilter[] filters) {
         File[] chosenFiles=null;
 
         // display file chooser dialog
@@ -76,9 +91,11 @@ public class DialogFactory {
         return chosenFiles;
     }
 
-    public static File showFileSaveDialog(Component parentComponent) {
+	public static File showFileSaveDialog(Component parentComponent) { return showFileSaveDialog(parentComponent, null); }
+	
+    public static File showFileSaveDialog(Component parentComponent, FileFilter[] filters) {
         File chosenFile=null;
-        JFileChooser fileChooser=createFileSaveDialog("Choose the file to save to:");
+        JFileChooser fileChooser=createFileSaveDialog("Choose the file to save to:",  filters);
         if (fileChooser.showSaveDialog(parentComponent)==JFileChooser.APPROVE_OPTION) {
             // user confirmed the dialog
             chosenFile=fileChooser.getSelectedFile();
@@ -95,20 +112,45 @@ public class DialogFactory {
         return chosenFile;
     }
 
-    public static JFileChooser createFileSaveDialog(String title) {
+	public static JFileChooser createFileSaveDialog(String title) {	return createFileSaveDialog(title, null); }
+	
+    public static JFileChooser createFileSaveDialog(String title, FileFilter[] filters) {
       JFileChooser fileChooser=new JFileChooser(lastDir);
       fileChooser.setFileSelectionMode(JFileChooser.FILES_ONLY);
       fileChooser.setDialogTitle(title);
       fileChooser.setMultiSelectionEnabled(false);
+	  boolean first=true;
+		if (filters!=null) {
+			for (FileFilter ff: filters) {
+				fileChooser.addChoosableFileFilter(ff);
+				if (first) {
+					fileChooser.setFileFilter(ff);
+					first=false;
+				}
+			}
+		}
       return fileChooser;
     }
 
-    public static JFileChooser createFileOpenDialog(String title) {
+	public static JFileChooser createFileOpenDialog(String title) { return createFileOpenDialog(title, null); }
+	
+    public static JFileChooser createFileOpenDialog(String title, FileFilter[] filters) {
       JFileChooser fileChooser=new JFileChooser(lastDir);
       fileChooser.setFileSelectionMode(JFileChooser.FILES_ONLY);
       fileChooser.setDialogTitle(title);
       fileChooser.setMultiSelectionEnabled(false);
-      return fileChooser;
+	  boolean first=true;
+	  if (filters!=null) {
+			for (FileFilter ff: filters) {
+				fileChooser.addChoosableFileFilter(ff);
+				if (first) {
+					fileChooser.setFileFilter(ff);
+					first=false;
+				}
+
+			}
+		}
+     return fileChooser;
     }
 
     public static JFileChooser createDirOpenDialog(String title) {
@@ -154,7 +196,7 @@ public class DialogFactory {
     public static boolean showConfirmDialog(String message, Component parent) {
       if (JOptionPane.showConfirmDialog(parent,
                                         message,
-                                        "Confirm",
+                                        "Sure?",
                                         JOptionPane.OK_CANCEL_OPTION,
                                         JOptionPane.QUESTION_MESSAGE)==JOptionPane.OK_OPTION) {
         return true;

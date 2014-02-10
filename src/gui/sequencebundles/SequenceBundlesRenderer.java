@@ -12,7 +12,6 @@ import com.general.gui.progress.Progressable;
 import com.general.utils.GUIutils;
 import com.general.utils.GeneralUtils;
 import de.biozentrum.bioinformatik.sequence.Sequence;
-import gui.GUIConstants;
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Font;
@@ -23,20 +22,15 @@ import java.awt.image.BufferedImage;
 import java.awt.image.ColorModel;
 import java.awt.image.RenderedImage;
 import java.awt.image.SampleModel;
-import java.awt.image.WritableRenderedImage;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.util.Observable;
-import java.util.Observer;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import javax.imageio.ImageIO;
 import javax.swing.SwingUtilities;
-import javax.swing.SwingWorker;
-import org.jaitools.tilecache.DiskCachedTile;
 import org.jaitools.tiledimage.DiskMemImage;
 
 /**
@@ -44,35 +38,39 @@ import org.jaitools.tiledimage.DiskMemImage;
  * @author rfs
  */
 public class SequenceBundlesRenderer {
+	// CONSTANTS
+	private static final int TEXT_SIZE_COL_NUMBERS=11;
+    static final int OFFSET_X=10; // space between left edge of drawing area and the legend
+    static final int OFFSET_Y = 20; // space between top edge of drawing area and the plot
+	public static final Color DEFAULT_BUNDLE_COLOR=new Color(0,0,80);
+	public static final Color SELECTED_BUNDLE_COLOR=new Color(255,0,0,255);
+	public static final Color SELECTION_MARKER_COLOR=new Color(255,165,0,100);
+	public static final Color SELECTION_CARET_COLOR=new Color(255,165,0,255);
+	public static final Color LINE_COLOR = new Color(0,0,80,25);
+	private static final int COLUMNS_PER_TILE = 5;
+	private static final int MAX_NUMBER_OF_THREADS=1;
+    static final int TANG_L = 20; // curvature of the bundles
+    static final int TANG_R = 20;
+
+	private final JSequenceBundle view;
+	private final ExecutorService threadPool = Executors.newFixedThreadPool(MAX_NUMBER_OF_THREADS);	
+	
 	boolean initialised=false;
 	private DiskMemImage sequenceImage;
 	private DiskMemImage selectedSequenceImage;
-	private BufferedImage rowSelectionMarker;
-	private BufferedImage colSelectionMarker;
 	private BufferedImage selectionCaret;
 	BufferedImage selectionMarker;	
 	private int[][] yPositions;
 	private BufferedImage backgroundImageLegend;
 	private BufferedImage backgroundImageHorizontalLines;
 	private BufferedImage backgroundImageVerticalLines;
-	private final int TEXT_SIZE_COL_NUMBERS=11;
-    final int OFFSET_X=10; // space between left edge of drawing area and the legend
-    final int OFFSET_Y = 20; // space between top edge of drawing area and the plot
-	public final Color DEFAULT_BUNDLE_COLOR=new Color(0,0,80);
-	public final Color SELECTED_BUNDLE_COLOR=new Color(255,0,0,255);
-	public final Color SELECTION_MARKER_COLOR=new Color(255,165,0,100);
-	public final Color SELECTION_CARET_COLOR=new Color(255,165,0,255);
-	public final Color LINE_COLOR = new Color(0,0,80,25);
+	private BufferedImage backgroundImageColumnHeader;
+	
 	
     //int baseX = 25; // step size in X direction (effectively X-axis zoom)
     int baseY = 20;//45; // step size in the Y direction (effectively Y-axis zoom)
-    int tangL = 20; // curvature of the bundles
-    int tangR = 20;
-    private int bundleIndent = 50; // start position X of the bundles
 
-    int maxBundleWidth = 15;
-
-    int [] [] Err;
+    final int maxBundleWidth = 15;
 
     private int drawingAreaHeight = 300;
     private int drawingAreaWidth = 1000;
@@ -80,16 +78,12 @@ public class SequenceBundlesRenderer {
     private int[][] cumulativeOffset;
 	private int cellHeight;
 
-	private final JSequenceBundle view;
 	private int cellWidth=15;
 	private int alpha=255;
 	private int numberOfGroups;
-	private BufferedImage backgroundImageColumnHeader;
     private CubicCurve2D[][] curves;
-	private static final int COLUMNS_PER_TILE = 5;
-	private static final int MAX_NUMBER_OF_THREADS=1;
 	private int tileWidth = cellWidth * COLUMNS_PER_TILE;
-	ExecutorService threadPool = Executors.newFixedThreadPool(MAX_NUMBER_OF_THREADS);	
+
 			
     public SequenceBundlesRenderer(JSequenceBundle view) {
 		this.view=view;
@@ -97,16 +91,30 @@ public class SequenceBundlesRenderer {
 
 	// BEGIN INITIALIZATION METHODS
 	public void init() { // should be called once after the alignment has been set
-	    calculateSize();		
-		setupArraysAndPositions();
-		alpha=Math.min(255, 6000 / (view.alignment.getSequenceCount()+1));
-		prerenderSelectionMarker();
-		prerenderSelectionCaret();
-		prerenderBackgroundHorizontalLines();
-		prerenderBackgroundVerticalLines();
-		renderAllSequences();
-		renderColumnHeaders();
-		initialised=true;
+		if (view.alignment==null || view.alphabet==null) {
+			sequenceImage=null;
+			selectedSequenceImage=null;
+			selectionCaret=null;
+			selectionMarker=null;	
+			backgroundImageLegend=null;
+			backgroundImageHorizontalLines=null;
+			backgroundImageVerticalLines=null;
+			yPositions=null;
+			cumulativeOffset=null;
+			curves=null;
+			initialised=false;
+		} else { 
+			calculateSize();		
+			setupArraysAndPositions();
+			alpha=Math.min(255, 6000 / (view.alignment.getSequenceCount()+1));
+			prerenderSelectionMarker();
+			prerenderSelectionCaret();
+			prerenderBackgroundHorizontalLines();
+			prerenderBackgroundVerticalLines();
+			renderAllSequences();
+			renderColumnHeaders();
+			initialised=true;
+		}
 	}
 
 	private void calculateSize() {
@@ -161,7 +169,7 @@ public class SequenceBundlesRenderer {
 				} else {
 					xto = columnToXCenter(ii+1)-1;
 				}
-				curves[z][ii]=new CubicCurve2D.Double(xfrom, yPositions[z][ii], xfrom+tangL, yPositions[z][ii], xto-tangR, yPositions[z][ii+1], xto, yPositions[z][ii+1]);
+				curves[z][ii]=new CubicCurve2D.Double(xfrom, yPositions[z][ii], xfrom+TANG_L, yPositions[z][ii], xto-TANG_R, yPositions[z][ii+1], xto, yPositions[z][ii+1]);
 			}
 		}		
 		
@@ -204,7 +212,7 @@ public class SequenceBundlesRenderer {
 		for (int i=0;i<seqCount;i++){
 			allSequences[i]=i;
 			Integer group = view.sequenceGroups.get(view.alignment.getSequence(i));
-			sequenceColors[i] = GUIConstants.GROUP_COLORS[group];
+			sequenceColors[i] = view.groupColors.get(group);
 		}
 
 		ColorModel cm = ColorModel.getRGBdefault();
@@ -253,14 +261,6 @@ public class SequenceBundlesRenderer {
 		SampleModel sm = cm.createCompatibleSampleModel(tileWidth, getDrawingAreaHeight());
 		selectedSequenceImage = new DiskMemImage(getDrawingAreaWidth(), getDrawingAreaHeight(), sm, cm);
 		drawSequencesInBackground(selectedSequenceImage,selectionIndices, new Color[]{SELECTED_BUNDLE_COLOR}, false);
-	}
-	
-	public BufferedImage getRowSelectionMarker(int row) {
-		return rowSelectionMarker;
-	}
-	
-	public BufferedImage getColSelectionMarker(int col) {
-		return colSelectionMarker;
 	}
 	
 	private void prerenderBackgroundHorizontalLines() {
@@ -400,20 +400,6 @@ public class SequenceBundlesRenderer {
         this.drawingAreaHeight = height;
     }
     
-    /**
-     * @return the offsetX
-     */
-    public int getBundleIndent() {
-        return bundleIndent;
-    }
-
-    /**
-     * @param offsetX the offsetX to set
-     */
-    public void setBundleIndent(int offsetX) {
-        this.bundleIndent = offsetX;
-    }
-
 	/**
 	 * @return the yPositions
 	 */

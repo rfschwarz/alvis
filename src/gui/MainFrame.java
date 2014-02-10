@@ -11,11 +11,14 @@ import alvis.*;
 import com.general.gui.controls.JStatusBar;
 import com.general.gui.progress.ProgressView;
 import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
+import de.biozentrum.bioinformatik.sequence.Sequence;
 import gui.sequencebundles.JSequenceBundle;
 import java.awt.BorderLayout;
+import java.awt.Color;
 import java.awt.Dimension;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
+import java.util.Map;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JSplitPane;
@@ -28,16 +31,19 @@ import javax.swing.event.ListSelectionListener;
  * @author rfs
  */
 public final class MainFrame extends javax.swing.JFrame {
-    MultipleAlignmentPanelExtension panAlignment;
+    MultipleAlignmentPanelExtension alignmentPanel;
     JSequenceBundle bundlesView;
 	JScrollPane scrBundles;
     JSplitPane splitMain;
     JPanel panMain;
 	JStatusBar stbStatus;
-	private SequenceBundlesAlignmentViewManager viewManager;
+	private SequenceBundleAlignmentViewManager viewManager;
 	SequenceGroupsPanel panGroups;
 	ProgressView progressView=new ProgressView();
-    
+	ActionBundleExport actionBundleExport;
+	ActionFileSave actionFileSave;
+	StatusBarManager barManager;
+	
     /**
      * Creates new form MainFrame
      */
@@ -58,8 +64,14 @@ public final class MainFrame extends javax.swing.JFrame {
         mnuImportAlignment.setAction(new ActionImportAlignment());
         mnuViewGroupings.setAction(new ActionViewGroupings(panMain, panGroups));
 		mnuFileOpen.setAction(new ActionFileOpen());
-		mnuFileSave.setAction(new ActionFileSave());
+		actionFileSave = new ActionFileSave();
+		actionFileSave.setEnabled(false);
+		mnuFileSave.setAction(actionFileSave);
 		mnuFileClose.setAction(new ActionFileClose());
+		actionBundleExport = new ActionBundleExport();
+		mnuBundleExport.setAction(actionBundleExport);
+		mnuOptionsColors.setAction(new ActionOptionsColors());
+		
 		JPanel southPanel = new JPanel(new BorderLayout());
 		stbStatus = new JStatusBar(3, JStatusBar.ALIGN_LEFT);
 		stbStatus.setPaneInfo(JStatusBar.ALL_PANES, JStatusBar.BORDER_STYLE_ETCHED, JStatusBar.AUTO_WIDTH);
@@ -67,56 +79,85 @@ public final class MainFrame extends javax.swing.JFrame {
 		southPanel.add(progressView,  BorderLayout.EAST);
 		panMain.add(southPanel, BorderLayout.SOUTH);
         getContentPane().add(panMain);
-        pack();
+
+		splitMain = new JSplitPane(JSplitPane.VERTICAL_SPLIT);
+		splitMain.setResizeWeight(0.75);
+		splitMain.setDividerSize(8);
+		alignmentPanel = new MultipleAlignmentPanelExtension();
+		alignmentPanel.getAlignmentView().setLogoHeight(60);                    
+		splitMain.setBottomComponent(alignmentPanel);
+		bundlesView = new JSequenceBundle(AlvisDataModel.GAP_CHAR, alignmentPanel.getAlignmentView().getCharBoxSize()+2);
+		scrBundles = new JScrollPane(bundlesView, JScrollPane.VERTICAL_SCROLLBAR_ALWAYS, JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
+		scrBundles.getHorizontalScrollBar().setModel(alignmentPanel.getAlignmentScrollPane().getHorizontalScrollBar().getModel());
+		splitMain.setTopComponent(scrBundles);
+		viewManager = new SequenceBundleAlignmentViewManager();
+		actionBundleExport.setSequenceBundle(bundlesView);	
+		actionBundleExport.setEnabled(false);
+		progressView.setModel(bundlesView.getProgressModel());		
+		barManager = new StatusBarManager();
+		Alvis.getInstance().getDataModel().addPropertyChangeListener(AlvisDataModel.PROPERTY_ALIGNMENT, barManager);
+		pack();
 		
 		// Only initialize the component if there is data to show, so listen for change in the data model
         Alvis.getInstance().getDataModel().addPropertyChangeListener(AlvisDataModel.PROPERTY_ALIGNMENT, new PropertyChangeListener() {
             @Override
             public void propertyChange(PropertyChangeEvent evt) {
-                if (evt.getOldValue()==null) { //init
-					splitMain = new JSplitPane(JSplitPane.VERTICAL_SPLIT);
-					splitMain.setResizeWeight(0.75);
-					splitMain.setDividerSize(8);
-					panAlignment = new MultipleAlignmentPanelExtension();
-                    panAlignment.setPreferredSize(new Dimension(500,200));
-                    panAlignment.getAlignmentView().setLogoHeight(60);                    
-                    splitMain.setBottomComponent(panAlignment);
-                    bundlesView = new JSequenceBundle(AlvisDataModel.GAP_CHAR, panAlignment.getAlignmentView().getCharBoxSize()+2);
-					scrBundles = new JScrollPane(bundlesView, JScrollPane.VERTICAL_SCROLLBAR_ALWAYS, JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
-					scrBundles.getHorizontalScrollBar().setModel(panAlignment.getAlignmentScrollPane().getHorizontalScrollBar().getModel());
-                    splitMain.setTopComponent(scrBundles);
-					viewManager = new SequenceBundlesAlignmentViewManager(bundlesView, panAlignment);
-					panAlignment.getNameList().addListSelectionListener(new ListSelectionListener() {
-						@Override
-						public void valueChanged(ListSelectionEvent e) {
-							int selectionCount = panAlignment.getNameList().getSelectedIndices().length;
-							if (selectionCount>0) {
-								stbStatus.setPaneText(2, selectionCount + " sequence" + (selectionCount>1?"s":"") + " selected");
-							} else {
-								stbStatus.setPaneText(2, "");
-							}
-						}
-					});
-                }
-				if (evt.getNewValue()!=null) {
-					MultipleAlignment newvalue = (MultipleAlignment)evt.getNewValue();
-					progressView.setModel(bundlesView.getProgressModel());
+				if (evt.getNewValue()==null) {
+					actionBundleExport.setEnabled(false);
+					actionFileSave.setEnabled(false);
+				} else {
+					// every time the alignment changes, the sequence groups will change too
+					MultipleAlignment newvalue = (MultipleAlignment)evt.getNewValue();					
+					actionBundleExport.setEnabled(true);
+					actionFileSave.setEnabled(true);
+					bundlesView.setAutomaticRedraw(false);
 					viewManager.setAlignment(newvalue);
-					viewManager.setSequenceGroups(Alvis.getInstance().getDataModel().getSequenceGroups());
-					panGroups.setSequenceGroups(Alvis.getInstance().getDataModel().getSequenceGroups());
-					stbStatus.setPaneText(0, newvalue.getSequenceCount() + " sequences");
-					stbStatus.setPaneText(1, newvalue.getLength() + " columns");
+					viewManager.setSequenceGroups(Alvis.getInstance().getDataModel().getSequenceGroups(), Alvis.getInstance().getDataModel().getGroupColors());
+					panGroups.setSequenceGroups(Alvis.getInstance().getDataModel().getSequenceGroups(), Alvis.getInstance().getDataModel().getGroupColors());			
 					panMain.add(splitMain, BorderLayout.CENTER);
 					panMain.validate();
+					bundlesView.setAutomaticRedraw(true);
+					bundlesView.redraw();
 				}
             }
         });
 		
+		Alvis.getInstance().getDataModel().addPropertyChangeListener(AlvisDataModel.PROPERTY_SEQUENCE_GROUPS, new PropertyChangeListener() {
+			@Override
+			public void propertyChange(PropertyChangeEvent evt) {
+				// sequence groups can also change on their own
+				viewManager.setSequenceGroups(Alvis.getInstance().getDataModel().getSequenceGroups(), Alvis.getInstance().getDataModel().getGroupColors());
+				panGroups.setSequenceGroups(Alvis.getInstance().getDataModel().getSequenceGroups(), Alvis.getInstance().getDataModel().getGroupColors());
+			}
+		});
+		
     }
     
+	/**
+	 * This method is called only if the whole data model changes. We cannot process that through normal events
+	 * because that would lead to multiple redraws on the sequence bundle which is very expensive.
+	 */
+	public void dataModelChanged() {
+		MultipleAlignment msa = Alvis.getInstance().getDataModel().getAlignment();
+		if (msa==null) {
+			actionBundleExport.setEnabled(false);	
+			actionFileSave.setEnabled(false);
+		} else {
+			actionBundleExport.setEnabled(true);
+			actionFileSave.setEnabled(true);
+			bundlesView.setAutomaticRedraw(false);
+			viewManager.setAlignment(msa);
+			viewManager.setSequenceGroups(Alvis.getInstance().getDataModel().getSequenceGroups(), Alvis.getInstance().getDataModel().getGroupColors());
+			panGroups.setSequenceGroups(Alvis.getInstance().getDataModel().getSequenceGroups(), Alvis.getInstance().getDataModel().getGroupColors());
+			panMain.add(splitMain, BorderLayout.CENTER);
+			panMain.validate();
+			bundlesView.setAutomaticRedraw(true);
+			bundlesView.redraw();
+		}
+	}
     
     /**
-     * This method is called from within the constructor to initialize the form.
+     * This method is called from within the constructor to initialise the form.
      * WARNING: Do NOT modify this code. The content of this method is always
      * regenerated by the Form Editor.
      */
@@ -133,6 +174,10 @@ public final class MainFrame extends javax.swing.JFrame {
         mnuImportAlignment = new javax.swing.JMenuItem();
         jSeparator2 = new javax.swing.JPopupMenu.Separator();
         mnuFileExit = new javax.swing.JMenuItem();
+        mnuBundle = new javax.swing.JMenu();
+        mnuBundleExport = new javax.swing.JMenuItem();
+        mnuOptions = new javax.swing.JMenu();
+        mnuOptionsColors = new javax.swing.JMenuItem();
         mnuView = new javax.swing.JMenu();
         mnuViewGroupings = new javax.swing.JCheckBoxMenuItem();
 
@@ -161,6 +206,20 @@ public final class MainFrame extends javax.swing.JFrame {
 
         mnuMain.add(mnuFile);
 
+        mnuBundle.setText("Bundle");
+
+        mnuBundleExport.setText("Export as PNG...");
+        mnuBundle.add(mnuBundleExport);
+
+        mnuMain.add(mnuBundle);
+
+        mnuOptions.setText("Options");
+
+        mnuOptionsColors.setText("Colors...");
+        mnuOptions.add(mnuOptionsColors);
+
+        mnuMain.add(mnuOptions);
+
         mnuView.setText("View");
 
         mnuViewGroupings.setText("Groupings");
@@ -176,6 +235,8 @@ public final class MainFrame extends javax.swing.JFrame {
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JPopupMenu.Separator jSeparator1;
     private javax.swing.JPopupMenu.Separator jSeparator2;
+    private javax.swing.JMenu mnuBundle;
+    private javax.swing.JMenuItem mnuBundleExport;
     private javax.swing.JMenu mnuFile;
     private javax.swing.JMenuItem mnuFileClose;
     private javax.swing.JMenuItem mnuFileExit;
@@ -183,7 +244,72 @@ public final class MainFrame extends javax.swing.JFrame {
     private javax.swing.JMenuItem mnuFileSave;
     private javax.swing.JMenuItem mnuImportAlignment;
     private javax.swing.JMenuBar mnuMain;
+    private javax.swing.JMenu mnuOptions;
+    private javax.swing.JMenuItem mnuOptionsColors;
     private javax.swing.JMenu mnuView;
     private javax.swing.JCheckBoxMenuItem mnuViewGroupings;
     // End of variables declaration//GEN-END:variables
+
+
+	private class SequenceBundleAlignmentViewManager {
+		public SequenceBundleAlignmentViewManager() {
+			matchAlignmentPanelSliderPosition();
+			setupListeners();
+		}
+
+		private void setupListeners() {
+			alignmentPanel.getSplitPane().addPropertyChangeListener(JSplitPane.DIVIDER_LOCATION_PROPERTY, new PropertyChangeListener(){
+				@Override
+				public void propertyChange(PropertyChangeEvent evt) {
+					matchAlignmentPanelSliderPosition();
+				}
+			});
+
+		}
+
+		private void matchAlignmentPanelSliderPosition() {
+			JSplitPane split = alignmentPanel.getSplitPane();
+			int offsetX = split.getDividerLocation() + split.getDividerSize();        
+			bundlesView.setBundleIndent(offsetX);
+		}
+
+		public void setAlignment(MultipleAlignment alignment) {
+			alignmentPanel.setAlignment(alignment);
+			alignmentPanel.validate();
+			bundlesView.setAlignment(alignment);
+			// sync selection models
+			bundlesView.setSequenceSelectionModel(alignmentPanel.getNameList().getSelectionModel()); 
+			bundlesView.setAlignmentSelectionModel(alignmentPanel.getAlignmentView().getSelectionModel());
+		}
+
+		public void setSequenceGroups(Map<Sequence,Integer> groups, Map<Integer, Color> groupColors) {
+			alignmentPanel.setSequenceGroups(groups, groupColors);
+			bundlesView.setSequenceGroups(groups, groupColors);
+		}
+	}
+
+	private class StatusBarManager implements PropertyChangeListener, ListSelectionListener{
+		public StatusBarManager() {
+	        Alvis.getInstance().getDataModel().addPropertyChangeListener(this);
+			alignmentPanel.getNameList().addListSelectionListener(this);			
+		}
+		@Override
+		public void propertyChange(PropertyChangeEvent evt) {
+			if (evt.getNewValue()!=null) {
+				MultipleAlignment newvalue = (MultipleAlignment)evt.getNewValue();					
+				stbStatus.setPaneText(0, newvalue.getSequenceCount() + " sequences");
+				stbStatus.setPaneText(1, newvalue.getLength() + " columns");
+			}
+		}
+		
+		@Override
+		public void valueChanged(ListSelectionEvent e) {
+			int selectionCount = alignmentPanel.getNameList().getSelectedIndices().length;
+			if (selectionCount>0) {
+				stbStatus.setPaneText(2, selectionCount + " sequence" + (selectionCount>1?"s":"") + " selected");
+			} else {
+				stbStatus.setPaneText(2, "");
+			}
+		}
+	}
 }

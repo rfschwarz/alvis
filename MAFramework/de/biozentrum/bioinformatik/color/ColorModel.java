@@ -11,8 +11,11 @@ import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.Serializable;
 import java.util.ArrayList;
-import java.util.Hashtable;
+import java.util.Collection;
+import java.util.HashMap;
 import java.util.Iterator;
+import java.util.Map;
+import java.util.Set;
 
 
 /**
@@ -20,14 +23,15 @@ import java.util.Iterator;
  *
  * TODO To change the template for this generated type comment go to
  * Window - Preferences - Java - Code Style - Code Templates
+ * @param <E>
  */
-public class ColorModel implements Serializable {
-	protected Hashtable<Object,Color> colorMap;
+public class ColorModel<E> implements Serializable, Map<E, Color> {
+	protected Map<E,Color> colorMap;
 	protected transient ArrayList<ColorModelListener> listeners;
 	
 	public ColorModel() {
-		colorMap = new Hashtable<Object,Color>();
-		listeners = new ArrayList<ColorModelListener>();
+		colorMap = new HashMap<>();
+		listeners = new ArrayList<>();
 	}
 	
 	public void addColorModelListener( ColorModelListener listener ) {
@@ -38,18 +42,95 @@ public class ColorModel implements Serializable {
 		listeners.remove( listener );
 	}
 	
-	protected void fireColorModelEvent( ColorChangedEvent e ) {
+	protected void fireColorModelChanged( ColorChangedEvent e ) {
 		Iterator<ColorModelListener> iterator = listeners.iterator();
 		while ( iterator.hasNext() ) {
 			iterator.next().colorModelChanged( e );
 		}
 	}
+
+	protected void fireColorModelChanged(E object, Color oldColor, Color newColor, int type){
+		ColorChangedEvent<E> event = new ColorChangedEvent<>(this, object, oldColor, newColor, type);
+		fireColorModelChanged(event);
+	}
 	
-	private void readObject(
-		     ObjectInputStream aInputStream
-		   ) throws ClassNotFoundException, IOException {
+
+	private void readObject(ObjectInputStream aInputStream) throws ClassNotFoundException, IOException {
 		     //always perform the default de-serialization first
 		     aInputStream.defaultReadObject();
 		     listeners = new ArrayList<ColorModelListener>();
+	}
+
+	// now implementing the map interface
+	@Override
+	public int size() {
+		return colorMap.size();
+	}
+
+	@Override
+	public boolean isEmpty() {
+		return colorMap.isEmpty();
+	}
+
+	@Override
+	public boolean containsKey(Object key) {
+		return colorMap.containsKey(key);
+	}
+
+	@Override
+	public boolean containsValue(Object value) {
+		return colorMap.containsValue(value);
+	}
+
+	@Override
+	public Color get(Object key) {
+		return colorMap.get(key);
+	}
+
+	@Override
+	public Color put(E key, Color value) {
+		Color oldval = colorMap.put(key, value);
+		int type;
+		if (oldval==null) {
+			type = ColorChangedEvent.INSERT;
+		} else {
+			type = ColorChangedEvent.UPDATE;
+		}
+		fireColorModelChanged(key, oldval, value, type);
+		return oldval;
+	}
+
+	@Override
+	public Color remove(Object key) {
+		Color val = colorMap.remove(key);
+		if (val!=null) {
+			fireColorModelChanged((E)key, val, null, ColorChangedEvent.DELETE);
+		}
+		return val;
+	}
+
+	@Override
+	public void putAll(Map<? extends E, ? extends Color> m) {
+		throw new UnsupportedOperationException("Bulk operations not supported yet."); //To change body of generated methods, choose Tools | Templates.
+	}
+
+	@Override
+	public void clear() {
+		throw new UnsupportedOperationException("Bulk operations not supported yet."); //To change body of generated methods, choose Tools | Templates.
+	}
+
+	@Override
+	public Set<E> keySet() {
+		return colorMap.keySet();
+	}
+
+	@Override
+	public Collection<Color> values() {
+		return colorMap.values();
+	}
+
+	@Override
+	public Set<Entry<E, Color>> entrySet() {
+		return colorMap.entrySet();
 	}
 }

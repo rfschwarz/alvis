@@ -21,7 +21,6 @@ import alvis.aql.ParseException;
 import alvis.aql.TokenMgrError;
 import com.general.containerModel.CollectionAdapter;
 import com.general.containerModel.CollectionEvent;
-import com.general.containerModel.CollectionListener;
 import com.general.containerModel.ListenableCollection;
 import com.general.containerModel.impl.IndexedMapListenerDecorator;
 import de.biozentrum.bioinformatik.alignment.events.AlignmentChangedEvent;
@@ -30,7 +29,6 @@ import de.biozentrum.bioinformatik.alignment.events.AlignmentStructureChangedEve
 import gui.sequencebundles.event.GridPoint;
 import java.awt.BorderLayout;
 import java.awt.Color;
-import java.awt.Container;
 import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.Image;
@@ -132,10 +130,12 @@ public class MultipleAlignmentPanelExtension extends MultipleAlignmentPanel{
 			@Override
 			public void mouseReleased(MouseEvent e) {
 				if (!alignmentLinkedToSequenceSelection) return;
+				if (e.getButton()!=MouseEvent.BUTTON1) return;
 				
 				// after dragging a rectangle
 				Point from = getAlignmentView().getStartDrag();
 				Point to = getAlignmentView().getEndDrag();
+				if (to==null) to=from;
 				GridPoint gFrom = new GridPoint(getAlignmentView().xToColumn(from.x), getAlignmentView().yToSequence(from.y));
 				GridPoint gTo = new GridPoint(getAlignmentView().xToColumn(to.x), getAlignmentView().yToSequence(to.y));
 				GridPoint.GridRectangle r = GridPoint.enclosingRectangle(new GridPoint[]{gFrom, gTo});
@@ -209,11 +209,14 @@ public class MultipleAlignmentPanelExtension extends MultipleAlignmentPanel{
 
 	/**
 	 * @param sequenceGroups the sequenceGroups to set
+	 * @param groupColors
 	 */
-	public void setSequenceGroups(Map<Sequence, Integer> sequenceGroups) {
-		lstSequences.setCellRenderer(new SequenceListCellRenderer(sequenceGroups));
-		ListenableCollection<Sequence> listenable = IndexedMapListenerDecorator.getInstance(sequenceGroups);
-		listenable.addCollectionListener(new CollectionAdapter<Sequence>() {
+	public void setSequenceGroups(Map<Sequence, Integer> sequenceGroups, Map<Integer, Color> groupColors) {
+		lstSequences.setCellRenderer(new SequenceListCellRenderer(sequenceGroups, groupColors));
+		ListenableCollection<Sequence> listenableGroups = IndexedMapListenerDecorator.getInstance(sequenceGroups);
+		ListenableCollection<Sequence> listenableColors = IndexedMapListenerDecorator.getInstance(groupColors);
+		
+		CollectionAdapter ca = new CollectionAdapter<Sequence>() {
 			@Override
 			public void itemAdded(CollectionEvent<Sequence> e) {
 				lstSequences.revalidate();
@@ -229,7 +232,10 @@ public class MultipleAlignmentPanelExtension extends MultipleAlignmentPanel{
 				lstSequences.revalidate();
 				lstSequences.repaint();
 			}
-		});
+		};
+		
+		listenableGroups.addCollectionListener(ca);		
+		listenableColors.addCollectionListener(ca);
 	}
 
 	/**

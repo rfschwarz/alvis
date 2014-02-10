@@ -16,7 +16,7 @@ import java.util.EventObject;
  * TODO To change the template for this generated type comment go to
  * Window - Preferences - Java - Code Style - Code Templates
  */
-public class ColorChangedEvent extends EventObject {
+public class ColorChangedEvent<E> extends EventObject {
 
 	/**
 	 * Comment for <code>serialVersionUID</code>
@@ -45,18 +45,19 @@ public class ColorChangedEvent extends EventObject {
 	 * 
 	 * @uml.property name="object" 
 	 */
-	protected Object object;
+	protected E object;
 
 	
 	/**
+	 * @param source
 	 * @param arg0
 	 */
-	public ColorChangedEvent( ColorModel source ) {
+	public ColorChangedEvent( ColorModel<E> source ) {
 		super( source );
 		// TODO Auto-generated constructor stub
 	}
 	
-	public ColorChangedEvent( ColorModel source, Object object, Color oldColor, Color newColor, int type ) {
+	public ColorChangedEvent( ColorModel<E> source, E object, Color oldColor, Color newColor, int type ) {
 		super( source );
 		this.object = object;
 		this.oldColor = oldColor;
@@ -80,7 +81,7 @@ public class ColorChangedEvent extends EventObject {
 	 * 
 	 * @uml.property name="object"
 	 */
-	public Object getObject() {
+	public E getObject() {
 		return object;
 	}
 

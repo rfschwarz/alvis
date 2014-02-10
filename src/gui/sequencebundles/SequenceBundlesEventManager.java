@@ -94,7 +94,7 @@ public class SequenceBundlesEventManager {
 		// deal with mouse events, translate them to selection events
 		@Override
 		public void sequenceBundleGridClicked(SequenceBundlesMouseEvent e) {
-			if (view.isSelectionEnabled) {
+			if (view.selectionEnabled) {
 				updateGridSelection(e);
 				updateSequenceSelection(e.getGridPoint());
 				updateAlignmentSelection(e.getGridPoint());

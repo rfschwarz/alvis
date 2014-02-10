@@ -25,7 +25,8 @@ public class Alvis {
 	public void setDataModel(AlvisDataModel model) {
 		this.dataModel=model;
 		frmMain.init();		
-		this.dataModel.fireInitialisationEvents();
+		frmMain.dataModelChanged();
+//		this.dataModel.fireInitialisationEvents();
 	}
 	
     public enum AlignmentFormat {

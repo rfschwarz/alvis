@@ -22,7 +22,7 @@ import de.biozentrum.bioinformatik.color.ColorModel;
  * TODO To change the template for this generated type comment go to
  * Window - Preferences - Java - Code Style - Code Templates
  */
-public class SequenceColorModel extends ColorModel {
+public class SequenceColorModel extends ColorModel<Character> {
 	
 	public static final SequenceColorModel NUCLEOTIDE_MODEL = new SequenceColorModel();
 	public static final SequenceColorModel AMINOACID_MODEL = new SequenceColorModel();
@@ -125,17 +125,17 @@ public class SequenceColorModel extends ColorModel {
 	}
 	
 	public char[] getColoredChars() {
-		String[] keys = (String[]) colorMap.keySet().toArray( new String[1] );
-		char[] chars = new char[ keys.length ];
-		for ( int i = 0; i < keys.length; i++ ) {
-			chars[ i ] = keys[i].charAt( 0 );
+		char[] chars = new char[ colorMap.keySet().size() ];
+		int i=0;
+		for (Character key:colorMap.keySet()) {
+			chars[ i++ ] = key;
 		}
 		return chars;
 	}
 		
 	public void setSelectionColor( Color color ) {
 		selectionColor = color;
-		fireColorModelEvent( new ColorChangedEvent(this));
+		fireColorModelChanged( new ColorChangedEvent(this));
 	}
 	
 	public Color getSelectionColor() {
@@ -144,7 +144,7 @@ public class SequenceColorModel extends ColorModel {
 	
 	public void setDefaultCharColor( Color color ) {
 		defaultCharColor = color;
-		fireColorModelEvent( new ColorChangedEvent(this));
+		fireColorModelChanged( new ColorChangedEvent(this));
 	}
 	
 	public Color getDefaultCharColor() {
@@ -152,12 +152,12 @@ public class SequenceColorModel extends ColorModel {
 	}
 	
 	public void setColorForChar( Color color, char c ) {
-		colorMap.put( String.valueOf( c ), color );
-		fireColorModelEvent( new ColorChangedEvent(this));
+		colorMap.put( c, color );
+		fireColorModelChanged( new ColorChangedEvent(this));
 	}
 	
 	public Color getColorForChar( char c ) {
-		Color color = (Color) colorMap.get( String.valueOf( c ) );
+		Color color = colorMap.get( c );
 		if ( color != null )
 			return color;
 		return defaultCharColor;

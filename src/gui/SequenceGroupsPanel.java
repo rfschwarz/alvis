@@ -9,6 +9,7 @@ package gui;
 import alvis.SequenceComparator;
 import com.general.containerModel.CollectionEvent;
 import com.general.containerModel.CollectionListener;
+import com.general.containerModel.impl.MapDefaultValueDecorator;
 import com.general.containerModel.impl.MapListenerDecorator;
 import com.general.gui.IndexedTreeSetListModel;
 import com.general.gui.layers.ListButtonLayerUI;
@@ -32,6 +33,7 @@ import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 import java.io.IOException;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.NoSuchElementException;
@@ -57,18 +59,23 @@ public class SequenceGroupsPanel extends JPanel implements CollectionListener<Se
 	private static final int MAX_GROUPS=7;
 	private JPanel panBoxes;
 	MapListenerDecorator<Sequence, Integer> sequenceGroups;
+	MapListenerDecorator<Integer, Color> groupColors;
 	private List<IndexedTreeSetListModel<Sequence>> listModels;
 	private JSpinner spnGroups;
 	private JPanel panTop;
 	private JButton cmdClearAll;
 	
 	public SequenceGroupsPanel() {
-		this(null);
+		this(null, null);
 	}
 	
-	public SequenceGroupsPanel(Map<Sequence, Integer> sequenceGroupMap){
+	public SequenceGroupsPanel(Map<Sequence, Integer> sequenceGroupMap, Map<Integer, Color> groupColors){
 		super(new BorderLayout());
 		this.sequenceGroups = MapListenerDecorator.getInstance(sequenceGroupMap);
+		if (groupColors==null) {
+			groupColors = new MapDefaultValueDecorator<>(new HashMap<Integer, Color>(), GUIConstants.BUNDLE_COLOR);
+		}
+		this.groupColors = MapListenerDecorator.getInstance(groupColors);
 		init();
 	}
 	
@@ -153,12 +160,12 @@ public class SequenceGroupsPanel extends JPanel implements CollectionListener<Se
 		listModels.add(listModel);
 		final JList<Sequence> list = new JList<>(listModel);
 		list.setBorder(null);
-		Color c = GUIConstants.GROUP_COLORS[listModels.size()-1];
+		Color c = groupColors.get(listModels.size()-1);
 		list.setBackground(Color.WHITE);
 		list.setTransferHandler(new SequenceTransferHandler());
 		list.setDropMode(DropMode.INSERT);
 		list.setDragEnabled(true);
-		list.setCellRenderer(new SequenceListCellRenderer(this.sequenceGroups));
+		list.setCellRenderer(new SequenceListCellRenderer(sequenceGroups, groupColors));
 		JScrollPane scroll;
 		if (listModels.size()>1) { // default group not editable
 			list.addKeyListener(new KeyAdapter() {
@@ -249,10 +256,40 @@ public class SequenceGroupsPanel extends JPanel implements CollectionListener<Se
 
 	/**
 	 * @param sequenceGroups the sequenceGroups to set
+	 * @param groupColors
 	 */
-	public void setSequenceGroups(Map<Sequence, Integer> sequenceGroups) {
+	public void setSequenceGroups(Map<Sequence, Integer> sequenceGroups, Map<Integer, Color> groupColors) {
 		this.sequenceGroups = MapListenerDecorator.getInstance(sequenceGroups);
+		this.groupColors = MapListenerDecorator.getInstance(groupColors);
+		this.groupColors.addCollectionListener(new CollectionListener<Integer>() {
+			@Override
+			public void itemAdded(CollectionEvent<Integer> e) {
+				init();
+			}
+
+			@Override
+			public void itemRemoved(CollectionEvent<Integer> e) {
+				init();
+			}
+
+			@Override
+			public void itemChanged(CollectionEvent<Integer> e) {
+				init();
+			}
+
+			@Override
+			public void collectionChanged(CollectionEvent<Integer> e) {
+				init();
+			}
+		});
 		init();
+	}
+
+	/**
+	 * @return the groupColors
+	 */
+	public MapListenerDecorator<Integer, Color> getGroupColors() {
+		return groupColors;
 	}
 
 	// DRAG AND DROP SUPPORT

@@ -40,6 +40,30 @@
             </MenuItem>
           </SubComponents>
         </Menu>
+        <Menu class="javax.swing.JMenu" name="mnuBundle">
+          <Properties>
+            <Property name="text" type="java.lang.String" value="Bundle"/>
+          </Properties>
+          <SubComponents>
+            <MenuItem class="javax.swing.JMenuItem" name="mnuBundleExport">
+              <Properties>
+                <Property name="text" type="java.lang.String" value="Export as PNG..."/>
+              </Properties>
+            </MenuItem>
+          </SubComponents>
+        </Menu>
+        <Menu class="javax.swing.JMenu" name="mnuOptions">
+          <Properties>
+            <Property name="text" type="java.lang.String" value="Options"/>
+          </Properties>
+          <SubComponents>
+            <MenuItem class="javax.swing.JMenuItem" name="mnuOptionsColors">
+              <Properties>
+                <Property name="text" type="java.lang.String" value="Colors..."/>
+              </Properties>
+            </MenuItem>
+          </SubComponents>
+        </Menu>
         <Menu class="javax.swing.JMenu" name="mnuView">
           <Properties>
             <Property name="text" type="java.lang.String" value="View"/>

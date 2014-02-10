@@ -8,6 +8,7 @@ package actions;
 
 import alvis.Alvis;
 import com.general.gui.dialog.DialogFactory;
+import gui.GUIConstants;
 import java.awt.event.ActionEvent;
 import java.awt.event.InputEvent;
 import java.awt.event.KeyEvent;
@@ -18,6 +19,7 @@ import java.io.ObjectOutputStream;
 import javax.swing.AbstractAction;
 import static javax.swing.Action.ACCELERATOR_KEY;
 import javax.swing.KeyStroke;
+import javax.swing.filechooser.FileFilter;
 
 /**
  *
@@ -31,7 +33,7 @@ public class ActionFileSave extends AbstractAction{
 
 	@Override
 	public void actionPerformed(ActionEvent e) {
-		File chosenFile = DialogFactory.showFileSaveDialog(Alvis.getInstance().getMainFrame());
+		File chosenFile = DialogFactory.showFileSaveDialog(Alvis.getInstance().getMainFrame(), new FileFilter[] {GUIConstants.ALVIS_FILE_FILTER});
 		if (chosenFile!=null) {
 			try {
 				FileOutputStream fos = new FileOutputStream(chosenFile);

@@ -6,12 +6,14 @@
 
 package gui;
 
+import com.general.containerModel.impl.MapDefaultValueDecorator;
 import com.general.utils.GUIutils;
 import de.biozentrum.bioinformatik.sequence.Sequence;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
+import java.util.HashMap;
 import java.util.Map;
 import javax.swing.ImageIcon;
 import javax.swing.JLabel;
@@ -24,14 +26,19 @@ import javax.swing.ListCellRenderer;
  */
 class SequenceListCellRenderer extends JLabel implements ListCellRenderer<Sequence> {
 	private final Map<Sequence,Integer> sequenceGroups;
+	private final Map<Integer, Color>  groupColors;
 	
-	public SequenceListCellRenderer(Map<Sequence,Integer> groups){
+	public SequenceListCellRenderer(Map<Sequence,Integer> groups, Map<Integer, Color>  groupColors){
 		setOpaque(true);
 		this.sequenceGroups=groups;
+		if (groupColors==null) {
+			this.groupColors=new MapDefaultValueDecorator<>(new HashMap<Integer, Color>(), Color.WHITE);
+		} else {
+			this.groupColors = groupColors;
+		}
 	}
 	public SequenceListCellRenderer() {
-		setOpaque(true);
-		this.sequenceGroups=null;
+		this(null, null);
 	}
 	
 
@@ -67,7 +74,7 @@ class SequenceListCellRenderer extends JLabel implements ListCellRenderer<Sequen
 		BufferedImage img = new BufferedImage(squareWidth,squareHeight, BufferedImage.TYPE_INT_ARGB);
 		Graphics2D g = img.createGraphics();
 		GUIutils.setQualityRenderingHints(g);
-		g.setColor(GUIConstants.GROUP_COLORS[group]);
+		g.setColor(groupColors.get(group));
 		g.fillRect(0, 0, squareWidth, squareHeight);		
 		g.dispose();
 		this.setIcon(new ImageIcon(img));

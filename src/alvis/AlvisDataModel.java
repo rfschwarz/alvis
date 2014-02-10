@@ -10,6 +10,8 @@ import com.general.containerModel.impl.MapDefaultValueDecorator;
 import com.general.containerModel.impl.MapListenerDecorator;
 import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
 import de.biozentrum.bioinformatik.sequence.Sequence;
+import gui.GUIConstants;
+import java.awt.Color;
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
 import java.io.IOException;
@@ -23,19 +25,29 @@ import org.biojava.bio.alignment.Alignment;
  *
  * @author rfs
  */
-public class AlvisDataModel implements Serializable {
+public final class AlvisDataModel implements Serializable {
     public static String PROPERTY_ALIGNMENT="alignment";
 	public static String PROPERTY_SEQUENCE_GROUPS="sequenceGroups";
+	public static String PROPERTY_GROUP_COLORS="groupColors";
     public static final char GAP_CHAR = '-';
 	private transient Alignment bjAlignment;
     private MultipleAlignment bzAlignment;
     private transient PropertyChangeSupport pcs = new PropertyChangeSupport(this);
 	private Map<Sequence, Integer> sequenceGroups;
 	private final static long serialVersionUID=1L;
+	private Map<Integer, Color> groupColors;
 	
     public AlvisDataModel() {
+		groupColors = new HashMap<>();
+		setDefaultGroupColors();
     }
 
+	public void setDefaultGroupColors() {
+		MapListenerDecorator<Integer, Color> map = MapListenerDecorator.getInstance(groupColors);
+		for (int i=0;i<GUIConstants.DEFAULT_GROUP_COLORS.length;i++) {
+			map.put(i, GUIConstants.DEFAULT_GROUP_COLORS[i]);
+		}
+	}
 	
     public void addPropertyChangeListener(PropertyChangeListener listener) {
     }
@@ -98,15 +110,27 @@ public class AlvisDataModel implements Serializable {
 			map.put(s, 0);
 		}
 		map.setValueIsAdjusting(false);
-		this.pcs.firePropertyChange(PROPERTY_SEQUENCE_GROUPS, oldGroups, this.sequenceGroups);
+//		this.pcs.firePropertyChange(PROPERTY_SEQUENCE_GROUPS, oldGroups, this.sequenceGroups);
 	}
 
-	public void fireInitialisationEvents() {
-		this.pcs.firePropertyChange(PROPERTY_ALIGNMENT, null, this.bzAlignment);
-	}
-	
 	private void readObject(ObjectInputStream in) throws IOException, ClassNotFoundException {
         in.defaultReadObject();
 		pcs = new PropertyChangeSupport(this);
     }	
+
+	/**
+	 * @return the groupColors
+	 */
+	public Map<Integer, Color> getGroupColors() {
+		return groupColors;
+	}
+
+	/**
+	 * @param groupColors the groupColors to set
+	 */
+	public void setGroupColors(Map<Integer, Color> groupColors) {
+		Map<Integer, Color> oldval = this.groupColors;
+		this.groupColors = groupColors;
+		this.pcs.firePropertyChange(PROPERTY_GROUP_COLORS, oldval, this.groupColors);
+	}
 }

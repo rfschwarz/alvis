@@ -32,13 +32,13 @@ public class ProgressView extends JPanel implements IView, ProgressListener{
   public ProgressView(Progressable subject) {
 	setModel(subject);  
 	init();
-	update();
+	update(null);
   }
   
   public ProgressView() {
 	  this.model=null;
 	  init();
-	  update();
+	  update(null);
   }
 
   public Component getGraphicalRepresentation() {
@@ -71,8 +71,8 @@ public class ProgressView extends JPanel implements IView, ProgressListener{
     this.add(progressBar, new GridBagConstraints(1,0,1,1,1.0,0.0,GridBagConstraints.WEST,GridBagConstraints.HORIZONTAL,new Insets(0,5,0,5),0,0));
   }
 
-  private void update() {
-		if (model!=null) {
+  private void updateProgress(ProgressEvent e) {
+		if (e!=null) {
 			lblStatusText.setText(model.getStatusText());
 			progressBar.setStringPainted(!model.isIndeterminate());
 			progressBar.setIndeterminate(model.isIndeterminate());
@@ -89,7 +89,7 @@ public class ProgressView extends JPanel implements IView, ProgressListener{
 
   @Override
   public void progressChanged(ProgressEvent e) {
-    update();
+    updateProgress(e);
   }
 
 	/**
@@ -113,7 +113,7 @@ public class ProgressView extends JPanel implements IView, ProgressListener{
 		if (this.model!=null) {
 			this.model.addProgressListener(this);
 		}
-		update();
+		updateProgress(null);
 	}
 
 }
