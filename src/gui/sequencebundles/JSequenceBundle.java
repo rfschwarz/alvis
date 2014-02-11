@@ -41,8 +41,10 @@ import java.awt.event.MouseEvent;
 import java.awt.event.MouseMotionAdapter;
 import java.awt.image.BufferedImage;
 import java.awt.image.ColorModel;
+import java.awt.image.Raster;
 import java.awt.image.RenderedImage;
 import java.awt.image.SampleModel;
+import java.awt.image.WritableRaster;
 import java.awt.image.WritableRenderedImage;
 import java.util.HashMap;
 import java.util.Map;
@@ -89,7 +91,6 @@ public class JSequenceBundle extends JComponent {
 	}
 	
 	public JSequenceBundle(MultipleAlignment alignment, Map<Sequence,Integer> sequenceGroups, SequenceBundleColorModel colorModel, char gapChar, int cellWidth) {
-		setOpaque(true);
 		this.gapChar = gapChar;
 		// setup groups
 		if (sequenceGroups==null) {
@@ -205,6 +206,18 @@ public class JSequenceBundle extends JComponent {
 			return ((BufferedImage)img).getSubimage(x,0,subImgWidth, subImgHeight);
 		} else if (img instanceof DiskMemImage){
 			DiskMemImage dmimg = (DiskMemImage)img;
+//			int tileFrom = dmimg.XToTileX(visibleRect.x);
+//			int tileOffset = visibleRect.x - dmimg.getTileWidth()*tileFrom;
+//			int tileTo = Math.min(dmimg.XToTileX(visibleRect.x + visibleRect.width), dmimg.getNumXTiles()-1);
+//			int totalTileWidth = (tileTo-tileFrom+1)*dmimg.getTileWidth();
+//			WritableRaster newraster = dmimg.getTile(tileFrom,0).createCompatibleWritableRaster(totalTileWidth, dmimg.getTileHeight());			
+//			BufferedImage tmp = new BufferedImage(totalTileWidth, dmimg.getTileHeight(), BufferedImage.TYPE_INT_ARGB);
+//			for(int tile=tileFrom;tile<=tileTo;tile++){
+//				Raster tileRaster = dmimg.getTile(tile, 0);
+//				newraster.setRect(tileRaster);
+//			}
+//			tmp.setData(newraster);
+//			return tmp.getSubimage(tileOffset, 0, Math.min(visibleRect.width, totalTileWidth-tileOffset), visibleRect.height);			
 			return dmimg.getAsBufferedImage(visibleRect, null);
 		} else {
 			throw new IllegalArgumentException("Image must be BufferedImage or DiskMemImage!");
@@ -214,20 +227,24 @@ public class JSequenceBundle extends JComponent {
 	@Override
 	protected void paintComponent(Graphics g) {
 		int width=getVisibleRect().width;
-		int height=bundleRenderer.getDrawingAreaHeight();
 		
-		Graphics2D gc = (Graphics2D)g.create();
+		Graphics2D gc = (Graphics2D)g;
 		gc.setColor(colorModel.getBackgroundColor());
-//		gc.setColor(Color.red);
-		gc.fillRect(getVisibleRect().x, 0, width, height);
+		gc.fillRect(0, 0, getWidth(), getHeight());
 
 		fillToRight(gc, bundleRenderer.getBackgroundImageHorizontalLines(), width, SequenceBundleRenderer.OFFSET_X+getVisibleRect().x,0);
 		gc.drawImage(legendImage, getVisibleRect().x,0,null);		
 		gc.drawImage(visibleSubImage(bundleRenderer.getBackgroundImageColumnHeader()), bundleIndent+getVisibleRect().x,0, null);
 		fillToRight(gc, bundleRenderer.getBackgroundImageVerticalLines(), getVisibleRect().width+getVisibleRect().x, bundleIndent, bundleIndent+getVisibleRect().x-bundleRenderer.getCellWidth()/2);				
 		
-		gc.drawImage(visibleSubImage(bundleRenderer.getSequenceImage()),bundleIndent + getVisibleRect().x,0,null);
-		gc.drawImage(visibleSubImage(bundleRenderer.getSelectedSequenceImage()),bundleIndent + getVisibleRect().x,0,null);		
+		gc.drawImage(visibleSubImage(bundleRenderer.getSequenceImage()),bundleIndent + getVisibleRect().x,getVisibleRect().y,null);
+		gc.drawImage(visibleSubImage(bundleRenderer.getSelectedSequenceImage()),bundleIndent + getVisibleRect().x,getVisibleRect().y,null);		
+		
+		// draw selection markers
+		for (GridPoint gp:gridSelectionModel.getSelectedGridPoints()) {
+			Point p = gridToPixel(gp);
+			gc.drawImage(bundleRenderer.getSelectionMarker(), p.x, p.y, null);
+		}
 		
 		// draw selection caret
 		if (currentMouseGridPoint.isWithinGrid()) {
@@ -235,11 +252,7 @@ public class JSequenceBundle extends JComponent {
 			gc.drawImage(bundleRenderer.getSelectionCaret(), pixel.x , pixel.y, null);
 		}
 		
-		// draw selection markers
-		for (GridPoint gp:gridSelectionModel.getSelectedGridPoints()) {
-			Point p = gridToPixel(gp);
-			gc.drawImage(bundleRenderer.getSelectionMarker(), p.x, p.y, null);
-		}
+
 		gc.dispose();
 	}
 	

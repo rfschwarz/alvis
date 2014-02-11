@@ -40,15 +40,8 @@ public final class AlvisDataModel implements Serializable {
 	
     public AlvisDataModel() {
 		colorModel = new SequenceBundleColorModel();
-		setDefaultGroupColors();
+		sequenceGroups = new HashMap<>();
     }
-
-	public void setDefaultGroupColors() {
-		MapListenerDecorator<Integer, Color> map = MapListenerDecorator.getInstance(colorModel);
-		for (int i=0;i<GUIConstants.DEFAULT_GROUP_COLORS.length;i++) {
-			map.put(i, GUIConstants.DEFAULT_GROUP_COLORS[i]);
-		}
-	}
 	
     public void addPropertyChangeListener(PropertyChangeListener listener) {
     }
@@ -130,7 +123,9 @@ public final class AlvisDataModel implements Serializable {
 	 */
 	public void setColorModel(SequenceBundleColorModel colorModel) {
 		SequenceBundleColorModel oldval = this.colorModel;
-		this.colorModel = colorModel;
-		this.pcs.firePropertyChange(PROPERTY_COLOR_MODEL, oldval, this.colorModel);
+		if (!oldval.equals(colorModel)) {
+			this.colorModel = colorModel;
+			this.pcs.firePropertyChange(PROPERTY_COLOR_MODEL, oldval, this.colorModel);
+		}
 	}
 }

@@ -28,6 +28,7 @@ import java.util.Set;
 public class ColorModel<E> implements Serializable, Map<E, Color> {
 	protected Map<E,Color> colorMap;
 	protected transient ArrayList<ColorModelListener> listeners;
+	private static final long serialVersionUID=1L;
 	
 	public ColorModel() {
 		colorMap = new HashMap<>();

@@ -84,5 +84,18 @@ public class MapDecorator<E,F> implements Map<E,F>, Serializable{
 	public Set<Entry<E, F>> entrySet() {
 		return map.entrySet();
 	}
+
+	@Override
+	public int hashCode() {
+		return map.hashCode(); //To change body of generated methods, choose Tools | Templates.
+	}
+
+	@Override
+	public boolean equals(Object obj) {
+		return map.equals(obj); //To change body of generated methods, choose Tools | Templates.
+	}
+	
+	
+
 	
 }

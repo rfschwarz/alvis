@@ -42,8 +42,6 @@ public class SequenceBundleRenderer {
 	private static final int TEXT_SIZE_COL_NUMBERS=11;
     static final int OFFSET_X=10; // space between left edge of drawing area and the legend
     static final int OFFSET_Y = 20; // space between top edge of drawing area and the plot
-	public static final Color SELECTION_MARKER_COLOR=new Color(255,165,0,100);
-	public static final Color SELECTION_CARET_COLOR=new Color(255,165,0,255);
 	public static final Color LINE_COLOR = new Color(0,0,80,25);
 	public static final Color TEXT_COLOR = new Color(0,0,80,255);
 	private static final int COLUMNS_PER_TILE = 5;
@@ -188,7 +186,7 @@ public class SequenceBundleRenderer {
 		this.selectionMarker = new BufferedImage(cellWidth, cellHeight, BufferedImage.TYPE_INT_ARGB);
 		Graphics2D g2 = selectionMarker.createGraphics();
 		GUIutils.setQualityRenderingHints(g2);
-		g2.setColor(SELECTION_MARKER_COLOR);
+		g2.setColor(view.colorModel.getSelectionMarkerColor());
 		g2.fillRect(0, 0, cellWidth, cellHeight);
 		g2.dispose();
 	}
@@ -197,7 +195,7 @@ public class SequenceBundleRenderer {
 		this.selectionCaret = new BufferedImage(cellWidth, cellHeight, BufferedImage.TYPE_INT_ARGB);
 		Graphics2D g2 = selectionCaret.createGraphics();
 		GUIutils.setQualityRenderingHints(g2);
-		g2.setColor(SELECTION_CARET_COLOR);
+		g2.setColor(view.colorModel.getSelectionCaretColor());
 		g2.setStroke(new BasicStroke(3));
 		g2.drawRect(0, 0, cellWidth-1, cellHeight-1);
 		g2.dispose();

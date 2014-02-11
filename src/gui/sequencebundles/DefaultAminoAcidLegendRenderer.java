@@ -127,13 +127,13 @@ public class DefaultAminoAcidLegendRenderer extends AbstractLegendRenderer{
 					chemPropColor=COLOR_ELSE;
 				}
 
-				g.setColor(GUIConstants.BUNDLE_COLOR);				
+				g.setColor(GUIConstants.TEXT_COLOR);				
 				g.drawString(Character.toString(letter), DEFAULT_OFFSET_X, pos);
 				g.drawString(threeLetter, DEFAULT_OFFSET_X + 30, pos);
 				g.setColor(chemPropColor);
 				g.fillRect(DEFAULT_OFFSET_X + 80, offsetY + i*cellHeight, cellHeight, cellHeight);
             } else {
-				g.setColor(GUIConstants.BUNDLE_COLOR);
+				g.setColor(GUIConstants.TEXT_COLOR);
                 g.drawString(Character.toString(DEFAULT_GAP_CHAR), DEFAULT_OFFSET_X, pos);
 				g.drawString("Gap", DEFAULT_OFFSET_X + 30, pos);				
             }

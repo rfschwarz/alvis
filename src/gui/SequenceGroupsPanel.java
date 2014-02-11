@@ -14,6 +14,7 @@ import com.general.containerModel.impl.MapListenerDecorator;
 import com.general.gui.IndexedTreeSetListModel;
 import com.general.gui.layers.ListButtonLayerUI;
 import de.biozentrum.bioinformatik.sequence.Sequence;
+import gui.sequencebundles.SequenceBundleColorModel;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.FlowLayout;
@@ -73,7 +74,7 @@ public class SequenceGroupsPanel extends JPanel implements CollectionListener<Se
 		super(new BorderLayout());
 		this.sequenceGroups = MapListenerDecorator.getInstance(sequenceGroupMap);
 		if (groupColors==null) {
-			groupColors = new MapDefaultValueDecorator<>(new HashMap<Integer, Color>(), GUIConstants.BUNDLE_COLOR);
+			groupColors = new MapDefaultValueDecorator<>(new HashMap<Integer, Color>(), SequenceBundleColorModel.DEFAULT_GROUP_COLOR);
 		}
 		this.groupColors = MapListenerDecorator.getInstance(groupColors);
 		init();

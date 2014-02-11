@@ -32,7 +32,7 @@ public class DefaultLegendRenderer extends AbstractLegendRenderer {
 		// begin draw legend and horizontal lines
 		Font f = new Font(g.getFont().getName(), g.getFont().getStyle(), DEFAULT_TEXT_SIZE_ALPHABET);
 		g.setFont(f);
-		g.setColor(GUIConstants.BUNDLE_COLOR);
+		g.setColor(GUIConstants.TEXT_COLOR);
 
 		int fontSize = cellHeight - 2;
 

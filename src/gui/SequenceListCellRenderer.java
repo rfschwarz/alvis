@@ -56,11 +56,11 @@ class SequenceListCellRenderer extends JLabel implements ListCellRenderer<Sequen
 			// check if this cell is selected
 		} else if (isSelected) {
 			background = GUIConstants.BACKGROUND_COLOR;
-			foreground = GUIConstants.BUNDLE_COLOR;
+			foreground = GUIConstants.FOREGROUND_COLOR;
 			// unselected, and not the DnD drop location
 		} else {
 			background = Color.WHITE;
-			foreground = GUIConstants.BUNDLE_COLOR;
+			foreground = GUIConstants.FOREGROUND_COLOR;
 		}
 		;
 		setBackground(background);

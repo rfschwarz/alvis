@@ -52,7 +52,7 @@ public class AlvisResources {
 		if (n>0){
 			Font font = new Font("sans serif", Font.PLAIN, 9);
 			g.setFont(font);
-			g.setColor(GUIConstants.BUNDLE_COLOR);
+			g.setColor(GUIConstants.TEXT_COLOR);
 			FontMetrics fm = g.getFontMetrics();
 			String text = Integer.toString(n);
 			text += " seq";
