@@ -6,7 +6,15 @@
 
 package alvis;
 
+import com.general.gui.fileHistory.FileHistory;
 import gui.*;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.util.Properties;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import javax.swing.UIManager;
 import javax.swing.UIManager.LookAndFeelInfo;
 
@@ -15,7 +23,8 @@ import javax.swing.UIManager.LookAndFeelInfo;
  * @author rfs
  */
 public class Alvis {
-
+	public static final String HISTORY_FILENAME="alvis.history";
+	
     /**
      * @return the dataModel
      */
@@ -80,14 +89,27 @@ public class Alvis {
 		// If Nimbus is not available, you can set the GUI to another look and feel.
 		}		
 		
-		
+		// load properties
+		String home = System.getProperty("user.home");
+		Properties fileHistory = new Properties();
+		try {
+			fileHistory.load(new FileInputStream(home+"/"+HISTORY_FILENAME));
+			FileHistory.getInstance().fromProperties(fileHistory);
+		} catch (IOException ex) {}
 
         dataModel = new AlvisDataModel();
         frmMain = new MainFrame();           
-        this.frmMain.setVisible(true);
+        frmMain.setVisible(true);
     }
     
     public void exit() {
+		// save properties
+		String home = System.getProperty("user.home");
+		Properties fileHistory = FileHistory.getInstance().toProperties();
+		try {
+			fileHistory.store(new FileOutputStream(home+"/"+HISTORY_FILENAME), "Alvis file history");
+		} catch (IOException ex) {}
+		
         System.exit(0);
     }
     

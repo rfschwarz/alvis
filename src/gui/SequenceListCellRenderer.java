@@ -6,14 +6,13 @@
 
 package gui;
 
-import com.general.containerModel.impl.MapDefaultValueDecorator;
 import com.general.utils.GUIutils;
 import de.biozentrum.bioinformatik.sequence.Sequence;
+import gui.sequencebundle.SequenceBundleColorModel;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
-import java.util.HashMap;
 import java.util.Map;
 import javax.swing.ImageIcon;
 import javax.swing.JLabel;
@@ -26,15 +25,15 @@ import javax.swing.ListCellRenderer;
  */
 class SequenceListCellRenderer extends JLabel implements ListCellRenderer<Sequence> {
 	private final Map<Sequence,Integer> sequenceGroups;
-	private final Map<Integer, Color>  groupColors;
+	private final SequenceBundleColorModel  colorModel;
 	
-	public SequenceListCellRenderer(Map<Sequence,Integer> groups, Map<Integer, Color>  groupColors){
+	public SequenceListCellRenderer(Map<Sequence,Integer> groups, SequenceBundleColorModel colorModel){
 		setOpaque(true);
 		this.sequenceGroups=groups;
-		if (groupColors==null) {
-			this.groupColors=new MapDefaultValueDecorator<>(new HashMap<Integer, Color>(), Color.WHITE);
+		if (colorModel==null) {
+			this.colorModel=new SequenceBundleColorModel();
 		} else {
-			this.groupColors = groupColors;
+			this.colorModel = colorModel;
 		}
 	}
 	public SequenceListCellRenderer() {
@@ -55,14 +54,13 @@ class SequenceListCellRenderer extends JLabel implements ListCellRenderer<Sequen
 			foreground = Color.WHITE;
 			// check if this cell is selected
 		} else if (isSelected) {
-			background = GUIConstants.BACKGROUND_COLOR;
+			background = colorModel.getSelectionMarkerColor();
 			foreground = GUIConstants.FOREGROUND_COLOR;
 			// unselected, and not the DnD drop location
 		} else {
 			background = Color.WHITE;
 			foreground = GUIConstants.FOREGROUND_COLOR;
 		}
-		;
 		setBackground(background);
 		setForeground(foreground);
 		
@@ -74,7 +72,7 @@ class SequenceListCellRenderer extends JLabel implements ListCellRenderer<Sequen
 		BufferedImage img = new BufferedImage(squareWidth,squareHeight, BufferedImage.TYPE_INT_ARGB);
 		Graphics2D g = img.createGraphics();
 		GUIutils.setQualityRenderingHints(g);
-		g.setColor(groupColors.get(group));
+		g.setColor(colorModel.get(group));
 		g.fillRect(0, 0, squareWidth, squareHeight);		
 		g.dispose();
 		this.setIcon(new ImageIcon(img));

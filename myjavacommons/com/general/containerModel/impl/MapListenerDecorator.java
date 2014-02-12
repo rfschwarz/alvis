@@ -27,6 +27,9 @@ public class MapListenerDecorator<E,F> extends MapDecorator<E, F> implements Lis
 
 	public MapListenerDecorator(Map<E,F> map) {
 		super(map);
+		if (map instanceof MapListenerDecorator) {
+			throw new IllegalArgumentException("Map must not be of MapListenerDecorator type!");
+		}
 		this.cls=new CollectionListenerSupport<>(this);
 	}
 

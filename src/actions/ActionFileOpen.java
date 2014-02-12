@@ -9,6 +9,7 @@ package actions;
 import alvis.Alvis;
 import alvis.AlvisDataModel;
 import com.general.gui.dialog.DialogFactory;
+import com.general.gui.fileHistory.FileHistory;
 import gui.GUIConstants;
 import java.awt.event.ActionEvent;
 import java.awt.event.InputEvent;
@@ -37,11 +38,9 @@ public class ActionFileOpen extends AbstractAction{
 		File chosenFile = DialogFactory.showSingleFileOpenDialog(Alvis.getInstance().getMainFrame(), new FileFilter[] {GUIConstants.ALVIS_FILE_FILTER});
 		if (chosenFile!=null) {
 			try {
-				FileInputStream fis = new FileInputStream(chosenFile);
-				ObjectInputStream ois = new ObjectInputStream(fis);
-				AlvisDataModel loadedModel = (AlvisDataModel)ois.readObject();
+				AlvisDataModel loadedModel = AlvisDataModel.load(chosenFile);
 				Alvis.getInstance().setDataModel(loadedModel);
-				ois.close();
+				FileHistory.getInstance().registerFile(chosenFile);
 			} catch (IOException | ClassNotFoundException ex) {
 				DialogFactory.showErrorMessage(Alvis.getInstance().getMainFrame(), ex.getMessage(), "File save error:");
 			}

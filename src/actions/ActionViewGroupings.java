@@ -22,7 +22,7 @@ public class ActionViewGroupings extends AbstractAction{
 	private final JComponent container;
 	private final JComponent component;
 	public ActionViewGroupings(JComponent container, JComponent component) {
-		super("Groupings");
+		super("Groups");
 		this.container=container;
 		this.component=component;
 	}

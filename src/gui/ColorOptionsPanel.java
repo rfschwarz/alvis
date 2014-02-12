@@ -11,7 +11,7 @@ import com.dictiography.collections.IndexedNavigableMap;
 import com.dictiography.collections.IndexedTreeMap;
 import com.general.containerModel.impl.MapListenerDecorator;
 import com.general.mvc.view.IView;
-import gui.sequencebundles.SequenceBundleColorModel;
+import gui.sequencebundle.SequenceBundleColorModel;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
@@ -40,6 +40,8 @@ public class ColorOptionsPanel extends JPanel implements IView, ActionListener{
 	private Color backgroundColor;
 	private Color selectionMarkerColor;
 	private Color selectionCaretColor;
+	private Color fontColor;
+	private Color consensusColor;
 	private JPanel otherColorPanel;
 	
 	public ColorOptionsPanel(SequenceBundleColorModel colorModel) {
@@ -54,6 +56,8 @@ public class ColorOptionsPanel extends JPanel implements IView, ActionListener{
 		this.backgroundColor = colorModel.getBackgroundColor();
 		this.selectionCaretColor=colorModel.getSelectionCaretColor();
 		this.selectionMarkerColor=colorModel.getSelectionMarkerColor();
+		this.fontColor = colorModel.getFontColor();
+		this.consensusColor = colorModel.getConsensusColor();
 	}
 	
 	private void init() {
@@ -75,15 +79,23 @@ public class ColorOptionsPanel extends JPanel implements IView, ActionListener{
 		colorPanel.add(groupColorPanel);
 		
 		JButton cmd;
-		otherColorPanel = new JPanel(new GridLayout(4,2));
+		otherColorPanel = new JPanel(new GridLayout(6,2));
 		otherColorPanel.setBorder(BorderFactory.createTitledBorder(BorderFactory.createEtchedBorder(EtchedBorder.LOWERED),"Other colors"));
 		
 		// selection color
-		otherColorPanel.add(new JLabel("Selection: "));
+		otherColorPanel.add(new JLabel("Selected thread: "));
 		cmd = new JButton("...");
 		cmd.setActionCommand(String.valueOf(SequenceBundleColorModel.SELECTION_COLOR));
 		cmd.addActionListener(this);
 		cmd.setBackground(selectionColor);
+		otherColorPanel.add(cmd);
+
+		// consensus color
+		otherColorPanel.add(new JLabel("Consensus thread: "));
+		cmd = new JButton("...");
+		cmd.setActionCommand(String.valueOf(SequenceBundleColorModel.CONSENSUS_COLOR));
+		cmd.addActionListener(this);
+		cmd.setBackground(consensusColor);
 		otherColorPanel.add(cmd);
 		
 		// background color
@@ -102,12 +114,20 @@ public class ColorOptionsPanel extends JPanel implements IView, ActionListener{
 		cmd.setBackground(selectionMarkerColor);
 		otherColorPanel.add(cmd);
 
-		// selection marker color
+		// selection caret color
 		otherColorPanel.add(new JLabel("Selection caret: "));
 		cmd = new JButton("...");
 		cmd.addActionListener(this);
 		cmd.setActionCommand(String.valueOf(SequenceBundleColorModel.SELECTION_CARET_COLOR));
 		cmd.setBackground(selectionCaretColor);
+		otherColorPanel.add(cmd);
+
+		// font color
+		otherColorPanel.add(new JLabel("Bundle text: "));
+		cmd = new JButton("...");
+		cmd.addActionListener(this);
+		cmd.setActionCommand(String.valueOf(SequenceBundleColorModel.FONT_COLOR));
+		cmd.setBackground(fontColor);
 		otherColorPanel.add(cmd);
 		
 		colorPanel.add(otherColorPanel);
@@ -140,13 +160,19 @@ public class ColorOptionsPanel extends JPanel implements IView, ActionListener{
 				title="Choose background color:";
 				break;
 			case SequenceBundleColorModel.SELECTION_COLOR:
-				title="Choose color for selected sequences:";
+				title="Choose color for selected sequence thread:";
 				break;
 			case SequenceBundleColorModel.SELECTION_CARET_COLOR:
 				title="Choose color for selection caret:";
 				break;
 			case SequenceBundleColorModel.SELECTION_MARKER_COLOR:
 				title="Choose color for selection marker:";
+				break;
+			case SequenceBundleColorModel.FONT_COLOR:
+				title="Choose color for sequence bundle text:";
+				break;
+			case SequenceBundleColorModel.CONSENSUS_COLOR:
+				title="Choose color for consensus thread:";
 				break;
 			default:
 				title = "Choose color for group " + group + ":";
@@ -167,6 +193,12 @@ public class ColorOptionsPanel extends JPanel implements IView, ActionListener{
 				case SequenceBundleColorModel.SELECTION_MARKER_COLOR:
 					selectionMarkerColor=selectedColor;
 					break;
+				case SequenceBundleColorModel.FONT_COLOR:
+					fontColor=selectedColor;
+					break;
+				case SequenceBundleColorModel.CONSENSUS_COLOR:
+					consensusColor=selectedColor;
+					break;
 				default:
 					groupColors.put(group, selectedColor);
 			}
@@ -180,7 +212,9 @@ public class ColorOptionsPanel extends JPanel implements IView, ActionListener{
 				this.selectionColor, 
 				this.backgroundColor,
 				this.selectionMarkerColor,
-				this.selectionCaretColor);
+				this.selectionCaretColor,
+				this.fontColor,
+				this.consensusColor);
 		Alvis.getInstance().getDataModel().setColorModel(newModel);
 	}
 

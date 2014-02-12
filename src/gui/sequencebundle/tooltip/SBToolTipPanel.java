@@ -4,9 +4,9 @@
  * and open the template in the editor.
  */
 
-package gui.sequencebundles.tooltip;
+package gui.sequencebundle.tooltip;
 
-import gui.sequencebundles.JSequenceBundle;
+import gui.sequencebundle.JSequenceBundle;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import javax.swing.JPanel;

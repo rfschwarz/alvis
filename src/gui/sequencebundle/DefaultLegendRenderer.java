@@ -4,7 +4,7 @@
  * and open the template in the editor.
  */
 
-package gui.sequencebundles;
+package gui.sequencebundle;
 
 import com.general.utils.GUIutils;
 import de.biozentrum.bioinformatik.sequence.SequenceAlphabet;
@@ -15,8 +15,13 @@ import java.awt.image.BufferedImage;
 
 
 public class DefaultLegendRenderer extends AbstractLegendRenderer {	
+	
 	public DefaultLegendRenderer(SequenceAlphabet alphabet) {
-		super(alphabet);
+		this(alphabet, new SequenceBundleColorModel());
+	}
+	
+	public DefaultLegendRenderer(SequenceAlphabet alphabet, SequenceBundleColorModel colorModel) {
+		super(alphabet, colorModel);
 	}
 
 	DefaultLegendRenderer() {
@@ -32,7 +37,7 @@ public class DefaultLegendRenderer extends AbstractLegendRenderer {
 		// begin draw legend and horizontal lines
 		Font f = new Font(g.getFont().getName(), g.getFont().getStyle(), DEFAULT_TEXT_SIZE_ALPHABET);
 		g.setFont(f);
-		g.setColor(GUIConstants.TEXT_COLOR);
+		g.setColor(colorModel.getFontColor());
 
 		int fontSize = cellHeight - 2;
 

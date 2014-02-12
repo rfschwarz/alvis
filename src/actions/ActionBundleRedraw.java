@@ -1,0 +1,36 @@
+/*
+ * To change this license header, choose License Headers in Project Properties.
+ * To change this template file, choose Tools | Templates
+ * and open the template in the editor.
+ */
+
+package actions;
+
+import gui.sequencebundle.JSequenceBundle;
+import java.awt.event.ActionEvent;
+import java.awt.event.InputEvent;
+import java.awt.event.KeyEvent;
+import javax.swing.AbstractAction;
+import static javax.swing.Action.ACCELERATOR_KEY;
+import javax.swing.KeyStroke;
+
+/**
+ *
+ * @author rfs
+ */
+public class ActionBundleRedraw extends AbstractAction{
+	JSequenceBundle bundle;
+	public ActionBundleRedraw(JSequenceBundle bundle) {
+		super("Redraw");
+		this.bundle=bundle;
+		putValue(ACCELERATOR_KEY, KeyStroke.getKeyStroke(KeyEvent.VK_R, InputEvent.CTRL_DOWN_MASK));		
+	}
+
+	@Override
+	public void actionPerformed(ActionEvent e) {
+		bundle.redraw();
+	}
+	
+	
+	
+}

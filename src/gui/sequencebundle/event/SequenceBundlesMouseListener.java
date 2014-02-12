@@ -4,7 +4,7 @@
  * and open the template in the editor.
  */
 
-package gui.sequencebundles.event;
+package gui.sequencebundle.event;
 
 import java.util.EventListener;
 

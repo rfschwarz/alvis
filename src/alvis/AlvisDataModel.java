@@ -8,13 +8,16 @@ package alvis;
 
 import com.general.containerModel.impl.MapDefaultValueDecorator;
 import com.general.containerModel.impl.MapListenerDecorator;
+import com.general.gui.dialog.DialogFactory;
 import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
 import de.biozentrum.bioinformatik.sequence.Sequence;
 import gui.GUIConstants;
-import gui.sequencebundles.SequenceBundleColorModel;
+import gui.sequencebundle.SequenceBundleColorModel;
 import java.awt.Color;
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
+import java.io.File;
+import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.Serializable;
@@ -34,13 +37,13 @@ public final class AlvisDataModel implements Serializable {
 	private transient Alignment bjAlignment;
     private MultipleAlignment bzAlignment;
     private transient PropertyChangeSupport pcs = new PropertyChangeSupport(this);
-	private Map<Sequence, Integer> sequenceGroups;
+	private final Map<Sequence, Integer> sequenceGroups;
 	private final static long serialVersionUID=1L;
 	private SequenceBundleColorModel colorModel;
 	
     public AlvisDataModel() {
 		colorModel = new SequenceBundleColorModel();
-		sequenceGroups = new HashMap<>();
+		sequenceGroups = new MapDefaultValueDecorator<>(new HashMap<Sequence, Integer>(), 0);
     }
 	
     public void addPropertyChangeListener(PropertyChangeListener listener) {
@@ -80,7 +83,7 @@ public final class AlvisDataModel implements Serializable {
     public void setAlignment(MultipleAlignment newAlignment) {
 		MultipleAlignment oldAlignment = this.bzAlignment;
 		this.bzAlignment=newAlignment;
-		initSequenceGroups();
+		MapListenerDecorator.getInstance(sequenceGroups).clear();
         this.pcs.firePropertyChange(PROPERTY_ALIGNMENT, oldAlignment, newAlignment);
     }
 
@@ -89,21 +92,6 @@ public final class AlvisDataModel implements Serializable {
 	 */
 	public Map<Sequence, Integer> getSequenceGroups() {
 		return sequenceGroups;
-	}
-
-	/**
-	 * Called after the alignment is set to put all sequences in the default group
-	 */
-	private void initSequenceGroups() {
-		Map<Sequence,Integer> oldGroups = this.sequenceGroups;
-		this.sequenceGroups = new MapDefaultValueDecorator<>(new HashMap<Sequence,Integer>(), 0);
-		MapListenerDecorator<Sequence, Integer> map = MapListenerDecorator.getInstance(sequenceGroups);
-		map.setValueIsAdjusting(true);
-		map.clear();
-		for (Sequence s:bzAlignment.getSequences()) {
-			map.put(s, 0);
-		}
-		map.setValueIsAdjusting(false);
 	}
 
 	private void readObject(ObjectInputStream in) throws IOException, ClassNotFoundException {
@@ -127,5 +115,14 @@ public final class AlvisDataModel implements Serializable {
 			this.colorModel = colorModel;
 			this.pcs.firePropertyChange(PROPERTY_COLOR_MODEL, oldval, this.colorModel);
 		}
+	}
+	
+	public static AlvisDataModel load(File file) throws IOException, ClassNotFoundException {
+		FileInputStream fis = new FileInputStream(file);
+		ObjectInputStream ois = new ObjectInputStream(fis);
+		AlvisDataModel loadedModel = (AlvisDataModel)ois.readObject();
+		ois.close();
+		fis.close();
+		return loadedModel;
 	}
 }

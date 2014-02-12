@@ -4,7 +4,7 @@
  * and open the template in the editor.
  */
 
-package gui.sequencebundles;
+package gui.sequencebundle;
 
 import com.general.containerModel.CollectionEvent;
 import com.general.containerModel.CollectionListener;
@@ -21,13 +21,13 @@ import de.biozentrum.bioinformatik.color.ColorModelListener;
 import de.biozentrum.bioinformatik.sequence.Sequence;
 import de.biozentrum.bioinformatik.sequence.SequenceAlphabet;
 import gui.TransferableSequences;
-import gui.sequencebundles.event.DefaultGridSelectionModel;
-import gui.sequencebundles.event.GridPoint;
-import gui.sequencebundles.event.GridSelectionModel;
-import gui.sequencebundles.event.SequenceBundlesMouseEvent;
-import gui.sequencebundles.event.SequenceBundlesMouseListener;
-import gui.sequencebundles.tooltip.SBToolTipFactory;
-import gui.sequencebundles.tooltip.SBToolTipPanel;
+import gui.sequencebundle.event.DefaultGridSelectionModel;
+import gui.sequencebundle.event.GridPoint;
+import gui.sequencebundle.event.GridSelectionModel;
+import gui.sequencebundle.event.SequenceBundlesMouseEvent;
+import gui.sequencebundle.event.SequenceBundlesMouseListener;
+import gui.sequencebundle.tooltip.SBToolTipFactory;
+import gui.sequencebundle.tooltip.SBToolTipPanel;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics;
@@ -85,6 +85,7 @@ public class JSequenceBundle extends JComponent {
 	DefaultProgressable progressModel = new DefaultProgressable();
 	SequenceBundleColorModel colorModel;
 	boolean automaticRedraw=true;
+	boolean showConsensus=true;
 			
 	public JSequenceBundle(char gapChar, int cellWidth) {
 		this(null, null, null, gapChar, cellWidth);
@@ -98,7 +99,6 @@ public class JSequenceBundle extends JComponent {
 		} 
 		this.sequenceGroups = sequenceGroups;
 		// and colors
-		MapListenerDecorator.getInstance(this.sequenceGroups).addCollectionListener(new SequenceGroupsListener());		
 		if (colorModel==null) {
 			colorModel = new SequenceBundleColorModel();
 		} 
@@ -114,7 +114,7 @@ public class JSequenceBundle extends JComponent {
 		alignmentSelectionModel = new DefaultAlignmentSelectionModel(this.alignment);
 		bundleRenderer =  new SequenceBundleRenderer(this);						
 		bundleRenderer.setCellWidth(cellWidth);
-		legendRenderer = AbstractLegendRenderer.createDefaultLegendRenderer(this.alphabet);
+		legendRenderer = AbstractLegendRenderer.createDefaultLegendRenderer(this.alphabet, this.colorModel);
 		this.alphabet = legendRenderer.alphabet; // might have changed
 		bundleRenderer.init();
 		legendImage = legendRenderer.renderLegend(bundleRenderer.getCellHeight(), SequenceBundleRenderer.OFFSET_Y);
@@ -238,6 +238,25 @@ public class JSequenceBundle extends JComponent {
 		fillToRight(gc, bundleRenderer.getBackgroundImageVerticalLines(), getVisibleRect().width+getVisibleRect().x, bundleIndent, bundleIndent+getVisibleRect().x-bundleRenderer.getCellWidth()/2);				
 		
 		gc.drawImage(visibleSubImage(bundleRenderer.getSequenceImage()),bundleIndent + getVisibleRect().x,getVisibleRect().y,null);
+		GridPoint.GridRectangle visRect = getVisibleGridRectangle();
+		if (showConsensus) {
+			BufferedImage consensus = bundleRenderer.renderConsensusSequence(Math.max(0, visRect.p1.x-1), visRect.p2.x);
+			// Ok this is pretty tricky to place the consensus such that it looks homogenous on the bundle, that's because of the stupid half a
+			// cell space at the beginning. A lot of this was try and error.
+			int consensusOffset;
+			if (getVisibleRect().x >= (1.5*bundleRenderer.getCellWidth())) {
+				consensusOffset = (getVisibleRect().x + bundleRenderer.getCellWidth()/2 + 1) % (bundleRenderer.getCellWidth());
+				consensusOffset = consensusOffset  + (int)(1.5*bundleRenderer.getCellWidth());
+				if ((getVisibleRect().x+1) >= (2.5*bundleRenderer.getCellWidth())) {
+					consensusOffset = consensusOffset - (int)(0.5*bundleRenderer.getCellWidth());
+				}
+			} else {
+				consensusOffset = (getVisibleRect().x) % (int)(1.5 * bundleRenderer.getCellWidth());
+			}
+			consensus = consensus.getSubimage(consensusOffset, 0, consensus.getWidth()-consensusOffset, consensus.getHeight());
+			gc.drawImage(consensus, bundleIndent + getVisibleRect().x, 0, null);
+		}
+		
 		gc.drawImage(visibleSubImage(bundleRenderer.getSelectedSequenceImage()),bundleIndent + getVisibleRect().x,getVisibleRect().y,null);		
 		
 		// draw selection markers
@@ -294,6 +313,13 @@ public class JSequenceBundle extends JComponent {
 		}
 	}
 	
+	/**
+	 * Returns the grid point for the given pixel coordinate, i.e. the row and column
+	 * of the grid cell that is behind the given pixel, if any. Pixel coordinates are
+	 * assumed to be in component coordinates, i.e. including the legend image.
+	 * @param p
+	 * @return 
+	 */
 	GridPoint pixelToGrid(Point p) {
 		int xTranslated = p.x - bundleIndent;
 		int yTranslated = p.y - bundleRenderer.OFFSET_Y;
@@ -319,9 +345,40 @@ public class JSequenceBundle extends JComponent {
 		return new GridPoint(column, row);
 	}
 	
+	/**
+	 * Returns the pixel coordinates of the current grid point. Pixel coordinates
+	 * include the legend image, i.e. they are component coordinates.
+	 * @param p
+	 * @return 
+	 */
 	Point gridToPixel(GridPoint p) {
 		Point retval = new Point(bundleRenderer.columnToXLeft(p.x)+bundleIndent, bundleRenderer.rowToYTop(p.y));
 		return retval;
+	}
+	
+	/**
+	 * returns the Grid coordinates of the parts of the sequence bundle that 
+	 * are currently visible. Will always return a rect (0,0)->(0,0) even if 
+	 * the bundle isn't visible at all.
+	 * @return 
+	 */
+	GridPoint.GridRectangle getVisibleGridRectangle() {
+		Rectangle visRect = getVisibleRect();
+		Point origin = visRect.getLocation();
+		origin.x+=bundleIndent;
+		
+		GridPoint topLeft = pixelToGrid(origin);
+		GridPoint bottomRight = pixelToGrid(new GridPoint(
+				(int)(origin.getX()+visRect.getWidth()-bundleIndent), 
+				(int)(origin.getY()+visRect.getHeight())
+		));
+		if (topLeft.x==GridPoint.HEADER) topLeft.x=0;
+		if (topLeft.y==GridPoint.HEADER) topLeft.y=0;
+		if (bottomRight.x==GridPoint.OUT_OF_RANGE) bottomRight.x=getAlignment().getLength()-1;
+		if (bottomRight.y==GridPoint.OUT_OF_RANGE) bottomRight.y=getAlphabet().size();
+		GridPoint.GridRectangle gr = new GridPoint.GridRectangle(topLeft, bottomRight);				
+//		System.out.println(gr);				
+		return gr ;
 	}
 	
 	int[] gridPointToSequenceIndices(GridPoint p){
@@ -454,11 +511,11 @@ public class JSequenceBundle extends JComponent {
 		this.clearSelection();
 		this.alignment = alignment;
 		if (alignment!=null) {
-			legendRenderer = AbstractLegendRenderer.createDefaultLegendRenderer(this.alignment.getAlphabet());
+			legendRenderer = AbstractLegendRenderer.createDefaultLegendRenderer(this.alignment.getAlphabet(), this.colorModel);
 		} else {
-			legendRenderer = AbstractLegendRenderer.createDefaultLegendRenderer(new SequenceAlphabet());
+			legendRenderer = AbstractLegendRenderer.createDefaultLegendRenderer(new SequenceAlphabet(), this.colorModel);
 		}
-		legendImage = legendRenderer.renderLegend(bundleRenderer.getCellHeight(), bundleRenderer.OFFSET_Y);		
+		legendImage = legendRenderer.renderLegend(bundleRenderer.getCellHeight(), SequenceBundleRenderer.OFFSET_Y);		
 		// renderer can modify the alphabet, therefore
 		this.alphabet = legendRenderer.getAlphabet();
 		ttColHeader = SBToolTipFactory.createColHeaderToolTipPanel(this);
@@ -479,31 +536,22 @@ public class JSequenceBundle extends JComponent {
 	 * @param sequenceGroups the sequenceGroups to set
 	 */
 	public void setSequenceGroups(Map<Sequence, Integer> sequenceGroups) {
-		MapListenerDecorator l = MapListenerDecorator.getInstance(sequenceGroups);
-		l.addCollectionListener(new SequenceGroupsListener());
-		this.sequenceGroups=l;
+		this.sequenceGroups=sequenceGroups;
 		
 		if (automaticRedraw) {
 			redraw();
 		}
 	}
 
-	public void setBundleColorModel(SequenceBundleColorModel cm) {
+	public void setSequenceBundleColorModel(SequenceBundleColorModel cm) {
 		this.colorModel=cm;
-		this.colorModel.addColorModelListener(new ColorModelListener() {
-			@Override
-			public void colorModelChanged(ColorChangedEvent e) {
-				setBackground(colorModel.getBackgroundColor());
-				if (automaticRedraw) {
-					redraw();
-				}
-			}
-		});
 		setBackground(colorModel.getBackgroundColor());
+		legendRenderer.setColorModel(colorModel);
+		legendImage = legendRenderer.renderLegend(bundleRenderer.getCellHeight(), SequenceBundleRenderer.OFFSET_Y);
 		if (automaticRedraw) redraw();
 	}
 	
-	public SequenceBundleColorModel getBundleColorModel() {
+	public SequenceBundleColorModel getSequenceBundleColorModel() {
 		return this.colorModel;
 	}
 	
@@ -602,31 +650,25 @@ public class JSequenceBundle extends JComponent {
 		this.automaticRedraw = automaticRedraw;
 	}
 
-	private class SequenceGroupsListener implements CollectionListener {
-			private void process(CollectionEvent e) {
-				if (!e.getValueIsAdjusting()) {
-					bundleRenderer.init();
-					repaint();
-				}
-			}
-			@Override
-			public void collectionChanged(CollectionEvent e) {
-				process(e);
-			}		
-			@Override
-			public void itemAdded(CollectionEvent e) {
-				process(e);
-			}
-			@Override
-			public void itemRemoved(CollectionEvent e) {
-				process(e);
-			}
-			@Override
-			public void itemChanged(CollectionEvent e) {
-				process(e);
-			}
+	/**
+	 * @return the showConsensus
+	 */
+	public boolean getShowConsensus() {
+		return showConsensus;
 	}
-	
+
+	/**
+	 * @param showConsensus the showConsensus to set
+	 */
+	public void setShowConsensus(boolean showConsensus) {
+		if (this.showConsensus!=showConsensus){
+			this.showConsensus = showConsensus;
+			if (automaticRedraw) {
+				repaint(); // redraw not necessary, just repaint
+			}
+		}
+	}
+
 	private class SequenceTransferHandler extends TransferHandler {
 		int seqCount=0;
 		

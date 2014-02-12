@@ -4,13 +4,13 @@
  * and open the template in the editor.
  */
 
-package gui.sequencebundles.tooltip;
+package gui.sequencebundle.tooltip;
 
 import com.general.utils.StringUtils;
 import de.biozentrum.bioinformatik.sequence.SequenceAlphabet;
 import gui.GUIConstants;
-import gui.sequencebundles.JSequenceBundle;
-import gui.sequencebundles.event.GridPoint;
+import gui.sequencebundle.JSequenceBundle;
+import gui.sequencebundle.event.GridPoint;
 import java.awt.BorderLayout;
 import java.text.DecimalFormat;
 import java.util.Map;

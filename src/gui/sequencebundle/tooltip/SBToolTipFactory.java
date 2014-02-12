@@ -4,10 +4,10 @@
  * and open the template in the editor.
  */
 
-package gui.sequencebundles.tooltip;
+package gui.sequencebundle.tooltip;
 
-import gui.sequencebundles.JSequenceBundle;
-import gui.sequencebundles.event.GridPoint;
+import gui.sequencebundle.JSequenceBundle;
+import gui.sequencebundle.event.GridPoint;
 
 /**
  *

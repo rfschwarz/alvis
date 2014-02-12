@@ -8,6 +8,7 @@ package actions;
 
 import alvis.Alvis;
 import com.general.gui.dialog.DialogFactory;
+import com.general.gui.fileHistory.FileHistory;
 import gui.GUIConstants;
 import java.awt.event.ActionEvent;
 import java.awt.event.InputEvent;
@@ -44,6 +45,7 @@ public class ActionFileSave extends AbstractAction{
 			} catch (IOException ex) {
 				DialogFactory.showErrorMessage(Alvis.getInstance().getMainFrame(), ex.getMessage(), "File save error:");
 			}
+			FileHistory.getInstance().registerFile(chosenFile);
 		}
 
 

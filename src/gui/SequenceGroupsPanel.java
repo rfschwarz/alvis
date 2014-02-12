@@ -14,9 +14,10 @@ import com.general.containerModel.impl.MapListenerDecorator;
 import com.general.gui.IndexedTreeSetListModel;
 import com.general.gui.layers.ListButtonLayerUI;
 import de.biozentrum.bioinformatik.sequence.Sequence;
-import gui.sequencebundles.SequenceBundleColorModel;
+import gui.sequencebundle.SequenceBundleColorModel;
 import java.awt.BorderLayout;
 import java.awt.Color;
+import java.awt.Component;
 import java.awt.FlowLayout;
 import java.util.ArrayList;
 import java.util.List;
@@ -60,38 +61,48 @@ public class SequenceGroupsPanel extends JPanel implements CollectionListener<Se
 	private static final int MAX_GROUPS=7;
 	private JPanel panBoxes;
 	MapListenerDecorator<Sequence, Integer> sequenceGroups;
-	MapListenerDecorator<Integer, Color> groupColors;
+	SequenceBundleColorModel groupColors;
 	private List<IndexedTreeSetListModel<Sequence>> listModels;
+	private List<JList<Sequence>> listComponents;
 	private JSpinner spnGroups;
 	private JPanel panTop;
 	private JButton cmdClearAll;
+	Iterable<Sequence> sequences;
 	
 	public SequenceGroupsPanel() {
-		this(null, null);
+		this(null, null, null);
 	}
 	
-	public SequenceGroupsPanel(Map<Sequence, Integer> sequenceGroupMap, Map<Integer, Color> groupColors){
+	public SequenceGroupsPanel(Iterable<Sequence> sequences, Map<Sequence, Integer> sequenceGroupMap, SequenceBundleColorModel groupColors){
 		super(new BorderLayout());
-		this.sequenceGroups = MapListenerDecorator.getInstance(sequenceGroupMap);
 		if (groupColors==null) {
-			groupColors = new MapDefaultValueDecorator<>(new HashMap<Integer, Color>(), SequenceBundleColorModel.DEFAULT_GROUP_COLOR);
+			groupColors = new SequenceBundleColorModel();
 		}
-		this.groupColors = MapListenerDecorator.getInstance(groupColors);
+		if (sequenceGroupMap==null) {
+			sequenceGroupMap = new MapDefaultValueDecorator<>(new HashMap<Sequence, Integer>(), 0);
+		}
+		if (sequences==null) {
+			sequences = new ArrayList<>();
+		}
+		
+		this.sequenceGroups = MapListenerDecorator.getInstance(sequenceGroupMap);
+		this.sequenceGroups.addCollectionListener(this);				
+		this.groupColors = groupColors;
+		this.sequences = sequences;
 		init();
 	}
 	
 	private void init() {
 		this.removeAll();
 		int ngroups=0;
-		if (sequenceGroups != null) {
-			try{
-				ngroups = Math.max(INITIAL_GROUPS, Collections.max(this.sequenceGroups.values()));
-			} catch (NoSuchElementException ex){
-				ngroups = INITIAL_GROUPS;
-			}
-			this.sequenceGroups.addCollectionListener(this);		
+		try{
+			ngroups = Math.max(INITIAL_GROUPS, Collections.max(this.sequenceGroups.values())+1);
+		} catch (NoSuchElementException ex){
+			ngroups = INITIAL_GROUPS;
 		}
 		this.listModels = new ArrayList<>(ngroups);
+		this.listComponents = new ArrayList<>(ngroups);
+		
 		Border border = BorderFactory.createTitledBorder(BorderFactory.createEmptyBorder(), "Sequence groups:");
 		setBorder(border);
 		this.spnGroups = new JSpinner(new SpinnerNumberModel(ngroups, 0, MAX_GROUPS, 1));		
@@ -139,12 +150,9 @@ public class SequenceGroupsPanel extends JPanel implements CollectionListener<Se
 		panBoxes.setPreferredSize(panTop.getPreferredSize());
 		
 		// now fill the list boxes
-		if (sequenceGroups!=null) {
-			for (Entry<Sequence,Integer>e:sequenceGroups.entrySet()) {
-				int group = e.getValue();
-				Sequence seq = e.getKey();
-				listModels.get(group).addElement(seq);
-			}
+		for (Sequence seq: sequences) {
+			int group = sequenceGroups.get(seq);
+			listModels.get(group).addElement(seq);
 		}
 	}
 
@@ -167,7 +175,7 @@ public class SequenceGroupsPanel extends JPanel implements CollectionListener<Se
 		list.setDropMode(DropMode.INSERT);
 		list.setDragEnabled(true);
 		list.setCellRenderer(new SequenceListCellRenderer(sequenceGroups, groupColors));
-		JScrollPane scroll;
+		ListButtonLayerUI layerui = new ListButtonLayerUI(GUIConstants.BACKGROUND_COLOR);		
 		if (listModels.size()>1) { // default group not editable
 			list.addKeyListener(new KeyAdapter() {
 				@Override
@@ -177,24 +185,39 @@ public class SequenceGroupsPanel extends JPanel implements CollectionListener<Se
 					}
 				}
 			});
-			ListButtonLayerUI layerui = new ListButtonLayerUI(GUIConstants.BACKGROUND_COLOR);
 			layerui.setDeleteButtonActionListener(new ActionListener() {
 				@Override
 				public void actionPerformed(ActionEvent e) {
 					removeSelectedItems((JList)((JLayer)e.getSource()).getView());
 				}
 			});
-			JLayer<JList> layer = new JLayer<>(list, layerui);
-			scroll = new JScrollPane(layer);
-		} else {
-			scroll = new JScrollPane(list);
 		}
+		listComponents.add(list);
+		JLayer<JList> layer = new JLayer<>(list, layerui);
+		JScrollPane scroll = new JScrollPane(layer);
 		scroll.setBorder(BorderFactory.createLineBorder(c, 1, false));
 		scroll.setViewportBorder(null);
 		panBoxes.add(scroll);
 		this.revalidate();
 	}
 
+	private void updateColors() {
+		for (int i=0;i<panBoxes.getComponentCount();i++) {
+			Component comp = panBoxes.getComponent(i);
+			JScrollPane pane;
+			if (comp instanceof JScrollPane) {
+				pane = (JScrollPane)comp;
+				Color col = groupColors.get(i);
+				if (col==null) col=Color.BLACK;
+				pane.setBorder(BorderFactory.createLineBorder(col, 1, false));
+				listComponents.get(i).setCellRenderer(new SequenceListCellRenderer(sequenceGroups, groupColors));
+				pane.invalidate();
+				pane.repaint();
+			}
+		}
+	}
+
+	
 	private void removeSelectedItems(JList<Sequence> list) {
 		List<Sequence> todel = list.getSelectedValuesList();
 		sequenceGroups.setValueIsAdjusting(true);
@@ -218,20 +241,16 @@ public class SequenceGroupsPanel extends JPanel implements CollectionListener<Se
 	// COLLECTION LISTENER EVENTS
 	@Override
 	public void itemAdded(CollectionEvent<Sequence> e) {
-		for (Sequence s:e.getChangedElements()){
-			int group = sequenceGroups.get(s);
-			listModels.get(group).addElement(s);
-		}
+		itemChanged(e);
 	}
 
 	@Override
 	public void itemRemoved(CollectionEvent<Sequence> e) {
-//		for (Sequence s:e.getChangedElements()){
-//			for (int i=1;i<listModels.size();i++){
-//				listModels.get(i).removeElement(s);
-//			}
-//		}
-//		throw new IllegalStateException("itemRemoved should never happen");
+		for (Sequence s:e.getChangedElements()){
+			for (int i=0;i<listModels.size();i++){
+				listModels.get(i).removeElement(s);
+			}
+		}
 	}
 
 	@Override
@@ -259,38 +278,42 @@ public class SequenceGroupsPanel extends JPanel implements CollectionListener<Se
 	 * @param sequenceGroups the sequenceGroups to set
 	 * @param groupColors
 	 */
-	public void setSequenceGroups(Map<Sequence, Integer> sequenceGroups, Map<Integer, Color> groupColors) {
+	public void setSequenceGroups(Map<Sequence, Integer> sequenceGroups) {
+		if (this.sequenceGroups!=null) {
+			this.sequenceGroups.removeCollectionListener(this);
+		}
 		this.sequenceGroups = MapListenerDecorator.getInstance(sequenceGroups);
-		this.groupColors = MapListenerDecorator.getInstance(groupColors);
-		this.groupColors.addCollectionListener(new CollectionListener<Integer>() {
-			@Override
-			public void itemAdded(CollectionEvent<Integer> e) {
-				init();
-			}
-
-			@Override
-			public void itemRemoved(CollectionEvent<Integer> e) {
-				init();
-			}
-
-			@Override
-			public void itemChanged(CollectionEvent<Integer> e) {
-				init();
-			}
-
-			@Override
-			public void collectionChanged(CollectionEvent<Integer> e) {
-				init();
-			}
-		});
+		this.sequenceGroups.addCollectionListener(this);				
 		init();
 	}
 
+	public void setSequenceBundleColorModel(SequenceBundleColorModel groupColors) {
+		if (!this.groupColors.equals(groupColors)) {
+			this.groupColors = groupColors;
+			updateColors();
+		}
+	}
+	
 	/**
 	 * @return the groupColors
 	 */
-	public MapListenerDecorator<Integer, Color> getGroupColors() {
+	public SequenceBundleColorModel getSequenceBundleColorModel() {
 		return groupColors;
+	}
+
+	/**
+	 * @return the sequences
+	 */
+	public Iterable<Sequence> getSequences() {
+		return sequences;
+	}
+
+	/**
+	 * @param sequences the sequences to set
+	 */
+	public void setSequences(Iterable<Sequence> sequences) {
+		this.sequences = sequences;
+		init();
 	}
 
 	// DRAG AND DROP SUPPORT

@@ -26,7 +26,8 @@ import com.general.containerModel.impl.IndexedMapListenerDecorator;
 import de.biozentrum.bioinformatik.alignment.events.AlignmentChangedEvent;
 import de.biozentrum.bioinformatik.alignment.events.AlignmentListener;
 import de.biozentrum.bioinformatik.alignment.events.AlignmentStructureChangedEvent;
-import gui.sequencebundles.event.GridPoint;
+import gui.sequencebundle.SequenceBundleColorModel;
+import gui.sequencebundle.event.GridPoint;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.FlowLayout;
@@ -71,6 +72,7 @@ public class MultipleAlignmentPanelExtension extends MultipleAlignmentPanel{
 	JList<Sequence> lstSequences = new JList<>(listModel);
 	private Map<Sequence, Integer> sequenceGroups=null;
 	private boolean alignmentLinkedToSequenceSelection=true;	
+	private SequenceBundleColorModel colorModel;
 	
     public MultipleAlignmentPanelExtension() {
         super();
@@ -211,31 +213,18 @@ public class MultipleAlignmentPanelExtension extends MultipleAlignmentPanel{
 	 * @param sequenceGroups the sequenceGroups to set
 	 * @param groupColors
 	 */
-	public void setSequenceGroups(Map<Sequence, Integer> sequenceGroups, Map<Integer, Color> groupColors) {
-		lstSequences.setCellRenderer(new SequenceListCellRenderer(sequenceGroups, groupColors));
-		ListenableCollection<Sequence> listenableGroups = IndexedMapListenerDecorator.getInstance(sequenceGroups);
-		ListenableCollection<Sequence> listenableColors = IndexedMapListenerDecorator.getInstance(groupColors);
-		
-		CollectionAdapter ca = new CollectionAdapter<Sequence>() {
-			@Override
-			public void itemAdded(CollectionEvent<Sequence> e) {
-				lstSequences.revalidate();
-				lstSequences.repaint();
-			}
-			@Override
-			public void itemRemoved(CollectionEvent<Sequence> e) {
-				lstSequences.revalidate();
-				lstSequences.repaint();
-			}
-			@Override
-			public void itemChanged(CollectionEvent<Sequence> e) {
-				lstSequences.revalidate();
-				lstSequences.repaint();
-			}
-		};
-		
-		listenableGroups.addCollectionListener(ca);		
-		listenableColors.addCollectionListener(ca);
+	public void setSequenceGroups(Map<Sequence, Integer> sequenceGroups) {
+		this.sequenceGroups=sequenceGroups;
+		lstSequences.setCellRenderer(new SequenceListCellRenderer(this.sequenceGroups, this.colorModel));
+		lstSequences.revalidate();
+		lstSequences.repaint();
+	}
+	
+	public void setColorModel(SequenceBundleColorModel colorModel) {
+		this.colorModel = colorModel;
+		lstSequences.setCellRenderer(new SequenceListCellRenderer(sequenceGroups, this.colorModel));		
+		lstSequences.revalidate();
+		lstSequences.repaint();
 	}
 
 	/**

@@ -9,7 +9,7 @@ package actions;
 import alvis.Alvis;
 import com.general.gui.dialog.DialogFactory;
 import gui.GUIConstants;
-import gui.sequencebundles.JSequenceBundle;
+import gui.sequencebundle.JSequenceBundle;
 import java.awt.event.ActionEvent;
 import java.awt.image.renderable.ParameterBlock;
 import java.io.File;

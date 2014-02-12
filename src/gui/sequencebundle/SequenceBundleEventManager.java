@@ -4,17 +4,17 @@
  * and open the template in the editor.
  */
 
-package gui.sequencebundles;
+package gui.sequencebundle;
 
 import com.general.utils.GUIutils;
 import com.general.utils.GeneralUtils;
 import de.biozentrum.bioinformatik.alignment.events.AlignmentSelectionEvent;
 import de.biozentrum.bioinformatik.alignment.events.AlignmentSelectionListener;
-import gui.sequencebundles.event.GridPoint;
-import gui.sequencebundles.event.GridSelectionEvent;
-import gui.sequencebundles.event.GridSelectionListener;
-import gui.sequencebundles.event.SequenceBundlesMouseEvent;
-import gui.sequencebundles.event.SequenceBundlesMouseListener;
+import gui.sequencebundle.event.GridPoint;
+import gui.sequencebundle.event.GridSelectionEvent;
+import gui.sequencebundle.event.GridSelectionListener;
+import gui.sequencebundle.event.SequenceBundlesMouseEvent;
+import gui.sequencebundle.event.SequenceBundlesMouseListener;
 import java.awt.Point;
 import java.awt.Rectangle;
 import javax.swing.event.ListSelectionEvent;

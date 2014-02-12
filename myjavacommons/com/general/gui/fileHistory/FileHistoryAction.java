@@ -5,7 +5,6 @@ import java.io.*;
 import java.awt.event.*;
 import javax.swing.*;
 
-import com.general.gui.*;
 
 
 /**

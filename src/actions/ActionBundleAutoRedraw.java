@@ -1,0 +1,32 @@
+/*
+ * To change this license header, choose License Headers in Project Properties.
+ * To change this template file, choose Tools | Templates
+ * and open the template in the editor.
+ */
+
+package actions;
+
+import gui.sequencebundle.JSequenceBundle;
+import java.awt.event.ActionEvent;
+import javax.swing.AbstractAction;
+import javax.swing.JCheckBoxMenuItem;
+
+/**
+ *
+ * @author rfs
+ */
+public class ActionBundleAutoRedraw extends AbstractAction{
+	JSequenceBundle bundle;
+	
+	public ActionBundleAutoRedraw(JSequenceBundle bundle) {
+		super("Auto redraw");
+		this.bundle=bundle;
+	}
+
+	@Override
+	public void actionPerformed(ActionEvent e) {
+		JCheckBoxMenuItem mnu = (JCheckBoxMenuItem) e.getSource();
+		bundle.setAutomaticRedraw(mnu.isSelected());
+	}
+	
+}

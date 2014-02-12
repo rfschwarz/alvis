@@ -4,14 +4,14 @@
  * and open the template in the editor.
  */
 
-package gui.sequencebundles;
+package gui.sequencebundle;
 
 import com.general.utils.GUIutils;
 import com.general.utils.StringUtils;
 import de.biozentrum.bioinformatik.sequence.SequenceAlphabet;
 import gui.GUIConstants;
-import static gui.sequencebundles.AbstractLegendRenderer.DEFAULT_OFFSET_X;
-import static gui.sequencebundles.AbstractLegendRenderer.DEFAULT_TEXT_SIZE_ALPHABET;
+import static gui.sequencebundle.AbstractLegendRenderer.DEFAULT_OFFSET_X;
+import static gui.sequencebundle.AbstractLegendRenderer.DEFAULT_TEXT_SIZE_ALPHABET;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.Graphics2D;
@@ -79,19 +79,13 @@ public class DefaultAminoAcidLegendRenderer extends AbstractLegendRenderer{
 		aaMap.put('G', Category.HYDROPHOBIC);
 	}
 	
-	private boolean doReorder=false;
-	
 	public DefaultAminoAcidLegendRenderer(SequenceAlphabet alphabet) {
-		this(alphabet, true);
+		this(alphabet, new SequenceBundleColorModel());
 	}
 	
-	public DefaultAminoAcidLegendRenderer(SequenceAlphabet alphabet, boolean doReorder){
-		this.doReorder = doReorder;
-		if (this.doReorder) {
-			this.alphabet = new ReorderedImmutableSequenceAlphabet(requestedAlphabetOrder(alphabet), alphabet);
-		} else {
-			this.alphabet = alphabet;
-		}
+	public DefaultAminoAcidLegendRenderer(SequenceAlphabet alphabet, SequenceBundleColorModel colorModel){
+		this.alphabet = new ReorderedImmutableSequenceAlphabet(requestedAlphabetOrder(alphabet), alphabet);
+		this.colorModel=colorModel;
 	}
 
 	@Override
@@ -127,13 +121,13 @@ public class DefaultAminoAcidLegendRenderer extends AbstractLegendRenderer{
 					chemPropColor=COLOR_ELSE;
 				}
 
-				g.setColor(GUIConstants.TEXT_COLOR);				
+				g.setColor(colorModel.getFontColor());				
 				g.drawString(Character.toString(letter), DEFAULT_OFFSET_X, pos);
 				g.drawString(threeLetter, DEFAULT_OFFSET_X + 30, pos);
 				g.setColor(chemPropColor);
 				g.fillRect(DEFAULT_OFFSET_X + 80, offsetY + i*cellHeight, cellHeight, cellHeight);
             } else {
-				g.setColor(GUIConstants.TEXT_COLOR);
+				g.setColor(colorModel.getFontColor());
                 g.drawString(Character.toString(DEFAULT_GAP_CHAR), DEFAULT_OFFSET_X, pos);
 				g.drawString("Gap", DEFAULT_OFFSET_X + 30, pos);				
             }

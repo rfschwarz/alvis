@@ -4,7 +4,7 @@
  * and open the template in the editor.
  */
 
-package gui.sequencebundles;
+package gui.sequencebundle;
 
 import com.dictiography.collections.IndexedNavigableSet;
 import com.dictiography.collections.IndexedTreeSet;
@@ -16,6 +16,7 @@ import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.Graphics2D;
+import java.awt.Stroke;
 import java.awt.font.TextLayout;
 import java.awt.geom.CubicCurve2D;
 import java.awt.image.BufferedImage;
@@ -25,6 +26,8 @@ import java.awt.image.SampleModel;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.util.Map;
+import java.util.Map.Entry;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.logging.Level;
@@ -123,7 +126,7 @@ public class SequenceBundleRenderer {
 
 	private void setupArraysAndPositions() {
         cumulativeOffset = new int [view.alignment.getLength()] [view.alphabet.size()+1]; // acount for the GAP char, and for not found characters which will return -1 in the index
-        yPositions = new int[view.alignment.getSequenceCount()][view.alignment.getLength()];
+        yPositions = new int[view.alignment.getSequenceCount()+1][view.alignment.getLength()];
 		
 		IndexedNavigableSet<Integer> groupIndices = new IndexedTreeSet<>(view.sequenceGroups.values());
 		int nDefaultGroup = view.alignment.getSequenceCount()-view.sequenceGroups.size();
@@ -132,14 +135,31 @@ public class SequenceBundleRenderer {
 		}
 		numberOfGroups = groupIndices.size();
 		
-		for (int z = 0; z < view.alignment.getSequenceCount(); z = z + 1) {
-			Sequence sequence = view.alignment.getSequence(z);
-			Integer group = view.sequenceGroups.get(sequence);
-			if (group==null) group=0;
-			int groupIndex=groupIndices.entryIndex(group);
+		for (int z = 0; z <= view.alignment.getSequenceCount(); z++) {
+			int groupIndex;
+			if (z<view.alignment.getSequenceCount()){
+				Sequence sequence = view.alignment.getSequence(z);
+				Integer group = view.sequenceGroups.get(sequence);
+				if (group==null) group=0;
+				groupIndex=groupIndices.entryIndex(group);
+			} else {
+				groupIndex = 0; // consensus always in group 0
+			}
 			
             for (int ii=0; ii<view.alignment.getLength(); ii++) {
-                char position = sequence.getAlignedSequence().charAt(ii);
+				char position=view.gapChar;
+				if (z<view.alignment.getSequenceCount()) {
+					position = view.alignment.getColumn(ii)[z];
+				} else { // consensus
+					Map<Character, Integer> counts = view.alignment.getSymbolCounts(ii);
+					Integer max=0;
+					for (Entry<Character,Integer> e:counts.entrySet()){
+						if (e.getValue()>max){
+							max=e.getValue();
+							position = e.getKey();
+						}
+					}
+				}
                 int alphabetIndex;
                 if (position == view.gapChar) {
                     alphabetIndex = view.alphabet.size();
@@ -151,8 +171,8 @@ public class SequenceBundleRenderer {
 		}		
 
 		// setup bezier curves
-		curves = new CubicCurve2D[view.alignment.getSequenceCount()][Math.max(0, view.alignment.getLength()-1)];		
-		for (int z = 0; z < view.alignment.getSequenceCount(); z = z + 1) {
+		curves = new CubicCurve2D[view.alignment.getSequenceCount()+1][Math.max(0, view.alignment.getLength()-1)];		
+		for (int z = 0; z <= view.alignment.getSequenceCount(); z++) {
 			for (int ii=0; ii<view.alignment.getLength()-1; ii++) {
 				double xfrom;
 				double xto;
@@ -201,7 +221,26 @@ public class SequenceBundleRenderer {
 		g2.dispose();
 	}
 	// END INITIALIZATION METHODS
-
+	public BufferedImage renderConsensusSequence(int columnFrom, int columnTo) {
+		BufferedImage img = new BufferedImage(columnToXRight(columnTo)-columnToXLeft(columnFrom)+cellWidth/2, getDrawingAreaHeight(), BufferedImage.TYPE_INT_ARGB);
+//		BufferedImage img = new BufferedImage(view.getVisibleRect().width, getDrawingAreaHeight(), BufferedImage.TYPE_INT_ARGB);
+		Graphics2D g = img.createGraphics();
+		int[] consensusIndex = new int[] {view.alignment.getSequenceCount()}; // consensus is first additional
+		Color[] consensusColor = new Color[]{view.colorModel.getConsensusColor()};
+		int[] segmentIndices = GeneralUtils.range(columnFrom, columnTo);
+		Stroke s = g.getStroke();
+		g.setStroke(new BasicStroke(2));
+		GUIutils.setQualityRenderingHints(g);
+		g.translate(-columnToXLeft(columnFrom), 0);
+		if (columnFrom==0) {
+			g.translate(cellWidth/2, 0);
+		}
+		drawBundleSegments(g, consensusIndex, segmentIndices, consensusColor, false);
+		g.setStroke(s);
+		g.dispose();
+		return img;
+	}
+	
 	public void renderAllSequences() {
 		int seqCount = view.alignment.getSequenceCount();
 		int[] allSequences = new int[seqCount];
