@@ -12,18 +12,13 @@ import com.general.containerModel.CollectionEvent;
 import com.general.containerModel.CollectionListener;
 import com.general.containerModel.impl.MapListenerDecorator;
 import com.general.gui.controls.JStatusBar;
-import com.general.gui.fileHistory.FileHistoryAction;
 import com.general.gui.progress.ProgressView;
 import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
 import de.biozentrum.bioinformatik.sequence.Sequence;
 import gui.sequencebundle.JSequenceBundle;
-import gui.sequencebundle.SequenceBundleColorModel;
 import java.awt.BorderLayout;
-import java.awt.Color;
-import java.awt.Dimension;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
-import java.awt.event.WindowListener;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.util.Map;
@@ -31,7 +26,6 @@ import javax.swing.JMenuItem;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JSplitPane;
-import javax.swing.JViewport;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
 
@@ -250,7 +244,6 @@ public final class MainFrame extends javax.swing.JFrame {
 
         mnuBundle.setText("Bundle");
 
-        mnuBundleConsensus.setSelected(true);
         mnuBundleConsensus.setText("Show consensus");
         mnuBundle.add(mnuBundleConsensus);
 

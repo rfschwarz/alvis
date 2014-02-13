@@ -52,7 +52,6 @@
           <SubComponents>
             <MenuItem class="javax.swing.JCheckBoxMenuItem" name="mnuBundleConsensus">
               <Properties>
-                <Property name="selected" type="boolean" value="true"/>
                 <Property name="text" type="java.lang.String" value="Show consensus"/>
               </Properties>
             </MenuItem>

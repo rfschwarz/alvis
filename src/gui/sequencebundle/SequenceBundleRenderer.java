@@ -26,8 +26,10 @@ import java.awt.image.SampleModel;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.util.Collections;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.NoSuchElementException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.logging.Level;
@@ -51,7 +53,8 @@ public class SequenceBundleRenderer {
 	private static final int MAX_NUMBER_OF_THREADS=1;
     static final int TANG_L = 20; // curvature of the bundles
     static final int TANG_R = 20;
-
+	private static final int MAX_FIND_ALPHA_ITERATIONS=500;
+	
 	private final JSequenceBundle view;
 	private final ExecutorService threadPool = Executors.newFixedThreadPool(MAX_NUMBER_OF_THREADS);	
 	
@@ -83,6 +86,8 @@ public class SequenceBundleRenderer {
 	private int numberOfGroups;
     private CubicCurve2D[][] curves;
 	int tileWidth = cellWidth * COLUMNS_PER_TILE;
+	private int findAlphaIterationCount;
+
 
 			
     public SequenceBundleRenderer(JSequenceBundle view) {
@@ -106,7 +111,7 @@ public class SequenceBundleRenderer {
 		} else { 
 			calculateSize();		
 			setupArraysAndPositions();
-			alpha=Math.min(255, 6000 / (view.alignment.getSequenceCount()+1));
+			determineAlpha();
 			prerenderSelectionMarker();
 			prerenderSelectionCaret();
 			prerenderBackgroundHorizontalLines();
@@ -116,7 +121,60 @@ public class SequenceBundleRenderer {
 			initialised=true;
 		}
 	}
+	
+	private void determineAlpha() {
+		int maxSequencesPerCell=0;
+		for (int i=0;i<view.getAlignment().getLength();i++){
+			Map<Character, Integer> counts = view.getAlignment().getSymbolCounts(i);
+			try{
+				int newmax = Collections.max(counts.values());
+				if (newmax>maxSequencesPerCell){
+					maxSequencesPerCell=newmax;
+				}
+			} catch (NoSuchElementException ex) {}
+		}
 
+		if (maxSequencesPerCell>0) {
+			int c = (int)Math.ceil(maxSequencesPerCell/(float)maxBundleWidth);
+			double newalpha;
+			try {
+				newalpha = findalpha(0.0, 1.0, 0.9, c);
+			} catch (MaxIterationsExceededException ex) {
+				newalpha = Math.min(255, 6000 / (view.alignment.getSequenceCount()+1));
+			}
+			alpha=(int)Math.round(255*newalpha);
+		} else {
+			alpha =0;
+		}
+	}
+
+	private double alphafun(double basealpha, int npixel){
+		if (npixel==1) return basealpha;
+		return basealpha + (1-basealpha) * alphafun(basealpha, npixel-1);
+	}
+	
+	private double findalpha(double left, double right, double target, int npixel) throws MaxIterationsExceededException{
+		if (findAlphaIterationCount>MAX_FIND_ALPHA_ITERATIONS) {
+			throw new MaxIterationsExceededException("Number of iterations exceeded (" + MAX_FIND_ALPHA_ITERATIONS + ")");
+		}
+		findAlphaIterationCount++;
+		double leftval = alphafun(left, npixel);
+		double rightval = alphafun(right, npixel);
+		double slope = (rightval-leftval)/(right-left);
+				
+		double middle = (target-leftval) / slope;
+		double middleval = alphafun(middle, npixel);
+		if (Math.abs(middleval-target)<0.05){
+			return middle;
+		}
+		if (middleval<target){
+			return(findalpha(middle, right, target, npixel));
+		} else {
+			return(findalpha(left, middle, target, npixel));
+		}
+	}
+	
+	
 	private void calculateSize() {
 		cellHeight = maxBundleWidth + 4;
 		baseY = maxBundleWidth + 1;
@@ -196,7 +254,6 @@ public class SequenceBundleRenderer {
     private int calculateYPosition(int colIndex, int alphabetIndex, int groupIndex) {
 		int groupBundleWidth = maxBundleWidth/numberOfGroups;
         cumulativeOffset[colIndex][alphabetIndex] ++;
-//        int y = OFFSET_Y + (cellHeight-maxBundleWidth)/2 + 1 + alphabetIndex * cellHeight + cumulativeOffset[colIndex][alphabetIndex] % maxBundleWidth;        
 		int y = OFFSET_Y + (cellHeight-maxBundleWidth)/2 + 1 + alphabetIndex * cellHeight  + groupIndex * groupBundleWidth + cumulativeOffset[colIndex][alphabetIndex] % groupBundleWidth;        
 	
         return y;
@@ -353,10 +410,11 @@ public class SequenceBundleRenderer {
 		view.progressModel.setIndeterminate(false);
 		view.progressModel.setStatusText("Rendering...");
 		view.progressModel.setState(Progressable.STATE_RUNNING);
+
 		for (int i=0;i<numberOfTiles;i++) {
 			final int[] columnIndices = GeneralUtils.range(i*COLUMNS_PER_TILE, Math.min((i+1)*COLUMNS_PER_TILE, view.alignment.getLength()-1));
 
-	        threadPool.submit(new Runnable() {
+			threadPool.submit(new Runnable() {
 				Graphics2D g;
 				@Override
 				public void run() {
@@ -554,4 +612,9 @@ public class SequenceBundleRenderer {
 	}
 
 
+	private class MaxIterationsExceededException extends Exception {
+		public MaxIterationsExceededException(String msg) {
+			super(msg);
+		}
+	}
 }

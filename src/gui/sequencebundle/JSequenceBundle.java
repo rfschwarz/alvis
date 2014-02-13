@@ -6,18 +6,13 @@
 
 package gui.sequencebundle;
 
-import com.general.containerModel.CollectionEvent;
-import com.general.containerModel.CollectionListener;
 import com.general.containerModel.impl.MapDefaultValueDecorator;
-import com.general.containerModel.impl.MapListenerDecorator;
 import com.general.gui.progress.DefaultProgressable;
 import com.general.gui.progress.Progressable;
 import com.general.utils.GeneralUtils;
 import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
 import de.biozentrum.bioinformatik.alignment.selection.AlignmentSelectionModel;
 import de.biozentrum.bioinformatik.alignment.selection.DefaultAlignmentSelectionModel;
-import de.biozentrum.bioinformatik.color.ColorChangedEvent;
-import de.biozentrum.bioinformatik.color.ColorModelListener;
 import de.biozentrum.bioinformatik.sequence.Sequence;
 import de.biozentrum.bioinformatik.sequence.SequenceAlphabet;
 import gui.TransferableSequences;
@@ -41,10 +36,8 @@ import java.awt.event.MouseEvent;
 import java.awt.event.MouseMotionAdapter;
 import java.awt.image.BufferedImage;
 import java.awt.image.ColorModel;
-import java.awt.image.Raster;
 import java.awt.image.RenderedImage;
 import java.awt.image.SampleModel;
-import java.awt.image.WritableRaster;
 import java.awt.image.WritableRenderedImage;
 import java.util.HashMap;
 import java.util.Map;
@@ -85,7 +78,7 @@ public class JSequenceBundle extends JComponent {
 	DefaultProgressable progressModel = new DefaultProgressable();
 	SequenceBundleColorModel colorModel;
 	boolean automaticRedraw=true;
-	boolean showConsensus=true;
+	boolean showConsensus=false;
 			
 	public JSequenceBundle(char gapChar, int cellWidth) {
 		this(null, null, null, gapChar, cellWidth);
@@ -270,7 +263,6 @@ public class JSequenceBundle extends JComponent {
 			Point pixel = gridToPixel(currentMouseGridPoint);
 			gc.drawImage(bundleRenderer.getSelectionCaret(), pixel.x , pixel.y, null);
 		}
-		
 
 		gc.dispose();
 	}
