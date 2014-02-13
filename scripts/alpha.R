@@ -6,3 +6,4 @@ alphafun = function(a, npix){
   }
 }
 
+plot(function(x){alphafun(x,150)})
