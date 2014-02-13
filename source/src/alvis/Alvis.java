@@ -6,6 +6,7 @@
 
 package alvis;
 
+import com.general.gui.actions.DefaultActionFactory;
 import com.general.gui.fileHistory.FileHistory;
 import gui.*;
 import java.io.File;
@@ -15,6 +16,7 @@ import java.io.IOException;
 import java.util.Properties;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import javax.swing.JTable;
 import javax.swing.UIManager;
 import javax.swing.UIManager.LookAndFeelInfo;
 

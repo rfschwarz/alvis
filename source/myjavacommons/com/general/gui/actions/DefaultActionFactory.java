@@ -27,7 +27,8 @@ public class DefaultActionFactory {
   }
 
   public static PrintAction createPrintAction(JTable t) {
-    return new PrintAction(NoiaIconRepository.createImageIcon(NoiaIconRepository.Images.IMG_22X22_ACTIONS_FILEPRINT_PNG),t,null);
+	  ImageIcon icon = NoiaIconRepository.createImageIcon(NoiaIconRepository.Images.IMG_22X22_ACTIONS_FILEPRINT_PNG);
+    return new PrintAction(icon,t,null);
   }
 
   public static PrintAction createPrintAction(TablePanel p) {
