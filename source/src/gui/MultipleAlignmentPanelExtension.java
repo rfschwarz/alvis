@@ -6,7 +6,7 @@
 
 package gui;
 
-import actions.ActionSequenceAssignGroup;
+import gui.actions.ActionSequenceAssignGroup;
 import gui.search.RegexpSequenceSearcher;
 import gui.search.ISequenceSearcher;
 import gui.search.AQLSequenceSearcher;

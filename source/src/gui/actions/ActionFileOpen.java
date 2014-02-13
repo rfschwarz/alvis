@@ -4,7 +4,7 @@
  * and open the template in the editor.
  */
 
-package actions;
+package gui.actions;
 
 import alvis.Alvis;
 import alvis.AlvisDataModel;

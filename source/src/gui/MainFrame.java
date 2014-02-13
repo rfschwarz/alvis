@@ -6,7 +6,18 @@
 
 package gui;
 
-import actions.*;
+import gui.actions.ActionFileOpen;
+import gui.actions.ActionFileSave;
+import gui.actions.ActionBundleAutoRedraw;
+import gui.actions.ActionBundleRedraw;
+import gui.actions.ActionFileOpenHistory;
+import gui.actions.ActionBundleExport;
+import gui.actions.ActionImportAlignment;
+import gui.actions.ActionViewGroupings;
+import gui.actions.ActionBundleShowConsensus;
+import gui.actions.ActionOptionsColors;
+import gui.actions.ActionFileClose;
+import gui.actions.ActionFileExit;
 import alvis.*;
 import com.general.containerModel.CollectionEvent;
 import com.general.containerModel.CollectionListener;

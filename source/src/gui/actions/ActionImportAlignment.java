@@ -4,7 +4,7 @@
  * and open the template in the editor.
  */
 
-package actions;
+package gui.actions;
 
 import java.awt.event.ActionEvent;
 import java.io.File;
