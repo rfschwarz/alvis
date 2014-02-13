@@ -5,11 +5,11 @@
         <data xmlns="http://www.netbeans.org/ns/j2se-project/3">
             <name>Alvis</name>
             <source-roots>
-                <root id="src.myjavacommons.dir"/>
-                <root id="src.src.dir" name="Noia Source"/>
-                <root id="src.MAFramework.dir"/>
+                <root id="src.src.dir" name="Noia"/>
                 <root id="src.resources.dir" name="Resources"/>
-                <root id="src.dir"/>
+                <root id="src.MAFramework.dir" name="MA Framework"/>
+                <root id="src.myjavacommons.dir" name="My Java Commons"/>
+                <root id="src.src2.dir" name="Alvis"/>
             </source-roots>
             <test-roots>
                 <root id="test.src.dir"/>
