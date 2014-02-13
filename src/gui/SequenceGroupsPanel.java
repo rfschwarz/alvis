@@ -46,6 +46,7 @@ import javax.swing.JLayer;
 import javax.swing.JScrollPane;
 import javax.swing.JSpinner;
 import javax.swing.JSpinner.DefaultEditor;
+import javax.swing.ListModel;
 import javax.swing.SpinnerNumberModel;
 import javax.swing.TransferHandler;
 import javax.swing.border.Border;
@@ -58,7 +59,7 @@ import res.AlvisResources;
  */
 public class SequenceGroupsPanel extends JPanel implements CollectionListener<Sequence>{
 	private static final int INITIAL_GROUPS=4;
-	private static final int MAX_GROUPS=7;
+	public static final int MAX_GROUPS=7;
 	private JPanel panBoxes;
 	MapListenerDecorator<Sequence, Integer> sequenceGroups;
 	SequenceBundleColorModel groupColors;
@@ -68,6 +69,7 @@ public class SequenceGroupsPanel extends JPanel implements CollectionListener<Se
 	private JPanel panTop;
 	private JButton cmdClearAll;
 	Iterable<Sequence> sequences;
+	SpinnerNumberModel numberModel;
 	
 	public SequenceGroupsPanel() {
 		this(null, null, null);
@@ -89,42 +91,40 @@ public class SequenceGroupsPanel extends JPanel implements CollectionListener<Se
 		this.sequenceGroups.addCollectionListener(this);				
 		this.groupColors = groupColors;
 		this.sequences = sequences;
+		this.numberModel = new SpinnerNumberModel(1, 1, MAX_GROUPS, 1);		
+		this.numberModel.addChangeListener(new ChangeListener() {
+			@Override
+			public void stateChanged(ChangeEvent e) {
+				updateListBoxes();
+			}
+		});
+		
+		
 		init();
 	}
 	
 	private void init() {
 		this.removeAll();
-		int ngroups=0;
-		try{
-			ngroups = Math.max(INITIAL_GROUPS, Collections.max(this.sequenceGroups.values())+1);
-		} catch (NoSuchElementException ex){
-			ngroups = INITIAL_GROUPS;
+		this.listModels = new ArrayList<>(MAX_GROUPS);
+		for (int i=0;i<MAX_GROUPS;i++) {
+			IndexedTreeSetListModel<Sequence> listModel = new IndexedTreeSetListModel<>(new SequenceComparator());
+			listModels.add(listModel);
 		}
-		this.listModels = new ArrayList<>(ngroups);
-		this.listComponents = new ArrayList<>(ngroups);
+		this.listComponents = new ArrayList<>(MAX_GROUPS);
 		
 		Border border = BorderFactory.createTitledBorder(BorderFactory.createEmptyBorder(), "Sequence groups:");
 		setBorder(border);
-		this.spnGroups = new JSpinner(new SpinnerNumberModel(ngroups, 0, MAX_GROUPS, 1));		
-		this.spnGroups.addChangeListener(new ChangeListener() {
-			@Override
-			public void stateChanged(ChangeEvent e) {
-				Integer target = (Integer)((JSpinner)e.getSource()).getValue();
-				while (listModels.size()<target) {
-					addListBox();
-				}
-				while (listModels.size()>target) {
-					removeListBox();
-				}
-			}
-		});
+		this.spnGroups = new JSpinner(numberModel);		
 		((DefaultEditor)spnGroups.getEditor()).getTextField().setEditable(false);
 		spnGroups.setEnabled(sequenceGroups!=null);
 		panBoxes = new JPanel();
 		panBoxes.setLayout(new GridLayout(0,1,0,3));		
-		for (int i=0;i<ngroups;i++){
-			addListBox();
+		try{
+			numberModel.setValue(Collections.max(sequenceGroups.values())+1);
+		} catch (NoSuchElementException ex) {
+			numberModel.setValue(INITIAL_GROUPS);
 		}
+		updateListBoxes();
 		this.add(panBoxes, BorderLayout.CENTER);
 		panBoxes.setBackground(Color.WHITE);
 		panBoxes.setBorder(null);
@@ -156,6 +156,29 @@ public class SequenceGroupsPanel extends JPanel implements CollectionListener<Se
 		}
 	}
 
+	public int getNumberOfGroups() {
+		return (Integer)this.numberModel.getValue();
+	}
+	
+	public void setNumberOfGroups(int groups){
+		if (groups>(Integer)numberModel.getMaximum()){
+			throw new IllegalArgumentException("Max number of groups=" + numberModel.getMaximum());
+		}
+		if (groups<(Integer)numberModel.getMinimum()){
+			throw new IllegalArgumentException("Min number of groups=" + numberModel.getMinimum());
+		}
+		this.numberModel.setValue(groups);
+	}
+	
+	public void updateListBoxes(){
+		int numberOfGroups = (Integer)numberModel.getValue();
+		while (listComponents.size()<numberOfGroups) {
+			addListBox();
+		}
+		while (listComponents.size()>numberOfGroups) {
+			removeListBox();
+		}				
+	}
 	/**
 	 * We are maintaining an IndexedTreeSetListModel for every group to speed up index searches
 	 * and allow for easy updating of the JLists and the JScrollpane.
@@ -165,18 +188,17 @@ public class SequenceGroupsPanel extends JPanel implements CollectionListener<Se
 	private void addListBox() {
 		GridLayout layout = (GridLayout)panBoxes.getLayout();
 		layout.setRows(layout.getRows()+1);
-		IndexedTreeSetListModel<Sequence> listModel = new IndexedTreeSetListModel<>(new SequenceComparator());
-		listModels.add(listModel);
+		ListModel listModel = listModels.get(listComponents.size());
 		final JList<Sequence> list = new JList<>(listModel);
 		list.setBorder(null);
-		Color c = groupColors.get(listModels.size()-1);
+		Color c = groupColors.get(listComponents.size());
 		list.setBackground(Color.WHITE);
 		list.setTransferHandler(new SequenceTransferHandler());
 		list.setDropMode(DropMode.INSERT);
 		list.setDragEnabled(true);
 		list.setCellRenderer(new SequenceListCellRenderer(sequenceGroups, groupColors));
 		ListButtonLayerUI layerui = new ListButtonLayerUI(GUIConstants.BACKGROUND_COLOR);		
-		if (listModels.size()>1) { // default group not editable
+		if (listComponents.size()>1) { // default group not editable
 			list.addKeyListener(new KeyAdapter() {
 				@Override
 				public void keyPressed(KeyEvent e) {
@@ -228,12 +250,12 @@ public class SequenceGroupsPanel extends JPanel implements CollectionListener<Se
 	}
 	
 	private void removeListBox() {
-		if (listModels.size()==1) { // can't remove default group
+		if (listComponents.size()==1) { // can't remove default group
 			throw new ArrayIndexOutOfBoundsException("Can't remove default group!");
 		}
 		GridLayout layout = (GridLayout)panBoxes.getLayout();
 		layout.setRows(layout.getRows()-1);
-		listModels.remove(listModels.size()-1);
+		listComponents.remove(listComponents.size()-1);
 		panBoxes.remove(panBoxes.getComponentCount()-1);
 		this.revalidate();
 	}
@@ -257,6 +279,9 @@ public class SequenceGroupsPanel extends JPanel implements CollectionListener<Se
 	public void itemChanged(CollectionEvent<Sequence> e) {
 		for (Sequence s:e.getChangedElements()){
 			int group = sequenceGroups.get(s);
+			if (group>=(Integer)numberModel.getValue()) {
+				numberModel.setValue(group+1);
+			}
 			for (int i=0;i<listModels.size();i++){
 				listModels.get(i).removeElement(s);
 			}

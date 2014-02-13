@@ -6,6 +6,7 @@
 
 package gui;
 
+import actions.ActionSequenceAssignGroup;
 import gui.search.RegexpSequenceSearcher;
 import gui.search.ISequenceSearcher;
 import gui.search.AQLSequenceSearcher;
@@ -44,6 +45,7 @@ import java.awt.event.KeyEvent;
 import java.awt.event.KeyListener;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.awt.event.MouseListener;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -55,7 +57,9 @@ import javax.swing.JColorChooser;
 import javax.swing.JComponent;
 import javax.swing.JLayer;
 import javax.swing.JList;
+import javax.swing.JMenu;
 import javax.swing.JPanel;
+import javax.swing.JPopupMenu;
 import javax.swing.JScrollPane;
 import javax.swing.JTextField;
 import javax.swing.ListSelectionModel;
@@ -73,6 +77,8 @@ public class MultipleAlignmentPanelExtension extends MultipleAlignmentPanel{
 	private Map<Sequence, Integer> sequenceGroups=null;
 	private boolean alignmentLinkedToSequenceSelection=true;	
 	private SequenceBundleColorModel colorModel;
+	JPopupMenu listPopup;
+	JMenu mnuAssignGroup;
 	
     public MultipleAlignmentPanelExtension() {
         super();
@@ -85,8 +91,24 @@ public class MultipleAlignmentPanelExtension extends MultipleAlignmentPanel{
 		lstSequences.setTransferHandler(new SequenceTransferHandler());
 		lstSequences.setCellRenderer(new SequenceListCellRenderer());
 		lstSequences.setFixedCellHeight(getAlignmentView().getCharBoxSize()+3);
-		JScrollPane c = (JScrollPane) super.getNameList().getParent().getParent();
+		listPopup = new JPopupMenu("test");
+		lstSequences.addMouseListener(new MouseAdapter() {
+			@Override
+			public void mouseClicked(MouseEvent e) {
+				if (!lstSequences.isSelectionEmpty() && e.getButton()==MouseEvent.BUTTON3){
+					mnuAssignGroup = new JMenu("Assign group...");
+					for (int i=0;i<SequenceGroupsPanel.MAX_GROUPS;i++){
+						mnuAssignGroup.add(new ActionSequenceAssignGroup(lstSequences, i, colorModel.get(i)));
+					}
+					listPopup.removeAll();
+					listPopup.add(mnuAssignGroup);
+					listPopup.show(lstSequences, e.getX(), e.getY());
+				}
+			}
+			
+		});
 		
+		JScrollPane c = (JScrollPane) super.getNameList().getParent().getParent();
 		c.setViewportView(lstSequences);
 		this.setBackground(Color.WHITE);
 		this.setBorder(null);

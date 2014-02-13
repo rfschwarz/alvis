@@ -10,13 +10,17 @@ package res;
 
 import com.general.utils.GUIutils;
 import gui.GUIConstants;
+import java.awt.Component;
 import java.awt.Font;
 import java.awt.FontMetrics;
+import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.Image;
 import java.awt.image.BufferedImage;
 import java.net.URL;
+import javax.swing.Icon;
 import javax.swing.ImageIcon;
+import java.awt.Color;
 
 /**
  *
@@ -62,6 +66,10 @@ public class AlvisResources {
 		return img;
 	}
 	
+	public static Icon createColoredSquare(int size, Color color){
+		return new ColoredSquareIcon(size, color);
+	}
+	
 	private AlvisResources() {} // static only
     
     private static void loadResources() {
@@ -84,4 +92,31 @@ public class AlvisResources {
         }        
         return icon;
     }
+
+	private static class ColoredSquareIcon implements Icon {
+		private int size;
+		private Color color;
+		public ColoredSquareIcon(int size, Color color) {
+			this.size=size;
+			this.color=color;
+		}
+		
+		@Override
+		public void paintIcon(Component c, Graphics g, int x, int y) {
+			Graphics2D gc = (Graphics2D)g;
+			gc.setColor(color);
+			gc.fillRect(2, y, getIconWidth(), getIconHeight());
+		}
+
+		@Override
+		public int getIconWidth() {
+			return size;
+		}
+
+		@Override
+		public int getIconHeight() {
+			return size;
+		}
+		
+	}	
 }
