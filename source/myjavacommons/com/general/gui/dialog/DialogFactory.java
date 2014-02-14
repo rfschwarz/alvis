@@ -196,7 +196,7 @@ public class DialogFactory {
     public static boolean showConfirmDialog(String message, Component parent) {
       if (JOptionPane.showConfirmDialog(parent,
                                         message,
-                                        "Sure?",
+                                        "?",
                                         JOptionPane.OK_CANCEL_OPTION,
                                         JOptionPane.QUESTION_MESSAGE)==JOptionPane.OK_OPTION) {
         return true;

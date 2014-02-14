@@ -2,8 +2,6 @@ package cama;
 
 import de.biozentrum.bioinformatik.MAFactory;
 import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -14,10 +12,8 @@ import java.util.Set;
 
 import org.biojava.bio.BioException;
 import org.biojava.bio.seq.Sequence;
-import org.biojava.bio.seq.io.CharacterTokenization;
 import org.biojava.bio.seq.io.SymbolTokenization;
 import org.biojava.bio.symbol.AlphabetIndex;
-import org.biojava.bio.symbol.AlphabetManager;
 import org.biojava.bio.symbol.FiniteAlphabet;
 import org.biojava.bio.symbol.IllegalSymbolException;
 import org.biojava.bio.symbol.Symbol;
@@ -33,10 +29,11 @@ import org.biojava.bio.alignment.SimpleAlignment;
 import org.biojava.bio.seq.DNATools;
 import org.biojava.bio.seq.ProteinTools;
 import org.biojava.bio.seq.RNATools;
+import org.biojava.bio.symbol.Alphabet;
 
 public class BioJavaHelper {
 	public static Alignment createAlignment( RichSequenceIterator iterator, List<RichSequence> sequenceOrder) throws NoSuchElementException, BioException {
-		Map<String, SymbolList> map = new HashMap<String, SymbolList>();
+		Map<String, SymbolList> map = new HashMap<>();
 		while ( iterator.hasNext()) {
 			RichSequence seq = iterator.nextRichSequence();
 			map.put(seq.getName(), seq);
@@ -54,7 +51,7 @@ public class BioJavaHelper {
 		
 		public NonatomicAlphabetIndex( FiniteAlphabet alphabet) {
 			this.alphabet = alphabet;
-			this.symbols = new ArrayList<Symbol>(alphabet.size());
+			this.symbols = new ArrayList<>(alphabet.size());
 			try {
 				this.tokenization =  alphabet.getTokenization("token");
 			} catch (BioException e1) {
@@ -94,38 +91,46 @@ public class BioJavaHelper {
 			 
 		}
 		
+		@Override
 		public FiniteAlphabet getAlphabet() {
 			return alphabet;
 		}
 
+		@Override
 		public int indexForSymbol(Symbol arg0) throws IllegalSymbolException {
 			return symbols.indexOf( arg0);
 		}
 
+		@Override
 		public Symbol symbolForIndex(int arg0) throws IndexOutOfBoundsException {
 			return symbols.get(arg0);
 		}
 
+		@Override
 		public void addChangeListener(ChangeListener arg0) {
 			// TODO Auto-generated method stub
 			
 		}
 
+		@Override
 		public void addChangeListener(ChangeListener arg0, ChangeType arg1) {
 			// TODO Auto-generated method stub
 			
 		}
 
+		@Override
 		public boolean isUnchanging(ChangeType arg0) {
 			// TODO Auto-generated method stub
 			return false;
 		}
 
+		@Override
 		public void removeChangeListener(ChangeListener arg0) {
 			// TODO Auto-generated method stub
 			
 		}
 
+		@Override
 		public void removeChangeListener(ChangeListener arg0, ChangeType arg1) {
 			// TODO Auto-generated method stub
 			
@@ -134,7 +139,7 @@ public class BioJavaHelper {
 	}
 	
 	public static Set<Symbol> getAllSymbols( FiniteAlphabet alphabet) {
-		Set<Symbol> set = new HashSet<Symbol>();
+		Set<Symbol> set = new HashSet<>();
 		
 		String possibleSymbols = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
 		try {
@@ -178,7 +183,7 @@ public class BioJavaHelper {
         }
         
 	public static MultipleAlignment convertAlignment( Alignment alignment, String[] labelOrder, boolean enforceUpperCase) {
-		ArrayList<de.biozentrum.bioinformatik.sequence.Sequence> sequences = new ArrayList<de.biozentrum.bioinformatik.sequence.Sequence>();
+		ArrayList<de.biozentrum.bioinformatik.sequence.Sequence> sequences = new ArrayList<>();
 		
 		FiniteAlphabet alph = null;
 		for ( String label : labelOrder) {

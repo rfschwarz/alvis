@@ -23,20 +23,27 @@ import com.general.containerModel.CollectionEvent;
 import com.general.containerModel.CollectionListener;
 import com.general.containerModel.impl.MapListenerDecorator;
 import com.general.gui.controls.JStatusBar;
+import com.general.gui.progress.DefaultProgressable;
 import com.general.gui.progress.ProgressView;
+import com.general.gui.progress.Progressable;
 import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
 import de.biozentrum.bioinformatik.sequence.Sequence;
 import gui.sequencebundle.JSequenceBundle;
 import java.awt.BorderLayout;
+import java.awt.event.ActionEvent;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
+import java.util.List;
 import java.util.Map;
+import javax.swing.AbstractAction;
+import javax.swing.Action;
 import javax.swing.JMenuItem;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JSplitPane;
+import javax.swing.SwingWorker;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
 
@@ -53,7 +60,7 @@ public final class MainFrame extends javax.swing.JFrame {
     JSplitPane splitMain;
     JPanel panMain;
 	JStatusBar stbStatus;
-	ProgressView progressView=new ProgressView();
+	ProgressView progressView=new ProgressView(this);
 	ActionBundleExport actionBundleExport;
 	ActionFileSave actionFileSave;
 	StatusBarManager barManager;
@@ -112,10 +119,9 @@ public final class MainFrame extends javax.swing.JFrame {
 		stbStatus = new JStatusBar(3, JStatusBar.ALIGN_LEFT);
 		stbStatus.setPaneInfo(JStatusBar.ALL_PANES, JStatusBar.BORDER_STYLE_ETCHED, JStatusBar.AUTO_WIDTH);
 		southPanel.add(stbStatus, BorderLayout.CENTER);
-		southPanel.add(progressView,  BorderLayout.EAST);
 		panMain.add(southPanel, BorderLayout.SOUTH);
         getContentPane().add(panMain);
-
+		progressView.setAnchor(panMain, ProgressView.ANCHOR_BOTTOM | ProgressView.ANCHOR_INSIDE_X | ProgressView.ANCHOR_INSIDE_Y | ProgressView.ANCHOR_RIGHT);
 		
 		splitMain = new JSplitPane(JSplitPane.VERTICAL_SPLIT);
 		splitMain.setResizeWeight(0.75);
@@ -142,10 +148,49 @@ public final class MainFrame extends javax.swing.JFrame {
 		actionBundleRedraw.setEnabled(false);
 		mnuBundleConsensus.setAction(new ActionBundleShowConsensus(bundlesView));
 		mnuBundleAutoRedraw.setAction(new ActionBundleAutoRedraw(bundlesView));
-		progressView.setModel(bundlesView.getProgressModel());		
+		progressView.addModel(bundlesView.getProgressModel());		
 		
 		adjustBundleIndent();
 		pack();
+		
+		mnuFile.add(new AbstractAction(){
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				final DefaultProgressable prog = new DefaultProgressable();
+				prog.setIndeterminate(false);
+				prog.setStatusText("test");
+				prog.setMinimum(0);
+				prog.setMaximum(100);
+				addProgressable(prog);
+				prog.setState(Progressable.STATE_RUNNING);								
+				SwingWorker<Object,Integer> test = new SwingWorker<Object,Integer>() {
+					
+					@Override
+					protected Object doInBackground() throws Exception {
+						for (int i=0;i<=100;i++){
+							Thread.sleep(500);
+							publish(i);							
+						}
+						return null;
+					}
+
+					@Override
+					protected void process(List<Integer> chunks) {
+						prog.setValue(chunks.get(0));
+					}
+
+					
+					@Override
+					protected void done() {
+						prog.setState(Progressable.STATE_IDLE);
+						removeProgressable(prog);
+					}
+				};
+				test.execute();
+			}
+			
+		});
+		
     }
     
 	private void adjustBundleIndent() {
@@ -154,6 +199,12 @@ public final class MainFrame extends javax.swing.JFrame {
 		bundlesView.setBundleIndent(offsetX);
 	}
 	
+	public void addProgressable(Progressable model) {
+		progressView.addModel(model);
+	}
+	public void removeProgressable(Progressable model){
+		progressView.removeModel(model);
+	}
 	/**
 	 * This method is called only if the whole data model changes. We cannot process that through normal events
 	 * because that would lead to multiple redraws on the sequence bundle which is very expensive.

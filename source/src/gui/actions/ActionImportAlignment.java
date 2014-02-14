@@ -460,8 +460,8 @@ public class ActionImportAlignment extends AbstractAction {
 
                     public void done() {
                             try {
+								    Alvis.getInstance().getDataModel().setBjAlignment(this.get());
                                     Alvis.getInstance().getDataModel().setAlignment(this.getMultipleAlignment());
-                                    Alvis.getInstance().getDataModel().setBjAlignment(this.get());
                                     progressMonitor.setProgress(1);
 
                             } catch (InterruptedException e) {

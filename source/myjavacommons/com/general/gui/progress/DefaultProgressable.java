@@ -46,6 +46,36 @@ public class DefaultProgressable extends DefaultBoundedRangeModel implements Pro
     fireProgressChanged();
   }
 
+	@Override
+	public void setValue(int n) {
+		if (n>getMinimum() && n<getMaximum()){
+			setState(Progressable.STATE_RUNNING);
+		} else {
+			setState(Progressable.STATE_IDLE);
+		}
+		
+		super.setValue(n); //To change body of generated methods, choose Tools | Templates.
+		fireProgressChanged();
+	}
+
+	@Override
+	public void setMaximum(int n) {
+		if (getMaximum()!=n){
+			super.setMaximum(n); //To change body of generated methods, choose Tools | Templates.
+			fireProgressChanged();
+		}
+	}
+
+	@Override
+	public void setMinimum(int n) {
+		if (getMinimum()!=n){
+			super.setMinimum(n); //To change body of generated methods, choose Tools | Templates.
+			fireProgressChanged();
+		}
+	}
+
+	
+  
   public void addProgressListener(ProgressListener l) {
     listenerList.add(ProgressListener.class,l);
   }
@@ -57,18 +87,8 @@ public class DefaultProgressable extends DefaultBoundedRangeModel implements Pro
   protected void fireProgressChanged() {
     final ProgressEvent e=new ProgressEvent(this);
     final ProgressListener[] listeners=listenerList.getListeners(ProgressListener.class);
-
-    if (!SwingUtilities.isEventDispatchThread()) {
-      SwingUtilities.invokeLater(new Runnable() {
-        public void run() {
-          for (ProgressListener l:listeners)
-            l.progressChanged(e);
-        }
-      });
-    } else {
-      for (ProgressListener l:listeners)
-        l.progressChanged(e);
-    }
+	for (ProgressListener l:listeners)
+	  l.progressChanged(e);
   }
 
   public boolean isIndeterminate() {
@@ -76,8 +96,10 @@ public class DefaultProgressable extends DefaultBoundedRangeModel implements Pro
   }
 
   public void setIndeterminate(boolean flag) {
-    this.indeterminate=flag;
-    fireProgressChanged();
+	  if (this.indeterminate!=flag) {
+		this.indeterminate=flag;
+		fireProgressChanged();
+	  }
   }
 
 	@Override
@@ -86,7 +108,9 @@ public class DefaultProgressable extends DefaultBoundedRangeModel implements Pro
 	}
 	
 	public void setState(int state) {
-		this.state=state;
-		fireProgressChanged();
+		if (state!=this.state){
+			this.state=state;
+			fireProgressChanged();
+		}
 	}
 }

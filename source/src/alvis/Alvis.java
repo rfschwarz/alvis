@@ -26,6 +26,7 @@ import javax.swing.UIManager.LookAndFeelInfo;
  */
 public class Alvis {
 	public static final String HISTORY_FILENAME="alvis.history";
+	private AlvisDataLogic dataLogic;
 	
     /**
      * @return the dataModel
@@ -35,6 +36,7 @@ public class Alvis {
     }
 	public void setDataModel(AlvisDataModel model) {
 		this.dataModel=model;
+		this.dataLogic = new AlvisDataLogic(this);
 		frmMain.init();		
 		frmMain.dataModelChanged();
 //		this.dataModel.fireInitialisationEvents();
@@ -100,6 +102,7 @@ public class Alvis {
 		} catch (IOException ex) {}
 
         dataModel = new AlvisDataModel();
+		dataLogic = new AlvisDataLogic(this);
         frmMain = new MainFrame();           
         frmMain.setVisible(true);
     }

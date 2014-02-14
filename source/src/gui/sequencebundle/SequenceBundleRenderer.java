@@ -27,6 +27,7 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.util.Collections;
+import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.NoSuchElementException;
@@ -36,6 +37,7 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 import javax.imageio.ImageIO;
 import javax.swing.SwingUtilities;
+import javax.swing.SwingWorker;
 import org.jaitools.tiledimage.DiskMemImage;
 
 /**
@@ -403,38 +405,52 @@ public class SequenceBundleRenderer {
     }
 
 	void drawSequencesInBackground(final DiskMemImage img, final int[] sequenceIndices, final Color[] colors, final boolean adjustAlpha) {	
-		int numberOfTiles = (int)Math.ceil(((double)view.alignment.getLength()-1)/COLUMNS_PER_TILE);
+		final int numberOfTiles = (int)Math.ceil(((double)view.alignment.getLength()-1)/COLUMNS_PER_TILE);							
+		if (numberOfTiles==0 || sequenceIndices.length==0) return;
+		view.progressModel.setState(Progressable.STATE_RUNNING);
 		view.progressModel.setMinimum(0);
-		view.progressModel.setMaximum(numberOfTiles);
+		view.progressModel.setMaximum(numberOfTiles-1);
 		view.progressModel.setValue(0);
 		view.progressModel.setIndeterminate(false);
 		view.progressModel.setStatusText("Rendering...");
-		view.progressModel.setState(Progressable.STATE_RUNNING);
-
-		for (int i=0;i<numberOfTiles;i++) {
-			final int[] columnIndices = GeneralUtils.range(i*COLUMNS_PER_TILE, Math.min((i+1)*COLUMNS_PER_TILE, view.alignment.getLength()-1));
-
-			threadPool.submit(new Runnable() {
-				Graphics2D g;
-				@Override
-				public void run() {
-					g = img.createGraphics();
-					GUIutils.setQualityRenderingHints(g);
+		SwingWorker<Object, Integer> worker = new SwingWorker<Object, Integer>() {
+			Graphics2D g;
+			@Override
+			public Object doInBackground() {
+//				try {
+//					Thread.sleep(500);
+//				} catch (InterruptedException ex) {
+//					Logger.getLogger(SequenceBundleRenderer.class.getName()).log(Level.SEVERE, null, ex);
+//				}
+				g = img.createGraphics();
+				GUIutils.setQualityRenderingHints(g);				
+				for (int i=0;i<numberOfTiles;i++) {
+					final int[] columnIndices = GeneralUtils.range(i*COLUMNS_PER_TILE, Math.min((i+1)*COLUMNS_PER_TILE, view.alignment.getLength()-1));
 					drawBundleSegments(g, sequenceIndices, columnIndices, colors, adjustAlpha);
-					g.dispose();
-					SwingUtilities.invokeLater(new Runnable(){
-						@Override
-						public void run() {
-							view.repaint();
-							view.progressModel.setValue(view.progressModel.getValue()+1);
-							if (view.progressModel.getValue()==view.progressModel.getMaximum()) {
-								view.progressModel.setState(Progressable.STATE_IDLE);								
-							}
-						}
-					});
+					publish(i);
 				}
-			 });
-		}
+				return null;
+			}
+
+			@Override
+			protected void process(List<Integer> chunks) {
+				if (!chunks.isEmpty()){
+					view.progressModel.setValue(chunks.get(0));
+					System.out.println(chunks.get(0));
+					System.out.println(view.progressModel.getState());
+				}
+				view.repaint();
+			}
+
+			@Override
+			protected void done() {
+				g.dispose();				
+				view.repaint();
+				view.progressModel.setState(Progressable.STATE_IDLE);
+				System.out.println("done");
+			}
+		 };
+		worker.execute();
     }
 
 	void drawBundleSegments(Graphics2D g, int[] sequenceIndices, int[] segmentIndices, Color[] colors, boolean adjustAlpha) {	

@@ -29,9 +29,15 @@ public class ActionFileOpenHistory extends FileHistoryAction{
 		
 		try {
 			AlvisDataModel loadedModel = AlvisDataModel.load(getFile());
-			Alvis.getInstance().setDataModel(loadedModel);
+			boolean confirmed=true;
+			if (loadedModel.getAlignment()==null) {
+				confirmed=DialogFactory.showConfirmDialog("Model file does not include a valid alignment. Continue?", Alvis.getInstance().getMainFrame());
+			}
+			if (confirmed) {
+				Alvis.getInstance().setDataModel(loadedModel);
+			}
 		} catch (IOException | ClassNotFoundException ex) {
-			DialogFactory.showErrorMessage(Alvis.getInstance().getMainFrame(), ex.getMessage(), "File save error:");
+			DialogFactory.showErrorMessage(Alvis.getInstance().getMainFrame(), ex.getMessage(), "File open error:");
 		}
 	}
 	

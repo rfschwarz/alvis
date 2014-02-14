@@ -147,13 +147,16 @@ public class JStatusBar
             }
         }
         doLayout();
+		invalidate();
         repaint();
+		getParent().doLayout();
+		getParent().invalidate();
+		getParent().repaint();
+		SwingUtilities.windowForComponent(this).pack();
     }
 
     public void setPaneToolTipText(int index, String text) {
         labels[index].setToolTipText(text);
-        doLayout();
-        repaint();
     }
 
     public void clearPaneText(int index) {

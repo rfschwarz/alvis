@@ -6,14 +6,12 @@
 
 package alvis;
 
+import cern.colt.matrix.DoubleMatrix2D;
 import com.general.containerModel.impl.MapDefaultValueDecorator;
 import com.general.containerModel.impl.MapListenerDecorator;
-import com.general.gui.dialog.DialogFactory;
 import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
 import de.biozentrum.bioinformatik.sequence.Sequence;
-import gui.GUIConstants;
 import gui.sequencebundle.SequenceBundleColorModel;
-import java.awt.Color;
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
 import java.io.File;
@@ -24,6 +22,7 @@ import java.io.Serializable;
 import java.util.HashMap;
 import java.util.Map;
 import org.biojava.bio.alignment.Alignment;
+import org.biojava.bio.dp.ProfileHMM;
 
 /**
  *
@@ -33,13 +32,20 @@ public final class AlvisDataModel implements Serializable {
     public static String PROPERTY_ALIGNMENT="alignment";
 	public static String PROPERTY_SEQUENCE_GROUPS="sequenceGroups";
 	public static String PROPERTY_COLOR_MODEL="groupColors";
+	public static String PROPERTY_PROFILE_HMM="profileHMM";
+	public static String PROPERTY_FISHER_SCORES="fisherScores";
+	public static String PROPERTY_FISHER_KERNEL="fisherKernel";
+	
     public static final char GAP_CHAR = '-';
 	private transient Alignment bjAlignment;
-    private MultipleAlignment bzAlignment;
+    private MultipleAlignment alignment;
     private transient PropertyChangeSupport pcs = new PropertyChangeSupport(this);
 	private final Map<Sequence, Integer> sequenceGroups;
 	private final static long serialVersionUID=1L;
 	private SequenceBundleColorModel colorModel;
+	private ProfileHMM profileHMM;
+	private DoubleMatrix2D fisherScores;
+	private DoubleMatrix2D fisherKernel;
 	
     public AlvisDataModel() {
 		colorModel = new SequenceBundleColorModel();
@@ -47,7 +53,9 @@ public final class AlvisDataModel implements Serializable {
     }
 	
     public void addPropertyChangeListener(PropertyChangeListener listener) {
+		this.pcs.addPropertyChangeListener(listener);
     }
+	
     public void addPropertyChangeListener(String property, PropertyChangeListener listener) {
          this.pcs.addPropertyChangeListener(property, listener);
     }
@@ -74,15 +82,15 @@ public final class AlvisDataModel implements Serializable {
      * @return the bzAlignment
      */
     public MultipleAlignment getAlignment() {
-        return bzAlignment;
+        return alignment;
     }
 
     /**
      * @param newAlignment the alignment to set
      */
     public void setAlignment(MultipleAlignment newAlignment) {
-		MultipleAlignment oldAlignment = this.bzAlignment;
-		this.bzAlignment=newAlignment;
+		MultipleAlignment oldAlignment = this.alignment;
+		this.alignment=newAlignment;
 		MapListenerDecorator.getInstance(sequenceGroups).clear();
         this.pcs.firePropertyChange(PROPERTY_ALIGNMENT, oldAlignment, newAlignment);
     }
@@ -125,4 +133,59 @@ public final class AlvisDataModel implements Serializable {
 		fis.close();
 		return loadedModel;
 	}
+
+	/**
+	 * @return the profileHMM
+	 */
+	public ProfileHMM getProfileHMM() {
+		return profileHMM;
+	}
+
+	/**
+	 * @param profileHMM the profileHMM to set
+	 */
+	public void setProfileHMM(ProfileHMM profileHMM) {
+		ProfileHMM oldval = this.profileHMM;
+		if (!oldval.equals(profileHMM)) {
+			this.profileHMM = profileHMM;			
+			this.pcs.firePropertyChange(PROPERTY_PROFILE_HMM, oldval, this.profileHMM);
+		}
+	}
+
+	/**
+	 * @return the fisherScores
+	 */
+	public DoubleMatrix2D getFisherScores() {
+		return fisherScores;
+	}
+
+	/**
+	 * @param fisherScores the fisherScores to set
+	 */
+	public void setFisherScores(DoubleMatrix2D fisherScores) {
+		DoubleMatrix2D oldval=this.fisherScores;
+		if (!oldval.equals(fisherScores)) {
+			this.fisherScores = fisherScores;
+			this.pcs.firePropertyChange(PROPERTY_FISHER_SCORES, oldval, this.fisherScores);
+		}
+	}
+
+	/**
+	 * @return the fisherScores
+	 */
+	public DoubleMatrix2D getFisherKernel() {
+		return fisherKernel;
+	}
+
+	/**
+	 * @param fisherScores the fisherScores to set
+	 */
+	public void setFisherKernel(DoubleMatrix2D fisherKernel) {
+		DoubleMatrix2D oldval=this.fisherKernel;
+		if (!oldval.equals(fisherKernel)) {
+			this.fisherKernel = fisherKernel;
+			this.pcs.firePropertyChange(PROPERTY_FISHER_KERNEL, oldval, this.fisherKernel);
+		}
+	}
+
 }

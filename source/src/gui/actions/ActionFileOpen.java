@@ -39,7 +39,13 @@ public class ActionFileOpen extends AbstractAction{
 		if (chosenFile!=null) {
 			try {
 				AlvisDataModel loadedModel = AlvisDataModel.load(chosenFile);
-				Alvis.getInstance().setDataModel(loadedModel);
+				boolean confirmed=true;
+				if (loadedModel.getAlignment()==null) {
+					confirmed=DialogFactory.showConfirmDialog("Model file does not include a valid alignment. Continue?", Alvis.getInstance().getMainFrame());
+				}
+				if (confirmed) {
+					Alvis.getInstance().setDataModel(loadedModel);
+				}
 				FileHistory.getInstance().registerFile(chosenFile);
 			} catch (IOException | ClassNotFoundException ex) {
 				DialogFactory.showErrorMessage(Alvis.getInstance().getMainFrame(), ex.getMessage(), "File save error:");
