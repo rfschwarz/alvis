@@ -1,17 +1,27 @@
 package org.phylowidget.alvis;
 
+import de.biozentrum.bioinformatik.sequence.Sequence;
+import gui.sequencebundle.SequenceBundleColorModel;
 import org.phylowidget.PWContext;
 import org.phylowidget.PWPlatform;
+import org.phylowidget.PhyloTree;
 import org.phylowidget.PhyloWidget;
+import org.phylowidget.tree.RootedTree;
+import org.phylowidget.tree.TreeIO;
 
 import javax.swing.*;
 import java.awt.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 /**
  * Author: Asif Tamuri (tamuri@ebi.ac.uk)
  * Date: 14/02/2014 18:15
  */
 public class Test {
+    private static final String TEST_TREE_1 = "((A, (B, C)), (D, (E, F)));";
 
     private void run() {
         JFrame f = new JFrame("Alvis-PhyloWidget Test");
@@ -20,17 +30,61 @@ public class Test {
         f.getContentPane().add("Center", p);
         f.setSize(1000, 1000);
 
-        PhyloWidget pw = new PhyloWidget();
+        PhyloWidgetWrapper pw = PhyloWidgetManager.getInstance();
         pw.init();
         p.add(pw, BorderLayout.CENTER);
 
-        PWContext pwc = (PWContext) PWPlatform.getInstance().registerApp(pw);
-        pwc.config().setMenus("context-subtree.xml;dock.xml;toolbar-alvis.xml");
 
-        pw.setTree("((A, (B, C)), (D, (E, F)));");
+
+        // Some Alvis data
+
+        PhyloTree tree = (PhyloTree) TreeIO.parseNewickString(new PhyloTree(), TEST_TREE_1);
+        pw.setTree(tree);
+
+
+        List<Sequence> sequences = new ArrayList<>();
+        Sequence A = new Sequence("A", "TCAGTCAGTCAGTCAGTCAG");
+        Sequence B = new Sequence("B", "TCAGTCAGTCAGTCAGTCAG");
+        Sequence C = new Sequence("C", "TCAGTCAGTCAGTCAGTCAG");
+        Sequence D = new Sequence("D", "TCAGTCAGTCAGTCAGTCAG");
+        Sequence E = new Sequence("E", "TCAGTCAGTCAGTCAGTCAG");
+        Sequence F = new Sequence("F", "TCAGTCAGTCAGTCAGTCAG");
+        sequences.add(A);
+        sequences.add(B);
+        sequences.add(C);
+        sequences.add(D);
+        sequences.add(E);
+        sequences.add(F);
+        pw.setSequences(sequences);
+
+        Map<Sequence, Integer> groups = new HashMap<>();
+        groups.put(A, 0);
+        groups.put(B, 1);
+        groups.put(C, 1);
+        groups.put(D, 2);
+        groups.put(E, 3);
+        groups.put(F, 3);
+        pw.setSequenceGroups(groups);
+
+        SequenceBundleColorModel colorModel = new SequenceBundleColorModel();
+        colorModel.put(0, Color.BLUE);
+        colorModel.put(1, Color.RED);
+        colorModel.put(2, Color.GREEN);
+        colorModel.put(3, Color.ORANGE);
+        pw.setColorModel(colorModel);
+
+
+
+        PWContext pwc = (PWContext) PWPlatform.getInstance().registerApp(pw);
+        // context-subtree.xml
+        pwc.config().setMenus("dock.xml;toolbar-alvis.xml");
+
+        // pw.setTree(TEST_TREE_1);
+
 
         f.setVisible(true);
         pwc.ui().zoomToFull();
+        pw.update();
     }
 
     public static void main(String[] args) {
