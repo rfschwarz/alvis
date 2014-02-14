@@ -39,11 +39,13 @@ import java.util.List;
 import java.util.Map;
 import javax.swing.AbstractAction;
 import javax.swing.Action;
+import javax.swing.BorderFactory;
 import javax.swing.JMenuItem;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JSplitPane;
 import javax.swing.SwingWorker;
+import javax.swing.UIManager;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
 
@@ -60,7 +62,7 @@ public final class MainFrame extends javax.swing.JFrame {
     JSplitPane splitMain;
     JPanel panMain;
 	JStatusBar stbStatus;
-	ProgressView progressView=new ProgressView(this);
+	ProgressView progressView;
 	ActionBundleExport actionBundleExport;
 	ActionFileSave actionFileSave;
 	StatusBarManager barManager;
@@ -97,6 +99,9 @@ public final class MainFrame extends javax.swing.JFrame {
 	}
 	
     private void myInitComponents() {
+		progressView=new ProgressView(this);
+		progressView.getContentPane().setBackground(GUIConstants.BACKGROUND_COLOR);
+		progressView.setBorder(BorderFactory.createLineBorder(GUIConstants.BORDER_COLOR));
 		panMain = new JPanel(new BorderLayout());
 		groupsPanel = new SequenceGroupsPanel(Alvis.getInstance().getDataModel().getAlignment(), Alvis.getInstance().getDataModel().getSequenceGroups(), Alvis.getInstance().getDataModel().getColorModel());
         mnuFileExit.setAction(new ActionFileExit());

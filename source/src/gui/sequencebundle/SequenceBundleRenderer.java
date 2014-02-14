@@ -417,11 +417,6 @@ public class SequenceBundleRenderer {
 			Graphics2D g;
 			@Override
 			public Object doInBackground() {
-//				try {
-//					Thread.sleep(500);
-//				} catch (InterruptedException ex) {
-//					Logger.getLogger(SequenceBundleRenderer.class.getName()).log(Level.SEVERE, null, ex);
-//				}
 				g = img.createGraphics();
 				GUIutils.setQualityRenderingHints(g);				
 				for (int i=0;i<numberOfTiles;i++) {
@@ -435,9 +430,7 @@ public class SequenceBundleRenderer {
 			@Override
 			protected void process(List<Integer> chunks) {
 				if (!chunks.isEmpty()){
-					view.progressModel.setValue(chunks.get(0));
-					System.out.println(chunks.get(0));
-					System.out.println(view.progressModel.getState());
+					view.progressModel.setValue(chunks.get(chunks.size()-1));
 				}
 				view.repaint();
 			}
@@ -447,7 +440,6 @@ public class SequenceBundleRenderer {
 				g.dispose();				
 				view.repaint();
 				view.progressModel.setState(Progressable.STATE_IDLE);
-				System.out.println("done");
 			}
 		 };
 		worker.execute();

@@ -3,6 +3,7 @@ package com.general.gui.progress;
 import com.general.containerModel.impl.MapDefaultValueDecorator;
 import javax.swing.JPanel;
 import com.general.mvc.view.IView;
+import java.awt.Color;
 import java.awt.Component;
 import java.awt.Graphics;
 import javax.swing.JProgressBar;
@@ -15,6 +16,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import javax.swing.BorderFactory;
 import javax.swing.JInternalFrame;
 import javax.swing.JPopupMenu;
 import javax.swing.JRootPane;
@@ -22,22 +24,27 @@ import javax.swing.JWindow;
 import javax.swing.RootPaneContainer;
 import javax.swing.plaf.InternalFrameUI;
 import javax.swing.plaf.basic.BasicInternalFrameUI;
+import javax.swing.plaf.basic.BasicRootPaneUI;
 import javax.swing.plaf.synth.SynthInternalFrameUI;
 
-
 /**
- * <p>Title: YANA - Yet Another Network Analyzer</p>
+ * <p>
+ * Title: YANA - Yet Another Network Analyzer</p>
  *
- * <p>Description: </p>
+ * <p>
+ * Description: </p>
  *
- * <p>Copyright: Copyright (c) 2005</p>
+ * <p>
+ * Copyright: Copyright (c) 2005</p>
  *
- * <p>Company: Dep. of Bioinformatics, University Wuerzburg</p>
+ * <p>
+ * Company: Dep. of Bioinformatics, University Wuerzburg</p>
  *
  * @author Roland Schwarz
  * @version 0.8
  */
-public class ProgressView extends JInternalFrame implements IView, ProgressListener{
+public class ProgressView extends JInternalFrame implements IView, ProgressListener {
+
 	List<Progressable> models;
 	Map<Progressable, JProgressBar> progressBarForModel;
 	Map<Progressable, JLabel> statusLabelForModel;
@@ -45,20 +52,21 @@ public class ProgressView extends JInternalFrame implements IView, ProgressListe
 
 	Component anchor;
 
-	public static final int ANCHOR_LEFT=0;
-	public static final int ANCHOR_RIGHT=1;
-	public static final int ANCHOR_TOP=0;
-	public static final int ANCHOR_BOTTOM=2;
-	public static final int ANCHOR_INSIDE_X=0;
-	public static final int ANCHOR_OUTSIDE_X=4;
-	public static final int ANCHOR_INSIDE_Y=0;
-	public static final int ANCHOR_OUTSIDE_Y=8;
+	public static final int ANCHOR_LEFT = 0;
+	public static final int ANCHOR_RIGHT = 1;
+	public static final int ANCHOR_TOP = 0;
+	public static final int ANCHOR_BOTTOM = 2;
+	public static final int ANCHOR_INSIDE_X = 0;
+	public static final int ANCHOR_OUTSIDE_X = 4;
+	public static final int ANCHOR_INSIDE_Y = 0;
+	public static final int ANCHOR_OUTSIDE_Y = 8;
 
 	int anchorPosition;
 	int index;
-	
+	private boolean progressOpaque=true;
+
 	public ProgressView(RootPaneContainer container) {
-		this(container,null,0);
+		this(container, null, 0);
 	}
 
 	public ProgressView(RootPaneContainer container, Component anchor, int anchorPosition) {
@@ -67,103 +75,131 @@ public class ProgressView extends JInternalFrame implements IView, ProgressListe
 		progressBarForModel = new HashMap<>();
 		statusLabelForModel = new HashMap<>();
 		visibilityMap = new MapDefaultValueDecorator<>(new HashMap<Progressable, Boolean>(), false);
-		this.anchor=anchor;
-		this.anchorPosition=anchorPosition;
-//		this.setAlwaysOnTop(true);
-		this.getContentPane().removeAll();
+		this.anchor = anchor;
+		this.anchorPosition = anchorPosition;
+		BasicInternalFrameUI ui = new BasicInternalFrameUI(this);
+		this.setUI(ui);
+		BasicRootPaneUI rpui = new BasicRootPaneUI();
+		this.getRootPane().setUI(rpui);
+		ui.setNorthPane(null);
+		this.getRootPane().setOpaque(false);
+		this.setOpaque(false);
 		this.setFocusable(false);
 		this.getContentPane().setLayout(new GridBagLayout());
-		this.setBorder(null);
-		this.setUI(new BasicInternalFrameUI(this));		
-		BasicInternalFrameUI bi = (BasicInternalFrameUI)this.getUI();
-		bi.setNorthPane(null);
+		this.setBorder(BorderFactory.createLineBorder(Color.BLACK));
 		this.pack();
 		container.getLayeredPane().add(this);
 	}
 
-  public Component getGraphicalRepresentation() {
-    return this;
-  }
+	public Component getGraphicalRepresentation() {
+		return this;
+	}
 
-  public void closing() {
-	  for (Progressable p:models) {
+	public void closing() {
+		for (Progressable p : models) {
 			p.removeProgressListener(this);
-	  }
-  }
+		}
+	}
 
-  public void save() {
-  }
+	public void save() {
+	}
 
-  public boolean verify() {
-    return false;
-  }
+	public boolean verify() {
+		return false;
+	}
 
-  public JPanel getButtonPanel() {
-    return null;
-  }
+	public JPanel getButtonPanel() {
+		return null;
+	}
 
-  public void addModel(Progressable model) {
-	models.add(model);
-	model.addProgressListener(this);
-	JProgressBar progressBar = new JProgressBar(model);
-	progressBarForModel.put(model, progressBar);
-	JLabel lblStatusText = new JLabel();
-	statusLabelForModel.put(model, lblStatusText);
-	visibilityMap.put(model, false);
-  }
+	public void addModel(Progressable model) {
+		models.add(model);
+		model.addProgressListener(this);
+		JProgressBar progressBar = new JProgressBar(model);
+		progressBar.setOpaque(progressOpaque);
+		progressBarForModel.put(model, progressBar);
+		JLabel lblStatusText = new JLabel();
+		statusLabelForModel.put(model, lblStatusText);
+		visibilityMap.put(model, false);
+	}
 
-  public void removeModel(Progressable p) {
-	  p.removeProgressListener(this);
-	  models.remove(p);
-	  progressBarForModel.remove(p);
-	  statusLabelForModel.remove(p);
-	  visibilityMap.remove(p);
-  }
+	public void removeModel(Progressable p) {
+		p.removeProgressListener(this);
+		models.remove(p);
+		progressBarForModel.remove(p);
+		statusLabelForModel.remove(p);
+		visibilityMap.remove(p);
+	}
 
-  private void updateProgress(ProgressEvent e) {
-		if (e!=null) {
+	public int getNumberOfVisibleItems() {
+		int count = 0;
+		for (Progressable p : models) {
+			if (visibilityMap.get(p)) {
+				count++;
+			}
+		}
+		return count;
+	}
+
+	@Override
+	public void setBackground(Color color) {
+		this.getContentPane().setBackground(color);
+	}
+
+	public void setProgressOpaque(boolean opaque) {
+		this.progressOpaque=opaque;
+		for (Progressable p : models) {
+			JProgressBar bar = progressBarForModel.get(p);
+			bar.setOpaque(opaque);
+		}
+	}
+
+	private void updateProgress(ProgressEvent e) {
+		if (e != null) {
 			Progressable model = e.getSource();
 			JLabel lblStatusText = statusLabelForModel.get(model);
 			JProgressBar progressBar = progressBarForModel.get(model);
 			lblStatusText.setText(model.getStatusText());
 			progressBar.setStringPainted(!model.isIndeterminate());
 			progressBar.setIndeterminate(model.isIndeterminate());
-			if (model.getState()==Progressable.STATE_RUNNING && !visibilityMap.get(model)) {
-				if (!this.isVisible()){
+			progressBar.setString(model.getStatusText() + "  [" + Math.round(progressBar.getPercentComplete() * 100) + "%]");
+			if (model.getState() == Progressable.STATE_RUNNING && !visibilityMap.get(model)) {
+				if (!this.isVisible()) {
 					this.setVisible(true);
-					System.out.println("visible");
 				}
-				this.getContentPane().add(lblStatusText, new GridBagConstraints(0,index,1,1,0.0,0.0,GridBagConstraints.WEST,GridBagConstraints.NONE,new Insets(0,5,0,5),0,0));
-				this.getContentPane().add(progressBar, new GridBagConstraints(1,index,1,1,1.0,0.0,GridBagConstraints.WEST,GridBagConstraints.HORIZONTAL,new Insets(0,5,0,5),0,0));
+//				this.getContentPane().add(lblStatusText, new GridBagConstraints(0,index,1,1,0.0,0.0,GridBagConstraints.WEST,GridBagConstraints.NONE,new Insets(0,5,0,5),0,0));
+				Insets insets = new Insets(0, 2, 0, 2);
+				this.getContentPane().add(progressBar, new GridBagConstraints(1, index, 1, 1, 1.0, 0.0, GridBagConstraints.WEST, GridBagConstraints.HORIZONTAL, insets, 0, 0));
+				System.out.println("added");
 				index++;
 				visibilityMap.put(model, true);
-			} else if (model.getState()==Progressable.STATE_IDLE && visibilityMap.get(model)) {
-				this.getContentPane().remove(lblStatusText);
+			} else if (model.getState() == Progressable.STATE_IDLE && visibilityMap.get(model)) {
+//				this.getContentPane().remove(lblStatusText);
 				this.getContentPane().remove(progressBar);
+				System.out.println("removed");
 				visibilityMap.put(model, false);
 				index--;
 			}
-			boolean hide=true;
-			for (Progressable p:models) {
-				hide&=(p.getState()==Progressable.STATE_IDLE);
+			boolean hide = true;
+			for (Progressable p : models) {
+				hide &= (p.getState() == Progressable.STATE_IDLE);
 			}
 			if (hide) { // all idle
 				this.setVisible(false);
-				System.out.println("hidden");
 			}
 			this.pack();
-			if (anchor!=null) {
+			if (anchor != null) {
 				Point p = determineAnchorPosition();
 				setLocation(p);
 			}
-			invalidate();
+
+			validate();
 			repaint();
-			System.out.println("numberof models:" + models.size());
 		}
-  }
+	}
 
 	private Point determineAnchorPosition() {
-		Point p=new Point();
+		Point p = new Point();
 		boolean isRight = (anchorPosition & ANCHOR_RIGHT) == ANCHOR_RIGHT;
 		boolean isLeft = !isRight;
 		boolean isBottom = (anchorPosition & ANCHOR_BOTTOM) == ANCHOR_BOTTOM;
@@ -177,30 +213,33 @@ public class ProgressView extends JInternalFrame implements IView, ProgressListe
 		int anchorWidth = anchor.getWidth();
 		int anchorHeight = anchor.getHeight();
 
-		if (isBottom) anchorY+=anchorHeight;
-		if (isRight) anchorX+=anchorWidth;
+		if (isBottom) {
+			anchorY += anchorHeight;
+		}
+		if (isRight) {
+			anchorX += anchorWidth;
+		}
 
 		if ((isLeft && isInsideX) || (isRight && isOutsideX)) {
 			p.x = anchorX;
 		} else {
-			p.x = anchorX-this.getPreferredSize().width;
+			p.x = anchorX - this.getPreferredSize().width;
 		}
 
 		if ((isTop && isInsideY) || (isBottom && isOutsideY)) {
 			p.y = anchorY;
 		} else {
-			p.y = anchorY-this.getPreferredSize().height;
+			p.y = anchorY - this.getPreferredSize().height;
 		}
 		return p;
 	}
 
-  @Override
-  public void progressChanged(ProgressEvent e) {
-    updateProgress(e);
-  }
+	@Override
+	public void progressChanged(ProgressEvent e) {
+		updateProgress(e);
+	}
 
-
-		/**
+	/**
 	 * @return the anchor
 	 */
 	public Component getAnchor() {
@@ -228,6 +267,5 @@ public class ProgressView extends JInternalFrame implements IView, ProgressListe
 	public void setAnchorPosition(int anchorPosition) {
 		this.anchorPosition = anchorPosition;
 	}
-
 
 }

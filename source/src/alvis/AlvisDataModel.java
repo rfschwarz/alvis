@@ -6,7 +6,7 @@
 
 package alvis;
 
-import cern.colt.matrix.DoubleMatrix2D;
+import cern.colt.matrix.tdouble.DoubleMatrix2D;
 import com.general.containerModel.impl.MapDefaultValueDecorator;
 import com.general.containerModel.impl.MapListenerDecorator;
 import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
@@ -146,7 +146,7 @@ public final class AlvisDataModel implements Serializable {
 	 */
 	public void setProfileHMM(ProfileHMM profileHMM) {
 		ProfileHMM oldval = this.profileHMM;
-		if (!oldval.equals(profileHMM)) {
+		if (oldval==null || !oldval.equals(profileHMM)) {
 			this.profileHMM = profileHMM;			
 			this.pcs.firePropertyChange(PROPERTY_PROFILE_HMM, oldval, this.profileHMM);
 		}
@@ -164,7 +164,7 @@ public final class AlvisDataModel implements Serializable {
 	 */
 	public void setFisherScores(DoubleMatrix2D fisherScores) {
 		DoubleMatrix2D oldval=this.fisherScores;
-		if (!oldval.equals(fisherScores)) {
+		if (oldval==null || !oldval.equals(fisherScores)) {
 			this.fisherScores = fisherScores;
 			this.pcs.firePropertyChange(PROPERTY_FISHER_SCORES, oldval, this.fisherScores);
 		}
@@ -182,7 +182,7 @@ public final class AlvisDataModel implements Serializable {
 	 */
 	public void setFisherKernel(DoubleMatrix2D fisherKernel) {
 		DoubleMatrix2D oldval=this.fisherKernel;
-		if (!oldval.equals(fisherKernel)) {
+		if (oldval==null || !oldval.equals(fisherKernel)) {
 			this.fisherKernel = fisherKernel;
 			this.pcs.firePropertyChange(PROPERTY_FISHER_KERNEL, oldval, this.fisherKernel);
 		}

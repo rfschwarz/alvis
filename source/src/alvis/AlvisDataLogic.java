@@ -7,11 +7,11 @@
 package alvis;
 
 import cama.BioJavaHelper;
-import cama.hmm.FisherScoring;
-import cama.hmm.ProfileHMMTools;
-import cern.colt.matrix.DoubleFactory2D;
-import cern.colt.matrix.DoubleMatrix2D;
-import cern.colt.matrix.linalg.Algebra;
+import alvis.algorithms.FisherScoring;
+import alvis.algorithms.ProfileHMMTools;
+import cern.colt.matrix.tdouble.DoubleFactory2D;
+import cern.colt.matrix.tdouble.DoubleMatrix2D;
+import cern.colt.matrix.tdouble.algo.DenseDoubleAlgebra;
 import com.general.gui.dialog.DialogFactory;
 import com.general.gui.progress.DefaultProgressable;
 import com.general.gui.progress.Progressable;
@@ -98,7 +98,8 @@ public final class AlvisDataLogic implements PropertyChangeListener{
 				fs.matchFisherVector(new SymbolList[]{ungappedSequence}, fisherScores, i);
 			}
 			results.fisherScores = fisherScores;
-			Algebra algebra = new Algebra();
+			DenseDoubleAlgebra algebra = new DenseDoubleAlgebra();
+			
 			results.fisherKernel = algebra.mult(fisherScores, algebra.transpose(fisherScores));
 			return results;
 		}
@@ -106,14 +107,16 @@ public final class AlvisDataLogic implements PropertyChangeListener{
 		@Override
 		protected void process(List<Integer> chunks) {
 			if (chunks.size()>0){
-				int i = chunks.get(0);
-				if (i==0){
+				int last_i = chunks.get(chunks.size()-1);
+				int first_i = chunks.get(0);
+				if (first_i==0){
 					progressable.setStatusText("Computing Fisher scores...");
-				}else if(i==progressable.getMaximum()) {
+				}
+				if(last_i==progressable.getMaximum()) {
 					progressable.setStatusText("Computing Fisher kernel...");
 					progressable.setIndeterminate(true);
 				}
-				progressable.setValue(i);
+				progressable.setValue(last_i);
 			}
 		}
 

@@ -75,13 +75,6 @@ public class Alvis {
     }
     
     public void run() {
-//		UIManager.put("background", Color.RED);		
-//		UIManager.put("control", new Color(233,236,242));
-//		UIManager.put("desktop", new Color(233,236,242));
-//		UIManager.put("scrollbar", new Color(233,236,242));		
-//		UIManager.put("nimbusBlueGrey", new Color(204,211,224));	
-//		UIManager.put("control", new Color(204,211,224));
-
 		try {
 			for (LookAndFeelInfo info : UIManager.getInstalledLookAndFeels()) {
 				if ("Nimbus".equals(info.getName())) {
