@@ -34,9 +34,9 @@ public class SequenceBundleColorModel extends ColorModel<Integer>{
 	public static final Color[] DEFAULT_GROUP_COLORS = new Color[] {
 		DEFAULT_GROUP_COLOR,
 		new Color(55,126,184),
+		new Color(255,127,0),		
 		new Color(77,175,74),
 		new Color(152,78,163),
-		new Color(255,127,0),
 		//new Color(255,255,51)
 		new Color(247,129,191),
 		new Color(228,26,28)		

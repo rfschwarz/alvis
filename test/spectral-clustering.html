@@ -1,0 +1,239 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<html><head>
+<meta http-equiv="content-type" content="text/html; charset=ISO-8859-1">
+
+
+<title>Luigi Dragone Home Page - Spectral Clusterer for WEKA</title>
+<link rel="stylesheet" href="http://www.luigidragone.com/mystyle.css" type="text/css">
+<link rel="shortcut icon" href="http://www.luigidragone.com/myicon.ico">
+<meta name="author" content="Luigi Dragone">
+<meta name="description" content="Spectral Clusterer component in Java for WEKA">
+<meta name="keywords" content="java, data mining, machine learning, knowledge discovery, linear algebra, clustering, unsupervised learning, eigenvalues, spectral clustering, WEKA">
+<!-- base -->
+</head><body>
+<h1>Spectral Clusterer for WEKA</h1>
+<h4>by Luigi Dragone [<a href="mailto:luigi@luigidragone.com">e-Mail</a>] [<a href="http://www.luigidragone.com/">Home Page</a>]</h4>
+<ul>
+<li><a href="#overview">Overview</a></li>
+<li><a href="#change-log">Change log</a></li>
+<li><a href="#spectral-clustering">Spectral Clustering</a></li>
+<li><a href="#release-notes">Release notes</a></li>
+<li><a href="#system-requirements">System requirements</a></li>
+<li><a href="#installation-instructions">Installation instructions</a></li>
+<li><a href="#build-instructions">Build instructions</a></li>
+<li><a href="#documentation">Documentation</a></li>
+<li><a href="#references">References</a></li>
+</ul>
+
+<h2><a name="overview">Overview</a></h2>
+<p>
+This is preliminary, but fully functional, implementation of the Spectral
+Clustering algorithm for the 
+<a href="http://www.cs.waikato.ac.nz/%7Eml/weka/index.html">WEKA</a> framework. 
+</p>
+<p>
+WEKA is an Open Source Knowledge Discovering and Data Mining system developed in
+Java by the University of Waikato in New Zealand It offers many algorithms and 
+tools commonly available only in commercial systems, but, differently from the 
+last ones, it is open and freely expandable.
+</p>
+<p>
+The implementation relies on Java linear algebra package called 
+<a href="http://tilde-hoschek.home.cern.ch/%7Ehoschek/colt/index.htm">COLT</a> and 
+written by Wolfgang Hoschek at CERN. WEKA is released under the GNU General 
+Public License, while COLT is released under ad-hoc, but GNU GPL compatible, 
+license, then the Spectral Clusterer is consequently released under GNU General 
+Public License. It can be freely used, modified and distributed in conformity 
+with the GNU General Public License. <br>
+This software is released under GNU General Public License. It can be freely
+used, modified and distributed in conformity with the GNU General Public License.
+The License Agreement is available <a alt="Licebce Agreement" href="http://www.luigidragone.com/datamining/GPL.txt">here</a>.
+For any information about the GNU GPL and its implications please refer to
+<a href="http://www.gnu.org/licenses/licenses.html#GPL">GNU site</a>.
+</p>
+<p>
+The content of this site is provided "AS IS" without warranties of any kind 
+either express or implied. Currently, I am working on to improve the performance 
+(and correct its bug too). Please send me any comment or suggestion and report 
+me any bug you notice. If you plan to employ this component in some DM or KD
+application, please notice it me (this is not conforming to GNU GPL, but I 
+would know if my work is useful).
+</p>
+<p>
+To contact me please send an e-mail to <a href="mailto:luigi@luigidragone.com">
+luigi@luigidragone.com</a>. <br>
+Click <a alt="My home page" href="http://www.luigidragone.com/">here</a> to go to my home page 
+(in Italian).
+</p>
+<h2><a name="change-log">Change log</a></h2>
+<ul>
+<li>Upgraded to WEKA 3.6 (1.1) <span class="date">22 Aug 2010</span></li>
+<li>First release (1.0) <span class="date">8 Jan 2002</span></li>
+</ul>
+<h2><a name="spectral-clustering">Spectral Clustering</a></h2>
+<p>
+The proposed implementation is derived from [<a href="#ref-1">1</a>] and 
+[<a href="#ref-2">2</a>]. In [<a href="#ref-3">3</a>] is presented another 
+version of spectral clustering algorithm, and a comparative analysis of various 
+clustering algorithms based on spectral methods is in [<a href="#ref-4">4</a>].
+</p>
+<p>
+The spectral clustering algorithm is based on the concept of similarity between
+point instead of distance, as other algorithms do. The implemented algorithm is 
+formulated as graph partition problem where the weight of each edge is the 
+similarity between points that correspond to vertex connected by the edge.
+</p>
+<p>
+The goal of the algorithm is find the minimum weight cuts in the graph, but this 
+problem can be addressed by the means of linear algebra, in particular by the 
+eigenvalue decomposition techniques, from which the term "spectral" 
+derives. <br>
+Since the WEKA clustering framework relies on the distance between points, I 
+have introduced a function to compute the similarity from the Euclidean 
+distance:
+</p><pre>s(x, y) = exp( - d(x, y) ^ 2 / (2 * sigma ^ 2))
+</pre>
+Where:
+<ul>
+<li><code>s(x, y)</code> is the similarity between the points <var>x</var> and 
+<var>y</var>;</li>
+<li><code>d(x, y)</code> is metric distance function (e.g., Euclidean distance);</li>
+<li><var>sigma</var> is an user specified scaling factor.</li>
+</ul>
+<p></p>
+<p>
+This a limit of the implementation, because one could need a different 
+similarity function, i.e. to deal with nominal attribute. This goal could be
+achieved defining accordingly a distance function for the specific problem 
+input space exploiting the WEKA 
+<a href="http://weka.sourceforge.net/doc.stable/weka/core/DistanceFunction.html"><tt>DistanceFunction</tt> class</a>.
+More information about the algorithm can also be retrieved in source documentation.
+</p>
+<h2><a name="release-notes">Release notes</a></h2>
+<p>
+The component has been developed using the WEKA stable version 3.6 and the
+COLT version 1.2. It is no compatible with previous versions.
+It has been built with standard Sun JDK 1.6 compiler.
+</p>
+<p>
+Since the algorithm relies on the similarity matrix it needs an amount of
+memory proportionate to square of the number of points. To reduce this amount
+there an option that switches to sparse matrix representation. 
+</p>
+<p>
+The time complexity of the implemented algorithm depends on the complexity of 
+the eigenvalue decomposition algorithm (about <code>O(n^3)</code>, where 
+<var>n</var> is the number of rows/columns, or rather the number of items in the
+dataset), but it is possible to reduce the time complexity, since the algorithm 
+needs certain eigenvectors only (which are corresponding to smallest eigenvalues 
+in magnitude), I think to implement an ad-hoc decomposition function based on 
+Lanczos or sub-space iteration methods for sparse matrices. 
+</p>
+<!--<p>
+Currently, the implementation runs fine on dataset of hundreds of points: on a
+AMD K7 500 MHz workstation w/512 MB of main memory it requires some minutes 
+(4-5) to complete an execution with over 200 points (Windows 2000 Professional 
+and Sun JDK 1.3.0_01).
+</p>-->
+<p>
+A limit is the lack of concise representation of partitions. In this version 
+each cluster is modeled as the set of its own points. To clusterize a new 
+instance the implementation search the set that contains the nearest point.
+</p>
+<p>
+I do not find any proposal for modeling the clusters in this case, but I plan
+to improve the classification method by the introduction of a less naive 
+algorithm (i.e. k-NN). In this case also I need to replace the distance
+function with a similarity one.
+</p>
+<h2><a name="system-requirements">System requirements</a></h2>
+<p>
+In order to use this component, you need:
+</p><ul>
+<li>A Java 2 compliant Virtual Machine</li>
+<li>The <a href="http://www.cs.waikato.ac.nz/%7Eml/weka/index.html">Waikato 
+Environment for Knowledge Analysis</a> release 3.6</li>
+<li>The <a href="http://tilde-hoschek.home.cern.ch/%7Ehoschek/colt/index.htm">COLT 
+Numeric Library</a> release 1.2</li>
+</ul>
+<p></p>
+<h2><a name="installation-instructions">Installation instructions</a></h2>
+<p>
+The installation is a bit involved, because the WEKA environment lacks of a 
+standard module registration procedure.
+</p>
+<p>
+To use this module one must follow the subsequent instructions:
+</p><ol>
+<li>
+Download and install the WEKA System. It can be downloaded from the
+<a href="http://www.cs.waikato.ac.nz/%7Eml/weka/index.html">University of Waikato website</a>. 
+To install it follow its own instructions.
+</li>
+<li>
+Download and install the COLT numeric package. It can be downloaded from the
+<a href="http://acs.lbl.gov/software/colt/">COLT project's website</a>. 
+To install it follow its own instructions.</li>
+<li>
+Download the Spectral Clusterer from 
+<a alt="Download Spectral Clusterer" href="http://www.luigidragone.com/datamining/weka-spectral-clusterer.jar">here</a> 
+(The source code, according to GNU GPL, is included in the same file).
+</li>
+<li>
+To run WEKA, the Java runtime's classpath should simply
+include the following jars: <code>weka.jar</code>, <code>colt.jar</code>, and
+<code>weka-spectral-clusterer.jar</code>. <br>
+For instance, assuming that these files are in the current directory, the command to 
+issue is:
+<pre>java -cp weka.jar;weka-spectral-clusterer.jar;colt.jar weka.gui.GUIChooser
+</pre>
+</li>
+</ol>
+That's all folk. Now you can start the WEKA knowledge explorer, the
+new algorithm is available in the Cluster tab of the Explorer.
+<p></p>
+<h2><a name="build-instructions">Build instructions</a></h2>
+<p>
+The Spectral Clusterer component could be built from the source code available
+<a alt="Download Spectral Clusterer" href="http://www.luigidragone.com/datamining/weka-spectral-clusterer.jar">here</a>.  
+It should be enough adding the WEKA and COLT libraries to the compiler's classpath, in order to compile it.
+Please refer to the documentation of your IDE for further details.
+</p>
+<h2><a name="documentation">Documentation</a></h2>
+<p>
+For more information about the component and its options see the Javadoc file.
+It can be built from the source and it is available for convenience 
+<a alt="Download Spectral Clusterer documentation" href="http://www.luigidragone.com/datamining/SpectralClusterer.html">here</a>.<br>
+See the source comment and the <a href="#references">cited references</a> for
+specific details about the algorithm and its implementation.
+</p>
+<h2><a name="references">References</a></h2>
+<p>
+<a name="ref-1">
+<pre>[1]	Shi, J., and J. Malik (1997) "Normalized Cuts and Image Segmentation",
+	in Proc. of IEEE Conf. on Comp. Vision and Pattern Recognition, 
+	Puerto Rico.
+</pre>
+</a>
+<a name="ref-2">
+<pre>[2]	Kannan, R., S. Vempala, and A. Vetta (2000) "On Clusterings - Good, Bad 
+	and Spectral", Tech. Report, CS Dept., Yale University.
+</pre>
+</a>
+<a name="ref-3">
+<pre>[3]	Ng, A. Y., M. I. Jordan, and Y. Weiss (2001) "On Spectral Clustering:
+ 	Analysis and an algorithm", in Advances in Neural Information Processing
+	Systems 14.
+</pre>
+</a>
+<a name="ref-4">
+<pre>[4]	Weiss, Y. (1999) "Segmentation using eigenvectors: a unifying view", 
+	Tech. Rep., CS. Dept., UC Berkeley.
+</pre>
+</a>
+</p>
+<hr>
+<p>
+<a href="mailto:luigi@luigidragone.com">luigi@luigidragone.com</a>.
+</p>
+</body></html>

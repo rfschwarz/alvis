@@ -8,6 +8,7 @@ package alvis;
 
 import cama.BioJavaHelper;
 import alvis.algorithms.FisherScoring;
+import alvis.algorithms.KernelTools;
 import alvis.algorithms.ProfileHMMTools;
 import cern.colt.matrix.tdouble.DoubleFactory2D;
 import cern.colt.matrix.tdouble.DoubleMatrix2D;
@@ -15,9 +16,12 @@ import cern.colt.matrix.tdouble.algo.DenseDoubleAlgebra;
 import com.general.gui.dialog.DialogFactory;
 import com.general.gui.progress.DefaultProgressable;
 import com.general.gui.progress.Progressable;
+import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
+import de.biozentrum.bioinformatik.sequence.Sequence;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.ExecutionException;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -81,26 +85,27 @@ public final class AlvisDataLogic implements PropertyChangeListener{
 		@Override
 		protected HMMTaskResults doInBackground() throws Exception {
 			HMMTaskResults results = new HMMTaskResults();
+			MultipleAlignment alignment = alvis.getDataModel().getAlignment();
 			Alignment bjAlignment = alvis.getDataModel().getBjAlignment();
-			int nSequences = bjAlignment.getLabels().size();
+			int nSequences = alignment.getSequenceCount();
 			if (nSequences==0) return null;
-			FiniteAlphabet alphabet = (FiniteAlphabet) bjAlignment.symbolListForLabel(bjAlignment.getLabels().get(0)).getAlphabet();
+			FiniteAlphabet alphabet = BioJavaHelper.convertAlphabet(alignment.getAlphabet());
+//			AlphabetIndex index = AlphabetManager.getAlphabetIndex(alphabet);
 			AlphabetIndex index = BioJavaHelper.createNonatomicAlphabetIndex(alphabet);
 			results.pHMM = ProfileHMMTools.createProfile(bjAlignment, 0.51, 1);
 			FisherScoring fs = new FisherScoring(results.pHMM, index, FisherScoring.createFisherScoringParameters(new FisherScoring.LogStrategyFast()));
 			DoubleMatrix2D fisherScores = DoubleFactory2D.dense.make(alvis.getDataModel().getAlignment().getSequenceCount(), fs.getFisherScoreDimensions());
-			List<String> labels = bjAlignment.getLabels();
-			for (int i=0;i<labels.size();i++) {
+			
+			for (int i=0;i<alignment.getSequenceCount();i++) {
 				publish(i);
-				String label = labels.get(i);
-				SymbolList sequence = bjAlignment.symbolListForLabel(label);
-				SymbolList ungappedSequence = new SimpleSymbolList(sequence.getAlphabet().getTokenization("token"), sequence.seqString().replaceAll("-", ""));
+				Sequence sequence = alignment.getSequence(i);
+				SymbolList ungappedSequence = new SimpleSymbolList(alphabet.getTokenization("token"), sequence.getSequence());
 				fs.matchFisherVector(new SymbolList[]{ungappedSequence}, fisherScores, i);
 			}
 			results.fisherScores = fisherScores;
 			DenseDoubleAlgebra algebra = new DenseDoubleAlgebra();
 			
-			results.fisherKernel = algebra.mult(fisherScores, algebra.transpose(fisherScores));
+			results.fisherKernel = 	KernelTools.normalize(algebra.mult(fisherScores, algebra.transpose(fisherScores)));
 			return results;
 		}
 

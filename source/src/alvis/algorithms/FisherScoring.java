@@ -188,7 +188,8 @@ public class FisherScoring {
 		// setup alphabet index cache for fast access to the index of a symbol in the alphabet
 		// includes indices for ambiguities
 		Set<Symbol> allSymbols = BioJavaHelper.getAllSymbols(alphabetIndex.getAlphabet()); 
-		this.alphabetIndexCache = new HashMap<Symbol, Integer>(this.alphabetSize, 1.0F);
+		this.alphabetIndexCache = new HashMap<>(this.alphabetSize, 1.0F);
+		// first add atomic symbols
 		for (Symbol s: allSymbols) {
 			int index = -1;
 			try {
@@ -476,5 +477,20 @@ public class FisherScoring {
 		}
 	}
 
-
+	public Symbol symbolForFisherColumn(int column){
+		int max = getFisherScoreDimensions();
+		if (column>max-1){
+			throw new ArrayIndexOutOfBoundsException("Column " + column + " > " + max);
+		}
+		
+		return null;
+	}
+	
+	public int[] fisherColumnForSymbol(Symbol symbol) throws IllegalSymbolException {
+		Integer index = this.alphabetIndexCache.get(symbol);
+		if (index==null){
+			throw new IllegalSymbolException("Symbol not found");
+		}
+		return this.matchingSymbolsCache.get(symbol);
+	}
 }
