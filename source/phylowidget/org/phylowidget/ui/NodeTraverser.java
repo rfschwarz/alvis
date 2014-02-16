@@ -302,6 +302,7 @@ public class NodeTraverser extends AbstractUIObject implements TweenListener, Ke
 				{
 					UIUtils.releaseCursor(this, p);
 					tree.setHoveredNode(null);
+                    isGlowing = false;
 				}
 				break;
 			case (MouseEvent.MOUSE_CLICKED):
@@ -310,7 +311,9 @@ public class NodeTraverser extends AbstractUIObject implements TweenListener, Ke
 				{
 					openContextMenu();
 					isGlowing = false;
-				}
+                } else {
+                    context.ui().contextMenu.open(new NodeRange()); // mouse clicked outside of any node
+                }
 				break;
 		}
 		if (!containsPoint)
@@ -411,7 +414,7 @@ public class NodeTraverser extends AbstractUIObject implements TweenListener, Ke
 
 	void openContextMenu()
 	{
-		context.ui().contextMenu.open(getCurRange());
+        context.ui().contextMenu.open(getCurRange());
 	}
 
 	private NodeRange rangeForNode(BasicTreeRenderer tr, PhyloNode n)

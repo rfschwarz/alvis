@@ -5,12 +5,12 @@ import gui.sequencebundle.SequenceBundleColorModel;
 import org.phylowidget.PWContext;
 import org.phylowidget.PWPlatform;
 import org.phylowidget.PhyloTree;
-import org.phylowidget.PhyloWidget;
-import org.phylowidget.tree.RootedTree;
 import org.phylowidget.tree.TreeIO;
 
 import javax.swing.*;
 import java.awt.*;
+import java.beans.PropertyChangeEvent;
+import java.beans.PropertyChangeListener;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -30,18 +30,20 @@ public class Test {
         f.getContentPane().add("Center", p);
         f.setSize(1000, 1000);
 
-        PhyloWidgetWrapper pw = PhyloWidgetManager.getInstance();
+        final PhyloWidgetWrapper pw = PhyloWidgetManager.getPhyloWidgetWrapper();
         pw.init();
         p.add(pw, BorderLayout.CENTER);
 
+        PWContext pwc = (PWContext) PWPlatform.getInstance().registerApp(pw);
+        // context-subtree.xml
+        pwc.config().setMenus("context-alvis.xml;dock.xml;toolbar-alvis.xml");
 
 
-        // Some Alvis data
-
+        // Example: setting the tree
         PhyloTree tree = (PhyloTree) TreeIO.parseNewickString(new PhyloTree(), TEST_TREE_1);
         pw.setTree(tree);
 
-
+        // Example: setting the sequences. NOTE: tree leaf names are expected to equal sequence names!
         List<Sequence> sequences = new ArrayList<>();
         Sequence A = new Sequence("A", "TCAGTCAGTCAGTCAGTCAG");
         Sequence B = new Sequence("B", "TCAGTCAGTCAGTCAGTCAG");
@@ -73,11 +75,18 @@ public class Test {
         colorModel.put(3, Color.ORANGE);
         pw.setColorModel(colorModel);
 
+        pw.addTreeSelectionListener(new PropertyChangeListener() {
+            @Override
+            public void propertyChange(PropertyChangeEvent evt) {
+                System.out.printf("%s\t%s\t\n", evt.getPropertyName(), pw.getSelectedNodes());
+                int[] ii = pw.getSelectedIndices();
+                for (int i : ii) System.out.printf("%s\t", i);
+                System.out.println();
+
+            }
+        });
 
 
-        PWContext pwc = (PWContext) PWPlatform.getInstance().registerApp(pw);
-        // context-subtree.xml
-        pwc.config().setMenus("dock.xml;toolbar-alvis.xml");
 
         // pw.setTree(TEST_TREE_1);
 
