@@ -23,5 +23,6 @@ EIG = eigen(K)
 EIG$values
 
 Kprime = fisher.large.alvis %*% t(fisher.large.alvis)
+Kprime = kernel.norm(Kprime)
 EIGprime = eigen(Kprime)
 EIGprime$values
