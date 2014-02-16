@@ -50,8 +50,6 @@ public class DefaultProgressable extends DefaultBoundedRangeModel implements Pro
 	public void setValue(int n) {
 		if (n>getMinimum() && n<getMaximum()){
 			setState(Progressable.STATE_RUNNING);
-		} else if (n==getMaximum()) {
-			setState(Progressable.STATE_IDLE);
 		}
 		
 		super.setValue(n); //To change body of generated methods, choose Tools | Templates.

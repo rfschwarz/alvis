@@ -12,7 +12,7 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
- *
+ * This class is just for demonstration purposes.
  * @author rfs
  */
 public class SingletonPattern<T> {

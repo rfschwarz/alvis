@@ -24,6 +24,8 @@ import org.biojava.bio.symbol.SymbolList;
 import cern.colt.matrix.tdouble.DoubleFactory2D;
 import cern.colt.matrix.tdouble.DoubleMatrix2D;
 import cama.BioJavaHelper;
+import java.util.HashMap;
+import java.util.List;
 import org.biojava.bio.alignment.Alignment;
 
 public class ProfileHMMTools {
@@ -187,12 +189,12 @@ public class ProfileHMMTools {
 		return null;
 	}
 	
-	public static DoubleMatrix2D getEmissionMatrix( ProfileHMM profileHMM, int stateType, AlphabetIndex index) {
+	public static DoubleMatrix2D getEmissionMatrix( ProfileHMM profileHMM, int stateType, List<Symbol> index) {
 		int columns = profileHMM.columns() + 1;
 		
 		
 		
-		int rows = BioJavaHelper.getAllSymbols(index.getAlphabet()).size();
+		int rows = index.size();
 		
 		DoubleMatrix2D matrix = F2D.make( rows, columns );
 		
@@ -206,7 +208,7 @@ public class ProfileHMMTools {
 						double emm = 0;
 						int count = 0;
 						
-						Iterator<Symbol> iterator = ((FiniteAlphabet)index.symbolForIndex(alphIndex).getMatches()).iterator();
+						Iterator<Symbol> iterator = ((FiniteAlphabet)index.get(alphIndex).getMatches()).iterator();
 						while ( iterator.hasNext()) {
 							emm += state.getDistribution().getWeight(iterator.next());
 							count++;

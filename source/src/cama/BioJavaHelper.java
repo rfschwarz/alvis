@@ -70,16 +70,6 @@ public class BioJavaHelper {
 			}
 		}
 	} 
-	private static class SortedNonatomicAlphabetIndex extends NonatomicAlphabetIndex {
-		public SortedNonatomicAlphabetIndex( FiniteAlphabet alphabet) {
-			super(alphabet);
-			try {
-				Collections.sort(symbols,new SymbolComparator(alphabet.getTokenization("token")));
-			}catch(BioException ex){
-				throw new RuntimeException("Bioexception in constructor");
-			}
-		}
-	}
 	private static class NonatomicAlphabetIndex implements AlphabetIndex {
 		
 		List<Symbol> symbols;
@@ -202,11 +192,6 @@ public class BioJavaHelper {
 	public static AlphabetIndex createNonatomicAlphabetIndex( FiniteAlphabet alphabet) {
 		return new BioJavaHelper.NonatomicAlphabetIndex(alphabet);
 	}
-	public static AlphabetIndex createSortedNonatomicAlphabetIndex( FiniteAlphabet alphabet) {
-		return new BioJavaHelper.SortedNonatomicAlphabetIndex(alphabet);
-	}
-
-	
         public static de.biozentrum.bioinformatik.sequence.Sequence convertSequence(Sequence sequence) {
             return convertSequence(sequence, false);
         }

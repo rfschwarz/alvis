@@ -7,6 +7,7 @@
 package gui.actions;
 
 import alvis.Alvis;
+import alvis.algorithms.FisherScoring.FisherScoresMatrix;
 import cama.BioJavaHelper;
 import cern.colt.matrix.tdouble.DoubleMatrix2D;
 import com.general.gui.dialog.DialogFactory;
@@ -30,8 +31,9 @@ public class ActionFileExportFisherScores extends AbstractAction {
 		super("Export Fisher scores...");
 	}
 
+	@Override
 	public void actionPerformed(ActionEvent e) {
-		DoubleMatrix2D dataMatrix=Alvis.getInstance().getDataModel().getFisherScores();			
+		FisherScoresMatrix dataMatrix=Alvis.getInstance().getDataModel().getFisherScores();			
 		if (dataMatrix==null || dataMatrix.rows()==0 || dataMatrix.columns()==0) {
 			DialogFactory.showErrorMessage(Alvis.getInstance().getMainFrame(), "No Fisher scores found to export!", "Error");
 			return;
@@ -42,18 +44,16 @@ public class ActionFileExportFisherScores extends AbstractAction {
 
 		try {
 			FileWriter writer=new FileWriter(file);
-			FiniteAlphabet alphabet = BioJavaHelper.convertAlphabet(Alvis.getInstance().getDataModel().getAlignment().getAlphabet());
-			AlphabetIndex index = AlphabetManager.getAlphabetIndex(alphabet);
-			int symbolCount = index.getAlphabet().size();
-			SymbolTokenization tokenization = index.getAlphabet().getTokenization("token");
+			FiniteAlphabet alphabet = dataMatrix.getAlphabet();
+			SymbolTokenization tokenization = alphabet.getTokenization("token");
 
 			StringBuilder header=new StringBuilder();
 
 			for (int j=0;j<dataMatrix.columns();j++) {
 				header.append(",");
-				header.append(tokenization.tokenizeSymbol(index.symbolForIndex(j % symbolCount)));
+				header.append(tokenization.tokenizeSymbol(dataMatrix.symbolForFisherColumn(j)));
 				header.append("_");
-				header.append(j / symbolCount);
+				header.append(j / alphabet.size());
 			}
 			//header.append(tokenization.tokenizeSymbol(index.symbolForIndex((dataMatrix.columns()-1) % symbolCount)));
 			header.append("\n");

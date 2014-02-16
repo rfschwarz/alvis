@@ -212,14 +212,23 @@ public class MultipleAlignment implements Iterable<Sequence>, SequenceListener, 
 		return column;
 	}
 	
-	public Map<Character, Integer> getSymbolCounts( int position) 
+	public Map<Character, Integer> getSymbolCounts (int position) {
+		int[] rows = new int[getSequenceCount()];
+		for (int i=0;i<rows.length;i++){
+			rows[i]=i;
+		}
+		return getSymbolCounts(position, rows);
+	}
+	
+	public Map<Character, Integer> getSymbolCounts( int position, int[] rows) 
 	{
-		Map<Character, Integer> symbolMap = new HashMap<Character, Integer>();
+		Map<Character, Integer> symbolMap = new HashMap<>();
 		
 		char[] column = getColumn( position);
 		
-		for ( Character  c : column) 
+		for (int rowIndex:rows) 
 		{
+			char c = column[rowIndex];
 			if ( symbolMap.containsKey(c)) 
 			{
 				symbolMap.put(c, symbolMap.get(c) + 1);

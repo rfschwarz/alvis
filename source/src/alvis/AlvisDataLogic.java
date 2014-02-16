@@ -8,6 +8,7 @@ package alvis;
 
 import cama.BioJavaHelper;
 import alvis.algorithms.FisherScoring;
+import alvis.algorithms.FisherScoring.FisherScoresMatrix;
 import alvis.algorithms.KernelTools;
 import alvis.algorithms.ProfileHMMTools;
 import cern.colt.matrix.tdouble.DoubleFactory2D;
@@ -25,6 +26,7 @@ import java.util.Set;
 import java.util.concurrent.ExecutionException;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import javax.swing.SwingUtilities;
 import javax.swing.SwingWorker;
 import org.biojava.bio.alignment.Alignment;
 import org.biojava.bio.dp.ProfileHMM;
@@ -68,7 +70,7 @@ public final class AlvisDataLogic implements PropertyChangeListener{
 
 	private class HMMTaskResults {
 		public ProfileHMM pHMM;
-		public DoubleMatrix2D fisherScores;
+		public FisherScoresMatrix fisherScores;
 		public DoubleMatrix2D fisherKernel;
 	}
 	
@@ -90,11 +92,9 @@ public final class AlvisDataLogic implements PropertyChangeListener{
 			int nSequences = alignment.getSequenceCount();
 			if (nSequences==0) return null;
 			FiniteAlphabet alphabet = BioJavaHelper.convertAlphabet(alignment.getAlphabet());
-//			AlphabetIndex index = AlphabetManager.getAlphabetIndex(alphabet);
-			AlphabetIndex index = BioJavaHelper.createNonatomicAlphabetIndex(alphabet);
 			results.pHMM = ProfileHMMTools.createProfile(bjAlignment, 0.51, 1);
-			FisherScoring fs = new FisherScoring(results.pHMM, index, FisherScoring.createFisherScoringParameters(new FisherScoring.LogStrategyFast()));
-			DoubleMatrix2D fisherScores = DoubleFactory2D.dense.make(alvis.getDataModel().getAlignment().getSequenceCount(), fs.getFisherScoreDimensions());
+			FisherScoring fs = new FisherScoring(results.pHMM, alphabet, FisherScoring.createFisherScoringParameters(new FisherScoring.LogStrategyFast()));
+			FisherScoresMatrix fisherScores = fs.createFisherScoresMatrix(alvis.getDataModel().getAlignment().getSequenceCount());
 			
 			for (int i=0;i<alignment.getSequenceCount();i++) {
 				publish(i);
@@ -102,8 +102,15 @@ public final class AlvisDataLogic implements PropertyChangeListener{
 				SymbolList ungappedSequence = new SimpleSymbolList(alphabet.getTokenization("token"), sequence.getSequence());
 				fs.matchFisherVector(new SymbolList[]{ungappedSequence}, fisherScores, i);
 			}
+			SwingUtilities.invokeLater(new Runnable(){
+				@Override
+				public void run() {
+					progressable.setStatusText("Computing Fisher kernel...");
+					progressable.setIndeterminate(true);
+				}
+			});
 			results.fisherScores = fisherScores;
-			DenseDoubleAlgebra algebra = new DenseDoubleAlgebra();
+			DenseDoubleAlgebra algebra = new DenseDoubleAlgebra(0.0001);
 			
 			results.fisherKernel = 	KernelTools.normalize(algebra.mult(fisherScores, algebra.transpose(fisherScores)));
 			return results;
@@ -116,10 +123,6 @@ public final class AlvisDataLogic implements PropertyChangeListener{
 				int first_i = chunks.get(0);
 				if (first_i==0){
 					progressable.setStatusText("Computing Fisher scores...");
-				}
-				if(last_i==progressable.getMaximum()) {
-					progressable.setStatusText("Computing Fisher kernel...");
-					progressable.setIndeterminate(true);
 				}
 				progressable.setValue(last_i);
 			}

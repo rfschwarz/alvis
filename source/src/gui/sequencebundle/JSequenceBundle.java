@@ -43,6 +43,7 @@ import java.util.HashMap;
 import java.util.Map;
 import javax.swing.DefaultListSelectionModel;
 import javax.swing.JComponent;
+import javax.swing.JPanel;
 import javax.swing.JToolTip;
 import javax.swing.ListSelectionModel;
 import javax.swing.ToolTipManager;
@@ -555,6 +556,8 @@ public class JSequenceBundle extends JComponent {
 			} 
 			if (currentMouseGridPoint.isWithinGrid()){
 				tt = ttGridCell;
+			} else{
+				tt = ttGridCell; // fill in sth sensible
 			} 
 		}
 		tt.updateView();

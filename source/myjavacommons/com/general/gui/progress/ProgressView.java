@@ -160,9 +160,13 @@ public class ProgressView extends JInternalFrame implements IView, ProgressListe
 			JLabel lblStatusText = statusLabelForModel.get(model);
 			JProgressBar progressBar = progressBarForModel.get(model);
 			lblStatusText.setText(model.getStatusText());
-			progressBar.setStringPainted(!model.isIndeterminate());
+			progressBar.setStringPainted(true);
 			progressBar.setIndeterminate(model.isIndeterminate());
-			progressBar.setString(model.getStatusText() + "  [" + Math.round(progressBar.getPercentComplete() * 100) + "%]");
+			if (!model.isIndeterminate()) {
+				progressBar.setString(model.getStatusText() + "  [" + Math.round(progressBar.getPercentComplete() * 100) + "%]");
+			} else {
+				progressBar.setString(model.getStatusText());
+			}
 			if (model.getState() == Progressable.STATE_RUNNING && !visibilityMap.get(model)) {
 				if (!this.isVisible()) {
 					this.setVisible(true);

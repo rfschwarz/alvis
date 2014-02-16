@@ -6,17 +6,13 @@
 
 package alvis;
 
-import com.general.gui.actions.DefaultActionFactory;
 import com.general.gui.fileHistory.FileHistory;
+import edu.emory.mathcs.utils.ConcurrencyUtils;
 import gui.*;
-import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.util.Properties;
-import java.util.logging.Level;
-import java.util.logging.Logger;
-import javax.swing.JTable;
 import javax.swing.UIManager;
 import javax.swing.UIManager.LookAndFeelInfo;
 
@@ -115,6 +111,7 @@ public class Alvis {
      * @param args the command line arguments
      */
     public static void main(String[] args) {
+		ConcurrencyUtils.setNumberOfThreads(1);
         // TODO code application logic here
         Alvis myAlvis = getInstance();
         myAlvis.run();

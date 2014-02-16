@@ -17,6 +17,12 @@ import cern.colt.matrix.tdouble.DoubleMatrix1D;
 import cern.colt.matrix.tdouble.DoubleMatrix2D;
 import cama.BioJavaHelper;
 import cern.colt.function.tdouble.DoubleFunction;
+import cern.colt.matrix.tdouble.impl.DenseDoubleMatrix2D;
+import java.util.ArrayList;
+import java.util.List;
+import org.apache.commons.collections.SetUtils;
+import org.biojava.bio.symbol.Alphabet;
+import org.biojava.bio.symbol.AlphabetManager;
 
 public class FisherScoring {
 	public interface LogStrategy {
@@ -141,6 +147,7 @@ public class FisherScoring {
 	
 	ProfileHMM model = null; 							// the pHMM
 	AlphabetIndex alphabetIndex = null;					// the alphabetIndex, BioJava class, given to the constructor
+	FiniteAlphabet alphabet;
 	int alphabetSize = 0;								// derived attribute, size of the alphabet, read from alphabetIndex
 	int columnCount = 0;
 	int stateCount = 0;
@@ -151,13 +158,14 @@ public class FisherScoring {
 	HashMap<Symbol, int[]> matchingSymbolsCache = null; // cache containing the matching symbol indices for a given symbol
 	double[][] emissionCache = null; 					// cache for the emission probabilities
 	
-	public FisherScoring(ProfileHMM model, AlphabetIndex alphabetIndex) {
-		this(model, alphabetIndex, createDefaultFisherScoringParameters());
+	public FisherScoring(ProfileHMM model, FiniteAlphabet alphabet) {
+		this(model, alphabet, createDefaultFisherScoringParameters());
 	}
 	
-	public FisherScoring(ProfileHMM model, AlphabetIndex alphabetIndex, FisherScoringParameters parameters) {
+	public FisherScoring(ProfileHMM model, FiniteAlphabet alphabet, FisherScoringParameters parameters) {
 		this.model = model;
-		this.alphabetIndex = alphabetIndex;
+		this.alphabet = alphabet;
+		this.alphabetIndex = AlphabetManager.getAlphabetIndex(alphabet);
 		this.alphabetSize = alphabetIndex.getAlphabet().size();
 		this.parameters = parameters;
 		this.logSpace = new LogSpace(parameters.getLogStrategy());
@@ -179,18 +187,13 @@ public class FisherScoring {
 				ProfileHMMTools.getTransitionMatrix(this.model, ProfileHMMTools.StateTypeDelete).assign(logSpace.LOG)
 		};
 				
-		
-		DoubleMatrix2D[] emissionMatrices = new DoubleMatrix2D[] {
-				ProfileHMMTools.getEmissionMatrix(this.model, ProfileHMMTools.StateTypeMatch, this.alphabetIndex).assign(logSpace.LOG),
-				ProfileHMMTools.getEmissionMatrix(this.model, ProfileHMMTools.StateTypeInsert, this.alphabetIndex).assign(logSpace.LOG)
-		};
-
 		// setup alphabet index cache for fast access to the index of a symbol in the alphabet
 		// includes indices for ambiguities
 		Set<Symbol> allSymbols = BioJavaHelper.getAllSymbols(alphabetIndex.getAlphabet()); 
 		this.alphabetIndexCache = new HashMap<>(this.alphabetSize, 1.0F);
 		// first add atomic symbols
-		for (Symbol s: allSymbols) {
+		for (Iterator<Symbol>it=alphabetIndex.getAlphabet().iterator();it.hasNext();){
+			Symbol s = it.next();
 			int index = -1;
 			try {
 				index = this.alphabetIndex.indexForSymbol(s);
@@ -198,12 +201,18 @@ public class FisherScoring {
 				e.printStackTrace();
 			}			
 			this.alphabetIndexCache.put(s, index);
+			allSymbols.remove(s);
+		}
+		// now all symbols only contains the ambiguity symbols, add those at the end
+		int index = alphabetIndex.getAlphabet().size();
+		for (Symbol s:allSymbols) {
+			this.alphabetIndexCache.put(s, index++);
 		}
 			
-		// setup matchin symbols cache for fast access to the symbols behind ambiguities
+		// setup matching symbols cache for fast access to the symbols behind ambiguities
 		// normal symbols just match themselves
-		this.matchingSymbolsCache = new HashMap<Symbol, int[]>(this.alphabetSize, 1.0F);
-		for (Symbol s: allSymbols) {
+		this.matchingSymbolsCache = new HashMap<>(this.alphabetIndexCache.size(), 1.0F);
+		for (Symbol s: alphabetIndexCache.keySet()) {
 			FiniteAlphabet matchAlphabet = (FiniteAlphabet) s.getMatches();
 			int[] matches = new int[matchAlphabet.size()];
 			int i = 0;
@@ -214,7 +223,23 @@ public class FisherScoring {
 			}
 			this.matchingSymbolsCache.put(s, matches);
 		}
+
+		List<Symbol> orderedSymbolList = new ArrayList<>();
+		for (int j=0;j<alphabetIndexCache.size();j++){
+			for (Symbol s:alphabetIndexCache.keySet()){
+				int testindex = alphabetIndexCache.get(s);
+				if (testindex==j){
+					orderedSymbolList.add(s);
+					break;
+				}
+			}
+		}
 		
+		DoubleMatrix2D[] emissionMatrices = new DoubleMatrix2D[] {
+				ProfileHMMTools.getEmissionMatrix(this.model, ProfileHMMTools.StateTypeMatch, orderedSymbolList).assign(logSpace.LOG),
+				ProfileHMMTools.getEmissionMatrix(this.model, ProfileHMMTools.StateTypeInsert, orderedSymbolList).assign(logSpace.LOG)
+		};
+
 		// setup transition and emission caches for efficient access to the right probabilities and destinations/origins
 		this.outgoingTransitionsCache = new double[stateCount][][];
 		this.incomingTransitionsCache = new double[stateCount][][];
@@ -482,15 +507,40 @@ public class FisherScoring {
 		if (column>max-1){
 			throw new ArrayIndexOutOfBoundsException("Column " + column + " > " + max);
 		}
-		
-		return null;
+		Symbol s = this.alphabetIndex.symbolForIndex(column % this.alphabetSize);
+		return s;
 	}
 	
-	public int[] fisherColumnForSymbol(Symbol symbol) throws IllegalSymbolException {
-		Integer index = this.alphabetIndexCache.get(symbol);
-		if (index==null){
-			throw new IllegalSymbolException("Symbol not found");
+	public int[] fisherColumnsForSymbol(int alignmentColumn, Symbol symbol) throws IllegalSymbolException {
+		int[] matches = this.matchingSymbolsCache.get(symbol);
+		// matches are now guaranteed to be [0,alphabetSize-1]
+		for (int i=0;i<matches.length;i++){
+			matches[i]+= (alignmentColumn * this.alphabetSize);
 		}
-		return this.matchingSymbolsCache.get(symbol);
+		return matches;
+	}
+	
+	public FisherScoresMatrix createFisherScoresMatrix(int nrows) {
+		return new FisherScoresMatrix(nrows);
+	}
+	
+	public class FisherScoresMatrix extends DenseDoubleMatrix2D {
+		
+		public FisherScoresMatrix(int rows){
+			super(rows,getFisherScoreDimensions());
+			
+		}
+		
+		public int[] fisherColumnsForSymbol(int alignmentColumn, Symbol symbol) throws IllegalSymbolException {	
+			return FisherScoring.this.fisherColumnsForSymbol(alignmentColumn, symbol);
+		}	
+
+		public Symbol symbolForFisherColumn(int column){
+			return FisherScoring.this.symbolForFisherColumn(column);
+		}
+	
+		public FiniteAlphabet getAlphabet() {
+			return FisherScoring.this.alphabet;
+		}
 	}
 }
