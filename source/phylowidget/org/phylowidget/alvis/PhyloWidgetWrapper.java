@@ -22,13 +22,9 @@ public class PhyloWidgetWrapper extends PhyloWidget {
     private Iterable<Sequence> sequences;
     private Map<Sequence, Integer> sequenceGroups;
     private SequenceBundleColorModel colorModel;
-
-    private List<String> selectedNodes = new ArrayList<>();
+    private Set<Integer> selectedNodes = new HashSet<>();
     private List<PropertyChangeListener> propertyChangeListeners = new ArrayList<>();
 
-    public void setTree(PhyloTree tree) {
-        getContext().trees().setTree(tree);
-    }
 
     public void setSequences(Iterable<Sequence> sequences) {
         this.sequences = sequences;
@@ -42,87 +38,130 @@ public class PhyloWidgetWrapper extends PhyloWidget {
         this.colorModel = colorModel;
     }
 
+    private PWContext getContext() {
+        return super.pwc;
+    }
+
+    public void setTree(PhyloTree tree) {
+        getContext().trees().setTree(tree);
+    }
+
     public String getHighlightColorRGB() {
         Color c = colorModel.getSelectionColor();
         return c.getRed() + "," + c.getGreen() + "," + c.getBlue();
     }
 
-    private PWContext getContext() {
-        return super.pwc;
-    }
-
     @SuppressWarnings("unchecked")
     public void update() {
-        List<PhyloNode> leaves = getContext().trees().getTree().getAllLeaves();
+        PhyloTree tree = (PhyloTree) getContext().trees().getTree();
+        List<PhyloNode> leaves = tree.getAllLeaves();
         for (PhyloNode n : leaves) {
+            int seqpos = 0;
             for (Sequence s : sequences) {
                 if (s.getName().equals(n.getLabel()) && sequenceGroups.containsKey(s)) {
                     int g = sequenceGroups.get(s);
                     Color c = colorModel.get(g);
                     String rgb = c.getRed() + "," + c.getGreen() + "," + c.getBlue();
                     n.setAnnotation("alvisgrpcol", rgb);
-                    n.setAnnotation("ncol", rgb);
-                    n.setAnnotation("lcol", rgb);
+                    if (selectedNodes.contains(seqpos)) {
+                        n.setAnnotation("lcol", getHighlightColorRGB());
+                        n.setAnnotation("ncol", getHighlightColorRGB());
+                        // n.setAnnotation("bcol", getHighlightColorRGB());
+
+                    } else {
+                        n.setAnnotation("ncol", rgb);
+                        n.setAnnotation("lcol", rgb);
+                        n.setAnnotation("bcol", null);
+
+                    }
                 }
+                seqpos++;
             }
         }
     }
 
     public int[] getSelectedIndices() {
-        int[] out = new int[this.selectedNodes.size()];
-        int offset = 0;
+        int[] out = new int[selectedNodes.size()];
         int pos = 0;
-        for (Sequence s : this.sequences) {
-            if (this.selectedNodes.contains(s.getName())) {
-                out[pos++] = offset;
-            }
-            offset++;
-        }
-
+        for (int index : selectedNodes) out[pos++] = index;
         return out;
     }
 
-    public void setSelectedIndices(int[] selectedIndices) {
-
-
-
-    }
-
-    public List<String> getSelectedNodes() {
-        return this.selectedNodes;
-    }
-
-    public void setSelectedNodes(List<String> nodes) {
+    public void setSelectedIndices(int[] selectedIndices, boolean fireEvent) {
         boolean change = false;
-
-        if (nodes == null) {
-            if (this.selectedNodes.size() > 0) change = true;
-            this.selectedNodes.clear();
+        if (selectedIndices.length == 0) {
+            if (!selectedNodes.isEmpty()) {
+                selectedNodes.clear();
+                change = true;
+            }
         } else {
-            // remove missing items
-            Iterator<String> it = this.selectedNodes.iterator();
-            while (it.hasNext()) {
-                String nodeLabel = it.next();
+            Arrays.sort(selectedIndices);
 
-                if (!nodes.contains(nodeLabel)) {
-                    it.remove();
+            // add new selected to list
+            for (int i : selectedIndices) {
+                if (!selectedNodes.contains(i)) {
+                    selectedNodes.add(i);
                     change = true;
                 }
             }
 
-            // add missing items
-            for (String n : nodes) {
-                if (!this.selectedNodes.contains(n)) {
-                    this.selectedNodes.add(n);
+            // remove missing from list
+            Iterator<Integer> it = selectedNodes.iterator();
+
+            while (it.hasNext()) {
+                int index = it.next();
+                boolean found = false;
+                for (int i = 0; i < selectedIndices.length; i++) {
+                    if (selectedIndices[i] == index) {
+                        found = true;
+                        break;
+                    }
+                }
+
+                if (!found) {
+                    it.remove();
                     change = true;
                 }
             }
         }
 
         if (change) {
-            for (PropertyChangeListener l : this.propertyChangeListeners) {
-                l.propertyChange(new PropertyChangeEvent(this, "selectedNodes", null, null));
+            update();
+            if (fireEvent) {
+                for (PropertyChangeListener l : propertyChangeListeners) {
+                    l.propertyChange(new PropertyChangeEvent(this, "selectedNodes", null, null));
+                }
             }
+        }
+
+    }
+
+    public void setSelectedIndices(int[] selectedIndices) {
+        setSelectedIndices(selectedIndices, false);
+    }
+
+    public void setSelectedNode(PhyloNode selectedNode) {
+        if (selectedNode == null) {
+            setSelectedIndices(new int[0], true);
+        } else {
+            PhyloTree tree = selectedNode.getTree();
+            List<PhyloNode> leaves = tree.getAllLeaves(selectedNode);
+            List<String> labels = new ArrayList<>();
+            for (PhyloNode n : leaves) labels.add(n.getLabel());
+            int[] selected = new int[leaves.size()];
+            int pos = 0;
+            int offset = 0;
+            Iterator<Sequence> it = sequences.iterator();
+            while (it.hasNext()) {
+                Sequence s = it.next();
+                String name = s.getName();
+                if (labels.contains(name)) {
+                    selected[pos++] = offset;
+                }
+                offset++;
+            }
+
+            setSelectedIndices(selected, true);
         }
     }
 

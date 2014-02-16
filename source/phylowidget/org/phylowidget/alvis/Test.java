@@ -78,11 +78,12 @@ public class Test {
         pw.addTreeSelectionListener(new PropertyChangeListener() {
             @Override
             public void propertyChange(PropertyChangeEvent evt) {
-                System.out.printf("%s\t%s\t\n", evt.getPropertyName(), pw.getSelectedNodes());
-                int[] ii = pw.getSelectedIndices();
-                for (int i : ii) System.out.printf("%s\t", i);
-                System.out.println();
-
+                int[] s = pw.getSelectedIndices();
+                System.out.print("selected: [ ");
+                for (int i = 0; i < s.length; i++) {
+                    System.out.printf("%s ", s[i]);
+                }
+                System.out.println("]");
             }
         });
 
@@ -94,6 +95,17 @@ public class Test {
         f.setVisible(true);
         pwc.ui().zoomToFull();
         pw.update();
+
+
+        try {
+            Thread.sleep(3000);
+        } catch (InterruptedException e) {
+            e.printStackTrace();
+        }
+
+        int[] sel = new int[]{0, 2, 4};
+        pw.setSelectedIndices(sel);
+
     }
 
     public static void main(String[] args) {
