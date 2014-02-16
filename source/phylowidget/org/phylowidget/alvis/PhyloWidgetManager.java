@@ -8,12 +8,11 @@ public class PhyloWidgetManager {
 
     private PhyloWidgetManager(){}
 
-    private static PhyloWidgetWrapper PHYLOWIDGET_WRAPPER;
+    private static class Holder {
+        public static PhyloWidgetWrapper phyloWidgetWrapper = new PhyloWidgetWrapper();
+    }
 
-    public synchronized static PhyloWidgetWrapper getInstance() {
-        if (PHYLOWIDGET_WRAPPER == null) {
-            PHYLOWIDGET_WRAPPER = new PhyloWidgetWrapper();
-        }
-        return PHYLOWIDGET_WRAPPER;
+    public static PhyloWidgetWrapper getPhyloWidgetWrapper() {
+        return Holder.phyloWidgetWrapper;
     }
 }
