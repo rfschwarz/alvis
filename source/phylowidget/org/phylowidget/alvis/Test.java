@@ -22,6 +22,7 @@ import java.util.Map;
  */
 public class Test {
     private static final String TEST_TREE_1 = "((A, (B, C)), (D, (E, F)));";
+    private static final String TEST_TREE_2 = "((A,((B,C),(D,E))),(F,((G,H),(I,J))));";
 
     private void run() {
         JFrame f = new JFrame("Alvis-PhyloWidget Test");
@@ -40,7 +41,7 @@ public class Test {
 
 
         // Example: setting the tree
-        PhyloTree tree = (PhyloTree) TreeIO.parseNewickString(new PhyloTree(), TEST_TREE_1);
+        PhyloTree tree = (PhyloTree) TreeIO.parseNewickString(new PhyloTree(), TEST_TREE_2);
         pw.setTree(tree);
 
         // Example: setting the sequences. NOTE: tree leaf names are expected to equal sequence names!
@@ -51,12 +52,20 @@ public class Test {
         Sequence D = new Sequence("D", "TCAGTCAGTCAGTCAGTCAG");
         Sequence E = new Sequence("E", "TCAGTCAGTCAGTCAGTCAG");
         Sequence F = new Sequence("F", "TCAGTCAGTCAGTCAGTCAG");
+        Sequence G = new Sequence("G", "TCAGTCAGTCAGTCAGTCAG");
+        Sequence H = new Sequence("H", "TCAGTCAGTCAGTCAGTCAG");
+        Sequence I = new Sequence("I", "TCAGTCAGTCAGTCAGTCAG");
+        Sequence J = new Sequence("J", "TCAGTCAGTCAGTCAGTCAG");
         sequences.add(A);
         sequences.add(B);
         sequences.add(C);
         sequences.add(D);
         sequences.add(E);
         sequences.add(F);
+        sequences.add(G);
+        sequences.add(H);
+        sequences.add(I);
+        sequences.add(J);
         pw.setSequences(sequences);
 
         Map<Sequence, Integer> groups = new HashMap<>();
@@ -66,6 +75,10 @@ public class Test {
         groups.put(D, 2);
         groups.put(E, 3);
         groups.put(F, 3);
+        groups.put(G, 2);
+        groups.put(H, 2);
+        groups.put(I, 1);
+        groups.put(J, 0);
         pw.setSequenceGroups(groups);
 
         SequenceBundleColorModel colorModel = new SequenceBundleColorModel();
@@ -78,11 +91,9 @@ public class Test {
         pw.addTreeSelectionListener(new PropertyChangeListener() {
             @Override
             public void propertyChange(PropertyChangeEvent evt) {
-                int[] s = pw.getSelectedIndices();
+                int[] s = (int[]) evt.getNewValue();
                 System.out.print("selected: [ ");
-                for (int i = 0; i < s.length; i++) {
-                    System.out.printf("%s ", s[i]);
-                }
+                for (int value : s) System.out.printf("%s ", value);
                 System.out.println("]");
             }
         });

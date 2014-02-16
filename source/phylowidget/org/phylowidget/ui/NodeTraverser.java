@@ -307,10 +307,14 @@ public class NodeTraverser extends AbstractUIObject implements TweenListener, Ke
 				break;
 			case (MouseEvent.MOUSE_CLICKED):
 //			case (MouseEvent.MOUSE_RELEASED):
-				if (containsPoint && t.respondToOtherEvents() && pressedWithinNode)
-				{
-					openContextMenu();
-					isGlowing = false;
+				if (containsPoint && t.respondToOtherEvents() && pressedWithinNode) {
+                    if (e.isShiftDown()) {
+                        ((PhyloAlvisSelector) context.ui().contextMenu).open(getCurRange(), true);
+                    } else {
+                        context.ui().contextMenu.open(getCurRange());
+                    }
+                    isGlowing = false;
+
                 } else {
                     context.ui().contextMenu.open(new NodeRange()); // mouse clicked outside of any node
                 }

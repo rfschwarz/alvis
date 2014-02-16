@@ -47,4 +47,20 @@ public class PhyloAlvisSelector extends PhyloContextMenu implements UIListener
 
 	}
 
+    public void open(NodeRange r, boolean shifted) {
+        super.open(r);
+
+        PWContext context = PWPlatform.getInstance().getThisAppContext();
+        PhyloWidgetWrapper pw = (PhyloWidgetWrapper) context.getPW();
+
+        if (r.node == null) {
+            curNodeRange = null;
+            pw.setSelectedNode(null, true);
+        } else {
+            PhyloNode selected = curNodeRange.node;
+            pw.setSelectedNode(selected, true);
+        }
+
+        close();
+    }
 }
