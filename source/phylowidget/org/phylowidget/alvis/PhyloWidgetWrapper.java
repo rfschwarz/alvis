@@ -24,7 +24,7 @@ public class PhyloWidgetWrapper extends PhyloWidget {
     private SequenceBundleColorModel colorModel;
 
     private List<String> selectedNodes = new ArrayList<>();
-    private List<PropertyChangeListener> selectNodesChangeListeners = new ArrayList<>();
+    private List<PropertyChangeListener> propertyChangeListeners = new ArrayList<>();
 
     public void setTree(PhyloTree tree) {
         getContext().trees().setTree(tree);
@@ -43,9 +43,8 @@ public class PhyloWidgetWrapper extends PhyloWidget {
     }
 
     public String getHighlightColorRGB() {
-        Color c = colorModel.getSelectionMarkerColor();
-        String rgb = c.getRed() + "," + c.getGreen() + "," + c.getBlue();
-        return rgb;
+        Color c = colorModel.getSelectionColor();
+        return c.getRed() + "," + c.getGreen() + "," + c.getBlue();
     }
 
     private PWContext getContext() {
@@ -61,10 +60,9 @@ public class PhyloWidgetWrapper extends PhyloWidget {
                     int g = sequenceGroups.get(s);
                     Color c = colorModel.get(g);
                     String rgb = c.getRed() + "," + c.getGreen() + "," + c.getBlue();
+                    n.setAnnotation("alvisgrpcol", rgb);
                     n.setAnnotation("ncol", rgb);
-                    n.setAnnotation("ncolsave", rgb);
                     n.setAnnotation("lcol", rgb);
-                    n.setAnnotation("lcolsave", rgb);
                 }
             }
         }
@@ -122,25 +120,20 @@ public class PhyloWidgetWrapper extends PhyloWidget {
         }
 
         if (change) {
-            for (PropertyChangeListener l : this.selectNodesChangeListeners) {
+            for (PropertyChangeListener l : this.propertyChangeListeners) {
                 l.propertyChange(new PropertyChangeEvent(this, "selectedNodes", null, null));
             }
         }
     }
 
     public void addTreeSelectionListener(PropertyChangeListener listener) {
-        if (!this.selectNodesChangeListeners.contains(listener)) {
-            this.selectNodesChangeListeners.add(listener);
+        if (!this.propertyChangeListeners.contains(listener)) {
+            this.propertyChangeListeners.add(listener);
         }
     }
 
     public void removeTreeSelectionListener(PropertyChangeListener listener) {
-        Iterator<PropertyChangeListener> it = this.selectNodesChangeListeners.iterator();
-
-        while (it.hasNext()) {
-            if (it.next() == listener) {
-                it.remove();
-            }
-        }
+        Iterator<PropertyChangeListener> it = this.propertyChangeListeners.iterator();
+        while (it.hasNext()) if (it.next() == listener) it.remove();
     }
 }

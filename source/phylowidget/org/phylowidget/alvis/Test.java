@@ -70,7 +70,7 @@ public class Test {
 
         SequenceBundleColorModel colorModel = new SequenceBundleColorModel();
         colorModel.put(0, Color.BLUE);
-        colorModel.put(1, Color.RED);
+        colorModel.put(1, Color.CYAN);
         colorModel.put(2, Color.GREEN);
         colorModel.put(3, Color.ORANGE);
         pw.setColorModel(colorModel);

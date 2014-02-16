@@ -18,39 +18,10 @@ import java.util.List;
 
 public class PhyloAlvisSelector extends PhyloContextMenu implements UIListener
 {
-
-	String delimiter = ";";
-	String callback = "alert";
-	String highlightColor = "blue";
-	boolean highlight = true;
-	JSCaller jsCaller;
-
 	public PhyloAlvisSelector(PApplet p)
 	{
 		super(p);
 		addListener(this);
-
-		jsCaller = new JSCaller(p);
-	}
-
-	public void setHighlightColor(String s)
-	{
-		this.highlightColor = s;
-	}
-	
-	public void setHighlight(boolean b)
-	{
-		this.highlight = b;
-	}
-	
-	public void setDelimiter(String s)
-	{
-		this.delimiter = s;
-	}
-
-	public void setCallback(String s)
-	{
-		this.callback = s;
 	}
 
 	public void open(NodeRange r)
@@ -68,13 +39,14 @@ public class PhyloAlvisSelector extends PhyloContextMenu implements UIListener
 //            if (!t.isLeaf(n2)) {
                 n2.setAnnotation("ncol", null);
                 n2.setAnnotation("bcol", null);
+                n2.setAnnotation("selec", null);
                 //          }
             }
             // Restore color for external nodes
             for (PhyloNode n2 : t.getAllLeaves())
             {
-                n2.setAnnotation("ncol", n2.getAnnotation("ncolsave"));
-                n2.setAnnotation("lcol", n2.getAnnotation("ncolsave"));
+                n2.setAnnotation("ncol", n2.getAnnotation("alvisgrpcol"));
+                n2.setAnnotation("lcol", n2.getAnnotation("alvisgrpcol"));
             }
 
 
@@ -97,19 +69,20 @@ public class PhyloAlvisSelector extends PhyloContextMenu implements UIListener
 
         List<PhyloNode> nodes = t.getAllNodes(t.getRoot());
 
-        // Restore the original color for internal nodes
+        // Restore the original state for all nodes
         for (PhyloNode n2 : t.getAllNodes()) {
 //            if (!t.isLeaf(n2)) {
             n2.setAnnotation("ncol", null);
             n2.setAnnotation("bcol", null);
+            n2.setAnnotation("selec", null);
             //          }
         }
 
         // Restore color for external nodes
         for (PhyloNode n2 : t.getAllLeaves())
         {
-            n2.setAnnotation("ncol", n2.getAnnotation("ncolsave"));
-            n2.setAnnotation("lcol", n2.getAnnotation("ncolsave"));
+            n2.setAnnotation("ncol", n2.getAnnotation("alvisgrpcol"));
+            n2.setAnnotation("lcol", n2.getAnnotation("alvisgrpcol"));
         }
 
         PhyloWidgetWrapper ref = (PhyloWidgetWrapper) this.context.p();
@@ -124,6 +97,13 @@ public class PhyloAlvisSelector extends PhyloContextMenu implements UIListener
                 n2.setAnnotation("bcol", hlColor);
             }
             n2.setAnnotation("ncol", hlColor);
+            n2.setAnnotation("lcol", hlColor);
+
+            if (t.isLeaf(n2)) {
+                n2.setAnnotation("selec", "selec");
+            } else {
+            }
+
         }
 
         close();
@@ -132,34 +112,6 @@ public class PhyloAlvisSelector extends PhyloContextMenu implements UIListener
 	public void uiEvent(UIEvent e)
 	{
 
-	}
-
-	public static String join(String delimiter, String... array)
-	{
-		StringBuffer buffer = new StringBuffer();
-		int len = array.length;
-		for (int i = 0; i < len; i++)
-		{
-			buffer.append(array[i]);
-			if (i < len - 1)
-				buffer.append(delimiter);
-		}
-		return buffer.toString();
-	}
-
-	public static String join(String delimiter, Collection s)
-	{
-		StringBuffer buffer = new StringBuffer();
-		Iterator iter = s.iterator();
-		while (iter.hasNext())
-		{
-			buffer.append(iter.next().toString());
-			if (iter.hasNext())
-			{
-				buffer.append(delimiter);
-			}
-		}
-		return buffer.toString();
 	}
 
 }
