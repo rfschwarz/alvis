@@ -26,6 +26,7 @@ import java.awt.image.SampleModel;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -71,6 +72,7 @@ public class SequenceBundleRenderer {
 	private BufferedImage backgroundImageVerticalLines;
 	private BufferedImage backgroundImageColumnHeader;
 	
+	IndexedNavigableSet<Integer> groupIDs;
 	
     //int baseX = 25; // step size in X direction (effectively X-axis zoom)
     int baseY = 20;//45; // step size in the Y direction (effectively Y-axis zoom)
@@ -84,11 +86,13 @@ public class SequenceBundleRenderer {
 	private int cellHeight;
 
 	private int cellWidth=15;
-	private int alpha=255;
+	private int alpha[];
 	private int numberOfGroups;
     private CubicCurve2D[][] curves;
 	int tileWidth = cellWidth * COLUMNS_PER_TILE;
 	private int findAlphaIterationCount;
+	private int[] sequenceIndexToGroupIndex;
+	private int[][] groupIndexToSequenceIndices;
 
 
 			
@@ -124,29 +128,37 @@ public class SequenceBundleRenderer {
 		}
 	}
 	
+	
+	/**
+	 * Determines the per-thread alpha to use for each group individually
+	 */
 	private void determineAlpha() {
-		int maxSequencesPerCell=0;
-		for (int i=0;i<view.getAlignment().getLength();i++){
-			Map<Character, Integer> counts = view.getAlignment().getSymbolCounts(i);
-			try{
-				int newmax = Collections.max(counts.values());
-				if (newmax>maxSequencesPerCell){
-					maxSequencesPerCell=newmax;
-				}
-			} catch (NoSuchElementException ex) {}
-		}
-
-		if (maxSequencesPerCell>0) {
-			int c = (int)Math.ceil(maxSequencesPerCell/(float)maxBundleWidth);
-			double newalpha;
-			try {
-				newalpha = findalpha(0.0, 1.0, 0.9, c);
-			} catch (MaxIterationsExceededException ex) {
-				newalpha = Math.min(255, 6000 / (view.alignment.getSequenceCount()+1));
+		int ngroups = groupIDs.size();
+		alpha = new int[ngroups];
+		int maxSequencesPerCell[]=new int[ngroups];
+		for (int j=0;j<groupIDs.size();j++){
+			for (int i=0;i<view.getAlignment().getLength();i++){
+				int[] sequenceIndices = groupIndexToSequenceIndices[j];
+				Map<Character, Integer> counts = view.getAlignment().getSymbolCounts(i, sequenceIndices);
+				try{
+					int newmax = Collections.max(counts.values());
+					if (newmax>maxSequencesPerCell[j]){
+						maxSequencesPerCell[j]=newmax;
+					}
+				} catch (NoSuchElementException ex) {}
 			}
-			alpha=(int)Math.round(255*newalpha);
-		} else {
-			alpha =0;
+			if (maxSequencesPerCell[j]>0) {
+				int c = (int)Math.ceil(maxSequencesPerCell[j]/(float)maxBundleWidth);
+				double newalpha;
+				try {
+					newalpha = findalpha(0.0, 1.0, 0.9, c);
+				} catch (MaxIterationsExceededException ex) {
+					newalpha = Math.min(255, 6000 / (view.alignment.getSequenceCount()+1));
+				}
+				alpha[j]=(int)Math.round(255*newalpha);
+			} else {
+				alpha[j] =0;
+			}
 		}
 	}
 
@@ -188,23 +200,44 @@ public class SequenceBundleRenderer {
         cumulativeOffset = new int [view.alignment.getLength()] [view.alphabet.size()+1]; // acount for the GAP char, and for not found characters which will return -1 in the index
         yPositions = new int[view.alignment.getSequenceCount()+1][view.alignment.getLength()];
 		
-		IndexedNavigableSet<Integer> groupIndices = new IndexedTreeSet<>(view.sequenceGroups.values());
-		int nDefaultGroup = view.alignment.getSequenceCount()-view.sequenceGroups.size();
-		if (nDefaultGroup>0){
-			groupIndices.add(0);
+		// groupIDs contains the numeric ids of the groups. The position in the
+		// indexed set is the group index. This is in case the group ids are not consecutive.
+		groupIDs = new IndexedTreeSet<>(view.sequenceGroups.values());
+		int nSequencesInDefGroup = view.alignment.getSequenceCount()-view.sequenceGroups.size();
+		if (nSequencesInDefGroup>0){
+			groupIDs.add(0);
 		}
-		numberOfGroups = groupIndices.size();
+		numberOfGroups = groupIDs.size();
+		
+		// this array now maps the sequence indices in the alignment to the group indices (not
+		// the group ids. So instead of always looking up the group a sequence and then finding 
+		// its index we can just refer to this array.
+		sequenceIndexToGroupIndex = new int[view.alignment.getSequenceCount()+1];
+		for (int i=0;i<view.alignment.getSequenceCount();i++){
+			sequenceIndexToGroupIndex[i]=groupIDs.entryIndex(view.sequenceGroups.get(view.alignment.getSequence(i)));
+		}
+		sequenceIndexToGroupIndex[view.alignment.getSequenceCount()]=0; // consensus always in group 0 which always has index 0
+		
+		// this array does exactly the opposite, it maps group indices to sequence indices
+		groupIndexToSequenceIndices = new int[numberOfGroups][];
+		for (Integer group:groupIDs){
+			int groupIndex = groupIDs.entryIndex(group);
+			List<Integer> sequenceIndexList = new ArrayList<>();
+			for (int i=0;i<view.alignment.getSequenceCount();i++){
+				if (view.sequenceGroups.get(view.alignment.getSequence(i))==group){
+					sequenceIndexList.add(i);
+				}
+			}
+			// convert to int[]
+			int[] sequenceIndices = new int[sequenceIndexList.size()];
+			for (int i=0;i<sequenceIndexList.size();i++){
+				sequenceIndices[i]=sequenceIndexList.get(i);
+			}
+			groupIndexToSequenceIndices[groupIndex]=sequenceIndices;
+		}
 		
 		for (int z = 0; z <= view.alignment.getSequenceCount(); z++) {
-			int groupIndex;
-			if (z<view.alignment.getSequenceCount()){
-				Sequence sequence = view.alignment.getSequence(z);
-				Integer group = view.sequenceGroups.get(sequence);
-				if (group==null) group=0;
-				groupIndex=groupIndices.entryIndex(group);
-			} else {
-				groupIndex = 0; // consensus always in group 0
-			}
+			int groupIndex=sequenceIndexToGroupIndex[z];
 			
             for (int ii=0; ii<view.alignment.getLength(); ii++) {
 				char position=view.gapChar;
@@ -453,7 +486,8 @@ public class SequenceBundleRenderer {
 				if (!adjustAlpha) {
 					g.setColor(color);
 				} else {
-					g.setColor(new Color(color.getRed(), color.getGreen(), color.getBlue(), this.alpha));
+					int groupIndex = sequenceIndexToGroupIndex[z];
+					g.setColor(new Color(color.getRed(), color.getGreen(), color.getBlue(), this.alpha[groupIndex]));
 				}
                 g.draw(curves[z][y]);
             }

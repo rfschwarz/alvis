@@ -24,12 +24,22 @@ import org.biojavax.bio.seq.RichSequence;
 import org.biojavax.bio.seq.RichSequenceIterator;
 
 import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
+import de.biozentrum.bioinformatik.sequence.SequenceAlphabet;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import org.biojava.bio.alignment.Alignment;
 import org.biojava.bio.alignment.SimpleAlignment;
 import org.biojava.bio.seq.DNATools;
 import org.biojava.bio.seq.ProteinTools;
 import org.biojava.bio.seq.RNATools;
+import org.biojava.bio.seq.io.CharacterTokenization;
 import org.biojava.bio.symbol.Alphabet;
+import org.biojava.bio.symbol.AlphabetManager;
+import org.biojava.bio.symbol.AtomicSymbol;
+import org.biojava.bio.symbol.SimpleAlphabet;
+import org.biojava.utils.ChangeVetoException;
 
 public class BioJavaHelper {
 	public static Alignment createAlignment( RichSequenceIterator iterator, List<RichSequence> sequenceOrder) throws NoSuchElementException, BioException {
@@ -43,17 +53,34 @@ public class BioJavaHelper {
 		return new SimpleAlignment(map);
 	}
 	
+	private static class SymbolComparator implements Comparator<Symbol>{
+		private SymbolTokenization tokenizer;
+		public SymbolComparator(SymbolTokenization tokenizer ){
+			this.tokenizer = tokenizer;
+		}
+
+		@Override
+		public int compare(Symbol o1, Symbol o2) {
+			try {
+				String s1 = tokenizer.tokenizeSymbol(o1);
+				String s2 = tokenizer.tokenizeSymbol(o2);
+				return s1.compareTo(s2);
+			} catch (IllegalSymbolException ex) {
+				throw new ClassCastException();
+			}
+		}
+	} 
 	private static class NonatomicAlphabetIndex implements AlphabetIndex {
 		
+		List<Symbol> symbols;
 		private FiniteAlphabet alphabet;
-		private List<Symbol> symbols;
-		private SymbolTokenization tokenization;
 		
 		public NonatomicAlphabetIndex( FiniteAlphabet alphabet) {
 			this.alphabet = alphabet;
 			this.symbols = new ArrayList<>(alphabet.size());
+			SymbolTokenization tokenization;
 			try {
-				this.tokenization =  alphabet.getTokenization("token");
+				tokenization =  alphabet.getTokenization("token");
 			} catch (BioException e1) {
 				// TODO Auto-generated catch block
 				e1.printStackTrace();
@@ -165,7 +192,6 @@ public class BioJavaHelper {
 	public static AlphabetIndex createNonatomicAlphabetIndex( FiniteAlphabet alphabet) {
 		return new BioJavaHelper.NonatomicAlphabetIndex(alphabet);
 	}
-	
         public static de.biozentrum.bioinformatik.sequence.Sequence convertSequence(Sequence sequence) {
             return convertSequence(sequence, false);
         }
@@ -229,5 +255,30 @@ public class BioJavaHelper {
                     }
                 }
 		return al;
+	}
+	
+	public static FiniteAlphabet convertAlphabet(SequenceAlphabet alphabet){
+		if (alphabet.equals(SequenceAlphabet.AMINOACIDS)){
+			return ProteinTools.getAlphabet();
+		} else if (alphabet.equals(SequenceAlphabet.NUCLEOTIDES)) {
+			return DNATools.getDNA();
+		} else if (alphabet.equals(SequenceAlphabet.RNA)) {
+			return RNATools.getRNA();
+		} else { 
+			SimpleAlphabet newalphabet = new SimpleAlphabet();
+			CharacterTokenization tokenizer = new CharacterTokenization(newalphabet, false);
+			newalphabet.putTokenization("token", tokenizer);
+			for (Character c:alphabet){
+				AtomicSymbol symbol = AlphabetManager.createSymbol(String.valueOf(c).toUpperCase(), null);
+				try {
+					newalphabet.addSymbol(symbol);
+					tokenizer.bindSymbol(symbol, c);					
+				} catch (IllegalSymbolException | ChangeVetoException ex) {
+					ex.printStackTrace();
+				} 
+			}
+			return newalphabet;
+		}
+		
 	}
 }

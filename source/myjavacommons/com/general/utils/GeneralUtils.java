@@ -84,4 +84,12 @@ public class GeneralUtils {
 		}
 		return sum;
 	}
+	
+	public static float[] doubleArrayToFloat(double[] in){
+		float[] retval = new float[in.length];
+		for (int i=0;i<in.length;i++){
+			retval[i]=(float)in[i];
+		}
+		return retval;
+	}
 }

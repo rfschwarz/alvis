@@ -28,6 +28,8 @@ import com.general.gui.progress.ProgressView;
 import com.general.gui.progress.Progressable;
 import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
 import de.biozentrum.bioinformatik.sequence.Sequence;
+import gui.actions.ActionFileExportFisherScores;
+import gui.actions.ActionGroupsAutoAssign;
 import gui.sequencebundle.JSequenceBundle;
 import java.awt.BorderLayout;
 import java.awt.event.ActionEvent;
@@ -119,6 +121,8 @@ public final class MainFrame extends javax.swing.JFrame {
 			mnuFileOpenHistory[i]=new JMenuItem(new ActionFileOpenHistory(i));
 			mnuFileHistory.add(mnuFileOpenHistory[i]);
 		}
+		mnuGroupsAutoAssign.setAction(new ActionGroupsAutoAssign());
+		mnuFileExportFisherScores.setAction(new ActionFileExportFisherScores());
 		
 		JPanel southPanel = new JPanel(new BorderLayout());
 		stbStatus = new JStatusBar(3, JStatusBar.ALIGN_LEFT);
@@ -268,6 +272,7 @@ public final class MainFrame extends javax.swing.JFrame {
         mnuFileClose = new javax.swing.JMenuItem();
         jSeparator1 = new javax.swing.JPopupMenu.Separator();
         mnuImportAlignment = new javax.swing.JMenuItem();
+        mnuFileExportFisherScores = new javax.swing.JMenuItem();
         jSeparator2 = new javax.swing.JPopupMenu.Separator();
         mnuFileExit = new javax.swing.JMenuItem();
         mnuBundle = new javax.swing.JMenu();
@@ -276,6 +281,8 @@ public final class MainFrame extends javax.swing.JFrame {
         mnuBundleRedraw = new javax.swing.JMenuItem();
         jSeparator3 = new javax.swing.JPopupMenu.Separator();
         mnuBundleExport = new javax.swing.JMenuItem();
+        mnuGroups = new javax.swing.JMenu();
+        mnuGroupsAutoAssign = new javax.swing.JMenuItem();
         mnuOptions = new javax.swing.JMenu();
         mnuOptionsColors = new javax.swing.JMenuItem();
         mnuView = new javax.swing.JMenu();
@@ -302,6 +309,9 @@ public final class MainFrame extends javax.swing.JFrame {
 
         mnuImportAlignment.setText("Import Alignment...");
         mnuFile.add(mnuImportAlignment);
+
+        mnuFileExportFisherScores.setText("Export Fisher scores...");
+        mnuFile.add(mnuFileExportFisherScores);
         mnuFile.add(jSeparator2);
 
         mnuFileExit.setText("Exit");
@@ -326,6 +336,13 @@ public final class MainFrame extends javax.swing.JFrame {
         mnuBundle.add(mnuBundleExport);
 
         mnuMain.add(mnuBundle);
+
+        mnuGroups.setText("Groups");
+
+        mnuGroupsAutoAssign.setText("Auto assign...");
+        mnuGroups.add(mnuGroupsAutoAssign);
+
+        mnuMain.add(mnuGroups);
 
         mnuOptions.setText("Options");
 
@@ -358,9 +375,12 @@ public final class MainFrame extends javax.swing.JFrame {
     private javax.swing.JMenu mnuFile;
     private javax.swing.JMenuItem mnuFileClose;
     private javax.swing.JMenuItem mnuFileExit;
+    private javax.swing.JMenuItem mnuFileExportFisherScores;
     private javax.swing.JMenu mnuFileHistory;
     private javax.swing.JMenuItem mnuFileOpen;
     private javax.swing.JMenuItem mnuFileSave;
+    private javax.swing.JMenu mnuGroups;
+    private javax.swing.JMenuItem mnuGroupsAutoAssign;
     private javax.swing.JMenuItem mnuImportAlignment;
     private javax.swing.JMenuBar mnuMain;
     private javax.swing.JMenu mnuOptions;

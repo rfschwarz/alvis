@@ -6,6 +6,7 @@
 
 package alvis;
 
+import alvis.algorithms.FisherScoring.FisherScoresMatrix;
 import cern.colt.matrix.tdouble.DoubleMatrix2D;
 import com.general.containerModel.impl.MapDefaultValueDecorator;
 import com.general.containerModel.impl.MapListenerDecorator;
@@ -44,7 +45,7 @@ public final class AlvisDataModel implements Serializable {
 	private final static long serialVersionUID=1L;
 	private SequenceBundleColorModel colorModel;
 	private ProfileHMM profileHMM;
-	private DoubleMatrix2D fisherScores;
+	private FisherScoresMatrix fisherScores;
 	private DoubleMatrix2D fisherKernel;
 	
     public AlvisDataModel() {
@@ -155,14 +156,14 @@ public final class AlvisDataModel implements Serializable {
 	/**
 	 * @return the fisherScores
 	 */
-	public DoubleMatrix2D getFisherScores() {
+	public FisherScoresMatrix getFisherScores() {
 		return fisherScores;
 	}
 
 	/**
 	 * @param fisherScores the fisherScores to set
 	 */
-	public void setFisherScores(DoubleMatrix2D fisherScores) {
+	public void setFisherScores(FisherScoresMatrix fisherScores) {
 		DoubleMatrix2D oldval=this.fisherScores;
 		if (oldval==null || !oldval.equals(fisherScores)) {
 			this.fisherScores = fisherScores;

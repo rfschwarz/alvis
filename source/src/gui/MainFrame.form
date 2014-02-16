@@ -36,6 +36,11 @@
                 <Property name="text" type="java.lang.String" value="Import Alignment..."/>
               </Properties>
             </MenuItem>
+            <MenuItem class="javax.swing.JMenuItem" name="mnuFileExportFisherScores">
+              <Properties>
+                <Property name="text" type="java.lang.String" value="Export Fisher scores..."/>
+              </Properties>
+            </MenuItem>
             <MenuItem class="javax.swing.JPopupMenu$Separator" name="jSeparator2">
             </MenuItem>
             <MenuItem class="javax.swing.JMenuItem" name="mnuFileExit">
@@ -71,6 +76,18 @@
             <MenuItem class="javax.swing.JMenuItem" name="mnuBundleExport">
               <Properties>
                 <Property name="text" type="java.lang.String" value="Export as PNG..."/>
+              </Properties>
+            </MenuItem>
+          </SubComponents>
+        </Menu>
+        <Menu class="javax.swing.JMenu" name="mnuGroups">
+          <Properties>
+            <Property name="text" type="java.lang.String" value="Groups"/>
+          </Properties>
+          <SubComponents>
+            <MenuItem class="javax.swing.JMenuItem" name="mnuGroupsAutoAssign">
+              <Properties>
+                <Property name="text" type="java.lang.String" value="Auto assign..."/>
               </Properties>
             </MenuItem>
           </SubComponents>

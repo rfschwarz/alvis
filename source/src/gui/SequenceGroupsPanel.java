@@ -13,11 +13,13 @@ import com.general.containerModel.impl.MapDefaultValueDecorator;
 import com.general.containerModel.impl.MapListenerDecorator;
 import com.general.gui.IndexedTreeSetListModel;
 import com.general.gui.layers.ListButtonLayerUI;
+import com.general.gui.panels.table.renderer.MultiLineToolTip;
 import de.biozentrum.bioinformatik.sequence.Sequence;
 import gui.sequencebundle.SequenceBundleColorModel;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
+import java.awt.Container;
 import java.awt.FlowLayout;
 import java.util.ArrayList;
 import java.util.List;
@@ -27,12 +29,14 @@ import javax.swing.JList;
 import javax.swing.JPanel;
 import java.awt.GridLayout;
 import java.awt.Image;
+import java.awt.Point;
 import java.awt.datatransfer.Transferable;
 import java.awt.datatransfer.UnsupportedFlavorException;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
+import java.awt.event.MouseEvent;
 import java.io.IOException;
 import java.util.Collections;
 import java.util.HashMap;
@@ -46,12 +50,17 @@ import javax.swing.JLayer;
 import javax.swing.JScrollPane;
 import javax.swing.JSpinner;
 import javax.swing.JSpinner.DefaultEditor;
+import javax.swing.JTextArea;
+import javax.swing.JToolTip;
 import javax.swing.ListModel;
 import javax.swing.SpinnerNumberModel;
 import javax.swing.TransferHandler;
 import javax.swing.border.Border;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
+import javax.swing.event.ListDataEvent;
+import javax.swing.event.ListDataListener;
+import prefuse.util.ui.JCustomTooltip;
 import res.AlvisResources;
 /**
  *
@@ -65,6 +74,7 @@ public class SequenceGroupsPanel extends JPanel implements CollectionListener<Se
 	SequenceBundleColorModel groupColors;
 	private List<IndexedTreeSetListModel<Sequence>> listModels;
 	private List<JList<Sequence>> listComponents;
+	private List<Border> listBorders;
 	private JSpinner spnGroups;
 	private JPanel panTop;
 	private JButton cmdClearAll;
@@ -95,7 +105,7 @@ public class SequenceGroupsPanel extends JPanel implements CollectionListener<Se
 		this.numberModel.addChangeListener(new ChangeListener() {
 			@Override
 			public void stateChanged(ChangeEvent e) {
-				updateListBoxes();
+				updateNumberOfListBoxes();
 			}
 		});
 		
@@ -110,8 +120,14 @@ public class SequenceGroupsPanel extends JPanel implements CollectionListener<Se
 			IndexedTreeSetListModel<Sequence> listModel = new IndexedTreeSetListModel<>(new SequenceComparator());
 			listModels.add(listModel);
 		}
+		// now fill the list models
+		for (Sequence seq: sequences) {
+			int group = sequenceGroups.get(seq);
+			listModels.get(group).addElement(seq);
+		}
+
 		this.listComponents = new ArrayList<>(MAX_GROUPS);
-		
+		this.listBorders = new ArrayList<>(MAX_GROUPS);
 		Border border = BorderFactory.createTitledBorder(BorderFactory.createEmptyBorder(), "Sequence groups:");
 		setBorder(border);
 		this.spnGroups = new JSpinner(numberModel);		
@@ -124,7 +140,7 @@ public class SequenceGroupsPanel extends JPanel implements CollectionListener<Se
 		} catch (NoSuchElementException ex) {
 			numberModel.setValue(INITIAL_GROUPS);
 		}
-		updateListBoxes();
+		updateNumberOfListBoxes();
 		this.add(panBoxes, BorderLayout.CENTER);
 		panBoxes.setBackground(Color.WHITE);
 		panBoxes.setBorder(null);
@@ -149,11 +165,6 @@ public class SequenceGroupsPanel extends JPanel implements CollectionListener<Se
 		this.add(panTop, BorderLayout.NORTH);
 		panBoxes.setPreferredSize(panTop.getPreferredSize());
 		
-		// now fill the list boxes
-		for (Sequence seq: sequences) {
-			int group = sequenceGroups.get(seq);
-			listModels.get(group).addElement(seq);
-		}
 	}
 
 	public int getNumberOfGroups() {
@@ -170,7 +181,7 @@ public class SequenceGroupsPanel extends JPanel implements CollectionListener<Se
 		this.numberModel.setValue(groups);
 	}
 	
-	public void updateListBoxes(){
+	public void updateNumberOfListBoxes(){
 		int numberOfGroups = (Integer)numberModel.getValue();
 		while (listComponents.size()<numberOfGroups) {
 			addListBox();
@@ -186,12 +197,12 @@ public class SequenceGroupsPanel extends JPanel implements CollectionListener<Se
 	 * group map.
 	 */
 	private void addListBox() {
+		int groupIndex = listComponents.size();
 		GridLayout layout = (GridLayout)panBoxes.getLayout();
 		layout.setRows(layout.getRows()+1);
-		ListModel listModel = listModels.get(listComponents.size());
-		final JList<Sequence> list = new JList<>(listModel);
+		ListModel listModel = listModels.get(groupIndex);
+		final SequenceList list = new SequenceList(listModel, groupIndex);
 		list.setBorder(null);
-		Color c = groupColors.get(listComponents.size());
 		list.setBackground(Color.WHITE);
 		list.setTransferHandler(new SequenceTransferHandler());
 		list.setDropMode(DropMode.INSERT);
@@ -217,21 +228,27 @@ public class SequenceGroupsPanel extends JPanel implements CollectionListener<Se
 		listComponents.add(list);
 		JLayer<JList> layer = new JLayer<>(list, layerui);
 		JScrollPane scroll = new JScrollPane(layer);
-		scroll.setBorder(BorderFactory.createLineBorder(c, 1, false));
+		scroll.setBorder(createBorder(groupIndex));
 		scroll.setViewportBorder(null);
 		panBoxes.add(scroll);
 		this.revalidate();
 	}
 
+	private Border createBorder(int index) {
+		String title = "Group " + (index+1) + " (" + listModels.get(index).getSize() + ")";
+		Color col = groupColors.get(index);
+		if (col==null) col=Color.BLACK;
+		Border border = BorderFactory.createTitledBorder(BorderFactory.createLineBorder(col, 1, false), title);
+		return border;
+	}
+	
 	private void updateColors() {
 		for (int i=0;i<panBoxes.getComponentCount();i++) {
 			Component comp = panBoxes.getComponent(i);
 			JScrollPane pane;
 			if (comp instanceof JScrollPane) {
 				pane = (JScrollPane)comp;
-				Color col = groupColors.get(i);
-				if (col==null) col=Color.BLACK;
-				pane.setBorder(BorderFactory.createLineBorder(col, 1, false));
+				pane.setBorder(createBorder(i));
 				listComponents.get(i).setCellRenderer(new SequenceListCellRenderer(sequenceGroups, groupColors));
 				pane.invalidate();
 				pane.repaint();
@@ -399,5 +416,88 @@ public class SequenceGroupsPanel extends JPanel implements CollectionListener<Se
 			return AlvisResources.createDnDIcon(seqCount);
 		}
 		
+	}
+	
+	private class SequenceList extends JList<Sequence> implements ListDataListener {
+		int index;
+		public SequenceList(ListModel<Sequence> model, int index){
+			super(model);
+			this.index=index;
+			this.getModel().addListDataListener(this);
+		}
+		
+		@Override
+		public JToolTip createToolTip() {
+			JPanel panel = new JPanel(new BorderLayout());
+			panel.setOpaque(false);
+
+			JTextArea label = new JTextArea(getToolTipText(null));
+			label.setEditable(false);
+			label.setBackground(GUIConstants.BACKGROUND_COLOR);
+			label.setBorder(BorderFactory.createLineBorder(GUIConstants.BORDER_COLOR));
+			
+			panel.add(label, BorderLayout.CENTER);
+			JCustomTooltip tt = new JCustomTooltip(this, panel, false);
+			tt.setOpaque(false);
+			return tt;
+		}
+
+		@Override
+		public Point getToolTipLocation(MouseEvent event) {
+			Point p = event.getPoint();
+			p.translate(10, 10);
+			return p;
+		}
+
+		@Override
+		public String getToolTipText(MouseEvent event) {
+			String text = "Group " + (index+1) + "\n" + getModel().getSize() + " members";
+			return text;
+		}	
+
+		/**
+		 * @return the index
+		 */
+		public int getIndex() {
+			return index;
+		}
+
+		/**
+		 * @param index the index to set
+		 */
+		public void setIndex(int index) {
+			this.index = index;
+		}
+
+		@Override
+		public void intervalAdded(ListDataEvent e) {
+			updateBorder(e);
+		}
+
+		@Override
+		public void intervalRemoved(ListDataEvent e) {
+			updateBorder(e);
+		}
+
+		@Override
+		public void contentsChanged(ListDataEvent e) {
+			updateBorder(e);
+		}
+		
+		private void updateBorder(ListDataEvent e) {
+			JList<Sequence> list = listComponents.get(index);
+			Container parent = list.getParent();
+			if (!(parent instanceof JScrollPane)) { // try again
+				parent = parent.getParent();
+			}
+			if (!(parent instanceof JScrollPane)) { // try again
+				parent = parent.getParent();
+			}
+			
+			if (parent instanceof JScrollPane) { // if still no scrollpane, give up
+				JScrollPane pane = (JScrollPane)parent;
+				pane.setBorder(createBorder(index));
+			}
+		}
 	}
 }
