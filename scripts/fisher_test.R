@@ -1,5 +1,5 @@
 source("~/Documents/Projects/r-functions-source/trunk/lib-kernel.r")
-fisher.alvis = read.table("../test//test.fisher", sep=",", header=TRUE, row.names=1)
+fisher.alvis = read.table("../test//test_small.fisher", sep=",", header=TRUE, row.names=1)
 fisher.large.alvis = read.table("../test//test_large.fisher", sep=",", header=TRUE, row.names=1)
 fisher.cama = read.table("../test//test_cama.fisher", sep=",", header=TRUE, row.names=1)
 
@@ -22,7 +22,7 @@ K = as.matrix(K)
 EIG = eigen(K)
 EIG$values
 
-Kprime = fisher.large.alvis %*% t(fisher.large.alvis)
+Kprime = fisher.alvis %*% t(fisher.alvis)
 Kprime = kernel.norm(Kprime)
 EIGprime = eigen(Kprime)
 EIGprime$values

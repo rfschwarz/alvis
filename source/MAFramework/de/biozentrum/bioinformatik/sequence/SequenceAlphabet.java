@@ -35,6 +35,18 @@ public class SequenceAlphabet implements Collection<Character>, Serializable {
 		NUCLEOTIDES.addCharacter( new Character( 'T' ) );
 		NUCLEOTIDES.addCharacter( new Character( 'G' ) );
 		NUCLEOTIDES.addCharacter( new Character( 'C' ) );
+		NUCLEOTIDES.addCharacter('M');//          A or C
+		NUCLEOTIDES.addCharacter('R');//         A or G
+		NUCLEOTIDES.addCharacter('W');//          A or T
+		NUCLEOTIDES.addCharacter('S');//          C or G
+		NUCLEOTIDES.addCharacter('Y');//          C or T
+		NUCLEOTIDES.addCharacter('K');//          G or T
+		NUCLEOTIDES.addCharacter('V');//       A or C or G
+		NUCLEOTIDES.addCharacter('H');//        A or C or T
+		NUCLEOTIDES.addCharacter('D');//        A or G or T
+		NUCLEOTIDES.addCharacter('B');//        C or G or T
+		NUCLEOTIDES.addCharacter('X');//      G or A or T or C
+		NUCLEOTIDES.addCharacter('N');//      G or A or T or C		
 		
 		RNA = new SequenceAlphabet();
 		RNA.addCharacter( new Character( 'A' ) );

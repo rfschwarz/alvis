@@ -14,6 +14,7 @@ import alvis.algorithms.ProfileHMMTools;
 import cern.colt.matrix.tdouble.DoubleFactory2D;
 import cern.colt.matrix.tdouble.DoubleMatrix2D;
 import cern.colt.matrix.tdouble.algo.DenseDoubleAlgebra;
+import cern.colt.matrix.tdouble.algo.decomposition.DenseDoubleSingularValueDecomposition;
 import com.general.gui.dialog.DialogFactory;
 import com.general.gui.progress.DefaultProgressable;
 import com.general.gui.progress.Progressable;
@@ -72,6 +73,8 @@ public final class AlvisDataLogic implements PropertyChangeListener{
 		public ProfileHMM pHMM;
 		public FisherScoresMatrix fisherScores;
 		public DoubleMatrix2D fisherKernel;
+		public DenseDoubleSingularValueDecomposition svd;
+				
 	}
 	
 	private class HMMTask extends SwingWorker<HMMTaskResults, Integer> {
@@ -110,9 +113,15 @@ public final class AlvisDataLogic implements PropertyChangeListener{
 				}
 			});
 			results.fisherScores = fisherScores;
-			DenseDoubleAlgebra algebra = new DenseDoubleAlgebra(0.0001);
-			
+			DenseDoubleAlgebra algebra = new DenseDoubleAlgebra();
 			results.fisherKernel = 	KernelTools.normalize(algebra.mult(fisherScores, algebra.transpose(fisherScores)));
+			SwingUtilities.invokeLater(new Runnable(){
+				@Override
+				public void run() {
+					progressable.setStatusText("SVD...");
+				}
+			});
+			results.svd = new DenseDoubleSingularValueDecomposition(results.fisherKernel, true, true);
 			return results;
 		}
 
@@ -138,6 +147,7 @@ public final class AlvisDataLogic implements PropertyChangeListener{
 				alvis.getDataModel().setFisherScores(results.fisherScores);
 				alvis.getDataModel().setProfileHMM(results.pHMM);
 				alvis.getDataModel().setFisherKernel(results.fisherKernel);
+				alvis.getDataModel().setFisherKernelSVD(results.svd);
 			} catch (InterruptedException | ExecutionException ex) {
 				DialogFactory.showErrorMessage(alvis.getMainFrame(), ex.getMessage(), "Error");
 				ex.printStackTrace();

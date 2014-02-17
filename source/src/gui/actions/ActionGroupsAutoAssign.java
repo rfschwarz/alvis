@@ -11,6 +11,7 @@ import javax.swing.AbstractAction;
 import alvis.Alvis;
 import alvis.algorithms.ColtClusterableAdapter;
 import alvis.algorithms.KernelTools;
+import alvis.algorithms.MyDenseDoubleEigenvalueDecomposition;
 import alvis.algorithms.SpectralClusterer;
 import cern.colt.matrix.tdouble.DoubleFactory1D;
 import cern.colt.matrix.tdouble.DoubleFactory2D;
@@ -18,6 +19,7 @@ import cern.colt.matrix.tdouble.DoubleMatrix1D;
 import cern.colt.matrix.tdouble.DoubleMatrix2D;
 import cern.colt.matrix.tdouble.algo.DenseDoubleAlgebra;
 import cern.colt.matrix.tdouble.algo.decomposition.DenseDoubleEigenvalueDecomposition;
+import cern.colt.matrix.tdouble.algo.decomposition.DenseDoubleSingularValueDecomposition;
 import cern.jet.math.tdouble.DoubleFunctions;
 import com.general.containerModel.impl.MapListenerDecorator;
 import com.general.gui.dialog.DialogFactory;
@@ -54,16 +56,21 @@ public class ActionGroupsAutoAssign extends AbstractAction{
 	   yi <- xi/sqrt(rowSums(xi^2))
 	   res <- kmeans(yi, centers, iterations)
 		*/
-		int nclusters=4;
+		int nclusters=2;
 		DenseDoubleAlgebra algebra = new DenseDoubleAlgebra();
 		DoubleMatrix1D allOnes = DoubleFactory1D.dense.make(K.columns(), 1);
 		DoubleMatrix1D d = algebra.mult(K, allOnes);
+		// some row sum are < 0, shouldn't be afaik
+		d.assign(DoubleFunctions.max(0.1));
 		d.assign(DoubleFunctions.sqrt);
 		d.assign(DoubleFunctions.inv);
 		DoubleMatrix2D D = DoubleFactory2D.dense.diagonal(d);
 		DoubleMatrix2D L = algebra.mult(D, algebra.mult(K, D));
-		DenseDoubleEigenvalueDecomposition eig = algebra.eig(L);
-		DoubleMatrix2D V = eig.getV();
+		MyDenseDoubleEigenvalueDecomposition eig = new MyDenseDoubleEigenvalueDecomposition(L);
+//		MyDenseDoubleEigenvalueDecomposition eig2 = new MyDenseDoubleEigenvalueDecomposition(K);
+		DoubleMatrix2D V = eig.getV().viewColumnFlip();
+//		DenseDoubleSingularValueDecomposition svd = Alvis.getInstance().getDataModel().getFisherKernelSVD();
+//		DoubleMatrix2D V = algebra.mult(D, svd.getU());
 		int[] allrows = GeneralUtils.range(0, V.rows());
 		int[] selcols = GeneralUtils.range(0, nclusters);
 		DoubleMatrix2D Xi = V.viewSelection(allrows, selcols);

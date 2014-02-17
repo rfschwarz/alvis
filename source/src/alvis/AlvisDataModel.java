@@ -8,6 +8,7 @@ package alvis;
 
 import alvis.algorithms.FisherScoring.FisherScoresMatrix;
 import cern.colt.matrix.tdouble.DoubleMatrix2D;
+import cern.colt.matrix.tdouble.algo.decomposition.DenseDoubleSingularValueDecomposition;
 import com.general.containerModel.impl.MapDefaultValueDecorator;
 import com.general.containerModel.impl.MapListenerDecorator;
 import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
@@ -36,6 +37,8 @@ public final class AlvisDataModel implements Serializable {
 	public static String PROPERTY_PROFILE_HMM="profileHMM";
 	public static String PROPERTY_FISHER_SCORES="fisherScores";
 	public static String PROPERTY_FISHER_KERNEL="fisherKernel";
+	public static String PROPERTY_FISHER_KERNEL_SVD="fisherKernelSVD";
+	
 	
     public static final char GAP_CHAR = '-';
 	private transient Alignment bjAlignment;
@@ -47,6 +50,7 @@ public final class AlvisDataModel implements Serializable {
 	private ProfileHMM profileHMM;
 	private FisherScoresMatrix fisherScores;
 	private DoubleMatrix2D fisherKernel;
+	DenseDoubleSingularValueDecomposition fisherKernelSVD;
 	
     public AlvisDataModel() {
 		colorModel = new SequenceBundleColorModel();
@@ -165,10 +169,8 @@ public final class AlvisDataModel implements Serializable {
 	 */
 	public void setFisherScores(FisherScoresMatrix fisherScores) {
 		DoubleMatrix2D oldval=this.fisherScores;
-		if (oldval==null || !oldval.equals(fisherScores)) {
-			this.fisherScores = fisherScores;
-			this.pcs.firePropertyChange(PROPERTY_FISHER_SCORES, oldval, this.fisherScores);
-		}
+		this.fisherScores = fisherScores;
+		this.pcs.firePropertyChange(PROPERTY_FISHER_SCORES, oldval, this.fisherScores);
 	}
 
 	/**
@@ -183,10 +185,24 @@ public final class AlvisDataModel implements Serializable {
 	 */
 	public void setFisherKernel(DoubleMatrix2D fisherKernel) {
 		DoubleMatrix2D oldval=this.fisherKernel;
-		if (oldval==null || !oldval.equals(fisherKernel)) {
-			this.fisherKernel = fisherKernel;
-			this.pcs.firePropertyChange(PROPERTY_FISHER_KERNEL, oldval, this.fisherKernel);
-		}
+		this.fisherKernel = fisherKernel;
+		this.pcs.firePropertyChange(PROPERTY_FISHER_KERNEL, oldval, this.fisherKernel);
+	}
+
+	/**
+	 * @return the fisherKernelSVD
+	 */
+	public DenseDoubleSingularValueDecomposition getFisherKernelSVD() {
+		return fisherKernelSVD;
+	}
+
+	/**
+	 * @param fisherKernelSVD the fisherKernelSVD to set
+	 */
+	public void setFisherKernelSVD(DenseDoubleSingularValueDecomposition fisherKernelSVD) {
+		DenseDoubleSingularValueDecomposition oldval = this.fisherKernelSVD;
+		this.fisherKernelSVD = fisherKernelSVD;
+		this.pcs.firePropertyChange(PROPERTY_FISHER_KERNEL_SVD, oldval, this.fisherKernel);
 	}
 
 }
