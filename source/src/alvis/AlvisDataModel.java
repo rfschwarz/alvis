@@ -95,7 +95,6 @@ public final class AlvisDataModel implements Serializable {
     public void setAlignment(MultipleAlignment newAlignment) {
 		MultipleAlignment oldAlignment = this.alignment;
 		this.alignment=newAlignment;
-		MapListenerDecorator.getInstance(sequenceGroups).clear();
         this.pcs.firePropertyChange(PROPERTY_ALIGNMENT, oldAlignment, newAlignment);
     }
 

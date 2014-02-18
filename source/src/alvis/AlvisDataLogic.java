@@ -47,7 +47,6 @@ public final class AlvisDataLogic implements PropertyChangeListener{
 	public AlvisDataLogic(Alvis alvis) {
 		this.alvis = alvis;
 		alvis.getDataModel().addPropertyChangeListener(this);
-		alignmentChanged();
 	}
 
 	@Override
@@ -62,6 +61,7 @@ public final class AlvisDataLogic implements PropertyChangeListener{
 			HMMTask worker = new HMMTask();
 			worker.execute();
 		}
+		alvis.getDataModel().getSequenceGroups().clear();
 	}
 	
 
@@ -76,8 +76,8 @@ public final class AlvisDataLogic implements PropertyChangeListener{
 	private class HMMTask extends SwingWorker<HMMTaskResults, Integer> {
 		private final DefaultProgressable progressable;
 		public HMMTask() {
-			progressable = new DefaultProgressable("Training ProfileHMM", false);
-			alvis.getMainFrame().addProgressable(progressable);			
+			progressable = new DefaultProgressable(this, "Training ProfileHMM", false);
+			alvis.getMainFrame().addProgressable(progressable);		
 			progressable.setState(Progressable.STATE_RUNNING);			
 			progressable.setMinimum(0);
 			progressable.setMaximum(alvis.getDataModel().getAlignment().getSequenceCount()-1);

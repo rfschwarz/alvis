@@ -11,7 +11,6 @@ import com.dictiography.collections.IndexedTreeSet;
 import com.general.gui.progress.Progressable;
 import com.general.utils.GUIutils;
 import com.general.utils.GeneralUtils;
-import de.biozentrum.bioinformatik.sequence.Sequence;
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Font;
@@ -37,7 +36,6 @@ import java.util.concurrent.Executors;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import javax.imageio.ImageIO;
-import javax.swing.SwingUtilities;
 import javax.swing.SwingWorker;
 import org.jaitools.tiledimage.DiskMemImage;
 
@@ -224,7 +222,7 @@ public class SequenceBundleRenderer {
 			int groupIndex = groupIDs.entryIndex(group);
 			List<Integer> sequenceIndexList = new ArrayList<>();
 			for (int i=0;i<view.alignment.getSequenceCount();i++){
-				if (view.sequenceGroups.get(view.alignment.getSequence(i))==group){
+				if (view.sequenceGroups.get(view.alignment.getSequence(i)).equals(group)){
 					sequenceIndexList.add(i);
 				}
 			}
@@ -380,7 +378,8 @@ public class SequenceBundleRenderer {
 			TextLayout layout = new TextLayout(text, f, g.getFontRenderContext());							
 			while (layout.getBounds().getWidth()>=(cellWidth-4)) {
 				f = new Font(f.getName(), f.getStyle(), f.getSize()-1);
-				layout = new TextLayout(text, f, g.getFontRenderContext());								
+				layout = new TextLayout(text, f, g.getFontRenderContext());	
+				g.setFont(f);
 			}
 			g.drawString(text, xposchar - (int)layout.getBounds().getWidth()/2, OFFSET_Y-5);
         }
@@ -440,12 +439,6 @@ public class SequenceBundleRenderer {
 	void drawSequencesInBackground(final DiskMemImage img, final int[] sequenceIndices, final Color[] colors, final boolean adjustAlpha) {	
 		final int numberOfTiles = (int)Math.ceil(((double)view.alignment.getLength()-1)/COLUMNS_PER_TILE);							
 		if (numberOfTiles==0 || sequenceIndices.length==0) return;
-		view.progressModel.setState(Progressable.STATE_RUNNING);
-		view.progressModel.setMinimum(0);
-		view.progressModel.setMaximum(numberOfTiles-1);
-		view.progressModel.setValue(0);
-		view.progressModel.setIndeterminate(false);
-		view.progressModel.setStatusText("Rendering...");
 		SwingWorker<Object, Integer> worker = new SwingWorker<Object, Integer>() {
 			Graphics2D g;
 			@Override
@@ -475,6 +468,13 @@ public class SequenceBundleRenderer {
 				view.progressModel.setState(Progressable.STATE_IDLE);
 			}
 		 };
+		view.progressModel.setTask(worker);
+		view.progressModel.setState(Progressable.STATE_RUNNING);
+		view.progressModel.setMinimum(0);
+		view.progressModel.setMaximum(numberOfTiles-1);
+		view.progressModel.setValue(0);
+		view.progressModel.setIndeterminate(false);
+		view.progressModel.setStatusText("Rendering...");
 		worker.execute();
     }
 

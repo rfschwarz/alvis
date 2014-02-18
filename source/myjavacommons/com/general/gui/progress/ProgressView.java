@@ -3,6 +3,7 @@ package com.general.gui.progress;
 import com.general.containerModel.impl.MapDefaultValueDecorator;
 import javax.swing.JPanel;
 import com.general.mvc.view.IView;
+import com.general.resources.MyJavaResources;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Dimension;
@@ -11,17 +12,24 @@ import javax.swing.JProgressBar;
 import javax.swing.JLabel;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
+import java.awt.Image;
 import java.awt.Insets;
 import java.awt.Point;
+import java.awt.event.ActionEvent;
 import java.awt.event.ComponentEvent;
 import java.awt.event.ComponentListener;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import javax.swing.AbstractAction;
+import javax.swing.Action;
 import javax.swing.BorderFactory;
+import javax.swing.ImageIcon;
+import javax.swing.JButton;
 import javax.swing.JInternalFrame;
 import javax.swing.RootPaneContainer;
+import javax.swing.SwingWorker;
 import javax.swing.plaf.basic.BasicInternalFrameUI;
 import javax.swing.plaf.basic.BasicRootPaneUI;
 
@@ -45,7 +53,7 @@ public class ProgressView extends JInternalFrame implements IView, ProgressListe
 
 	List<Progressable> models;
 	Map<Progressable, JProgressBar> progressBarForModel;
-	Map<Progressable, JLabel> statusLabelForModel;
+	Map<Progressable, JButton> buttonForModel;
 	Map<Progressable, Boolean> visibilityMap;
 
 	Component anchor;
@@ -71,7 +79,7 @@ public class ProgressView extends JInternalFrame implements IView, ProgressListe
 		super(null, false, false, false, false);
 		models = new ArrayList<>();
 		progressBarForModel = new HashMap<>();
-		statusLabelForModel = new HashMap<>();
+		buttonForModel = new HashMap<>();
 		visibilityMap = new MapDefaultValueDecorator<>(new HashMap<Progressable, Boolean>(), false);
 		this.anchor = anchor;
 		this.anchorPosition = anchorPosition;
@@ -120,16 +128,16 @@ public class ProgressView extends JInternalFrame implements IView, ProgressListe
 		JProgressBar progressBar = new JProgressBar(model);
 		progressBar.setOpaque(progressOpaque);
 		progressBarForModel.put(model, progressBar);
-		JLabel lblStatusText = new JLabel();
-		statusLabelForModel.put(model, lblStatusText);
 		visibilityMap.put(model, false);
+		JButton cmdCancel = createCancelButton();
+		buttonForModel.put(model, cmdCancel);
 	}
 
 	public void removeModel(Progressable p) {
 		p.removeProgressListener(this);
 		models.remove(p);
 		progressBarForModel.remove(p);
-		statusLabelForModel.remove(p);
+		buttonForModel.remove(p);
 		visibilityMap.remove(p);
 	}
 
@@ -159,9 +167,7 @@ public class ProgressView extends JInternalFrame implements IView, ProgressListe
 	private void updateProgress(ProgressEvent e) {
 		if (e != null) {
 			Progressable model = e.getSource();
-			JLabel lblStatusText = statusLabelForModel.get(model);
 			JProgressBar progressBar = progressBarForModel.get(model);
-			lblStatusText.setText(model.getStatusText());
 			progressBar.setStringPainted(true);
 			progressBar.setIndeterminate(model.isIndeterminate());
 			if (!model.isIndeterminate()) {
@@ -169,24 +175,22 @@ public class ProgressView extends JInternalFrame implements IView, ProgressListe
 			} else {
 				progressBar.setString(model.getStatusText());
 			}
+			JButton cmdCancel = buttonForModel.get(model);
+			cmdCancel.setAction(createCancelAction(model.getTask()));
 			FontMetrics fm = progressBar.getFontMetrics(progressBar.getFont());
 			int width = fm.stringWidth(progressBar.getString());
 			this.setSize(new Dimension(width+20, this.getSize().height));
 
 			if (model.getState() == Progressable.STATE_RUNNING && !visibilityMap.get(model)) {
-//				this.getContentPane().add(lblStatusText, new GridBagConstraints(0,index,1,1,0.0,0.0,GridBagConstraints.WEST,GridBagConstraints.NONE,new Insets(0,5,0,5),0,0));
 				Insets insets = new Insets(0, 2, 0, 2);
-				this.getContentPane().add(progressBar, new GridBagConstraints(1, index, 1, 1, 1.0, 0.0, GridBagConstraints.WEST, GridBagConstraints.HORIZONTAL, insets, 0, 0));
-				System.out.println("added");
-				if (!this.isVisible()) {
-					this.setVisible(true);
-				}
-				
+				this.getContentPane().add(progressBar, new GridBagConstraints(0, index, 1, 1, 1.0, 0.0, GridBagConstraints.WEST, GridBagConstraints.HORIZONTAL, insets, 0, 0));
+				this.getContentPane().add(cmdCancel, new GridBagConstraints(1, index, 1, 1, 1.0, 0.0, GridBagConstraints.WEST, GridBagConstraints.HORIZONTAL, insets, 0, 0));					
+				this.setVisible(true);
 				index++;
 				visibilityMap.put(model, true);
 			} else if (model.getState() == Progressable.STATE_IDLE && visibilityMap.get(model)) {
-//				this.getContentPane().remove(lblStatusText);
 				this.getContentPane().remove(progressBar);
+				this.getContentPane().remove(cmdCancel);
 				System.out.println("removed");
 				visibilityMap.put(model, false);
 				index--;
@@ -205,6 +209,21 @@ public class ProgressView extends JInternalFrame implements IView, ProgressListe
 		}
 	}
 
+	private JButton createCancelButton() {
+		JButton cmdCancel= new JButton();
+		cmdCancel.setBorder(null);
+		cmdCancel.setOpaque(false);
+		return cmdCancel;
+	}
+	
+	private Action createCancelAction(Object task){
+		if (task instanceof SwingWorker){
+			return new SwingWorkerCancelAction((SwingWorker)task);
+		} else {
+			return null;
+		}
+	}
+	
 	private Point determineAnchorPosition() {
 		Point p = new Point();
 		boolean isRight = (anchorPosition & ANCHOR_RIGHT) == ANCHOR_RIGHT;
@@ -309,4 +328,17 @@ public class ProgressView extends JInternalFrame implements IView, ProgressListe
 		updateLocation();
 	}
 
+	private class SwingWorkerCancelAction extends AbstractAction {
+		private SwingWorker worker;
+		SwingWorkerCancelAction(SwingWorker worker){
+			putValue(SMALL_ICON, new ImageIcon(MyJavaResources.DELETE_32x32.getImage().getScaledInstance(16, 16, Image.SCALE_SMOOTH)));
+			this.worker=worker;
+		}
+		
+		@Override
+		public void actionPerformed(ActionEvent e) {
+			worker.cancel(true);
+		}
+		
+	}
 }

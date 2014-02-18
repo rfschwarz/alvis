@@ -121,7 +121,12 @@ public class ActionGroupsAutoAssign extends AbstractAction implements PropertyCh
 				JBlasClusterableAdapter.DoubleClusterable member = (JBlasClusterableAdapter.DoubleClusterable)groupMembers.get(i);
 				int seqid = member.getIndex();
 				Sequence seq = alignment.getSequence(seqid);
-				groups.put(seq, group+1);
+				if (nclusters<SequenceGroupsPanel.MAX_GROUPS){ // if we have space avoid the default group
+					groups.put(seq, group+1);
+				} else {
+					groups.put(seq, group);
+				}
+
 
 			}
 		}

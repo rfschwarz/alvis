@@ -23,20 +23,26 @@ public class DefaultProgressable extends DefaultBoundedRangeModel implements Pro
   private String statusText="";
   private boolean indeterminate=false;
   private int state=Progressable.STATE_IDLE;
+  Object task;
 
   public DefaultProgressable() {
-    this("");
+    this(null, "", true);
   }
 
   public DefaultProgressable(String statusText) {
-    this(statusText,true);
+    this(null, statusText, true);
   }
 
   public DefaultProgressable(String statusText, boolean indeterminate) {
-    setStatusText(statusText);
-    setIndeterminate(indeterminate);
+	  this(null, statusText, indeterminate);
   }
 
+  public DefaultProgressable(Object task, String statusText, boolean indeterminate){
+    setStatusText(statusText);
+    setIndeterminate(indeterminate);
+	this.task=task;
+  }
+  
   public String getStatusText() {
     return statusText;
   }
@@ -48,10 +54,6 @@ public class DefaultProgressable extends DefaultBoundedRangeModel implements Pro
 
 	@Override
 	public void setValue(int n) {
-		if (n>getMinimum() && n<getMaximum()){
-			setState(Progressable.STATE_RUNNING);
-		}
-		
 		super.setValue(n); //To change body of generated methods, choose Tools | Templates.
 		fireProgressChanged();
 	}
@@ -110,5 +112,17 @@ public class DefaultProgressable extends DefaultBoundedRangeModel implements Pro
 			this.state=state;
 			fireProgressChanged();
 		}
+	}
+
+	@Override
+	public Object getTask() {
+		return task;
+	}
+
+	/**
+	 * @param task the task to set
+	 */
+	public void setTask(Object task) {
+		this.task = task;
 	}
 }

@@ -13,7 +13,6 @@ import com.general.containerModel.impl.MapDefaultValueDecorator;
 import com.general.containerModel.impl.MapListenerDecorator;
 import com.general.gui.IndexedTreeSetListModel;
 import com.general.gui.layers.ListButtonLayerUI;
-import com.general.gui.panels.table.renderer.MultiLineToolTip;
 import de.biozentrum.bioinformatik.sequence.Sequence;
 import gui.sequencebundle.SequenceBundleColorModel;
 import java.awt.BorderLayout;
@@ -41,7 +40,6 @@ import java.io.IOException;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Map.Entry;
 import java.util.NoSuchElementException;
 import javax.swing.DropMode;
 import javax.swing.JButton;
@@ -209,7 +207,7 @@ public class SequenceGroupsPanel extends JPanel implements CollectionListener<Se
 		list.setDragEnabled(true);
 		list.setCellRenderer(new SequenceListCellRenderer(sequenceGroups, groupColors));
 		ListButtonLayerUI layerui = new ListButtonLayerUI(GUIConstants.BACKGROUND_COLOR);		
-		if (listComponents.size()>1) { // default group not editable
+		if (listComponents.size()>0) { // default group not editable
 			list.addKeyListener(new KeyAdapter() {
 				@Override
 				public void keyPressed(KeyEvent e) {

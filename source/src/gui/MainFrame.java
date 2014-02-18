@@ -150,6 +150,45 @@ public final class MainFrame extends javax.swing.JFrame {
 		mnuBundleAutoRedraw.setAction(new ActionBundleAutoRedraw(bundlesView));
 		progressView.addModel(bundlesView.getProgressModel());		
 		
+		mnuFile.add(new AbstractAction(){
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				final DefaultProgressable prog = new DefaultProgressable();
+				SwingWorker<Object,Integer> test = new SwingWorker<Object,Integer>() {
+					
+					@Override
+					protected Object doInBackground() throws Exception {
+						for (int i=0;i<=100;i++){
+							Thread.sleep(500);
+							publish(i);							
+						}
+						return null;
+					}
+
+					@Override
+					protected void process(List<Integer> chunks) {
+						prog.setValue(chunks.get(0));
+					}
+
+					
+					@Override
+					protected void done() {
+						prog.setState(Progressable.STATE_IDLE);
+						removeProgressable(prog);
+					}
+				};
+				prog.setTask(test);
+				prog.setIndeterminate(false);
+				prog.setStatusText("test");
+				prog.setMinimum(0);
+				prog.setMaximum(100);
+				addProgressable(prog);
+				prog.setState(Progressable.STATE_RUNNING);								
+				test.execute();
+			}
+			
+		});
+
 		adjustBundleIndent();
 		pack();		
     }

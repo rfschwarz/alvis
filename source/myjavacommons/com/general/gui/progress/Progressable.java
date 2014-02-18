@@ -23,4 +23,5 @@ public interface Progressable extends BoundedRangeModel {
 	public void addProgressListener(ProgressListener l);
 	public void removeProgressListener(ProgressListener l);
 	public int getState();
+	public Object getTask();
 }
