@@ -21,10 +21,12 @@ import com.stromberglabs.cluster.Cluster;
 import com.stromberglabs.cluster.Clusterable;
 import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
 import de.biozentrum.bioinformatik.sequence.Sequence;
+import gui.SequenceGroupsPanel;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.util.List;
 import java.util.concurrent.ExecutionException;
+import javax.swing.JOptionPane;
 import javax.swing.SwingWorker;
 import org.jblas.DoubleMatrix;
 
@@ -35,6 +37,7 @@ import org.jblas.DoubleMatrix;
 public class ActionGroupsAutoAssign extends AbstractAction implements PropertyChangeListener{
 	SpectralClustering specc=null;
 	DefaultProgressable p;
+	int nclusters=2;
 	public ActionGroupsAutoAssign() {
 		super("Auto assign...");
 		Alvis.getInstance().getDataModel().addPropertyChangeListener(AlvisDataModel.PROPERTY_FISHER_KERNEL, this);
@@ -49,13 +52,44 @@ public class ActionGroupsAutoAssign extends AbstractAction implements PropertyCh
 				DialogFactory.showErrorMessage(Alvis.getInstance().getMainFrame(), "No Fisher kernel found!", "Sorry");
 				return;
 			}
-			specc = new SpectralClustering(K, 2);
+			specc = new SpectralClustering(K);
+		}
+		Integer input=null;
+		String text;
+		boolean valid=false;
+		while (!valid){
+			text = JOptionPane.showInputDialog(Alvis.getInstance().getMainFrame(), "Number of groups?", nclusters);
+			if (text==null) {
+				input=null;
+				break;
+			}
+			int maxgroups = Math.min(Alvis.getInstance().getDataModel().getAlignment().getSequenceCount(), SequenceGroupsPanel.MAX_GROUPS);			
+			try {
+				input=Integer.valueOf(text);
+				if (input>=2 && input<=maxgroups) {
+					valid=true;
+				} else {
+					valid=false;
+				}
+			} catch (NumberFormatException ex) {
+				valid=false;
+			}
+			if (!valid){
+				String errorMsg = "Number of groups must be between 2 and " + maxgroups + ".";
+				JOptionPane.showMessageDialog(Alvis.getInstance().getMainFrame(), errorMsg, "Invalid input", JOptionPane.INFORMATION_MESSAGE);
+			}
 		}
 		
+		if (input==null) {
+			return;
+		} else {
+			nclusters=input;
+		}
+		
+		specc.setNumberOfClusters(nclusters);
 		p = new DefaultProgressable("Clustering...", true);
 		Alvis.getInstance().getMainFrame().addProgressable(p);
 		p.setState(Progressable.STATE_RUNNING);
-		final Cluster[] result;
 		final SpectralClusteringTask task = specc.createTask();
 		task.addPropertyChangeListener(new PropertyChangeListener() {
 			@Override

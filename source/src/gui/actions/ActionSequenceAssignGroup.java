@@ -10,14 +10,9 @@ import alvis.Alvis;
 import com.general.containerModel.impl.MapListenerDecorator;
 import de.biozentrum.bioinformatik.sequence.Sequence;
 import java.awt.Color;
-import java.awt.Component;
-import java.awt.Graphics;
-import java.awt.Graphics2D;
 import java.awt.event.ActionEvent;
 import javax.swing.AbstractAction;
-import javax.swing.Icon;
 import javax.swing.JList;
-import javax.swing.ListSelectionModel;
 import res.AlvisResources;
 
 /**

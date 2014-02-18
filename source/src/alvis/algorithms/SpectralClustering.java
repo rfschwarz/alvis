@@ -31,6 +31,10 @@ public class SpectralClustering {
 	int nclusters;
 	private DoubleMatrix V;
 	boolean isPrepared=false;
+
+	public SpectralClustering(DoubleMatrix matrix){
+		this(matrix,2);
+	}
 	
 	public SpectralClustering(DoubleMatrix matrix, int nclusters){
 		this.matrix=matrix;
