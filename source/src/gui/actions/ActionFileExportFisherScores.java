@@ -7,10 +7,13 @@
 package gui.actions;
 
 import alvis.Alvis;
+import alvis.AlvisDataModel;
 import alvis.algorithms.FisherScoring.FisherScoresMatrix;
 import com.general.gui.dialog.DialogFactory;
 import de.biozentrum.bioinformatik.sequence.Sequence;
 import java.awt.event.ActionEvent;
+import java.beans.PropertyChangeEvent;
+import java.beans.PropertyChangeListener;
 import java.io.File;
 import java.io.FileWriter;
 import javax.swing.AbstractAction;
@@ -21,9 +24,11 @@ import org.biojava.bio.symbol.FiniteAlphabet;
  *
  * @author rfs
  */
-public class ActionFileExportFisherScores extends AbstractAction {
+public class ActionFileExportFisherScores extends AbstractAction implements PropertyChangeListener{
 	public ActionFileExportFisherScores() {
 		super("Export Fisher scores...");
+		Alvis.getInstance().getDataModel().addPropertyChangeListener(AlvisDataModel.PROPERTY_FISHER_SCORES, this);
+		setEnabled(Alvis.getInstance().getDataModel().getFisherScores()!=null);
 	}
 
 	@Override
@@ -46,7 +51,7 @@ public class ActionFileExportFisherScores extends AbstractAction {
 
 			for (int j=0;j<dataMatrix.columns;j++) {
 				header.append(",");
-				header.append(tokenization.tokenizeSymbol(dataMatrix.symbolForFisherColumn(j)));
+				header.append(tokenization.tokenizeSymbol(dataMatrix.getSymbolForColumn(j)));
 				header.append("_");
 				header.append(j / alphabet.size());
 			}
@@ -72,6 +77,11 @@ public class ActionFileExportFisherScores extends AbstractAction {
 		} catch (Exception ex) {
 			DialogFactory.showErrorMessage(Alvis.getInstance().getMainFrame(), ex.getMessage(), "Error:");
 		}
+	}
+
+	@Override
+	public void propertyChange(PropertyChangeEvent evt) {
+		setEnabled(Alvis.getInstance().getDataModel().getFisherScores()!=null);
 	}
 }
 

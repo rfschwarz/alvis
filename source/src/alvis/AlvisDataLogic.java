@@ -6,9 +6,10 @@
 
 package alvis;
 
+import alvis.algorithms.FisherScoring;
 import cama.BioJavaHelper;
 import alvis.algorithms.FisherScoring.FisherScoresMatrix;
-import alvis.algorithms.FisheFisherScoringort alvis.algorithms.KernelTools;
+import alvis.algorithms.KernelTools;
 import alvis.algorithms.ProfileHMMTools;
 import com.general.gui.dialog.DialogFactory;
 import com.general.gui.progress.DefaultProgressable;
@@ -91,7 +92,8 @@ public final class AlvisDataLogic implements PropertyChangeListener{
 			if (nSequences==0) return null;
 			FiniteAlphabet alphabet = BioJavaHelper.convertAlphabet(alignment.getAlphabet());
 			results.pHMM = ProfileHMMTools.createProfile(bjAlignment, 0.51, 1);
-			FisherScorFisherScoringFisherScoringJBFisherScoringalphabet, FisherScoringJBlas.cFisherScoringParameters(new FisherScoringJBlas.LogStrFisherScoringFisherScoresMatrix fisherScores = fs.createFisherScoresMatrix(alvis.getDataModel().getAlignment().getSequenceCount());
+			FisherScoring fs = new FisherScoring(results.pHMM, alphabet, FisherScoring.createFisherScoringParameters(new FisherScoring.LogStrategyFast()));
+			FisherScoresMatrix fisherScores = fs.createFisherScoresMatrix(alvis.getDataModel().getAlignment().getSequenceCount());
 			
 			for (int i=0;i<alignment.getSequenceCount();i++) {
 				publish(i);

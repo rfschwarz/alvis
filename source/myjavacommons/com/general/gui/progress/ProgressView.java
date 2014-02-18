@@ -5,6 +5,8 @@ import javax.swing.JPanel;
 import com.general.mvc.view.IView;
 import java.awt.Color;
 import java.awt.Component;
+import java.awt.Dimension;
+import java.awt.FontMetrics;
 import java.awt.Graphics;
 import javax.swing.JProgressBar;
 import javax.swing.JLabel;
@@ -167,6 +169,10 @@ public class ProgressView extends JInternalFrame implements IView, ProgressListe
 			} else {
 				progressBar.setString(model.getStatusText());
 			}
+			FontMetrics fm = progressBar.getFontMetrics(progressBar.getFont());
+			int width = fm.stringWidth(progressBar.getString());
+			this.setSize(new Dimension(width+20, this.getSize().height));
+
 			if (model.getState() == Progressable.STATE_RUNNING && !visibilityMap.get(model)) {
 				if (!this.isVisible()) {
 					this.setVisible(true);
@@ -196,7 +202,6 @@ public class ProgressView extends JInternalFrame implements IView, ProgressListe
 				Point p = determineAnchorPosition();
 				setLocation(p);
 			}
-
 			validate();
 			repaint();
 		}

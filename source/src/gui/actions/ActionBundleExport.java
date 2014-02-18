@@ -7,19 +7,16 @@
 package gui.actions;
 
 import alvis.Alvis;
+import alvis.AlvisDataModel;
 import com.general.gui.dialog.DialogFactory;
 import gui.GUIConstants;
 import gui.sequencebundle.JSequenceBundle;
 import java.awt.event.ActionEvent;
-import java.awt.image.renderable.ParameterBlock;
+import java.beans.PropertyChangeEvent;
+import java.beans.PropertyChangeListener;
 import java.io.File;
 import java.io.IOException;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 import javax.imageio.ImageIO;
-import javax.media.jai.JAI;
-import javax.media.jai.RenderedOp;
-import javax.media.jai.util.ImagingListener;
 import javax.swing.AbstractAction;
 import javax.swing.filechooser.FileFilter;
 
@@ -27,7 +24,7 @@ import javax.swing.filechooser.FileFilter;
  *
  * @author rfs
  */
-public class ActionBundleExport extends AbstractAction{
+public class ActionBundleExport extends AbstractAction implements PropertyChangeListener{
 	JSequenceBundle sequenceBundle;
 	
 	public ActionBundleExport() {
@@ -37,7 +34,8 @@ public class ActionBundleExport extends AbstractAction{
 	public ActionBundleExport(JSequenceBundle jsb) {
 		super("Export as PNG...");
 		this.sequenceBundle=jsb;
-		setEnabled(this.sequenceBundle!=null);
+		Alvis.getInstance().getDataModel().addPropertyChangeListener(AlvisDataModel.PROPERTY_ALIGNMENT, this);
+		setEnabled(Alvis.getInstance().getDataModel().getAlignment()!=null);
 	}
 
 	@Override
@@ -65,6 +63,11 @@ public class ActionBundleExport extends AbstractAction{
 	public void setSequenceBundle(JSequenceBundle sequenceBundle) {
 		this.sequenceBundle = sequenceBundle;
 		setEnabled(this.sequenceBundle!=null);		
+	}
+
+	@Override
+	public void propertyChange(PropertyChangeEvent evt) {
+		setEnabled(Alvis.getInstance().getDataModel().getAlignment()!=null);
 	}
 	
 }

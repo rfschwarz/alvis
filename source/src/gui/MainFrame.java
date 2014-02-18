@@ -65,13 +65,10 @@ public final class MainFrame extends javax.swing.JFrame {
     JPanel panMain;
 	JStatusBar stbStatus;
 	ProgressView progressView;
-	ActionBundleExport actionBundleExport;
-	ActionFileSave actionFileSave;
 	StatusBarManager barManager;
 	AlignmentPropertyHandler alignmentPropertyHandler;
 	SequenceGroupsPropertyHandler sequenceGroupsPropertyHandler;
 	GroupColorsPropertyHandler groupColorsPropertyHandler;
-	private ActionBundleRedraw actionBundleRedraw;
 	private final JMenuItem[] mnuFileOpenHistory = new JMenuItem[4];
 	
     /**
@@ -110,12 +107,8 @@ public final class MainFrame extends javax.swing.JFrame {
         mnuImportAlignment.setAction(new ActionImportAlignment());
         mnuViewGroupings.setAction(new ActionViewGroupings(panMain, groupsPanel));
 		mnuFileOpen.setAction(new ActionFileOpen());
-		actionFileSave = new ActionFileSave();
-		actionFileSave.setEnabled(false);
-		mnuFileSave.setAction(actionFileSave);
+		mnuFileSave.setAction(new ActionFileSave());
 		mnuFileClose.setAction(new ActionFileClose());
-		actionBundleExport = new ActionBundleExport();
-		mnuBundleExport.setAction(actionBundleExport);
 		mnuOptionsColors.setAction(new ActionOptionsColors());
 		for (int i=0;i<mnuFileOpenHistory.length;i++) {
 			mnuFileOpenHistory[i]=new JMenuItem(new ActionFileOpenHistory(i));
@@ -150,11 +143,10 @@ public final class MainFrame extends javax.swing.JFrame {
 		scrBundles = new JScrollPane(bundlesView, JScrollPane.VERTICAL_SCROLLBAR_ALWAYS, JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
 		scrBundles.getHorizontalScrollBar().setModel(alignmentPanel.getAlignmentScrollPane().getHorizontalScrollBar().getModel());
 		splitMain.setTopComponent(scrBundles);
-		actionBundleExport.setSequenceBundle(bundlesView);	
-		actionBundleExport.setEnabled(false);
-		actionBundleRedraw = new ActionBundleRedraw(bundlesView);
-		mnuBundleRedraw.setAction(actionBundleRedraw);
-		actionBundleRedraw.setEnabled(false);
+
+		mnuBundleExport.setAction(new ActionBundleExport(bundlesView));
+		mnuBundleRedraw.setAction(new ActionBundleRedraw(bundlesView));
+
 		mnuBundleConsensus.setAction(new ActionBundleShowConsensus(bundlesView));
 		mnuBundleAutoRedraw.setAction(new ActionBundleAutoRedraw(bundlesView));
 		progressView.addModel(bundlesView.getProgressModel());		
@@ -219,19 +211,17 @@ public final class MainFrame extends javax.swing.JFrame {
 	 * because that would lead to multiple redraws on the sequence bundle which is very expensive.
 	 */
 	public void dataModelChanged() {
+		mnuBundleExport.setAction(new ActionBundleExport(bundlesView));
+		mnuBundleRedraw.setAction(new ActionBundleRedraw(bundlesView));
+		mnuBundleAutoRedraw.setAction(new ActionBundleAutoRedraw(bundlesView));
+		mnuFileSave.setAction(new ActionFileSave());
+		mnuFileExportFisherScores.setAction(new ActionFileExportFisherScores());
 		MultipleAlignment msa = Alvis.getInstance().getDataModel().getAlignment();
 		if (msa==null) {
-			actionBundleExport.setEnabled(false);	
-			actionFileSave.setEnabled(false);
-			actionBundleRedraw.setEnabled(false);
 		} else {
 			mnuGroupsAutoAssign.setAction(new ActionGroupsAutoAssign());
 			barManager.registerListeners();
 			barManager.update();
-			
-			actionBundleExport.setEnabled(true);
-			actionFileSave.setEnabled(true);
-			actionBundleRedraw.setEnabled(true);
 			
 			alignmentPanel.setAlignment(msa);
 			alignmentPanel.validate();
@@ -459,13 +449,7 @@ public final class MainFrame extends javax.swing.JFrame {
 		public void propertyChange(PropertyChangeEvent evt) {
 			MultipleAlignment newvalue = (MultipleAlignment)evt.getNewValue();								
 			if (newvalue==null) {
-				actionBundleExport.setEnabled(false);
-				actionFileSave.setEnabled(false);
-				actionBundleRedraw.setEnabled(false);
 			} else {
-				actionBundleExport.setEnabled(true);
-				actionFileSave.setEnabled(true);
-				actionBundleRedraw.setEnabled(true);
 				bundlesView.setAutomaticRedraw(false);
 
 				alignmentPanel.setAlignment(newvalue);

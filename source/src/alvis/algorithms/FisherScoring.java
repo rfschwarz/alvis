@@ -12,6 +12,7 @@ import org.biojava.bio.symbol.Symbol;
 import org.biojava.bio.symbol.SymbolList;
 
 import cama.BioJavaHelper;
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 import org.biojava.bio.symbol.AlphabetManager;
@@ -518,26 +519,35 @@ public class FisherScoring {
 	}
 	
 	public FisherScoresMatrix createFisherScoresMatrix(int nrows) {
-		return new FisherScoresMatrix(nrows);
+		Symbol[] columnHeader = new Symbol[getFisherScoreDimensions()];
+		for (int i=0;i<getFisherScoreDimensions();i++){
+			columnHeader[i]=symbolForFisherColumn(i);
+		}
+		return new FisherScoresMatrix(nrows, getFisherScoreDimensions(), columnHeader, alphabet);
 	}
 	
-	public class FisherScoresMatrix extends DoubleMatrix {
+	public static class FisherScoresMatrix extends DoubleMatrix implements Serializable{
+		Symbol[] columnHeader;
+		FiniteAlphabet alphabet;
+		private static final long serialVersionUID=1l;
 		
-		public FisherScoresMatrix(int rows){
-			super(rows,getFisherScoreDimensions());
-			
+		FisherScoresMatrix(int rows, int columns, Symbol[] columnHeader, FiniteAlphabet alphabet){
+			super(rows, columns);
+			this.columnHeader = columnHeader;
+			this.alphabet = alphabet;	
 		}
 		
-		public int[] fisherColumnsForSymbol(int alignmentColumn, Symbol symbol) throws IllegalSymbolException {	
-			return FisherScoring.this.fisherColumnsForSymbol(alignmentColumn, symbol);
-		}	
-
-		public Symbol symbolForFisherColumn(int column){
-			return FisherScoring.this.symbolForFisherColumn(column);
-		}
-	
 		public FiniteAlphabet getAlphabet() {
-			return FisherScoring.this.alphabet;
+			return this.alphabet;
 		}
+
+		/**
+		 * @param index
+		 * @return the columnHeader
+		 */
+		public Symbol getSymbolForColumn(int index) {
+			return columnHeader[index];
+		}
+		
 	}
 }
