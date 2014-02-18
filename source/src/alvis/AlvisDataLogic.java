@@ -7,35 +7,30 @@
 package alvis;
 
 import cama.BioJavaHelper;
-import alvis.algorithms.FisherScoring;
 import alvis.algorithms.FisherScoring.FisherScoresMatrix;
-import alvis.algorithms.KernelTools;
+import alvis.algorithms.FisheFisherScoringort alvis.algorithms.KernelTools;
 import alvis.algorithms.ProfileHMMTools;
-import cern.colt.matrix.tdouble.DoubleFactory2D;
-import cern.colt.matrix.tdouble.DoubleMatrix2D;
-import cern.colt.matrix.tdouble.algo.DenseDoubleAlgebra;
-import cern.colt.matrix.tdouble.algo.decomposition.DenseDoubleSingularValueDecomposition;
 import com.general.gui.dialog.DialogFactory;
 import com.general.gui.progress.DefaultProgressable;
 import com.general.gui.progress.Progressable;
+import com.general.utils.GeneralUtils;
 import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
 import de.biozentrum.bioinformatik.sequence.Sequence;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
+import java.util.Arrays;
 import java.util.List;
-import java.util.Set;
 import java.util.concurrent.ExecutionException;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 import javax.swing.SwingUtilities;
 import javax.swing.SwingWorker;
 import org.biojava.bio.alignment.Alignment;
 import org.biojava.bio.dp.ProfileHMM;
-import org.biojava.bio.symbol.AlphabetIndex;
-import org.biojava.bio.symbol.AlphabetManager;
 import org.biojava.bio.symbol.FiniteAlphabet;
 import org.biojava.bio.symbol.SimpleSymbolList;
 import org.biojava.bio.symbol.SymbolList;
+import org.jblas.DoubleMatrix;
+import org.jblas.MatrixFunctions;
+import org.jblas.Singular;
 
 /**
  *
@@ -72,8 +67,8 @@ public final class AlvisDataLogic implements PropertyChangeListener{
 	private class HMMTaskResults {
 		public ProfileHMM pHMM;
 		public FisherScoresMatrix fisherScores;
-		public DoubleMatrix2D fisherKernel;
-		public DenseDoubleSingularValueDecomposition svd;
+		public DoubleMatrix fisherKernel;
+		public DoubleMatrix[] svd;
 				
 	}
 	
@@ -96,8 +91,7 @@ public final class AlvisDataLogic implements PropertyChangeListener{
 			if (nSequences==0) return null;
 			FiniteAlphabet alphabet = BioJavaHelper.convertAlphabet(alignment.getAlphabet());
 			results.pHMM = ProfileHMMTools.createProfile(bjAlignment, 0.51, 1);
-			FisherScoring fs = new FisherScoring(results.pHMM, alphabet, FisherScoring.createFisherScoringParameters(new FisherScoring.LogStrategyFast()));
-			FisherScoresMatrix fisherScores = fs.createFisherScoresMatrix(alvis.getDataModel().getAlignment().getSequenceCount());
+			FisherScorFisherScoringFisherScoringJBFisherScoringalphabet, FisherScoringJBlas.cFisherScoringParameters(new FisherScoringJBlas.LogStrFisherScoringFisherScoresMatrix fisherScores = fs.createFisherScoresMatrix(alvis.getDataModel().getAlignment().getSequenceCount());
 			
 			for (int i=0;i<alignment.getSequenceCount();i++) {
 				publish(i);
@@ -113,15 +107,34 @@ public final class AlvisDataLogic implements PropertyChangeListener{
 				}
 			});
 			results.fisherScores = fisherScores;
-			DenseDoubleAlgebra algebra = new DenseDoubleAlgebra();
-			results.fisherKernel = 	KernelTools.normalize(algebra.mult(fisherScores, algebra.transpose(fisherScores)));
+
 			SwingUtilities.invokeLater(new Runnable(){
 				@Override
 				public void run() {
 					progressable.setStatusText("SVD...");
 				}
 			});
-			results.svd = new DenseDoubleSingularValueDecomposition(results.fisherKernel, true, true);
+			results.svd = Singular.sparseSVD(results.fisherScores);
+			SwingUtilities.invokeLater(new Runnable(){
+				@Override
+				public void run() {
+					progressable.setStatusText("Computing Fisher kernel...");
+				}
+			});
+			double thresh=0.1;
+			double[] search = new double[results.svd[1].length];
+			for (int i=0;i<search.length;i++){
+				search[i]=results.svd[1].get(search.length-i-1);
+			}
+			int index = Arrays.binarySearch(search, thresh);
+			index = search.length-Math.abs(index);
+						
+			int[] selectedColumns = GeneralUtils.range(0, index+1);
+			DoubleMatrix U = results.svd[0].getColumns(selectedColumns);
+			DoubleMatrix S = DoubleMatrix.diag(results.svd[1].get(selectedColumns));
+			MatrixFunctions.powi(S,2);
+			results.fisherKernel = U.mmul(S).mmul(U.transpose());
+			results.fisherKernel = KernelTools.normalize(results.fisherKernel);
 			return results;
 		}
 
@@ -150,7 +163,6 @@ public final class AlvisDataLogic implements PropertyChangeListener{
 				alvis.getDataModel().setFisherKernelSVD(results.svd);
 			} catch (InterruptedException | ExecutionException ex) {
 				DialogFactory.showErrorMessage(alvis.getMainFrame(), ex.getMessage(), "Error");
-				ex.printStackTrace();
 			}
 		}
 	}

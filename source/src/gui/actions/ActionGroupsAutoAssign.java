@@ -9,89 +9,82 @@ package gui.actions;
 import java.awt.event.ActionEvent;
 import javax.swing.AbstractAction;
 import alvis.Alvis;
-import alvis.algorithms.ColtClusterableAdapter;
-import alvis.algorithms.KernelTools;
-import alvis.algorithms.MyDenseDoubleEigenvalueDecomposition;
-import alvis.algorithms.SpectralClusterer;
-import cern.colt.matrix.tdouble.DoubleFactory1D;
-import cern.colt.matrix.tdouble.DoubleFactory2D;
-import cern.colt.matrix.tdouble.DoubleMatrix1D;
-import cern.colt.matrix.tdouble.DoubleMatrix2D;
-import cern.colt.matrix.tdouble.algo.DenseDoubleAlgebra;
-import cern.colt.matrix.tdouble.algo.decomposition.DenseDoubleEigenvalueDecomposition;
-import cern.colt.matrix.tdouble.algo.decomposition.DenseDoubleSingularValueDecomposition;
-import cern.jet.math.tdouble.DoubleFunctions;
+import alvis.AlvisDataModel;
+import alvis.algorithms.JBlasClusterableAdapter;
+import alvis.algorithms.SpectralClustering;
+import alvis.algorithms.SpectralClustering.SpectralClusteringTask;
 import com.general.containerModel.impl.MapListenerDecorator;
 import com.general.gui.dialog.DialogFactory;
-import com.general.utils.GeneralUtils;
+import com.general.gui.progress.DefaultProgressable;
+import com.general.gui.progress.Progressable;
 import com.stromberglabs.cluster.Cluster;
 import com.stromberglabs.cluster.Clusterable;
-import com.stromberglabs.cluster.KMeansClusterer;
 import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
 import de.biozentrum.bioinformatik.sequence.Sequence;
+import java.beans.PropertyChangeEvent;
+import java.beans.PropertyChangeListener;
 import java.util.List;
+import java.util.concurrent.ExecutionException;
+import javax.swing.SwingWorker;
+import org.jblas.DoubleMatrix;
 
 /**
  *
  * @author rfs
  */
-public class ActionGroupsAutoAssign extends AbstractAction{
+public class ActionGroupsAutoAssign extends AbstractAction implements PropertyChangeListener{
+	SpectralClustering specc=null;
+	DefaultProgressable p;
 	public ActionGroupsAutoAssign() {
 		super("Auto assign...");
+		Alvis.getInstance().getDataModel().addPropertyChangeListener(AlvisDataModel.PROPERTY_FISHER_KERNEL, this);
+		setEnabled(Alvis.getInstance().getDataModel().getFisherKernel()!=null);
 	}
 
 	@Override
 	public void actionPerformed(ActionEvent e) {
-		DoubleMatrix2D K=Alvis.getInstance().getDataModel().getFisherKernel();
-//		String text=com.general.utils.IOUtils.matrixToCSV(K, null, null);
-		if (K==null) {
-			DialogFactory.showErrorMessage(Alvis.getInstance().getMainFrame(), "No Fisher kernel found!", "Sorry");
-			return;
+		if (specc==null){
+			DoubleMatrix K=Alvis.getInstance().getDataModel().getFisherKernel();
+			if (K==null) {
+				DialogFactory.showErrorMessage(Alvis.getInstance().getMainFrame(), "No Fisher kernel found!", "Sorry");
+				return;
+			}
+			specc = new SpectralClustering(K, 2);
 		}
 		
-		/* rcode for specc:
-		d <- 1/sqrt(rowSums(x))
-	   l <- d * x %*% diag(d)
-	   xi <- eigen(l)$vectors[,1:nc]
-	   yi <- xi/sqrt(rowSums(xi^2))
-	   res <- kmeans(yi, centers, iterations)
-		*/
-		int nclusters=2;
-		DenseDoubleAlgebra algebra = new DenseDoubleAlgebra();
-		DoubleMatrix1D allOnes = DoubleFactory1D.dense.make(K.columns(), 1);
-		DoubleMatrix1D d = algebra.mult(K, allOnes);
-		// some row sum are < 0, shouldn't be afaik
-		d.assign(DoubleFunctions.max(0.1));
-		d.assign(DoubleFunctions.sqrt);
-		d.assign(DoubleFunctions.inv);
-		DoubleMatrix2D D = DoubleFactory2D.dense.diagonal(d);
-		DoubleMatrix2D L = algebra.mult(D, algebra.mult(K, D));
-		MyDenseDoubleEigenvalueDecomposition eig = new MyDenseDoubleEigenvalueDecomposition(L);
-//		MyDenseDoubleEigenvalueDecomposition eig2 = new MyDenseDoubleEigenvalueDecomposition(K);
-		DoubleMatrix2D V = eig.getV().viewColumnFlip();
-//		DenseDoubleSingularValueDecomposition svd = Alvis.getInstance().getDataModel().getFisherKernelSVD();
-//		DoubleMatrix2D V = algebra.mult(D, svd.getU());
-		int[] allrows = GeneralUtils.range(0, V.rows());
-		int[] selcols = GeneralUtils.range(0, nclusters);
-		DoubleMatrix2D Xi = V.viewSelection(allrows, selcols);
-		Xi.assign(DoubleFunctions.square);
-		allOnes = DoubleFactory1D.dense.make(Xi.columns(), 1);
-		DoubleMatrix1D tmp = algebra.mult(Xi, allOnes);
-		tmp.assign(DoubleFunctions.sqrt);
-		tmp.assign(DoubleFunctions.inv);
-		DoubleMatrix2D Yi = algebra.mult(DoubleFactory2D.dense.diagonal(tmp), Xi);
-		
-		
-		List<Clusterable> c = new ColtClusterableAdapter(Yi);
-		KMeansClusterer kmeans = new KMeansClusterer();
-		Cluster[] result = kmeans.cluster(c, nclusters);
+		p = new DefaultProgressable("Clustering...", true);
+		Alvis.getInstance().getMainFrame().addProgressable(p);
+		p.setState(Progressable.STATE_RUNNING);
+		final Cluster[] result;
+		final SpectralClusteringTask task = specc.createTask();
+		task.addPropertyChangeListener(new PropertyChangeListener() {
+			@Override
+			public void propertyChange(PropertyChangeEvent evt) {
+				if (evt.getPropertyName().equals("state")){
+					if (evt.getNewValue()==SwingWorker.StateValue.DONE) {
+						try {
+							Cluster[] result=task.get();
+							processResults(result);
+						} catch (InterruptedException | ExecutionException ex) {
+							DialogFactory.showErrorMessage(Alvis.getInstance().getMainFrame(), ex.getMessage(), "Error");
+						}
+						cleanUp();
+					}
+				}
+			}
+		});
+		task.execute();
+	}
+
+	private void processResults(Cluster[] result){
 		MapListenerDecorator<Sequence, Integer> groups = MapListenerDecorator.getInstance(Alvis.getInstance().getDataModel().getSequenceGroups());
 		MultipleAlignment alignment = Alvis.getInstance().getDataModel().getAlignment();
+		
 		groups.setValueIsAdjusting(true);
 		for (int group=0;group<result.length;group++){
 			List<Clusterable> groupMembers = result[group].getItems();
 			for (int i=0;i<groupMembers.size();i++){
-				ColtClusterableAdapter.Double2DClusterable member = (ColtClusterableAdapter.Double2DClusterable)groupMembers.get(i);
+				JBlasClusterableAdapter.DoubleClusterable member = (JBlasClusterableAdapter.DoubleClusterable)groupMembers.get(i);
 				int seqid = member.getIndex();
 				Sequence seq = alignment.getSequence(seqid);
 				groups.put(seq, group+1);
@@ -99,5 +92,16 @@ public class ActionGroupsAutoAssign extends AbstractAction{
 			}
 		}
 		groups.setValueIsAdjusting(false);
+	}
+
+	private void cleanUp() {
+		p.setState(Progressable.STATE_IDLE);
+		Alvis.getInstance().getMainFrame().removeProgressable(p);
+	}
+	
+	@Override
+	public void propertyChange(PropertyChangeEvent evt) {
+		setEnabled(evt.getNewValue()!=null);
+		specc=null;
 	}
 }

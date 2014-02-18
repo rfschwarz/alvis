@@ -11,18 +11,12 @@ import org.biojava.bio.symbol.IllegalSymbolException;
 import org.biojava.bio.symbol.Symbol;
 import org.biojava.bio.symbol.SymbolList;
 
-import cern.colt.matrix.tdouble.DoubleFactory1D;
-import cern.colt.matrix.tdouble.DoubleFactory2D;
-import cern.colt.matrix.tdouble.DoubleMatrix1D;
-import cern.colt.matrix.tdouble.DoubleMatrix2D;
 import cama.BioJavaHelper;
-import cern.colt.function.tdouble.DoubleFunction;
-import cern.colt.matrix.tdouble.impl.DenseDoubleMatrix2D;
 import java.util.ArrayList;
 import java.util.List;
-import org.apache.commons.collections.SetUtils;
-import org.biojava.bio.symbol.Alphabet;
 import org.biojava.bio.symbol.AlphabetManager;
+import org.jblas.DoubleFunction;
+import org.jblas.DoubleMatrix;
 
 public class FisherScoring {
 	public interface LogStrategy {
@@ -35,22 +29,26 @@ public class FisherScoring {
 	}
 	
 	public static class LogStrategyExact implements LogStrategy {
+		@Override
 		public double exp(double val) {
 			return Math.exp(val);
 		}
 
+		@Override
 		public double log(double val) {
 			return Math.log(val);
 		}
 	}
 	
 	public static class LogStrategyFast implements LogStrategy {
+		@Override
 		public double exp(double val) {
 			if (val < -700) { return 0; }
 		    final long tmp = (long) (1512775 * val + (1072693248 - 60801));
 		    return Double.longBitsToDouble(tmp << 32);
 		}
 
+		@Override
 		public double log(double val) {
 		    return 6 * (val - 1) / (val + 1 + 4 * (Math.sqrt(val)));			
 		}
@@ -58,6 +56,7 @@ public class FisherScoring {
 	
 	public static FisherScoringParameters createFisherScoringParameters(final LogStrategy logStrategy) {
 		return new FisherScoringParameters() {
+			@Override
 			public LogStrategy getLogStrategy() {
 				return logStrategy;
 			}
@@ -71,13 +70,15 @@ public class FisherScoring {
 	
 	private class LogSpace {
 		private class LogFunction implements DoubleFunction {
-			public double apply(double p1) {
+			@Override
+			public double compute(double p1) {
 				return toLog(p1);
 			}
 		}
 		
 		private class RealFunction implements DoubleFunction {
-			public double apply(double p1) {
+			@Override
+			public double compute(double p1) {
 				return toReal(p1);
 			}
 			
@@ -141,10 +142,6 @@ public class FisherScoring {
 	FisherScoringParameters parameters = null;			// parameter object
 	LogSpace logSpace = null;							// LogSpace object
 	
-	// 2 factories for the matrices
-	DoubleFactory2D F2D = DoubleFactory2D.dense;
-	DoubleFactory1D F1D = DoubleFactory1D.dense;
-	
 	ProfileHMM model = null; 							// the pHMM
 	AlphabetIndex alphabetIndex = null;					// the alphabetIndex, BioJava class, given to the constructor
 	FiniteAlphabet alphabet;
@@ -181,10 +178,10 @@ public class FisherScoring {
 
 	private void initializeMatrices() {
 		// create matrices from the ProfileHMMTools
-		DoubleMatrix2D[] transitionMatrices = new DoubleMatrix2D[] {
-				ProfileHMMTools.getTransitionMatrix(this.model, ProfileHMMTools.StateTypeMatch).assign(logSpace.LOG),
-				ProfileHMMTools.getTransitionMatrix(this.model, ProfileHMMTools.StateTypeInsert).assign(logSpace.LOG),
-				ProfileHMMTools.getTransitionMatrix(this.model, ProfileHMMTools.StateTypeDelete).assign(logSpace.LOG)
+		DoubleMatrix[] transitionMatrices = new DoubleMatrix[] {
+				JBlasTools.apply(ProfileHMMTools.getTransitionMatrix(this.model, ProfileHMMTools.StateTypeMatch),logSpace.LOG),
+				JBlasTools.apply(ProfileHMMTools.getTransitionMatrix(this.model, ProfileHMMTools.StateTypeInsert),logSpace.LOG),
+				JBlasTools.apply(ProfileHMMTools.getTransitionMatrix(this.model, ProfileHMMTools.StateTypeDelete),logSpace.LOG)
 		};
 				
 		// setup alphabet index cache for fast access to the index of a symbol in the alphabet
@@ -235,9 +232,9 @@ public class FisherScoring {
 			}
 		}
 		
-		DoubleMatrix2D[] emissionMatrices = new DoubleMatrix2D[] {
-				ProfileHMMTools.getEmissionMatrix(this.model, ProfileHMMTools.StateTypeMatch, orderedSymbolList).assign(logSpace.LOG),
-				ProfileHMMTools.getEmissionMatrix(this.model, ProfileHMMTools.StateTypeInsert, orderedSymbolList).assign(logSpace.LOG)
+		DoubleMatrix[] emissionMatrices = new DoubleMatrix[] {
+				JBlasTools.apply(ProfileHMMTools.getEmissionMatrix(this.model, ProfileHMMTools.StateTypeMatch, orderedSymbolList),logSpace.LOG),
+				JBlasTools.apply(ProfileHMMTools.getEmissionMatrix(this.model, ProfileHMMTools.StateTypeInsert, orderedSymbolList),logSpace.LOG)
 		};
 
 		// setup transition and emission caches for efficient access to the right probabilities and destinations/origins
@@ -259,42 +256,42 @@ public class FisherScoring {
 		}
 	}
 
-	private double[][] getOutgoingTransitionTriplet(int stateIndex, DoubleMatrix2D[] transitionMatrices) {
+	private double[][] getOutgoingTransitionTriplet(int stateIndex, DoubleMatrix[] transitionMatrices) {
 		// Returns two triplets with the transition probabilities and
 		// the respective indices of the destination states
 		double[][] triplet = new double[][]{{logSpace.ZERO, logSpace.ZERO, logSpace.ZERO}, {0, 0, 0}};
 		int column = stateIndex / 3;
 		int stateType = stateIndex % 3;
 		
-		DoubleMatrix2D transMatMatch = transitionMatrices[ProfileHMMTools.StateTypeMatch];		// matrix with transitions for matches
-		DoubleMatrix2D transMatDelete = transitionMatrices[ProfileHMMTools.StateTypeDelete];	// matrix with transitions for deletes
-		DoubleMatrix2D transMatInsert = transitionMatrices[ProfileHMMTools.StateTypeInsert];	// matrix with transitions for inserts
+		DoubleMatrix transMatMatch = transitionMatrices[ProfileHMMTools.StateTypeMatch];		// matrix with transitions for matches
+		DoubleMatrix transMatDelete = transitionMatrices[ProfileHMMTools.StateTypeDelete];	// matrix with transitions for deletes
+		DoubleMatrix transMatInsert = transitionMatrices[ProfileHMMTools.StateTypeInsert];	// matrix with transitions for inserts
 		
-		if (column < transMatDelete.columns()) { 
+		if (column < transMatDelete.columns) { 
 			switch(stateType) {
 				case ProfileHMMTools.StateTypeDelete: // delete
 					//triplet[0] = this.transMatDelete.viewColumn(column).toArray();
-					triplet[0][ProfileHMMTools.StateTypeMatch] = transMatDelete.getQuick(ProfileHMMTools.StateTypeMatch, column);
-					triplet[0][ProfileHMMTools.StateTypeInsert] = transMatDelete.getQuick(ProfileHMMTools.StateTypeInsert, column);
-					triplet[0][ProfileHMMTools.StateTypeDelete] = transMatDelete.getQuick(ProfileHMMTools.StateTypeDelete, column);
+					triplet[0][ProfileHMMTools.StateTypeMatch] = transMatDelete.get(ProfileHMMTools.StateTypeMatch, column);
+					triplet[0][ProfileHMMTools.StateTypeInsert] = transMatDelete.get(ProfileHMMTools.StateTypeInsert, column);
+					triplet[0][ProfileHMMTools.StateTypeDelete] = transMatDelete.get(ProfileHMMTools.StateTypeDelete, column);
 					triplet[1][ProfileHMMTools.StateTypeMatch] = (column + 1) * 3; // transition to match in next column
 					triplet[1][ProfileHMMTools.StateTypeInsert] = column * 3 + 1; // transition to insert in same column
 					triplet[1][ProfileHMMTools.StateTypeDelete] = (column + 1) * 3 + 2; // transition to delete in next column
 					break;
 				case ProfileHMMTools.StateTypeInsert: // insert
 					//triplet[0] = this.transMatInsert.viewColumn(column).toArray();
-					triplet[0][ProfileHMMTools.StateTypeMatch] = transMatInsert.getQuick(ProfileHMMTools.StateTypeMatch, column);
-					triplet[0][ProfileHMMTools.StateTypeInsert] = transMatInsert.getQuick(ProfileHMMTools.StateTypeInsert, column);
-					triplet[0][ProfileHMMTools.StateTypeDelete] = transMatInsert.getQuick(ProfileHMMTools.StateTypeDelete, column);
+					triplet[0][ProfileHMMTools.StateTypeMatch] = transMatInsert.get(ProfileHMMTools.StateTypeMatch, column);
+					triplet[0][ProfileHMMTools.StateTypeInsert] = transMatInsert.get(ProfileHMMTools.StateTypeInsert, column);
+					triplet[0][ProfileHMMTools.StateTypeDelete] = transMatInsert.get(ProfileHMMTools.StateTypeDelete, column);
 					triplet[1][ProfileHMMTools.StateTypeMatch] = (column + 1) * 3; // transition to match in next column
 					triplet[1][ProfileHMMTools.StateTypeInsert] = stateIndex; // transition to insert in same column
 					triplet[1][ProfileHMMTools.StateTypeDelete] = (column + 1) * 3 + 2; // transition to delete in next column
 					break;
 				case ProfileHMMTools.StateTypeMatch: // match
 					//triplet[0] = this.transMatMatch.viewColumn(column).toArray();
-					triplet[0][ProfileHMMTools.StateTypeMatch] = transMatMatch.getQuick(ProfileHMMTools.StateTypeMatch, column);
-					triplet[0][ProfileHMMTools.StateTypeInsert] = transMatMatch.getQuick(ProfileHMMTools.StateTypeInsert, column);
-					triplet[0][ProfileHMMTools.StateTypeDelete] = transMatMatch.getQuick(ProfileHMMTools.StateTypeDelete, column);
+					triplet[0][ProfileHMMTools.StateTypeMatch] = transMatMatch.get(ProfileHMMTools.StateTypeMatch, column);
+					triplet[0][ProfileHMMTools.StateTypeInsert] = transMatMatch.get(ProfileHMMTools.StateTypeInsert, column);
+					triplet[0][ProfileHMMTools.StateTypeDelete] = transMatMatch.get(ProfileHMMTools.StateTypeDelete, column);
 					triplet[1][ProfileHMMTools.StateTypeMatch] = (column + 1) * 3; // transition to match in next column
 					triplet[1][ProfileHMMTools.StateTypeInsert] = column * 3 + 1; // transition to insert in same column
 					triplet[1][ProfileHMMTools.StateTypeDelete] = (column + 1) * 3 + 2; // transition to delete in next column
@@ -307,39 +304,39 @@ public class FisherScoring {
 		return triplet;
 	}
 
-	private double[][] getIncomingTransitionTriplet(int stateIndex, DoubleMatrix2D[] transitionMatrices) {
+	private double[][] getIncomingTransitionTriplet(int stateIndex, DoubleMatrix[] transitionMatrices) {
 		// Returns two triplets with the transition probabilities and
 		// the respective indices of the origin states
 		double[][] triplet = new double[][]{{logSpace.ZERO, logSpace.ZERO, logSpace.ZERO}, {0, 0, 0}};
 		int column = stateIndex / 3;
 		int stateType = stateIndex % 3;
 
-		DoubleMatrix2D transMatMatch = transitionMatrices[ProfileHMMTools.StateTypeMatch];		// matrix with transitions for matches
-		DoubleMatrix2D transMatDelete = transitionMatrices[ProfileHMMTools.StateTypeDelete];	// matrix with transitions for deletes
-		DoubleMatrix2D transMatInsert = transitionMatrices[ProfileHMMTools.StateTypeInsert];	// matrix with transitions for inserts
+		DoubleMatrix transMatMatch = transitionMatrices[ProfileHMMTools.StateTypeMatch];		// matrix with transitions for matches
+		DoubleMatrix transMatDelete = transitionMatrices[ProfileHMMTools.StateTypeDelete];	// matrix with transitions for deletes
+		DoubleMatrix transMatInsert = transitionMatrices[ProfileHMMTools.StateTypeInsert];	// matrix with transitions for inserts
 
 		switch(stateType) {
 			case ProfileHMMTools.StateTypeDelete: // delete
 				if (column == 0) break;  // no delete state in column 0
-				triplet[0][ProfileHMMTools.StateTypeMatch] = transMatMatch.getQuick(ProfileHMMTools.StateTypeDelete, column - 1);
-				triplet[0][ProfileHMMTools.StateTypeInsert] = transMatInsert.getQuick(ProfileHMMTools.StateTypeDelete, column - 1);
-				triplet[0][ProfileHMMTools.StateTypeDelete] = transMatDelete.getQuick(ProfileHMMTools.StateTypeDelete, column - 1);
+				triplet[0][ProfileHMMTools.StateTypeMatch] = transMatMatch.get(ProfileHMMTools.StateTypeDelete, column - 1);
+				triplet[0][ProfileHMMTools.StateTypeInsert] = transMatInsert.get(ProfileHMMTools.StateTypeDelete, column - 1);
+				triplet[0][ProfileHMMTools.StateTypeDelete] = transMatDelete.get(ProfileHMMTools.StateTypeDelete, column - 1);
 				triplet[1][ProfileHMMTools.StateTypeMatch] = (column - 1) * 3; // transition from match in previous column
 				triplet[1][ProfileHMMTools.StateTypeInsert] = (column - 1) * 3 + 1; // transition from insert in previous column
 				triplet[1][ProfileHMMTools.StateTypeDelete] = (column - 1) * 3 + 2; // transition from delete in previous column
 				break;
 			case ProfileHMMTools.StateTypeInsert: // insert
-				triplet[0][ProfileHMMTools.StateTypeMatch] = transMatMatch.getQuick(ProfileHMMTools.StateTypeInsert, column);
-				triplet[0][ProfileHMMTools.StateTypeInsert] = transMatInsert.getQuick(ProfileHMMTools.StateTypeInsert, column);
-				triplet[0][ProfileHMMTools.StateTypeDelete] = transMatDelete.getQuick(ProfileHMMTools.StateTypeInsert, column);
+				triplet[0][ProfileHMMTools.StateTypeMatch] = transMatMatch.get(ProfileHMMTools.StateTypeInsert, column);
+				triplet[0][ProfileHMMTools.StateTypeInsert] = transMatInsert.get(ProfileHMMTools.StateTypeInsert, column);
+				triplet[0][ProfileHMMTools.StateTypeDelete] = transMatDelete.get(ProfileHMMTools.StateTypeInsert, column);
 				triplet[1][ProfileHMMTools.StateTypeMatch] = column * 3; // transition from match in same column
 				triplet[1][ProfileHMMTools.StateTypeInsert] = column * 3 + 1; // transition from insert in same column
 				triplet[1][ProfileHMMTools.StateTypeDelete] = column * 3 + 2; // transition from delete in same column
 				break;
 			case ProfileHMMTools.StateTypeMatch: // match
-				triplet[0][ProfileHMMTools.StateTypeMatch] = transMatMatch.getQuick(ProfileHMMTools.StateTypeMatch, column - 1);
-				triplet[0][ProfileHMMTools.StateTypeInsert] = transMatInsert.getQuick(ProfileHMMTools.StateTypeMatch, column - 1);
-				triplet[0][ProfileHMMTools.StateTypeDelete] = transMatDelete.getQuick(ProfileHMMTools.StateTypeMatch, column - 1);
+				triplet[0][ProfileHMMTools.StateTypeMatch] = transMatMatch.get(ProfileHMMTools.StateTypeMatch, column - 1);
+				triplet[0][ProfileHMMTools.StateTypeInsert] = transMatInsert.get(ProfileHMMTools.StateTypeMatch, column - 1);
+				triplet[0][ProfileHMMTools.StateTypeDelete] = transMatDelete.get(ProfileHMMTools.StateTypeMatch, column - 1);
 				triplet[1][ProfileHMMTools.StateTypeMatch] = (column - 1) * 3; // transition from match in previous column
 				triplet[1][ProfileHMMTools.StateTypeInsert] = (column - 1) * 3 + 1; // transition from insert in previous column
 				triplet[1][ProfileHMMTools.StateTypeDelete] = (column - 1) * 3 + 2; // transition from delete in previous column
@@ -348,7 +345,7 @@ public class FisherScoring {
 		return triplet;
 	}
 
-	private double getEmission(int stateIndex, int symbolIndex, DoubleMatrix2D[] emissionMatrices) {
+	private double getEmission(int stateIndex, int symbolIndex, DoubleMatrix[] emissionMatrices) {
 		// return the emission prob for a given stateIndex and symbolIndex
 		// the symbolIndex can include indices for ambiguities as they are
 		// contained in the emission matrices
@@ -356,19 +353,19 @@ public class FisherScoring {
 		int column = stateIndex / 3;
 		int stateType = stateIndex % 3;
 		
-		DoubleMatrix2D emitMatMatch = emissionMatrices[ProfileHMMTools.StateTypeMatch];
-		DoubleMatrix2D emitMatInsert = emissionMatrices[ProfileHMMTools.StateTypeInsert];
+		DoubleMatrix emitMatMatch = emissionMatrices[ProfileHMMTools.StateTypeMatch];
+		DoubleMatrix emitMatInsert = emissionMatrices[ProfileHMMTools.StateTypeInsert];
 		
-		if (column < emitMatMatch.columns()) {
+		if (column < emitMatMatch.columns) {
 			switch(stateType) {
 				case ProfileHMMTools.StateTypeDelete:
 					emission = logSpace.ZERO;
 					break;
 				case ProfileHMMTools.StateTypeInsert:
-					emission = emitMatInsert.getQuick(symbolIndex, column);
+					emission = emitMatInsert.get(symbolIndex, column);
 					break;
 				case ProfileHMMTools.StateTypeMatch:
-					emission = emitMatMatch.getQuick(symbolIndex, column);
+					emission = emitMatMatch.get(symbolIndex, column);
 					break;
 			}
 		}
@@ -380,24 +377,24 @@ public class FisherScoring {
 		return  this.model.columns() * this.alphabetSize;
 	}
 	
-	public DoubleMatrix1D matchFisherVector( SymbolList[] symbolListArray) {
-		DoubleMatrix2D scoreMat = F2D.make(1, this.model.columns() * this.alphabetSize);
+	public DoubleMatrix matchFisherVector( SymbolList[] symbolListArray) {
+		DoubleMatrix scoreMat = new DoubleMatrix(1, this.model.columns() * this.alphabetSize);
 		matchFisherVector(symbolListArray, scoreMat, 0);
-		return scoreMat.viewRow(0);
+		return scoreMat.getRow(0);
 	}
 	
-	public void matchFisherVector( SymbolList[] symbolListArray, DoubleMatrix2D scoreMat, int scoreIndex) {
+	public void matchFisherVector( SymbolList[] symbolListArray, DoubleMatrix scoreMat, int scoreIndex) {
 		SymbolList sequence = symbolListArray[0];
 		int sequenceLength = sequence.length();
 		
-		DoubleMatrix2D forw = F2D.make(stateCount, sequenceLength + 1);
-		DoubleMatrix2D back = F2D.make(stateCount + 3, sequenceLength + 1);
+		DoubleMatrix forw = new DoubleMatrix(stateCount, sequenceLength + 1);
+		DoubleMatrix back = new DoubleMatrix(stateCount + 3, sequenceLength + 1);
 		
 		// init forward matrix
 		// first row
-		forw.setQuick(0, 0, logSpace.toLog(1));
+		forw.put(0, 0, logSpace.toLog(1));
 		for (int i = 1; i <= sequenceLength; i++) {
-			forw.setQuick(0, i, logSpace.ZERO);
+			forw.put(0, i, logSpace.ZERO);
 		}
 		// first column
 		for (int a = 1; a < stateCount; a++) {
@@ -405,10 +402,10 @@ public class FisherScoring {
 			if (a % 3 == 2) { // delete state
 				double[][] triplet = this.incomingTransitionsCache[a - 1];
 				for (int b = 0; b < 3; b++) {
-					value = logSpace.sum(value, triplet[0][b] + forw.getQuick( (int) triplet[1][b], 0)); 
+					value = logSpace.sum(value, triplet[0][b] + forw.get( (int) triplet[1][b], 0)); 
 				}
 			}
-			forw.setQuick(a, 0, value);
+			forw.put(a, 0, value);
 		}
 		
 		// recurse
@@ -420,15 +417,15 @@ public class FisherScoring {
 
 				if (a % 3 != 2) { // real state				
 					for (int b = 0; b < 3; b++) {
-						value = logSpace.sum(value, triplet[0][b] + forw.getQuick( (int) triplet[1][b], i - 1));
+						value = logSpace.sum(value, triplet[0][b] + forw.get( (int) triplet[1][b], i - 1));
 					}
 					value = value + this.emissionCache[a][symbolIndex];
 				} else { // silent state
 					for (int b = 0; b < 3; b++) { 
-						value = logSpace.sum(value, triplet[0][b] + forw.getQuick( (int) triplet[1][b], i));
+						value = logSpace.sum(value, triplet[0][b] + forw.get( (int) triplet[1][b], i));
 					}
 				}
-				forw.setQuick(a, i, value);
+				forw.put(a, i, value);
 			}
 		}
 		
@@ -436,21 +433,21 @@ public class FisherScoring {
 		double seqScore = logSpace.ZERO;
 		double[][] finalTriplet = this.incomingTransitionsCache[stateCount - 1];
 		for (int b = 0; b < 3; b++) {
-			seqScore = logSpace.sum(seqScore, forw.getQuick((int) finalTriplet[1][b], sequenceLength) + finalTriplet[0][b]); 
+			seqScore = logSpace.sum(seqScore, forw.get((int) finalTriplet[1][b], sequenceLength) + finalTriplet[0][b]); 
 		}
 
 		// init backward matrix
-		back.set(stateCount, sequenceLength, logSpace.toLog(1)); // final state
+		back.put(stateCount, sequenceLength, logSpace.toLog(1)); // final state
 		for (int a = stateCount - 1; a >= 0; a--) {
 			double[][] triplet = this.outgoingTransitionsCache[a];
 			double value = logSpace.ZERO;
 			for (int b = 0; b < 3; b++) {
 				int sid = (int) triplet[1][b];
 				if (sid % 3 == 2 || sid == stateCount) { // silent state
-					value = logSpace.sum(value, triplet[0][b] + back.getQuick(sid, sequenceLength));
+					value = logSpace.sum(value, triplet[0][b] + back.get(sid, sequenceLength));
 				}
 			}
-			back.set(a, sequenceLength, value);
+			back.put(a, sequenceLength, value);
 		}
 		
 		// now backward and fisher scores
@@ -465,12 +462,12 @@ public class FisherScoring {
 					int sid = (int) triplet[1][b];
 					if (sid % 3 != 2) { // real state
 						double emit = this.emissionCache[sid][symbolIndex];
-						value = logSpace.sum(value, triplet[0][b] + emit + back.getQuick( sid, i + 1));
+						value = logSpace.sum(value, triplet[0][b] + emit + back.get( sid, i + 1));
 					} else { // silent state
-						value = logSpace.sum(value, triplet[0][b] + back.getQuick( sid, i));
+						value = logSpace.sum(value, triplet[0][b] + back.get( sid, i));
 					}
 				}
-				back.setQuick(a, i, value);
+				back.put(a, i, value);
 
 				int columnIndex = a / 3;
 				int rowIndex = a % 3;
@@ -479,13 +476,13 @@ public class FisherScoring {
 					
 					double emit = this.emissionCache[a][symbolIndex];
 					
-					double backVal = back.getQuick(a, i + 1);
-					double forwVal = forw.getQuick(a, i + 1);
+					double backVal = back.get(a, i + 1);
+					double forwVal = forw.get(a, i + 1);
 					for (int fisherIndex : matches) {
 						try {
-							double f = scoreMat.getQuick(scoreIndex, ((columnIndex - 1) * this.alphabetSize) + fisherIndex);
+							double f = scoreMat.get(scoreIndex, ((columnIndex - 1) * this.alphabetSize) + fisherIndex);
 							f = f + (logSpace.toReal(backVal + forwVal - emit - seqScore));
-							scoreMat.setQuick(scoreIndex, ((columnIndex - 1) * this.alphabetSize) + fisherIndex, f);
+							scoreMat.put(scoreIndex, ((columnIndex - 1) * this.alphabetSize) + fisherIndex, f);
 						}
 						catch (Exception e) {
 							e.printStackTrace();
@@ -493,9 +490,9 @@ public class FisherScoring {
 					}
 					
 					for (int sigma = 0; sigma < this.alphabetSize; sigma++) {
-						double f2 = scoreMat.getQuick(scoreIndex, (columnIndex - 1) * this.alphabetSize + sigma);
+						double f2 = scoreMat.get(scoreIndex, (columnIndex - 1) * this.alphabetSize + sigma);
 						f2 = f2 - (logSpace.toReal(backVal + forwVal - seqScore));
-						scoreMat.setQuick(scoreIndex, (columnIndex - 1) * this.alphabetSize + sigma, f2);
+						scoreMat.put(scoreIndex, (columnIndex - 1) * this.alphabetSize + sigma, f2);
 					} 
 				}
 			}
@@ -524,7 +521,7 @@ public class FisherScoring {
 		return new FisherScoresMatrix(nrows);
 	}
 	
-	public class FisherScoresMatrix extends DenseDoubleMatrix2D {
+	public class FisherScoresMatrix extends DoubleMatrix {
 		
 		public FisherScoresMatrix(int rows){
 			super(rows,getFisherScoreDimensions());

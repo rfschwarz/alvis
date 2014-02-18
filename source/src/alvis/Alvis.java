@@ -7,7 +7,6 @@
 package alvis;
 
 import com.general.gui.fileHistory.FileHistory;
-import edu.emory.mathcs.utils.ConcurrencyUtils;
 import gui.*;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
@@ -111,7 +110,6 @@ public class Alvis {
      * @param args the command line arguments
      */
     public static void main(String[] args) {
-		ConcurrencyUtils.setNumberOfThreads(1);
         // TODO code application logic here
         Alvis myAlvis = getInstance();
         myAlvis.run();

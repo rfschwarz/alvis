@@ -6,26 +6,22 @@
 
 package alvis.algorithms;
 
-import cern.colt.matrix.tdouble.DoubleFactory2D;
-import cern.colt.matrix.tdouble.DoubleMatrix1D;
-import cern.colt.matrix.tdouble.DoubleMatrix2D;
-import cern.colt.matrix.tdouble.algo.DenseDoubleAlgebra;
-import cern.jet.math.tdouble.DoubleFunctions;
+import org.jblas.DoubleMatrix;
+import org.jblas.MatrixFunctions;
+
 
 /**
  *
  * @author rfs
  */
 public class KernelTools {
-	private static final DenseDoubleAlgebra algebra = new DenseDoubleAlgebra();
-	private static final DoubleFactory2D F2D = DoubleFactory2D.dense;
 	
-	public static DoubleMatrix2D normalize(DoubleMatrix2D K) {
-		DoubleMatrix1D diag = F2D.diagonal(K);
-		diag.assign(DoubleFunctions.sqrt);
-		diag.assign(DoubleFunctions.inv);
-		DoubleMatrix2D D = F2D.diagonal(diag);
-		DoubleMatrix2D result = algebra.mult(algebra.mult(D, K), D);
+	public static DoubleMatrix normalize(DoubleMatrix K) {
+		DoubleMatrix diag = K.diag();
+		MatrixFunctions.sqrti(diag);
+		JBlasTools.apply(diag, JBlasTools.fInv);
+		DoubleMatrix D = DoubleMatrix.diag(diag);
+		DoubleMatrix result = D.mmul(K).mmul(D);
 		return result;
 	}
 }

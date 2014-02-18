@@ -14,22 +14,17 @@ import org.biojava.bio.dp.State;
 import org.biojava.bio.dp.StatePath;
 import org.biojava.bio.seq.io.SymbolTokenization;
 import org.biojava.bio.symbol.Alphabet;
-import org.biojava.bio.symbol.AlphabetIndex;
 import org.biojava.bio.symbol.FiniteAlphabet;
 import org.biojava.bio.symbol.IllegalAlphabetException;
 import org.biojava.bio.symbol.IllegalSymbolException;
 import org.biojava.bio.symbol.Symbol;
 import org.biojava.bio.symbol.SymbolList;
 
-import cern.colt.matrix.tdouble.DoubleFactory2D;
-import cern.colt.matrix.tdouble.DoubleMatrix2D;
-import cama.BioJavaHelper;
-import java.util.HashMap;
 import java.util.List;
 import org.biojava.bio.alignment.Alignment;
+import org.jblas.DoubleMatrix;
 
 public class ProfileHMMTools {
-	private static final DoubleFactory2D F2D = DoubleFactory2D.dense;
 	
 	public static final int StateTypeMatch = 0;
 	public static final int StateTypeInsert = 1;
@@ -189,14 +184,14 @@ public class ProfileHMMTools {
 		return null;
 	}
 	
-	public static DoubleMatrix2D getEmissionMatrix( ProfileHMM profileHMM, int stateType, List<Symbol> index) {
+	public static DoubleMatrix getEmissionMatrix( ProfileHMM profileHMM, int stateType, List<Symbol> index) {
 		int columns = profileHMM.columns() + 1;
 		
 		
 		
 		int rows = index.size();
 		
-		DoubleMatrix2D matrix = F2D.make( rows, columns );
+		DoubleMatrix matrix = new DoubleMatrix( rows, columns );
 		
 		if ( stateType != StateTypeDelete) {
 			for ( int modelPos = 0; modelPos < columns; modelPos++ ) {
@@ -215,7 +210,7 @@ public class ProfileHMMTools {
 						}
 						
 						emm = emm / (double)count;
-						matrix.setQuick(alphIndex, modelPos, emm);
+						matrix.put(alphIndex, modelPos, emm);
 					} catch (IllegalSymbolException e) {
 						// TODO Auto-generated catch block
 						e.printStackTrace();
@@ -229,12 +224,12 @@ public class ProfileHMMTools {
 		
 		return matrix;
 	}
-	
-	public static DoubleMatrix2D getTransitionMatrix( ProfileHMM profileHMM, int stateType ) {
+
+	public static DoubleMatrix getTransitionMatrix( ProfileHMM profileHMM, int stateType ) {
 		
 		int columns = profileHMM.columns() + 1;
 		
-		DoubleMatrix2D matrix = F2D.make( 3, columns );
+		DoubleMatrix matrix = new DoubleMatrix( 3, columns );
 		
 		
 		for ( int modelPos = 0; modelPos < columns; modelPos++ ) {
@@ -245,10 +240,10 @@ public class ProfileHMMTools {
 			try {
 				Distribution d = profileHMM.getWeights(state);
 				if ( modelPos < columns - 1) {
-					matrix.setQuick(StateTypeDelete, modelPos, d.getWeight(profileHMM.getDelete( modelPos+1)));
+					matrix.put(StateTypeDelete, modelPos, d.getWeight(profileHMM.getDelete( modelPos+1)));
 				}
-				matrix.setQuick(StateTypeInsert, modelPos, d.getWeight(profileHMM.getInsert( modelPos)));
-				matrix.setQuick(StateTypeMatch, modelPos, d.getWeight(profileHMM.getMatch( modelPos+1)));
+				matrix.put(StateTypeInsert, modelPos, d.getWeight(profileHMM.getInsert( modelPos)));
+				matrix.put(StateTypeMatch, modelPos, d.getWeight(profileHMM.getMatch( modelPos+1)));
 			}
 			catch ( Exception e) {
 				System.out.println(e);
@@ -256,7 +251,7 @@ public class ProfileHMMTools {
 		}
 		return matrix;
 	}
-	
+
 	public static void printProfileHMM(ProfileHMM p) throws Exception {
 
 		for (int i = 0; i <= p.columns(); i++) {

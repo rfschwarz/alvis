@@ -6,32 +6,32 @@
 
 package alvis.algorithms;
 
-import cern.colt.matrix.tdouble.DoubleMatrix2D;
 import com.general.utils.GeneralUtils;
 import com.stromberglabs.cluster.Clusterable;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
 import java.util.ListIterator;
+import org.jblas.DoubleMatrix;
 
 /**
  *
  * @author rfs
  */
-public class ColtClusterableAdapter implements List<Clusterable>{
-	private DoubleMatrix2D matrix;
-	public ColtClusterableAdapter(DoubleMatrix2D matrix){
-		this.matrix=matrix;
+public class JBlasClusterableAdapter implements List<Clusterable>{
+	private DoubleMatrix matrix;
+	public JBlasClusterableAdapter(DoubleMatrix matrix){
+		this.matrix = matrix;
 	}
-
+	
 	@Override
 	public int size() {
-		return matrix.rows();
+		return matrix.rows;
 	}
 
 	@Override
 	public boolean isEmpty() {
-		return size()==0;
+		return matrix.isEmpty();
 	}
 
 	@Override
@@ -41,23 +41,7 @@ public class ColtClusterableAdapter implements List<Clusterable>{
 
 	@Override
 	public Iterator<Clusterable> iterator() {
-		return new Iterator<Clusterable>() {
-			int index=-1;
-			@Override
-			public boolean hasNext() {
-				return index<size();
-			}
-
-			@Override
-			public Clusterable next() {
-				return new Double2DClusterable(matrix, index);
-			}
-
-			@Override
-			public void remove() {
-				throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
-			}	
-		};
+		throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
 	}
 
 	@Override
@@ -111,8 +95,8 @@ public class ColtClusterableAdapter implements List<Clusterable>{
 	}
 
 	@Override
-	public Clusterable get(final int index) {
-		return new Double2DClusterable(matrix, index);
+	public Clusterable get(int index) {
+		return new DoubleClusterable(matrix, index);
 	}
 
 	@Override
@@ -154,24 +138,24 @@ public class ColtClusterableAdapter implements List<Clusterable>{
 	public List<Clusterable> subList(int fromIndex, int toIndex) {
 		throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
 	}
-	
-	public class Double2DClusterable implements Clusterable {
-		DoubleMatrix2D data;
+
+	public class DoubleClusterable implements Clusterable {
+		DoubleMatrix data;
 		int index;
-		Double2DClusterable(DoubleMatrix2D data, int index){
+		DoubleClusterable(DoubleMatrix data, int index){
 			this.data=data;
 			this.index=index;
 		}
 
 		@Override
 		public float[] getLocation() {
-			return GeneralUtils.doubleArrayToFloat(data.viewRow(index).toArray());
+			return data.getRow(index).toFloat().toArray();
 		}
 
 		/**
 		 * @return the data
 		 */
-		public DoubleMatrix2D getData() {
+		public DoubleMatrix getData() {
 			return data;
 		}
 

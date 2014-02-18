@@ -1,7 +1,7 @@
 package com.general.utils;
 
-import cern.colt.matrix.tdouble.DoubleMatrix2D;
 import java.io.*;
+import org.jblas.DoubleMatrix;
 
 /**
  * <p>Title: METATOOL Input File Generator</p>
@@ -33,24 +33,24 @@ public class IOUtils {
 	  writer.close();
     }
 
-	public static String matrixToCSV(DoubleMatrix2D matrix, Object[] rowHeaders, Object[] colHeaders){
+	public static String matrixToCSV(DoubleMatrix matrix, Object[] rowHeaders, Object[] colHeaders){
 		StringBuilder text=new StringBuilder();
 
 		if (colHeaders!=null && colHeaders.length>0) {	
-			for (int j=0;j<matrix.columns();j++) {
+			for (int j=0;j<matrix.columns;j++) {
 				text.append(",");
 				text.append(colHeaders[j]);
 			}
 			text.append("\n");			
 		}
-		for (int i=0;i<matrix.rows();i++){
-			for (int j=0;j<matrix.columns();j++){
+		for (int i=0;i<matrix.rows;i++){
+			for (int j=0;j<matrix.columns;j++){
 				if (rowHeaders!=null) {
 					text.append(rowHeaders[i]);
 					text.append(",");
 				}
-				text.append(matrix.getQuick(i, j));
-				if (j<(matrix.columns()-1)){
+				text.append(matrix.get(i, j));
+				if (j<(matrix.columns-1)){
 					text.append(",");
 				} else {
 					text.append("\n");

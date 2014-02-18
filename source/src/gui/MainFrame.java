@@ -225,6 +225,7 @@ public final class MainFrame extends javax.swing.JFrame {
 			actionFileSave.setEnabled(false);
 			actionBundleRedraw.setEnabled(false);
 		} else {
+			mnuGroupsAutoAssign.setAction(new ActionGroupsAutoAssign());
 			barManager.registerListeners();
 			barManager.update();
 			

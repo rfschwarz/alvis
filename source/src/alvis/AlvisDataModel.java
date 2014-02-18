@@ -7,8 +7,6 @@
 package alvis;
 
 import alvis.algorithms.FisherScoring.FisherScoresMatrix;
-import cern.colt.matrix.tdouble.DoubleMatrix2D;
-import cern.colt.matrix.tdouble.algo.decomposition.DenseDoubleSingularValueDecomposition;
 import com.general.containerModel.impl.MapDefaultValueDecorator;
 import com.general.containerModel.impl.MapListenerDecorator;
 import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
@@ -25,6 +23,7 @@ import java.util.HashMap;
 import java.util.Map;
 import org.biojava.bio.alignment.Alignment;
 import org.biojava.bio.dp.ProfileHMM;
+import org.jblas.DoubleMatrix;
 
 /**
  *
@@ -49,8 +48,8 @@ public final class AlvisDataModel implements Serializable {
 	private SequenceBundleColorModel colorModel;
 	private ProfileHMM profileHMM;
 	private FisherScoresMatrix fisherScores;
-	private DoubleMatrix2D fisherKernel;
-	DenseDoubleSingularValueDecomposition fisherKernelSVD;
+	private DoubleMatrix fisherKernel;
+	private DoubleMatrix[] fisherKernelSVD;
 	
     public AlvisDataModel() {
 		colorModel = new SequenceBundleColorModel();
@@ -168,7 +167,7 @@ public final class AlvisDataModel implements Serializable {
 	 * @param fisherScores the fisherScores to set
 	 */
 	public void setFisherScores(FisherScoresMatrix fisherScores) {
-		DoubleMatrix2D oldval=this.fisherScores;
+		DoubleMatrix oldval=this.fisherScores;
 		this.fisherScores = fisherScores;
 		this.pcs.firePropertyChange(PROPERTY_FISHER_SCORES, oldval, this.fisherScores);
 	}
@@ -176,15 +175,15 @@ public final class AlvisDataModel implements Serializable {
 	/**
 	 * @return the fisherScores
 	 */
-	public DoubleMatrix2D getFisherKernel() {
+	public DoubleMatrix getFisherKernel() {
 		return fisherKernel;
 	}
 
 	/**
 	 * @param fisherScores the fisherScores to set
 	 */
-	public void setFisherKernel(DoubleMatrix2D fisherKernel) {
-		DoubleMatrix2D oldval=this.fisherKernel;
+	public void setFisherKernel(DoubleMatrix fisherKernel) {
+		DoubleMatrix oldval=this.fisherKernel;
 		this.fisherKernel = fisherKernel;
 		this.pcs.firePropertyChange(PROPERTY_FISHER_KERNEL, oldval, this.fisherKernel);
 	}
@@ -192,15 +191,15 @@ public final class AlvisDataModel implements Serializable {
 	/**
 	 * @return the fisherKernelSVD
 	 */
-	public DenseDoubleSingularValueDecomposition getFisherKernelSVD() {
+	public DoubleMatrix[] getFisherKernelSVD() {
 		return fisherKernelSVD;
 	}
 
 	/**
 	 * @param fisherKernelSVD the fisherKernelSVD to set
 	 */
-	public void setFisherKernelSVD(DenseDoubleSingularValueDecomposition fisherKernelSVD) {
-		DenseDoubleSingularValueDecomposition oldval = this.fisherKernelSVD;
+	public void setFisherKernelSVD(DoubleMatrix[] fisherKernelSVD) {
+		DoubleMatrix[] oldval = this.fisherKernelSVD;
 		this.fisherKernelSVD = fisherKernelSVD;
 		this.pcs.firePropertyChange(PROPERTY_FISHER_KERNEL_SVD, oldval, this.fisherKernel);
 	}

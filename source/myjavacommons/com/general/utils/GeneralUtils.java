@@ -67,12 +67,15 @@ public class GeneralUtils {
 	}
 	
 	public static int[] range(int from, int to) {
-		if (to<=from) return new int[0];
+		return range(from, to, 1);
+	}
+	public static int[] range(int from, int to, int stepsize) {
 		int length = Math.abs(to-from);
 		int[] retval = new int[length];
-		int count=0;
-		for (int i=from;count<length;count++){
-			retval[count]=i++;
+		int value=from;
+		for (int count=0;count<length;count++){
+			retval[count]=value;
+			value+=stepsize;
 		}
 		return retval;
 	}

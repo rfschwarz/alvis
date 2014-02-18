@@ -1,7 +1,5 @@
 package alvis.algorithms;
 
-import cern.colt.matrix.tdouble.DoubleFactory1D;
-import cern.colt.matrix.tdouble.DoubleFactory2D;
 import java.util.Arrays;
 import java.util.Iterator;
 import java.util.List;
@@ -22,10 +20,7 @@ import org.biojava.bio.symbol.IllegalAlphabetException;
 import org.biojava.bio.symbol.IllegalSymbolException;
 import org.biojava.bio.symbol.Symbol;
 import org.biojava.bio.symbol.SymbolList;
-
-import cern.colt.matrix.tdouble.DoubleMatrix1D;
-import cern.colt.matrix.tdouble.DoubleMatrix2D;
-
+import org.jblas.DoubleMatrix;
 
 public class ExtendedSingleDP extends SingleDP {
 
@@ -60,7 +55,7 @@ public class ExtendedSingleDP extends SingleDP {
 		return matrix;
 	}
 
-	public DoubleMatrix2D calculateFisherScores( SymbolList[] symbolList, DPMatrix forwardMatrix, DPMatrix backwardMatrix, ScoreType score ) {
+	public DoubleMatrix calculateFisherScores( SymbolList[] symbolList, DPMatrix forwardMatrix, DPMatrix backwardMatrix, ScoreType score ) {
 		
 		if(symbolList.length != 1) {
 			throw new IllegalArgumentException("seq must be 1 long, not " + symbolList.length);
@@ -80,7 +75,7 @@ public class ExtendedSingleDP extends SingleDP {
 		Iterator<Symbol> alphabetIterator = alph.iterator();
 		
 		
-		DoubleMatrix2D matrix = DoubleFactory2D.dense.make(profileHMM.columns(),alph.size());
+		DoubleMatrix matrix = new DoubleMatrix(profileHMM.columns(),alph.size());
 		
 		int alphPos = 0;
 		
@@ -118,7 +113,7 @@ public class ExtendedSingleDP extends SingleDP {
 				double p1 = -1* alpha /*- emissionProb*/ + lhs;
 				double p2 = -1* alpha + rhs;
 				
-				matrix.setQuick(j-1, alphPos,  (Math.exp(p1)-Math.exp(p2)));
+				matrix.put(j-1, alphPos,  (Math.exp(p1)-Math.exp(p2)));
 				
 				//matrix[j-1][alphPos] =);
 			}
@@ -128,11 +123,11 @@ public class ExtendedSingleDP extends SingleDP {
 		return matrix;
 	}
 	
-	public DoubleMatrix1D matchFisherVector( SymbolList[] symbolListArray, AlphabetIndex alphabetIndex, DPMatrix forwardMatrix, DPMatrix backwardMatrix, ScoreType scoreType ) {
+	public DoubleMatrix matchFisherVector( SymbolList[] symbolListArray, AlphabetIndex alphabetIndex, DPMatrix forwardMatrix, DPMatrix backwardMatrix, ScoreType scoreType ) {
 		ProfileHMM profileHMM = (ProfileHMM)getModel();
 		List<State> states = Arrays.asList( getStates());
 		
-		DoubleMatrix1D fisherVector = DoubleFactory1D.dense.make( profileHMM.columns() * alphabetIndex.getAlphabet().size());
+		DoubleMatrix fisherVector = new DoubleMatrix(1, profileHMM.columns() * alphabetIndex.getAlphabet().size());
 		double seqScore = forwardMatrix.getScore();
 		//double alpha=camaAlg.getSequenceProbability();
 		for (int i=0;i<alphabetIndex.getAlphabet().size();i++) {
@@ -189,19 +184,19 @@ public class ExtendedSingleDP extends SingleDP {
 				
 				double f = Math.exp(p1)-Math.exp(p2);
 				//double camaFisher = LogSpaceRoland.exp(camaP1)-LogSpaceRoland.exp(camaP2);
-				fisherVector.setQuick(((j-1) * alphabetIndex.getAlphabet().size()) + i, f);
+				fisherVector.put(((j-1) * alphabetIndex.getAlphabet().size()) + i, f);
 				//System.out.println( "p1:" + f );
 			}
 		}
 		return fisherVector;
 	}
 	
-	public DoubleMatrix1D matchFisherVector2( SymbolList[] symbolListArray, AlphabetIndex alphabetIndex, DPMatrix forwardMatrix, DPMatrix backwardMatrix, ScoreType scoreType ) {
+	public DoubleMatrix matchFisherVector2( SymbolList[] symbolListArray, AlphabetIndex alphabetIndex, DPMatrix forwardMatrix, DPMatrix backwardMatrix, ScoreType scoreType ) {
 		ProfileHMM profileHMM = (ProfileHMM)getModel();
 		List<State> states = Arrays.asList( getStates());
 		int alphabetSize = alphabetIndex.getAlphabet().size();
 		
-		DoubleMatrix1D score = DoubleFactory1D.dense.make( profileHMM.columns() * alphabetSize );
+		DoubleMatrix score = new DoubleMatrix(1, profileHMM.columns() * alphabetSize );
 		double seqScore = Math.exp(forwardMatrix.getScore());
 		//double alpha=camaAlg.getSequenceProbability();
 		
@@ -215,7 +210,7 @@ public class ExtendedSingleDP extends SingleDP {
 				} catch (IllegalSymbolException e) {
 					e.printStackTrace();
 				}
-				double f = score.getQuick(((j-1) * alphabetSize) + i);
+				double f = score.get(((j-1) * alphabetSize) + i);
 				double alpha = Math.exp(forwardMatrix.getCell(new int[]{stateIndex,l}));
 				double beta = Math.exp(backwardMatrix.getCell(new int[]{stateIndex,l}));
 				double emissionProb = 0;
@@ -226,12 +221,12 @@ public class ExtendedSingleDP extends SingleDP {
 					e.printStackTrace();
 				}
 				f = f + (alpha * beta / emissionProb / seqScore);
-				score.setQuick(((j-1) * alphabetSize) + i, f);
+				score.put(((j-1) * alphabetSize) + i, f);
 				
 				for (int sigma=0;sigma<alphabetSize;sigma++) {
-					double f2 = score.getQuick((j-1) * alphabetSize + sigma);
+					double f2 = score.get((j-1) * alphabetSize + sigma);
 					f2 = f2 - (alpha * beta / seqScore);
-					score.setQuick((j-1) * alphabetSize + sigma, f2);
+					score.put((j-1) * alphabetSize + sigma, f2);
 				}
 			}
 		}
