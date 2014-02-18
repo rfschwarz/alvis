@@ -1,6 +1,5 @@
 package org.phylowidget.alvis;
 
-import com.sun.scenario.effect.Offset;
 import de.biozentrum.bioinformatik.sequence.Sequence;
 import gui.sequencebundle.SequenceBundleColorModel;
 import org.phylowidget.PWContext;
