@@ -12,7 +12,7 @@ import java.util.EventObject;
 
 /**
  *
- * @author rfs
+ * @author Roland Schwarz (rfs32@cam.ac.uk)
  */
 public class SequenceBundlesMouseEvent extends EventObject{
 	private final GridPoint gridPoint;

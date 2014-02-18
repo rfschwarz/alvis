@@ -64,7 +64,7 @@ import prefuse.util.ui.JCustomTooltip;
 import res.AlvisResources;
 /**
  *
- * @author rfs
+ * @author Roland Schwarz (rfs32@cam.ac.uk)
  */
 public class SequenceGroupsPanel extends JPanel implements CollectionListener<Sequence>{
 	private static final int INITIAL_GROUPS=4;

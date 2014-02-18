@@ -13,7 +13,7 @@ import java.awt.image.BufferedImage;
 
 /**
  *
- * @author rfs
+ * @author Roland Schwarz (rfs32@cam.ac.uk)
  */
 public abstract class AbstractLegendRenderer {
 	public final static int DEFAULT_TEXT_SIZE_ALPHABET=15;

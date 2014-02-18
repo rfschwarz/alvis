@@ -25,7 +25,7 @@ import javax.swing.filechooser.FileFilter;
 
 /**
  *
- * @author rfs
+ * @author Roland Schwarz (rfs32@cam.ac.uk)
  */
 public class ActionFileOpen extends AbstractAction{
 	public ActionFileOpen() {

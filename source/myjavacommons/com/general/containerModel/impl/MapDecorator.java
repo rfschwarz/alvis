@@ -13,7 +13,7 @@ import java.util.Set;
 
 /**
  * Base decorator class for Maps with generic types E and F. All map decorators can extend this base class.
- * @author rfs
+ * @author Roland Schwarz (rfs32@cam.ac.uk)
  * @param <E>
  * @param <F>
  */

@@ -35,7 +35,7 @@ import org.jblas.Singular;
 
 /**
  *
- * @author rfs
+ * @author Roland Schwarz (rfs32@cam.ac.uk)
  */
 public final class AlvisDataLogic implements PropertyChangeListener{
 	private Alvis alvis;

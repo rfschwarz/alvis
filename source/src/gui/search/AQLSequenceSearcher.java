@@ -19,7 +19,7 @@ import java.util.List;
 
 /**
  *
- * @author rfs
+ * @author Roland Schwarz (rfs32@cam.ac.uk)
  */
 public class AQLSequenceSearcher implements ISequenceSearcher{
 	List<Sequence> sequences;

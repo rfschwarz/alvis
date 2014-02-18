@@ -11,7 +11,7 @@ import org.jblas.DoubleMatrix;
 
 /**
  *
- * @author rfs
+ * @author Roland Schwarz (rfs32@cam.ac.uk)
  */
 public class JBlasTools {
 	public static final DoubleFunction fInv = new fInv();

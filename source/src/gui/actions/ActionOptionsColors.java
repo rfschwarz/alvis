@@ -14,7 +14,7 @@ import javax.swing.AbstractAction;
 
 /**
  *
- * @author rfs
+ * @author Roland Schwarz (rfs32@cam.ac.uk)
  */
 public class ActionOptionsColors extends AbstractAction{
 	public ActionOptionsColors() {

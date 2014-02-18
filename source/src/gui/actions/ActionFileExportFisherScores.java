@@ -22,7 +22,7 @@ import org.biojava.bio.symbol.FiniteAlphabet;
 
 /**
  *
- * @author rfs
+ * @author Roland Schwarz (rfs32@cam.ac.uk)
  */
 public class ActionFileExportFisherScores extends AbstractAction implements PropertyChangeListener{
 	public ActionFileExportFisherScores() {

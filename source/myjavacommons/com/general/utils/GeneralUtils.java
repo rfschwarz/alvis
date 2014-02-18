@@ -12,7 +12,7 @@ import javax.swing.ListSelectionModel;
 
 /**
  *
- * @author rfs
+ * @author Roland Schwarz (rfs32@cam.ac.uk)
  */
 public class GeneralUtils {
 	public static int[] whichTrue(boolean[] in) {

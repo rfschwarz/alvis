@@ -13,7 +13,7 @@ import javax.swing.event.EventListenerList;
 
 /**
  *
- * @author rfs
+ * @author Roland Schwarz (rfs32@cam.ac.uk)
  */
 public class DefaultGridSelectionModel implements GridSelectionModel{
 	private final EventListenerList listenerList = new EventListenerList();	

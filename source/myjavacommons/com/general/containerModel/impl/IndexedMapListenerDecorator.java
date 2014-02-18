@@ -15,7 +15,7 @@ import java.util.SortedMap;
 
 /**
  *
- * @author rfs
+ * @author Roland Schwarz (rfs32@cam.ac.uk)
  */
 public class IndexedMapListenerDecorator<E,F> extends MapListenerDecorator<E, F> implements IndexedNavigableMap<E,F>, ListenableCollection<E>{
 	private final IndexedNavigableMap<E,F> map;

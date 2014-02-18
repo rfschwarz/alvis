@@ -15,7 +15,7 @@ import java.util.Objects;
 
 /**
  *
- * @author rfs
+ * @author Roland Schwarz (rfs32@cam.ac.uk)
  */
 public class SequenceBundleColorModel extends ColorModel<Integer>{
 	private static final long serialVersionUID=1l;

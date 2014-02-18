@@ -22,7 +22,7 @@ import javax.swing.event.ListSelectionListener;
 
 /**
  *
- * @author rfs
+ * @author Roland Schwarz (rfs32@cam.ac.uk)
  */
 public class SequenceBundleEventManager {
 	private final JSequenceBundle view;

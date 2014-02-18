@@ -10,7 +10,7 @@ import java.util.List;
 
 /**
  *
- * @author rfs
+ * @author Roland Schwarz (rfs32@cam.ac.uk)
  */
 public interface ListenableList<E> extends List<E>, ListenableCollection<E> {
 	

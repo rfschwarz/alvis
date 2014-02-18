@@ -24,7 +24,7 @@ import java.awt.Color;
 
 /**
  *
- * @author rfs
+ * @author Roland Schwarz (rfs32@cam.ac.uk)
  */
 public class AlvisResources {
     public static ImageIcon SANDCLOCK_BLACK_64x64;

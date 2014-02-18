@@ -8,7 +8,7 @@ package de.biozentrum.bioinformatik.alignment;
 
 /**
  *
- * @author rfs
+ * @author Roland Schwarz (rfs32@cam.ac.uk)
  */
 public interface IAlignmentCachingStrategy {
     public void register(MultipleAlignment  alignment);

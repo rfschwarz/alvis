@@ -23,7 +23,7 @@ import org.biojava.bio.symbol.Symbol;
 
 /**
  *
- * @author rfs
+ * @author Roland Schwarz (rfs32@cam.ac.uk)
  */
 public class GridCellToolTipPanel extends SBToolTipPanel{
 	private final JLabel lblText = new JLabel("bla");

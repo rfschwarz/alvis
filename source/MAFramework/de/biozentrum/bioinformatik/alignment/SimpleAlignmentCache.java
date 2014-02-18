@@ -15,7 +15,7 @@ import java.io.Serializable;
 
 /**
  *
- * @author rfs
+ * @author Roland Schwarz (rfs32@cam.ac.uk)
  */
 public class SimpleAlignmentCache implements IAlignmentCachingStrategy, AlignmentListener, Serializable{
     private MultipleAlignment alignment;

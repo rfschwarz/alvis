@@ -22,7 +22,7 @@ import res.AlvisResources;
 
 /**
  *
- * @author rfs
+ * @author Roland Schwarz (rfs32@cam.ac.uk)
  */
 public class ActionSequenceAssignGroup extends AbstractAction{
 	private final int group;

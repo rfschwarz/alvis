@@ -11,7 +11,7 @@ import java.util.Map;
 /**
  * Provides a default value for the "get" method of the Map interface.
  * 
- * @author rfs
+ * @author Roland Schwarz (rfs32@cam.ac.uk)
  * @param <E>
  * @param <F>
  */

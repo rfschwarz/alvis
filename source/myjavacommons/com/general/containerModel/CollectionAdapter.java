@@ -8,7 +8,7 @@ package com.general.containerModel;
 
 /**
  *
- * @author rfs
+ * @author Roland Schwarz (rfs32@cam.ac.uk)
  */
 public class CollectionAdapter<S> implements CollectionListener<S>{
 	@Override

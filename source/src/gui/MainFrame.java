@@ -30,6 +30,7 @@ import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
 import de.biozentrum.bioinformatik.sequence.Sequence;
 import gui.actions.ActionFileExportFisherScores;
 import gui.actions.ActionGroupsAutoAssign;
+import gui.actions.ActionViewTree;
 import gui.sequencebundle.JSequenceBundle;
 import java.awt.BorderLayout;
 import java.awt.event.ActionEvent;
@@ -53,7 +54,7 @@ import javax.swing.event.ListSelectionListener;
 
 /**
  *
- * @author rfs
+ * @author Roland Schwarz (rfs32@cam.ac.uk)
  */
 public final class MainFrame extends javax.swing.JFrame {
     MultipleAlignmentPanelExtension alignmentPanel;
@@ -116,7 +117,7 @@ public final class MainFrame extends javax.swing.JFrame {
 		}
 		mnuGroupsAutoAssign.setAction(new ActionGroupsAutoAssign());
 		mnuFileExportFisherScores.setAction(new ActionFileExportFisherScores());
-		
+		mnuViewTree.setAction(new ActionViewTree());
 		JPanel southPanel = new JPanel(new BorderLayout());
 		stbStatus = new JStatusBar(3, JStatusBar.ALIGN_LEFT);
 		stbStatus.setPaneInfo(JStatusBar.ALL_PANES, JStatusBar.BORDER_STYLE_ETCHED, JStatusBar.AUTO_WIDTH);
@@ -278,6 +279,7 @@ public final class MainFrame extends javax.swing.JFrame {
         mnuOptionsColors = new javax.swing.JMenuItem();
         mnuView = new javax.swing.JMenu();
         mnuViewGroupings = new javax.swing.JCheckBoxMenuItem();
+        mnuViewTree = new javax.swing.JCheckBoxMenuItem();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setTitle("Alvis");
@@ -347,6 +349,10 @@ public final class MainFrame extends javax.swing.JFrame {
         mnuViewGroupings.setText("Groupings");
         mnuView.add(mnuViewGroupings);
 
+        mnuViewTree.setSelected(true);
+        mnuViewTree.setText("Tree");
+        mnuView.add(mnuViewTree);
+
         mnuMain.add(mnuView);
 
         setJMenuBar(mnuMain);
@@ -378,6 +384,7 @@ public final class MainFrame extends javax.swing.JFrame {
     private javax.swing.JMenuItem mnuOptionsColors;
     private javax.swing.JMenu mnuView;
     private javax.swing.JCheckBoxMenuItem mnuViewGroupings;
+    private javax.swing.JCheckBoxMenuItem mnuViewTree;
     // End of variables declaration//GEN-END:variables
 
 	private class GroupColorsPropertyHandler implements PropertyChangeListener {

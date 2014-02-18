@@ -17,7 +17,7 @@ import javax.swing.JCheckBoxMenuItem;
 
 /**
  *
- * @author rfs
+ * @author Roland Schwarz (rfs32@cam.ac.uk)
  */
 public class ActionBundleAutoRedraw extends AbstractAction implements PropertyChangeListener{
 	JSequenceBundle bundle;

@@ -12,7 +12,7 @@ import java.util.List;
 
 /**
  *
- * @author rfs
+ * @author Roland Schwarz (rfs32@cam.ac.uk)
  */
 public class GridPoint extends Point implements Comparable{
 	public static class GridRectangle { // rectangle defined by two points

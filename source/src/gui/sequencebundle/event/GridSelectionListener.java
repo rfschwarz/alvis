@@ -11,7 +11,7 @@ import javax.swing.event.ListSelectionListener;
 
 /**
  *
- * @author rfs
+ * @author Roland Schwarz (rfs32@cam.ac.uk)
  */
 public interface GridSelectionListener extends EventListener {
 	public void valueChanged(GridSelectionEvent e);

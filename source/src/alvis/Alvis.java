@@ -17,7 +17,7 @@ import javax.swing.UIManager.LookAndFeelInfo;
 
 /**
  *
- * @author rfs
+ * @author Roland Schwarz (rfs32@cam.ac.uk)
  */
 public class Alvis {
 	public static final String HISTORY_FILENAME="alvis.history";
