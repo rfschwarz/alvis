@@ -1,5 +1,6 @@
 package org.phylowidget.alvis;
 
+import com.sun.scenario.effect.Offset;
 import de.biozentrum.bioinformatik.sequence.Sequence;
 import gui.sequencebundle.SequenceBundleColorModel;
 import org.phylowidget.PWContext;
@@ -65,7 +66,7 @@ public class PhyloWidgetWrapper extends PhyloWidget {
 
             int seqpos = 0;
             for (Sequence s : sequences) {
-                if (s.getName().equals(n.getLabel()) && sequenceGroups.containsKey(s)) {
+                if (s.getName().equals(n.getLabel())) {
                     int g = sequenceGroups.get(s);
                     Color c = colorModel.get(g);
                     String rgb = c.getRed() + "," + c.getGreen() + "," + c.getBlue();
@@ -146,31 +147,48 @@ public class PhyloWidgetWrapper extends PhyloWidget {
         setSelectedIndices(selectedIndices, false);
     }
 
-
-    public void setSelectedNode(PhyloNode selectedNode) {
-        if (selectedNode == null) {
-            setSelectedIndices(new int[0], true);
+    public void setSelectedNode(PhyloNode node, boolean add) {
+        // if no node selected
+        if (node == null) {
+            // if we're not adding nodes
+            if (!add) {
+                // clear selection
+                setSelectedIndices(new int[0], true);
+            }
         } else {
-            PhyloTree tree = selectedNode.getTree();
-            List<PhyloNode> leaves = tree.getAllLeaves(selectedNode);
+            // get the sequence number of the selected nodes
+            PhyloTree tree = node.getTree();
+            List<PhyloNode> leaves = tree.getAllLeaves(node);
             List<String> labels = new ArrayList<>();
             for (PhyloNode n : leaves) labels.add(n.getLabel());
-            int[] selected = new int[leaves.size()];
-            int pos = 0;
-            int offset = 0;
+
+            // collect the sequence numbers
+            Set<Integer> newSelection = new HashSet<>();
+
+            // if we're adding to the selection, keep the current selection
+            if (add) newSelection.addAll(this.selectedNodes);
+
             Iterator<Sequence> it = sequences.iterator();
+            int offset = 0;
             while (it.hasNext()) {
-                Sequence s = it.next();
-                String name = s.getName();
-                if (labels.contains(name)) {
-                    selected[pos++] = offset;
+                String sequenceName = it.next().getName();
+                if (labels.contains(sequenceName)) {
+                    newSelection.add(offset);
                 }
                 offset++;
             }
+
+            int[] selected = new int[newSelection.size()];
+            offset = 0;
+            for (int s : newSelection) {
+                selected[offset++] = s;
+            }
+
             Arrays.sort(selected);
             setSelectedIndices(selected, true);
         }
     }
+
 
     public void addTreeSelectionListener(PropertyChangeListener listener) {
         if (!this.propertyChangeListeners.contains(listener)) {
@@ -183,45 +201,4 @@ public class PhyloWidgetWrapper extends PhyloWidget {
         while (it.hasNext()) if (it.next() == listener) it.remove();
     }
 
-    public void setSelectedNode(PhyloNode node, boolean add) {
-        if (node == null) {
-            // don't do anything
-        } else {
-            if (!add) {
-                setSelectedNode(node);
-            } else {
-                PhyloTree tree = node.getTree();
-                List<PhyloNode> leaves = tree.getAllLeaves(node);
-                List<String> labels = new ArrayList<>();
-                for (PhyloNode n : leaves) labels.add(n.getLabel());
-                int[] selected = new int[leaves.size()];
-                int pos = 0;
-                int offset = 0;
-                Iterator<Sequence> it = sequences.iterator();
-                while (it.hasNext()) {
-                    Sequence s = it.next();
-                    String name = s.getName();
-                    if (labels.contains(name)) {
-                        selected[pos++] = offset;
-                    }
-                    offset++;
-                }
-                Arrays.sort(selected);
-
-                Set<Integer> mergedSet = new HashSet<>();
-                for (int i : selected) {
-                    mergedSet.add(i);
-                }
-                for (int i : selectedNodes) {
-                    mergedSet.add(i);
-                }
-                int[] newsel = new int[mergedSet.size()];
-                pos = 0;
-                for (int i : mergedSet) {
-                    newsel[pos++] = i;
-                }
-                setSelectedIndices(newsel, true);
-            }
-        }
-    }
 }

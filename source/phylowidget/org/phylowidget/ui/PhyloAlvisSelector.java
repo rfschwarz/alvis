@@ -11,6 +11,7 @@ import org.phylowidget.render.NodeRange;
 import org.phylowidget.tree.PhyloNode;
 import processing.core.PApplet;
 
+import java.awt.event.MouseEvent;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Iterator;
@@ -24,8 +25,7 @@ public class PhyloAlvisSelector extends PhyloContextMenu implements UIListener
 		addListener(this);
 	}
 
-	public void open(NodeRange r)
-	{
+    public void open(NodeRange r, MouseEvent e) {
         super.open(r);
 
         PWContext context = PWPlatform.getInstance().getThisAppContext();
@@ -33,34 +33,18 @@ public class PhyloAlvisSelector extends PhyloContextMenu implements UIListener
 
         if (r.node == null) {
             curNodeRange = null;
-            pw.setSelectedNode(null);
+            pw.setSelectedNode(null, e.isControlDown());
         } else {
             PhyloNode selected = curNodeRange.node;
-            pw.setSelectedNode(selected);
-        }
-
-        close();
-	}
-
-	public void uiEvent(UIEvent e)
-	{
-
-	}
-
-    public void open(NodeRange r, boolean shifted) {
-        super.open(r);
-
-        PWContext context = PWPlatform.getInstance().getThisAppContext();
-        PhyloWidgetWrapper pw = (PhyloWidgetWrapper) context.getPW();
-
-        if (r.node == null) {
-            curNodeRange = null;
-            pw.setSelectedNode(null, true);
-        } else {
-            PhyloNode selected = curNodeRange.node;
-            pw.setSelectedNode(selected, true);
+            pw.setSelectedNode(selected, e.isControlDown());
         }
 
         close();
     }
+
+    public void uiEvent(UIEvent e)
+    {
+
+    }
+
 }
