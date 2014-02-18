@@ -7,27 +7,23 @@ import java.awt.Color;
 import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.FontMetrics;
-import java.awt.Graphics;
 import javax.swing.JProgressBar;
 import javax.swing.JLabel;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
 import java.awt.Point;
+import java.awt.event.ComponentEvent;
+import java.awt.event.ComponentListener;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import javax.swing.BorderFactory;
 import javax.swing.JInternalFrame;
-import javax.swing.JPopupMenu;
-import javax.swing.JRootPane;
-import javax.swing.JWindow;
 import javax.swing.RootPaneContainer;
-import javax.swing.plaf.InternalFrameUI;
 import javax.swing.plaf.basic.BasicInternalFrameUI;
 import javax.swing.plaf.basic.BasicRootPaneUI;
-import javax.swing.plaf.synth.SynthInternalFrameUI;
 
 /**
  * <p>
@@ -45,7 +41,7 @@ import javax.swing.plaf.synth.SynthInternalFrameUI;
  * @author Roland Schwarz
  * @version 0.8
  */
-public class ProgressView extends JInternalFrame implements IView, ProgressListener {
+public class ProgressView extends JInternalFrame implements IView, ProgressListener, ComponentListener {
 
 	List<Progressable> models;
 	Map<Progressable, JProgressBar> progressBarForModel;
@@ -79,6 +75,10 @@ public class ProgressView extends JInternalFrame implements IView, ProgressListe
 		visibilityMap = new MapDefaultValueDecorator<>(new HashMap<Progressable, Boolean>(), false);
 		this.anchor = anchor;
 		this.anchorPosition = anchorPosition;
+		if (this.anchor!=null) {
+			this.anchor.addComponentListener(this);
+		}
+		updateLocation();
 		BasicInternalFrameUI ui = new BasicInternalFrameUI(this);
 		this.setUI(ui);
 		BasicRootPaneUI rpui = new BasicRootPaneUI();
@@ -174,13 +174,14 @@ public class ProgressView extends JInternalFrame implements IView, ProgressListe
 			this.setSize(new Dimension(width+20, this.getSize().height));
 
 			if (model.getState() == Progressable.STATE_RUNNING && !visibilityMap.get(model)) {
-				if (!this.isVisible()) {
-					this.setVisible(true);
-				}
 //				this.getContentPane().add(lblStatusText, new GridBagConstraints(0,index,1,1,0.0,0.0,GridBagConstraints.WEST,GridBagConstraints.NONE,new Insets(0,5,0,5),0,0));
 				Insets insets = new Insets(0, 2, 0, 2);
 				this.getContentPane().add(progressBar, new GridBagConstraints(1, index, 1, 1, 1.0, 0.0, GridBagConstraints.WEST, GridBagConstraints.HORIZONTAL, insets, 0, 0));
 				System.out.println("added");
+				if (!this.isVisible()) {
+					this.setVisible(true);
+				}
+				
 				index++;
 				visibilityMap.put(model, true);
 			} else if (model.getState() == Progressable.STATE_IDLE && visibilityMap.get(model)) {
@@ -198,12 +199,9 @@ public class ProgressView extends JInternalFrame implements IView, ProgressListe
 				this.setVisible(false);
 			}
 			this.pack();
-			if (anchor != null) {
-				Point p = determineAnchorPosition();
-				setLocation(p);
-			}
 			validate();
 			repaint();
+			updateLocation();													
 		}
 	}
 
@@ -257,10 +255,16 @@ public class ProgressView extends JInternalFrame implements IView, ProgressListe
 
 	/**
 	 * @param anchor the anchor to set
+	 * @param anchorPosition
 	 */
 	public void setAnchor(Component anchor, int anchorPosition) {
+		if (this.anchor!=null){
+			this.anchor.removeComponentListener(this);
+		}
 		this.anchor = anchor;
+		this.anchor.addComponentListener(this);
 		this.anchorPosition = anchorPosition;
+		updateLocation();
 	}
 
 	/**
@@ -275,6 +279,34 @@ public class ProgressView extends JInternalFrame implements IView, ProgressListe
 	 */
 	public void setAnchorPosition(int anchorPosition) {
 		this.anchorPosition = anchorPosition;
+		updateLocation();
+	}
+
+	private void updateLocation() {
+		if (anchor != null) {
+			Point p = determineAnchorPosition();
+			setLocation(p);
+		}
+	}
+	
+	@Override
+	public void componentResized(ComponentEvent e) {
+		updateLocation();
+	}
+
+	@Override
+	public void componentMoved(ComponentEvent e) {
+		updateLocation();
+	}
+
+	@Override
+	public void componentShown(ComponentEvent e) {
+		updateLocation();
+	}
+
+	@Override
+	public void componentHidden(ComponentEvent e) {
+		updateLocation();
 	}
 
 }

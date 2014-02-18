@@ -41,14 +41,12 @@ import java.beans.PropertyChangeListener;
 import java.util.List;
 import java.util.Map;
 import javax.swing.AbstractAction;
-import javax.swing.Action;
 import javax.swing.BorderFactory;
 import javax.swing.JMenuItem;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JSplitPane;
 import javax.swing.SwingWorker;
-import javax.swing.UIManager;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
 
@@ -153,46 +151,7 @@ public final class MainFrame extends javax.swing.JFrame {
 		progressView.addModel(bundlesView.getProgressModel());		
 		
 		adjustBundleIndent();
-		pack();
-		
-		mnuFile.add(new AbstractAction(){
-			@Override
-			public void actionPerformed(ActionEvent e) {
-				final DefaultProgressable prog = new DefaultProgressable();
-				prog.setIndeterminate(false);
-				prog.setStatusText("test");
-				prog.setMinimum(0);
-				prog.setMaximum(100);
-				addProgressable(prog);
-				prog.setState(Progressable.STATE_RUNNING);								
-				SwingWorker<Object,Integer> test = new SwingWorker<Object,Integer>() {
-					
-					@Override
-					protected Object doInBackground() throws Exception {
-						for (int i=0;i<=100;i++){
-							Thread.sleep(500);
-							publish(i);							
-						}
-						return null;
-					}
-
-					@Override
-					protected void process(List<Integer> chunks) {
-						prog.setValue(chunks.get(0));
-					}
-
-					
-					@Override
-					protected void done() {
-						prog.setState(Progressable.STATE_IDLE);
-						removeProgressable(prog);
-					}
-				};
-				test.execute();
-			}
-			
-		});
-		
+		pack();		
     }
     
 	private void adjustBundleIndent() {
