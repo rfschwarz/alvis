@@ -1,6 +1,7 @@
 package org.phylowidget.alvis;
 
 import java.awt.Dimension;
+import javax.swing.JFrame;
 import org.phylowidget.PWContext;
 import org.phylowidget.PWPlatform;
 
@@ -15,11 +16,12 @@ public class PhyloWidgetManager {
     public static PhyloWidgetWrapper createPhyloWidgetWrapper() {
 		PhyloWidgetExtension papplet = new PhyloWidgetExtension();
 		PhyloWidgetWrapper wrapper = new PhyloWidgetWrapper(papplet);
-		wrapper.setSize(new Dimension(1000,1000));
         papplet.init();
+		wrapper.setSize(new Dimension(1000,1000));
         PWContext pwc = (PWContext) PWPlatform.getInstance().registerApp(papplet);
         // context-subtree.xml
         pwc.config().setMenus("context-alvis.xml;dock.xml;toolbar-alvis.xml");
+		wrapper.setDefaultCloseOperation(JFrame.HIDE_ON_CLOSE);
 		return wrapper;
     }
 }

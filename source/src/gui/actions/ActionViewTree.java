@@ -50,7 +50,7 @@ public class ActionViewTree extends AbstractAction implements WindowListener{
 
 	@Override
 	public void windowClosing(WindowEvent e) {
-		putValue(SELECTED_KEY, false);
+		putValue(SELECTED_KEY, false);		
 	}
 
 	@Override

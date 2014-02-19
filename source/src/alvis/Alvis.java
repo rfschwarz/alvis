@@ -34,7 +34,6 @@ public class Alvis {
 		this.dataLogic = new AlvisDataLogic(this);
 		frmMain.init();		
 		frmMain.dataModelChanged();
-//		this.dataModel.fireInitialisationEvents();
 	}
 	
     public enum AlignmentFormat {
@@ -89,9 +88,9 @@ public class Alvis {
 			FileHistory.getInstance().fromProperties(fileHistory);
 		} catch (IOException ex) {}
 
+        frmMain = new MainFrame();           		
         dataModel = new AlvisDataModel();
 		dataLogic = new AlvisDataLogic(this);
-        frmMain = new MainFrame();           
         frmMain.setVisible(true);
     }
     
