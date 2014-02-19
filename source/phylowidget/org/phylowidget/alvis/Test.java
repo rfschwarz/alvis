@@ -25,20 +25,7 @@ public class Test {
     private static final String TEST_TREE_2 = "((A,((B,C),(D,E))),(F,((G,H),(I,J))));";
 
     private void run() {
-        JFrame f = new JFrame("Alvis-PhyloWidget Test");
-        JPanel p = new JPanel();
-        p.setLayout(new BorderLayout());
-        f.getContentPane().add("Center", p);
-        f.setSize(1000, 1000);
-
-        final PhyloWidgetWrapper pw = PhyloWidgetManager.getPhyloWidgetWrapper();
-        pw.init();
-        p.add(pw, BorderLayout.CENTER);
-
-        PWContext pwc = (PWContext) PWPlatform.getInstance().registerApp(pw);
-        // context-subtree.xml
-        pwc.config().setMenus("context-alvis.xml;dock.xml;toolbar-alvis.xml");
-
+        final PhyloWidgetWrapper pw = PhyloWidgetManager.createPhyloWidgetWrapper();
 
         // Example: setting the tree
         PhyloTree tree = (PhyloTree) TreeIO.parseNewickString(new PhyloTree(), TEST_TREE_2);
@@ -103,8 +90,8 @@ public class Test {
         // pw.setTree(TEST_TREE_1);
 
 
-        f.setVisible(true);
-        pwc.ui().zoomToFull();
+        pw.setVisible(true);
+        pw.getUI().zoomToFull();
         pw.update();
 
 

@@ -68,7 +68,7 @@ public final class MainFrame extends javax.swing.JFrame {
 	AlignmentPropertyHandler alignmentPropertyHandler;
 	SequenceGroupsPropertyHandler sequenceGroupsPropertyHandler;
 	GroupColorsPropertyHandler groupColorsPropertyHandler;
-	private final JMenuItem[] mnuFileOpenHistory = new JMenuItem[4];
+	private final JMenuItem[] mnuFileOpenHistory = new JMenuItem[8];
 	
     /**
      * Creates new form MainFrame

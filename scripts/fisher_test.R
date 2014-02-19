@@ -17,7 +17,8 @@ fisher.cama[1,which(fisher.cama[1,]>0)]
 test = fisher.alvis[,colnames(fisher.cama)] # ordering is different
 all(test==fisher.cama)
 
-K = read.table("../test/K.txt", sep=",", header=FALSE);
+K = fisher.alvis %*% t(fisher.alvis)#read.table("../test/K.txt", sep=",", header=FALSE);
+K = kernel.norm(K)
 K = as.matrix(K)
 EIG = eigen(K)
 EIG$values
