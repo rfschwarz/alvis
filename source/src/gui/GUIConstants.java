@@ -28,4 +28,5 @@ public class GUIConstants {
 	
 	public static final FileNameExtensionFilter ALVIS_FILE_FILTER = new FileNameExtensionFilter("ALVIS files", "alvis", "alv");
 	public static final FileNameExtensionFilter PNG_FILE_FILTER = new FileNameExtensionFilter("PNG image", "png");
+	public static final FileNameExtensionFilter NEWICK_FILE_FILTER = new FileNameExtensionFilter("NEWICK format", "new", "tree");
 }

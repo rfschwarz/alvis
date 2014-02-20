@@ -8,6 +8,7 @@ package alvis;
 
 import com.general.gui.fileHistory.FileHistory;
 import gui.*;
+import java.awt.Dimension;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;

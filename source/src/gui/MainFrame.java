@@ -16,7 +16,7 @@ import gui.actions.ActionImportAlignment;
 import gui.actions.ActionViewGroupings;
 import gui.actions.ActionBundleShowConsensus;
 import gui.actions.ActionOptionsColors;
-import gui.actions.ActionFileClose;
+import gui.actions.ActionFileNew;
 import gui.actions.ActionFileExit;
 import alvis.*;
 import com.general.containerModel.CollectionEvent;
@@ -30,11 +30,13 @@ import com.general.gui.progress.Progressable;
 import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
 import de.biozentrum.bioinformatik.sequence.Sequence;
 import gui.actions.ActionFileExportFisherScores;
+import gui.actions.ActionFileImportTree;
 import gui.actions.ActionFileSaveAs;
 import gui.actions.ActionGroupsAutoAssign;
 import gui.actions.ActionViewTree;
 import gui.sequencebundle.JSequenceBundle;
 import java.awt.BorderLayout;
+import java.awt.Dimension;
 import java.awt.event.ActionEvent;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
@@ -57,6 +59,7 @@ import javax.swing.event.ListSelectionListener;
  * @author Roland Schwarz (rfs32@cam.ac.uk)
  */
 public final class MainFrame extends javax.swing.JFrame {
+	private static final Dimension DEFAULT_WINDOW_SIZE=new Dimension(1024,768);
     MultipleAlignmentPanelExtension alignmentPanel;
 	SequenceGroupsPanel groupsPanel;
 	
@@ -83,6 +86,7 @@ public final class MainFrame extends javax.swing.JFrame {
 	}
 
 	public void init() {
+		Dimension size = getSize();
 		this.addWindowListener(new WindowAdapter() {
 			@Override
 			public void windowClosed(WindowEvent e) {
@@ -93,6 +97,11 @@ public final class MainFrame extends javax.swing.JFrame {
 		this.getContentPane().removeAll();
         initComponents(); // generated code
         myInitComponents(); // my custom code
+		if (isVisible()) {
+			setSize(size);
+		} else {
+			setSize(DEFAULT_WINDOW_SIZE);
+		}
 	}
 	
     private void myInitComponents() {
@@ -131,44 +140,44 @@ public final class MainFrame extends javax.swing.JFrame {
 		mnuBundleConsensus.setAction(new ActionBundleShowConsensus(bundlesView));
 		progressView.addModel(bundlesView.getProgressModel());		
 		
-		mnuFile.add(new AbstractAction(){
-			@Override
-			public void actionPerformed(ActionEvent e) {
-				final DefaultProgressable prog = new DefaultProgressable();
-				SwingWorker<Object,Integer> test = new SwingWorker<Object,Integer>() {
-					
-					@Override
-					protected Object doInBackground() throws Exception {
-						for (int i=0;i<=100;i++){
-							Thread.sleep(500);
-							publish(i);							
-						}
-						return null;
-					}
-
-					@Override
-					protected void process(List<Integer> chunks) {
-						prog.setValue(chunks.get(0));
-					}
-
-					
-					@Override
-					protected void done() {
-						prog.setState(Progressable.STATE_IDLE);
-						removeProgressable(prog);
-					}
-				};
-				prog.setTask(test);
-				prog.setIndeterminate(false);
-				prog.setStatusText("test");
-				prog.setMinimum(0);
-				prog.setMaximum(100);
-				addProgressable(prog);
-				prog.setState(Progressable.STATE_RUNNING);								
-				test.execute();
-			}
-			
-		});
+//		mnuFile.add(new AbstractAction(){
+//			@Override
+//			public void actionPerformed(ActionEvent e) {
+//				final DefaultProgressable prog = new DefaultProgressable();
+//				SwingWorker<Object,Integer> test = new SwingWorker<Object,Integer>() {
+//					
+//					@Override
+//					protected Object doInBackground() throws Exception {
+//						for (int i=0;i<=100;i++){
+//							Thread.sleep(500);
+//							publish(i);							
+//						}
+//						return null;
+//					}
+//
+//					@Override
+//					protected void process(List<Integer> chunks) {
+//						prog.setValue(chunks.get(0));
+//					}
+//
+//					
+//					@Override
+//					protected void done() {
+//						prog.setState(Progressable.STATE_IDLE);
+//						removeProgressable(prog);
+//					}
+//				};
+//				prog.setTask(test);
+//				prog.setIndeterminate(false);
+//				prog.setStatusText("test");
+//				prog.setMinimum(0);
+//				prog.setMaximum(100);
+//				addProgressable(prog);
+//				prog.setState(Progressable.STATE_RUNNING);								
+//				test.execute();
+//			}
+//			
+//		});
 
 		adjustBundleIndent();
 		pack();		
@@ -208,7 +217,7 @@ public final class MainFrame extends javax.swing.JFrame {
 		mnuFileOpen.setAction(new ActionFileOpen(alvis));
 		mnuFileSaveAs.setAction(new ActionFileSaveAs(alvis));
 		mnuFileSave.setAction(new ActionFileSave(alvis));
-		mnuFileClose.setAction(new ActionFileClose(alvis));
+		mnuFileNew.setAction(new ActionFileNew(alvis));
 		mnuOptionsColors.setAction(new ActionOptionsColors(alvis.getDataModel()));
 		for (int i=0;i<mnuFileOpenHistory.length;i++) {
 			mnuFileOpenHistory[i]=new JMenuItem(new ActionFileOpenHistory(alvis, i));
@@ -216,17 +225,20 @@ public final class MainFrame extends javax.swing.JFrame {
 		}
 		mnuGroupsAutoAssign.setAction(new ActionGroupsAutoAssign(alvis.getDataModel(), progressView));
 		mnuFileExportFisherScores.setAction(new ActionFileExportFisherScores(alvis.getDataModel()));
-		mnuViewTree.setAction(new ActionViewTree(this));
+		mnuFileImportTree.setAction(new ActionFileImportTree(alvis.getDataModel()));
+		mnuViewTree.setAction(new ActionViewTree(alvis.getDataModel(), this));
 		mnuBundleExport.setAction(new ActionBundleExport(alvis.getDataModel(), bundlesView));
 		mnuBundleRedraw.setAction(new ActionBundleRedraw(alvis.getDataModel(), bundlesView));
 		mnuBundleAutoRedraw.setAction(new ActionBundleAutoRedraw(alvis.getDataModel(), bundlesView));
 		mnuGroupsAutoAssign.setAction(new ActionGroupsAutoAssign(alvis.getDataModel(), progressView));		
-		
+
+		groupsPanel.setSequenceGroups(alvis.getDataModel().getSequenceGroups());		
+		groupsPanel.setSequenceBundleColorModel(alvis.getDataModel().getColorModel());		
 		MultipleAlignment msa = alvis.getDataModel().getAlignment();
 		if (msa!=null) {
 			
 			alignmentPanel.setAlignment(msa);
-			alignmentPanel.validate();
+//			alignmentPanel.validate();
 			alignmentPanel.setSequenceGroups(alvis.getDataModel().getSequenceGroups()); 
 			alignmentPanel.setColorModel(alvis.getDataModel().getColorModel());
 			
@@ -240,11 +252,10 @@ public final class MainFrame extends javax.swing.JFrame {
 			bundlesView.redraw();
 	
 			groupsPanel.setSequences(alvis.getDataModel().getAlignment());
-			groupsPanel.setSequenceGroups(alvis.getDataModel().getSequenceGroups());
-			groupsPanel.setSequenceBundleColorModel(alvis.getDataModel().getColorModel());
+
 
 			panMain.add(splitMain, BorderLayout.CENTER);
-			panMain.validate();
+//			panMain.validate();
 		}
 	}
     
@@ -259,13 +270,14 @@ public final class MainFrame extends javax.swing.JFrame {
 
         mnuMain = new javax.swing.JMenuBar();
         mnuFile = new javax.swing.JMenu();
+        mnuFileNew = new javax.swing.JMenuItem();
         mnuFileOpen = new javax.swing.JMenuItem();
         mnuFileHistory = new javax.swing.JMenu();
         mnuFileSave = new javax.swing.JMenuItem();
         mnuFileSaveAs = new javax.swing.JMenuItem();
-        mnuFileClose = new javax.swing.JMenuItem();
         jSeparator1 = new javax.swing.JPopupMenu.Separator();
         mnuImportAlignment = new javax.swing.JMenuItem();
+        mnuFileImportTree = new javax.swing.JMenuItem();
         mnuFileExportFisherScores = new javax.swing.JMenuItem();
         jSeparator2 = new javax.swing.JPopupMenu.Separator();
         mnuFileExit = new javax.swing.JMenuItem();
@@ -285,9 +297,11 @@ public final class MainFrame extends javax.swing.JFrame {
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setTitle("Alvis");
-        setPreferredSize(new java.awt.Dimension(1024, 768));
 
         mnuFile.setText("File");
+
+        mnuFileNew.setText("New");
+        mnuFile.add(mnuFileNew);
 
         mnuFileOpen.setText("Open...");
         mnuFile.add(mnuFileOpen);
@@ -300,13 +314,13 @@ public final class MainFrame extends javax.swing.JFrame {
 
         mnuFileSaveAs.setText("Save as...");
         mnuFile.add(mnuFileSaveAs);
-
-        mnuFileClose.setText("Close");
-        mnuFile.add(mnuFileClose);
         mnuFile.add(jSeparator1);
 
         mnuImportAlignment.setText("Import Alignment...");
         mnuFile.add(mnuImportAlignment);
+
+        mnuFileImportTree.setText("Import Tree...");
+        mnuFile.add(mnuFileImportTree);
 
         mnuFileExportFisherScores.setText("Export Fisher scores...");
         mnuFile.add(mnuFileExportFisherScores);
@@ -375,10 +389,11 @@ public final class MainFrame extends javax.swing.JFrame {
     private javax.swing.JMenuItem mnuBundleExport;
     private javax.swing.JMenuItem mnuBundleRedraw;
     private javax.swing.JMenu mnuFile;
-    private javax.swing.JMenuItem mnuFileClose;
     private javax.swing.JMenuItem mnuFileExit;
     private javax.swing.JMenuItem mnuFileExportFisherScores;
     private javax.swing.JMenu mnuFileHistory;
+    private javax.swing.JMenuItem mnuFileImportTree;
+    private javax.swing.JMenuItem mnuFileNew;
     private javax.swing.JMenuItem mnuFileOpen;
     private javax.swing.JMenuItem mnuFileSave;
     private javax.swing.JMenuItem mnuFileSaveAs;
@@ -466,7 +481,7 @@ public final class MainFrame extends javax.swing.JFrame {
 				bundlesView.setAutomaticRedraw(false);
 
 				alignmentPanel.setAlignment(newvalue);
-				alignmentPanel.validate();
+//				alignmentPanel.validate();
 				bundlesView.setAlignment(newvalue);
 
 				// sync selection models
@@ -474,7 +489,6 @@ public final class MainFrame extends javax.swing.JFrame {
 				bundlesView.setAlignmentSelectionModel(alignmentPanel.getAlignmentView().getSelectionModel());
 
 				panMain.add(splitMain, BorderLayout.CENTER);
-				panMain.validate();
 				bundlesView.setAutomaticRedraw(true);
 				bundlesView.redraw();
 			}

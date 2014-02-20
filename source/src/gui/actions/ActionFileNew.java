@@ -19,12 +19,12 @@ import javax.swing.KeyStroke;
  *
  * @author Roland Schwarz (rfs32@cam.ac.uk)
  */
-public class ActionFileClose extends AbstractAction{
+public class ActionFileNew extends AbstractAction{
 	private Alvis alvis;
-	public ActionFileClose(Alvis alvis) {
-		super("Close");
+	public ActionFileNew(Alvis alvis) {
+		super("New");
 		this.alvis = alvis;
-		putValue(ACCELERATOR_KEY, KeyStroke.getKeyStroke(KeyEvent.VK_C, InputEvent.CTRL_DOWN_MASK));
+		putValue(ACCELERATOR_KEY, KeyStroke.getKeyStroke(KeyEvent.VK_N, InputEvent.CTRL_DOWN_MASK));
 	}
 
 	@Override

@@ -6,9 +6,6 @@
 
 package gui.actions;
 
-import java.awt.event.ActionEvent;
-import javax.swing.AbstractAction;
-import alvis.Alvis;
 import alvis.AlvisDataModel;
 import alvis.algorithms.JBlasClusterableAdapter;
 import alvis.algorithms.SpectralClustering;
@@ -23,11 +20,12 @@ import com.stromberglabs.cluster.Clusterable;
 import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
 import de.biozentrum.bioinformatik.sequence.Sequence;
 import gui.SequenceGroupsPanel;
+import java.awt.event.ActionEvent;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.util.List;
 import java.util.concurrent.ExecutionException;
-import javax.swing.JOptionPane;
+import javax.swing.AbstractAction;
 import javax.swing.SwingWorker;
 import org.jblas.DoubleMatrix;
 

@@ -32,7 +32,7 @@ import javax.swing.filechooser.FileFilter;
 public class ActionFileSave extends AbstractAction implements PropertyChangeListener{
 	private Alvis alvis;
 	public ActionFileSave(Alvis alvis) {
-		super("Save...");
+		super("Save");
 		this.alvis=alvis;
 		putValue(ACCELERATOR_KEY, KeyStroke.getKeyStroke(KeyEvent.VK_S, InputEvent.CTRL_DOWN_MASK));	
 		alvis.getDataModel().addPropertyChangeListener(AlvisDataModel.PROPERTY_ALIGNMENT, this);

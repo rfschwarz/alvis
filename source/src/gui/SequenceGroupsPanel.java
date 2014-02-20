@@ -119,11 +119,8 @@ public class SequenceGroupsPanel extends JPanel implements CollectionListener<Se
 			listModels.add(listModel);
 		}
 		// now fill the list models
-		for (Sequence seq: sequences) {
-			int group = sequenceGroups.get(seq);
-			listModels.get(group).addElement(seq);
-		}
-
+		updateListModels();
+		
 		this.listComponents = new ArrayList<>(MAX_GROUPS);
 		this.listBorders = new ArrayList<>(MAX_GROUPS);
 		Border border = BorderFactory.createTitledBorder(BorderFactory.createEmptyBorder(), "Sequence groups:");
@@ -305,7 +302,9 @@ public class SequenceGroupsPanel extends JPanel implements CollectionListener<Se
 	}
 
 	@Override
-	public void collectionChanged(CollectionEvent<Sequence> e) {}
+	public void collectionChanged(CollectionEvent<Sequence> e) {
+		updateListModels();
+	}
 
 	/**
 	 * @return the sequenceGroups
@@ -324,7 +323,13 @@ public class SequenceGroupsPanel extends JPanel implements CollectionListener<Se
 		}
 		this.sequenceGroups = MapListenerDecorator.getInstance(sequenceGroups);
 		this.sequenceGroups.addCollectionListener(this);				
-		init();
+		try{
+			numberModel.setValue(Collections.max(sequenceGroups.values())+1);
+		} catch (NoSuchElementException ex) {
+			numberModel.setValue(INITIAL_GROUPS);
+		}
+		updateListModels();
+		updateColors(); // because of the cell renderers which keep references to the groups
 	}
 
 	public void setSequenceBundleColorModel(SequenceBundleColorModel groupColors) {
@@ -353,7 +358,17 @@ public class SequenceGroupsPanel extends JPanel implements CollectionListener<Se
 	 */
 	public void setSequences(Iterable<Sequence> sequences) {
 		this.sequences = sequences;
-		init();
+		updateListModels();
+	}
+
+	private void updateListModels() {
+		for (IndexedTreeSetListModel lm : listModels) {
+			lm.clear();
+		}
+		for (Sequence seq: sequences) {
+			int group = sequenceGroups.get(seq);
+			listModels.get(group).addElement(seq);
+		}
 	}
 
 	// DRAG AND DROP SUPPORT
@@ -398,11 +413,11 @@ public class SequenceGroupsPanel extends JPanel implements CollectionListener<Se
 			int group = listModels.indexOf(targetModel);
 			try {
 				List<Sequence> data = (List) support.getTransferable().getTransferData(GUIConstants.SEQUENCE_FLAVOR);
-				sequenceGroups.setValueIsAdjusting(true);
+				Map<Sequence, Integer> tmpMap = new HashMap<>();
 				for (Sequence s:data) {
-					sequenceGroups.put(s, group); // if group is default the map will remove the key instead
+					tmpMap.put(s, group); // if group is default the map will remove the key instead
 				}
-				sequenceGroups.setValueIsAdjusting(false);
+				sequenceGroups.putAll(tmpMap); // only raises a single event
 			} catch (UnsupportedFlavorException | IOException ex) {
 				ex.printStackTrace();
 			} 

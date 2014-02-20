@@ -90,10 +90,11 @@ public class CollectionListenerSupport<E> {
 	/**
 	 * @param valueIsAdjusting the valueIsAdjusting to set
 	 */
-	public void setValueIsAdjusting(boolean valueIsAdjusting) {
+	public void setValueIsAdjusting(boolean valueIsAdjusting) { setValueIsAdjusting(valueIsAdjusting, true); }
+	public void setValueIsAdjusting(boolean valueIsAdjusting, boolean notifyListeners) {
 		if (valueIsAdjusting!=this.valueIsAdjusting) {
 			this.valueIsAdjusting = valueIsAdjusting;
-			if(!this.valueIsAdjusting) {
+			if(!this.valueIsAdjusting && notifyListeners) {
 				CollectionEvent<E> e = new CollectionEvent(source, Collections.EMPTY_LIST, false);
 				fireCollectionChanged(e);
 			}

@@ -152,7 +152,7 @@ public class JStatusBar
 		getParent().doLayout();
 		getParent().invalidate();
 		getParent().repaint();
-		SwingUtilities.windowForComponent(this).pack();
+//		SwingUtilities.windowForComponent(this).pack();
     }
 
     public void setPaneToolTipText(int index, String text) {

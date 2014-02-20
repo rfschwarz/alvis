@@ -25,6 +25,7 @@ import java.util.Map;
 import org.biojava.bio.alignment.Alignment;
 import org.biojava.bio.dp.ProfileHMM;
 import org.jblas.DoubleMatrix;
+import org.phylowidget.PhyloTree;
 
 /**
  *
@@ -41,6 +42,7 @@ public final class AlvisDataModel implements Serializable {
 	public static String PROPERTY_FISHER_KERNEL="fisherKernel";
 	public static String PROPERTY_FISHER_KERNEL_SVD="fisherKernelSVD";
 	public static String PROPERTY_FILE="file";
+	public static String PROPERTY_TREE="tree";
     public static final char GAP_CHAR = '-';
 	
 	private transient Alignment bjAlignment;
@@ -51,6 +53,7 @@ public final class AlvisDataModel implements Serializable {
 	private FisherScoresMatrix fisherScores;
 	private DoubleMatrix fisherKernel;
 	private DoubleMatrix[] fisherKernelSVD;
+	private PhyloTree tree;
 	transient File file=null;
 	
     public AlvisDataModel() {
@@ -237,6 +240,24 @@ public final class AlvisDataModel implements Serializable {
 			this.file=file;
 			this.pcs.firePropertyChange(PROPERTY_FILE,oldval, this.file);
 		} else {
+		}
+	}
+
+	/**
+	 * @return the tree
+	 */
+	public PhyloTree getTree() {
+		return tree;
+	}
+
+	/**
+	 * @param tree the tree to set
+	 */
+	public void setTree(PhyloTree tree) {
+		PhyloTree oldTree = this.tree;
+		if (oldTree==null || !oldTree.equals(this.tree)) {
+			this.tree = tree;
+			pcs.firePropertyChange(PROPERTY_TREE, oldTree, tree);
 		}
 	}
 }

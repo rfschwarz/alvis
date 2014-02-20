@@ -553,8 +553,7 @@ public class JSequenceBundle extends JComponent {
 		if (lastMouseGridPoint!=currentMouseGridPoint || tt==null) { // cell changed
 			if (currentMouseGridPoint.isColHeader()) {
 				tt = ttColHeader;
-			} 
-			if (currentMouseGridPoint.isWithinGrid()){
+			} else if (currentMouseGridPoint.isWithinGrid()){
 				tt = ttGridCell;
 			} else{
 				tt = ttGridCell; // fill in sth sensible
