@@ -1,4 +1,4 @@
-package res;
+package gui;
 
 /*
  * To change this license header, choose License Headers in Project Properties.
@@ -9,7 +9,7 @@ package res;
 
 
 import com.general.utils.GUIutils;
-import gui.GUIConstants;
+import java.awt.Color;
 import java.awt.Component;
 import java.awt.Font;
 import java.awt.FontMetrics;
@@ -20,7 +20,6 @@ import java.awt.image.BufferedImage;
 import java.net.URL;
 import javax.swing.Icon;
 import javax.swing.ImageIcon;
-import java.awt.Color;
 
 /**
  *
@@ -36,6 +35,8 @@ public class AlvisResources {
 	public static ImageIcon DNA_64x64;
 	public static ImageIcon DNA_48x48;	
 	public static ImageIcon DNA_32x32;
+	public static ImageIcon ALVIS_LOGO_32x32;
+	public static ImageIcon ALVIS_LOGO_48x48;
 	
     
     // load the resources, if that gets too time consuming remove and put explicitely on a worker thread
@@ -73,15 +74,17 @@ public class AlvisResources {
 	private AlvisResources() {} // static only
     
     private static void loadResources() {
-        SANDCLOCK_BLACK_64x64 = createImageIcon("images/sandclock_black_64x64.gif");
-        SANDCLOCK_BLACK_128x128 = createImageIcon("images/sandclock_black_128x128.gif");
-        SANDCLOCK_PURPLE_64x64 = createImageIcon("images/sandclock_purple_64x64.gif");
-        SANDCLOCK_PURPLE_128x128 = createImageIcon("images/sandclock_purple_128x128.gif");
-        BACKGROUND_TILE = createImageIcon("images/background_tile.png");
-		DNA_128x128 = createImageIcon("images/dna-icon_128x128.png");
-		DNA_64x64=createImageIcon("images/dna-icon_64x64.png");
-		DNA_48x48=createImageIcon("images/dna-icon_48x48.png");
-		DNA_32x32=createImageIcon("images/dna-icon_32x32.png");
+        SANDCLOCK_BLACK_64x64 = createImageIcon("/res/images/sandclock_black_64x64.gif");
+        SANDCLOCK_BLACK_128x128 = createImageIcon("/res/images/sandclock_black_128x128.gif");
+        SANDCLOCK_PURPLE_64x64 = createImageIcon("/res/images/sandclock_purple_64x64.gif");
+        SANDCLOCK_PURPLE_128x128 = createImageIcon("/res/images/sandclock_purple_128x128.gif");
+        BACKGROUND_TILE = createImageIcon("/res/images/background_tile.png");
+		DNA_128x128 = createImageIcon("/res/images/dna-icon_128x128.png");
+		DNA_64x64=createImageIcon("/res/images/dna-icon_64x64.png");
+		DNA_48x48=createImageIcon("/res/images/dna-icon_48x48.png");
+		DNA_32x32=createImageIcon("/res/images/dna-icon_32x32.png");
+		ALVIS_LOGO_32x32=createImageIcon("/res/images/alvis_icon_32x32.png");
+		ALVIS_LOGO_48x48=createImageIcon("/res/images/alvis_icon_48x48.png");
 	}
     
     private static ImageIcon createImageIcon(String resource) {

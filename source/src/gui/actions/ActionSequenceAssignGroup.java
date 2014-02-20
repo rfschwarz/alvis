@@ -14,7 +14,7 @@ import java.awt.event.ActionEvent;
 import java.util.Map;
 import javax.swing.AbstractAction;
 import javax.swing.JList;
-import res.AlvisResources;
+import gui.AlvisResources;
 
 /**
  *

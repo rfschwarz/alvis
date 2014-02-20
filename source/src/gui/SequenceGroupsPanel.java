@@ -59,7 +59,6 @@ import javax.swing.event.ChangeListener;
 import javax.swing.event.ListDataEvent;
 import javax.swing.event.ListDataListener;
 import prefuse.util.ui.JCustomTooltip;
-import res.AlvisResources;
 /**
  *
  * @author Roland Schwarz (rfs32@cam.ac.uk)

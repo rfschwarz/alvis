@@ -51,7 +51,7 @@ import javax.swing.TransferHandler;
 import static javax.swing.TransferHandler.COPY;
 import org.jaitools.tiledimage.DiskMemImage;
 import prefuse.util.ui.JCustomTooltip;
-import res.AlvisResources;
+import gui.AlvisResources;
 
 /**
  *

@@ -41,6 +41,7 @@ import java.awt.event.KeyEvent;
 import java.awt.event.KeyListener;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.awt.event.MouseWheelEvent;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -55,11 +56,11 @@ import javax.swing.JList;
 import javax.swing.JMenu;
 import javax.swing.JPanel;
 import javax.swing.JPopupMenu;
+import javax.swing.JScrollBar;
 import javax.swing.JScrollPane;
 import javax.swing.JTextField;
 import javax.swing.ListSelectionModel;
 import javax.swing.TransferHandler;
-import res.AlvisResources;
 
 /**
  *
@@ -103,7 +104,7 @@ public class MultipleAlignmentPanelExtension extends MultipleAlignmentPanel{
 			
 		});
 		
-		JScrollPane c = (JScrollPane) super.getNameList().getParent().getParent();
+		final JScrollPane c = (JScrollPane) super.getNameList().getParent().getParent();
 		c.setViewportView(lstSequences);
 		this.setBackground(Color.WHITE);
 		this.setBorder(null);

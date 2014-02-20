@@ -87,6 +87,8 @@ public final class MainFrame extends javax.swing.JFrame {
 	}
 
 	public void init() {
+		setIconImage(AlvisResources.ALVIS_LOGO_32x32.getImage());
+		
 		Dimension size = getSize();
 		this.addWindowListener(new WindowAdapter() {
 			@Override

@@ -41,7 +41,7 @@ public class ActionToolsAutoAssignGroups extends AbstractAction implements Prope
 	private ProgressView progressView;
 	
 	public ActionToolsAutoAssignGroups(AlvisDataModel dataModel, ProgressView progressView) {
-		super("Auto assign...");
+		super("Auto assign groups...");
 		this.dataModel=dataModel;
 		this.progressView = progressView;
 		dataModel.addPropertyChangeListener(AlvisDataModel.PROPERTY_FISHER_KERNEL, this);

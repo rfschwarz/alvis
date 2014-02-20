@@ -55,8 +55,9 @@ public class MultipleAlignmentPanel extends JPanel {
 		nameScroll.getVerticalScrollBar().setUnitIncrement(alignmentView.getCharBoxSize()+3);			
 		alignmentScrollPane.getVerticalScrollBar().setUnitIncrement(alignmentView.getCharBoxSize()+3);	
 		alignmentScrollPane.getVerticalScrollBar().setBlockIncrement(1);	
-//		BorderFactory.createCompoundBorder(null, null)
+		nameScroll.getVerticalScrollBar().setBlockIncrement(1);
 		alignmentScrollPane.setBorder(b);
+		nameScroll.setWheelScrollingEnabled(false);		
 		nameScroll.addMouseWheelListener(new MouseWheelListener() {
 			@Override
 			public void mouseWheelMoved(MouseWheelEvent e) {
