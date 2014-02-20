@@ -68,6 +68,8 @@ public class PhyloWidgetExtension extends PhyloWidget implements AlvisPhyloWidge
      */
     @SuppressWarnings("unchecked")
     public void update() {
+        if (sequences == null) return;
+
         PhyloTree tree = (PhyloTree) getContext().trees().getTree();
         List<PhyloNode> leaves = tree.getAllLeaves();
         for (PhyloNode n : leaves) {
@@ -104,6 +106,8 @@ public class PhyloWidgetExtension extends PhyloWidget implements AlvisPhyloWidge
     }
 
     public void setSelectedIndices(int[] selectedIndices, boolean fireEvent) {
+        if (sequences == null) return;
+
         boolean change = false;
         if (selectedIndices.length == 0) {
             if (!selectedNodes.isEmpty()) {
@@ -156,6 +160,8 @@ public class PhyloWidgetExtension extends PhyloWidget implements AlvisPhyloWidge
     }
 
     public void setSelectedNode(PhyloNode node, boolean add) {
+        if (this.sequences == null) return;
+
         // if no node selected
         if (node == null) {
             // if we're not adding nodes
