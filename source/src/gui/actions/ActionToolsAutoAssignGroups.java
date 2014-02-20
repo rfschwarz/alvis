@@ -33,13 +33,14 @@ import org.jblas.DoubleMatrix;
  *
  * @author Roland Schwarz (rfs32@cam.ac.uk)
  */
-public class ActionGroupsAutoAssign extends AbstractAction implements PropertyChangeListener{
+public class ActionToolsAutoAssignGroups extends AbstractAction implements PropertyChangeListener{
 	SpectralClustering specc=null;
 	DefaultProgressable p;
 	int nclusters=2;
 	private AlvisDataModel dataModel;
 	private ProgressView progressView;
-	public ActionGroupsAutoAssign(AlvisDataModel dataModel, ProgressView progressView) {
+	
+	public ActionToolsAutoAssignGroups(AlvisDataModel dataModel, ProgressView progressView) {
 		super("Auto assign...");
 		this.dataModel=dataModel;
 		this.progressView = progressView;

@@ -109,7 +109,7 @@ public class ActionViewTree extends AbstractAction implements WindowListener, Pr
 				showPhyloWidget();
 				putValue(SELECTED_KEY, true);
 			}
-			phyloWidget.setSequences(dataModel.getAlignment());
+//			phyloWidget.setSequences(dataModel.getAlignment());
 			phyloWidget.setTree((PhyloTree)evt.getNewValue());
 			phyloWidget.update();
 			

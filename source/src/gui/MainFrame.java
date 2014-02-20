@@ -6,6 +6,7 @@
 
 package gui;
 
+import gui.actions.ActionFileNew;
 import gui.actions.ActionFileOpen;
 import gui.actions.ActionFileSave;
 import gui.actions.ActionBundleAutoRedraw;
@@ -16,7 +17,6 @@ import gui.actions.ActionImportAlignment;
 import gui.actions.ActionViewGroupings;
 import gui.actions.ActionBundleShowConsensus;
 import gui.actions.ActionOptionsColors;
-import gui.actions.ActionFileNew;
 import gui.actions.ActionFileExit;
 import alvis.*;
 import com.general.containerModel.CollectionEvent;
@@ -32,7 +32,8 @@ import de.biozentrum.bioinformatik.sequence.Sequence;
 import gui.actions.ActionFileExportFisherScores;
 import gui.actions.ActionFileImportTree;
 import gui.actions.ActionFileSaveAs;
-import gui.actions.ActionGroupsAutoAssign;
+import gui.actions.ActionToolsAutoAssignGroups;
+import gui.actions.ActionToolsBuildTree;
 import gui.actions.ActionViewTree;
 import gui.sequencebundle.JSequenceBundle;
 import java.awt.BorderLayout;
@@ -223,22 +224,22 @@ public final class MainFrame extends javax.swing.JFrame {
 			mnuFileOpenHistory[i]=new JMenuItem(new ActionFileOpenHistory(alvis, i));
 			mnuFileHistory.add(mnuFileOpenHistory[i]);
 		}
-		mnuGroupsAutoAssign.setAction(new ActionGroupsAutoAssign(alvis.getDataModel(), progressView));
+		mnuToolsAutoAssignGroups.setAction(new ActionToolsAutoAssignGroups(alvis.getDataModel(), progressView));
 		mnuFileExportFisherScores.setAction(new ActionFileExportFisherScores(alvis.getDataModel()));
 		mnuFileImportTree.setAction(new ActionFileImportTree(alvis.getDataModel()));
 		mnuViewTree.setAction(new ActionViewTree(alvis.getDataModel(), this));
 		mnuBundleExport.setAction(new ActionBundleExport(alvis.getDataModel(), bundlesView));
 		mnuBundleRedraw.setAction(new ActionBundleRedraw(alvis.getDataModel(), bundlesView));
 		mnuBundleAutoRedraw.setAction(new ActionBundleAutoRedraw(alvis.getDataModel(), bundlesView));
-		mnuGroupsAutoAssign.setAction(new ActionGroupsAutoAssign(alvis.getDataModel(), progressView));		
-
+		mnuToolsAutoAssignGroups.setAction(new ActionToolsAutoAssignGroups(alvis.getDataModel(), progressView));		
+		mnuToolsBuildTree.setAction(new ActionToolsBuildTree(alvis.getDataModel()));
+		
 		groupsPanel.setSequenceGroups(alvis.getDataModel().getSequenceGroups());		
 		groupsPanel.setSequenceBundleColorModel(alvis.getDataModel().getColorModel());		
 		MultipleAlignment msa = alvis.getDataModel().getAlignment();
 		if (msa!=null) {
 			
 			alignmentPanel.setAlignment(msa);
-//			alignmentPanel.validate();
 			alignmentPanel.setSequenceGroups(alvis.getDataModel().getSequenceGroups()); 
 			alignmentPanel.setColorModel(alvis.getDataModel().getColorModel());
 			
@@ -287,8 +288,9 @@ public final class MainFrame extends javax.swing.JFrame {
         mnuBundleRedraw = new javax.swing.JMenuItem();
         jSeparator3 = new javax.swing.JPopupMenu.Separator();
         mnuBundleExport = new javax.swing.JMenuItem();
-        mnuGroups = new javax.swing.JMenu();
-        mnuGroupsAutoAssign = new javax.swing.JMenuItem();
+        mnuTools = new javax.swing.JMenu();
+        mnuToolsAutoAssignGroups = new javax.swing.JMenuItem();
+        mnuToolsBuildTree = new javax.swing.JMenuItem();
         mnuOptions = new javax.swing.JMenu();
         mnuOptionsColors = new javax.swing.JMenuItem();
         mnuView = new javax.swing.JMenu();
@@ -349,12 +351,15 @@ public final class MainFrame extends javax.swing.JFrame {
 
         mnuMain.add(mnuBundle);
 
-        mnuGroups.setText("Groups");
+        mnuTools.setText("Tools");
 
-        mnuGroupsAutoAssign.setText("Auto assign...");
-        mnuGroups.add(mnuGroupsAutoAssign);
+        mnuToolsAutoAssignGroups.setText("Auto assign groups...");
+        mnuTools.add(mnuToolsAutoAssignGroups);
 
-        mnuMain.add(mnuGroups);
+        mnuToolsBuildTree.setText("Build tree...");
+        mnuTools.add(mnuToolsBuildTree);
+
+        mnuMain.add(mnuTools);
 
         mnuOptions.setText("Options");
 
@@ -397,12 +402,13 @@ public final class MainFrame extends javax.swing.JFrame {
     private javax.swing.JMenuItem mnuFileOpen;
     private javax.swing.JMenuItem mnuFileSave;
     private javax.swing.JMenuItem mnuFileSaveAs;
-    private javax.swing.JMenu mnuGroups;
-    private javax.swing.JMenuItem mnuGroupsAutoAssign;
     private javax.swing.JMenuItem mnuImportAlignment;
     private javax.swing.JMenuBar mnuMain;
     private javax.swing.JMenu mnuOptions;
     private javax.swing.JMenuItem mnuOptionsColors;
+    private javax.swing.JMenu mnuTools;
+    private javax.swing.JMenuItem mnuToolsAutoAssignGroups;
+    private javax.swing.JMenuItem mnuToolsBuildTree;
     private javax.swing.JMenu mnuView;
     private javax.swing.JCheckBoxMenuItem mnuViewGroupings;
     private javax.swing.JCheckBoxMenuItem mnuViewTree;

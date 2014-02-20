@@ -22,7 +22,28 @@ import javax.swing.UIManager.LookAndFeelInfo;
  */
 public class Alvis {
 	public static final String HISTORY_FILENAME="alvis.history";
-	private AlvisDataLogic dataLogic;
+	AlvisDataLogic dataLogic;
+    private static Alvis _INSTANCE=null;
+    private MainFrame frmMain;
+    private AlvisDataModel dataModel;
+    public enum AlignmentFormat {
+            FASTA,
+            CLUSTAL
+    }
+
+    public enum AlignmentType {
+            DNA,
+            RNA,
+            AminoAcid,
+            Custom
+    };
+    
+    private static Alvis getInstance() {
+        if (_INSTANCE == null) {
+            _INSTANCE = new Alvis();
+        }
+        return _INSTANCE;
+    }
 	
     /**
      * @return the dataModel
@@ -36,29 +57,14 @@ public class Alvis {
 		frmMain.init();		
 		frmMain.dataModelChanged();
 	}
-	
-    public enum AlignmentFormat {
-            FASTA,
-            CLUSTAL
-    }
 
-    public enum AlignmentType {
-            DNA,
-            RNA,
-            AminoAcid,
-            Custom
-    };
-    
-    private static Alvis _INSTANCE=null;
-    private MainFrame frmMain;
-    private AlvisDataModel dataModel;
-    
-    private static Alvis getInstance() {
-        if (_INSTANCE == null) {
-            _INSTANCE = new Alvis();
-        }
-        return _INSTANCE;
-    }
+	/**
+	 * @return the dataLogic
+	 */
+	public AlvisDataLogic getDataLogic() {
+		return dataLogic;
+	}
+	
     
     public MainFrame getMainFrame() {
         return frmMain;

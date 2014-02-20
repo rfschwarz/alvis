@@ -16,7 +16,7 @@ import java.net.URI;
 import java.net.URL;
 import java.nio.Buffer;
 import org.phylowidget.PhyloTree;
-import static org.phylowidget.tree.TreeIO.parseReader;
+import org.phylowidget.tree.TreeIO;
 
 /**
  *
@@ -25,7 +25,7 @@ import static org.phylowidget.tree.TreeIO.parseReader;
 public class PhyloWidgetTools {
 	public static PhyloTree loadTree(File file) throws Exception{ // seriously? great exception handling phylowidget...
 		PhyloTree tree = new PhyloTree();
-		parseReader(tree, new BufferedReader(new FileReader(file)));
+		TreeIO.parseReader(tree, new BufferedReader(new FileReader(file)));
 		return tree;
 	}
 }

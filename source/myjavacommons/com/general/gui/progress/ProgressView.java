@@ -18,6 +18,8 @@ import java.awt.Point;
 import java.awt.event.ActionEvent;
 import java.awt.event.ComponentEvent;
 import java.awt.event.ComponentListener;
+import java.beans.PropertyChangeEvent;
+import java.beans.PropertyChangeListener;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -122,7 +124,8 @@ public class ProgressView extends JInternalFrame implements IView, ProgressListe
 		return null;
 	}
 
-	public void addModel(Progressable model) {
+	public void addModel(Progressable model) { addModel(model, true); }
+	public void addModel(final Progressable model, boolean autoRemove) {
 		models.add(model);
 		model.addProgressListener(this);
 		JProgressBar progressBar = new JProgressBar(model);
@@ -131,6 +134,18 @@ public class ProgressView extends JInternalFrame implements IView, ProgressListe
 		visibilityMap.put(model, false);
 		JButton cmdCancel = createCancelButton();
 		buttonForModel.put(model, cmdCancel);
+		if (autoRemove) {
+			if (model.getTask() instanceof SwingWorker) {
+				((SwingWorker)model.getTask()).addPropertyChangeListener(new PropertyChangeListener() {
+					@Override
+					public void propertyChange(PropertyChangeEvent evt) {
+						if (evt.getPropertyName().equals("state") && evt.getNewValue().equals(SwingWorker.StateValue.DONE)) {
+							removeModel(model);
+						}
+					}
+				});
+			}
+		}
 	}
 
 	public void removeModel(Progressable p) {
