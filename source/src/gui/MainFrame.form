@@ -24,6 +24,11 @@
                 <Property name="text" type="java.lang.String" value="Save..."/>
               </Properties>
             </MenuItem>
+            <MenuItem class="javax.swing.JMenuItem" name="mnuFileSaveAs">
+              <Properties>
+                <Property name="text" type="java.lang.String" value="Save as..."/>
+              </Properties>
+            </MenuItem>
             <MenuItem class="javax.swing.JMenuItem" name="mnuFileClose">
               <Properties>
                 <Property name="text" type="java.lang.String" value="Close"/>

@@ -35,7 +35,7 @@ public class JPanelViewManager
    * @todo Implement this yana.gui.IViewManager method
    */
   public void addView(IView view) {
-    panel.add(view.getGraphicalRepresentation());
+    panel.add(view.getComponent());
     panel.getParent().validate();
   }
 
@@ -46,7 +46,7 @@ public class JPanelViewManager
    * @todo Implement this yana.gui.IViewManager method
    */
   public void removeView(IView view) {
-    panel.remove(view.getGraphicalRepresentation());
+    panel.remove(view.getComponent());
     panel.getParent().validate();
   }
 
@@ -67,6 +67,6 @@ public class JPanelViewManager
    * @todo Implement this yana.gui.IViewManager method
    */
   public void activateView(IView view) {
-    view.getGraphicalRepresentation().requestFocus();
+    view.getComponent().requestFocus();
   }
 }

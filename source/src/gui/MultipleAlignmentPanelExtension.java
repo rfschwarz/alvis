@@ -6,27 +6,23 @@
 
 package gui;
 
-import gui.actions.ActionSequenceAssignGroup;
-import gui.search.RegexpSequenceSearcher;
-import gui.search.ISequenceSearcher;
-import gui.search.AQLSequenceSearcher;
+import alvis.aql.ParseException;
+import alvis.aql.TokenMgrError;
 import com.general.Range;
 import com.general.gui.layers.ValidationLayerUI;
 import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
 import de.biozentrum.bioinformatik.alignment.MultipleAlignmentPanel;
 import de.biozentrum.bioinformatik.alignment.MultipleAlignmentView;
-import de.biozentrum.bioinformatik.alignment.selection.AlignmentSelectionModel;
-import de.biozentrum.bioinformatik.sequence.Sequence;
-import de.biozentrum.bioinformatik.sequence.SequenceColorModel;
-import alvis.aql.ParseException;
-import alvis.aql.TokenMgrError;
-import com.general.containerModel.CollectionAdapter;
-import com.general.containerModel.CollectionEvent;
-import com.general.containerModel.ListenableCollection;
-import com.general.containerModel.impl.IndexedMapListenerDecorator;
 import de.biozentrum.bioinformatik.alignment.events.AlignmentChangedEvent;
 import de.biozentrum.bioinformatik.alignment.events.AlignmentListener;
 import de.biozentrum.bioinformatik.alignment.events.AlignmentStructureChangedEvent;
+import de.biozentrum.bioinformatik.alignment.selection.AlignmentSelectionModel;
+import de.biozentrum.bioinformatik.sequence.Sequence;
+import de.biozentrum.bioinformatik.sequence.SequenceColorModel;
+import gui.actions.ActionSequenceAssignGroup;
+import gui.search.AQLSequenceSearcher;
+import gui.search.ISequenceSearcher;
+import gui.search.RegexpSequenceSearcher;
 import gui.sequencebundle.SequenceBundleColorModel;
 import gui.sequencebundle.event.GridPoint;
 import java.awt.BorderLayout;
@@ -45,7 +41,6 @@ import java.awt.event.KeyEvent;
 import java.awt.event.KeyListener;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
-import java.awt.event.MouseListener;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -98,7 +93,7 @@ public class MultipleAlignmentPanelExtension extends MultipleAlignmentPanel{
 				if (!lstSequences.isSelectionEmpty() && e.getButton()==MouseEvent.BUTTON3){
 					mnuAssignGroup = new JMenu("Assign group...");
 					for (int i=0;i<SequenceGroupsPanel.MAX_GROUPS;i++){
-						mnuAssignGroup.add(new ActionSequenceAssignGroup(lstSequences, i, colorModel.get(i)));
+						mnuAssignGroup.add(new ActionSequenceAssignGroup(sequenceGroups, lstSequences, i, colorModel.get(i)));
 					}
 					listPopup.removeAll();
 					listPopup.add(mnuAssignGroup);

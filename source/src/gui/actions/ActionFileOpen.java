@@ -15,9 +15,7 @@ import java.awt.event.ActionEvent;
 import java.awt.event.InputEvent;
 import java.awt.event.KeyEvent;
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.IOException;
-import java.io.ObjectInputStream;
 import javax.swing.AbstractAction;
 import static javax.swing.Action.ACCELERATOR_KEY;
 import javax.swing.KeyStroke;
@@ -28,27 +26,29 @@ import javax.swing.filechooser.FileFilter;
  * @author Roland Schwarz (rfs32@cam.ac.uk)
  */
 public class ActionFileOpen extends AbstractAction{
-	public ActionFileOpen() {
+	private Alvis alvis;
+	public ActionFileOpen(Alvis alvis) {
 		super("Open...");
+		this.alvis=alvis;
 		putValue(ACCELERATOR_KEY, KeyStroke.getKeyStroke(KeyEvent.VK_O, InputEvent.CTRL_DOWN_MASK));		
 	}
 
 	@Override
 	public void actionPerformed(ActionEvent e) {
-		File chosenFile = DialogFactory.showSingleFileOpenDialog(Alvis.getInstance().getMainFrame(), new FileFilter[] {GUIConstants.ALVIS_FILE_FILTER});
+		File chosenFile = DialogFactory.showSingleFileOpenDialog(new FileFilter[] {GUIConstants.ALVIS_FILE_FILTER});
 		if (chosenFile!=null) {
 			try {
 				AlvisDataModel loadedModel = AlvisDataModel.load(chosenFile);
 				boolean confirmed=true;
 				if (loadedModel.getAlignment()==null) {
-					confirmed=DialogFactory.showConfirmDialog("Model file does not include a valid alignment. Continue?", Alvis.getInstance().getMainFrame());
+					confirmed=DialogFactory.showConfirmDialog("Model file does not include a valid alignment. Continue?");
 				}
 				if (confirmed) {
-					Alvis.getInstance().setDataModel(loadedModel);
+					alvis.setDataModel(loadedModel);
 				}
 				FileHistory.getInstance().registerFile(chosenFile);
 			} catch (IOException | ClassNotFoundException ex) {
-				DialogFactory.showErrorMessage(Alvis.getInstance().getMainFrame(), ex.getMessage(), "File save error:");
+				DialogFactory.showErrorMessage(ex.getMessage(), "File save error:");
 			}
 		}
 

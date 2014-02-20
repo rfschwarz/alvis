@@ -20,15 +20,17 @@ import javax.swing.KeyStroke;
  * @author Roland Schwarz (rfs32@cam.ac.uk)
  */
 public class ActionFileClose extends AbstractAction{
-	public ActionFileClose() {
+	private Alvis alvis;
+	public ActionFileClose(Alvis alvis) {
 		super("Close");
+		this.alvis = alvis;
 		putValue(ACCELERATOR_KEY, KeyStroke.getKeyStroke(KeyEvent.VK_C, InputEvent.CTRL_DOWN_MASK));
 	}
 
 	@Override
 	public void actionPerformed(ActionEvent e) {
-		if (DialogFactory.showConfirmDialog("Are you sure you want to close this project?\nUnsaved changes will be lost.", Alvis.getInstance().getMainFrame())) {
-			Alvis.getInstance().setDataModel(new AlvisDataModel());
+		if (DialogFactory.showConfirmDialog("Are you sure you want to close this project?\nUnsaved changes will be lost.")) {
+			alvis.setDataModel(new AlvisDataModel());
 		}
 	}
 	

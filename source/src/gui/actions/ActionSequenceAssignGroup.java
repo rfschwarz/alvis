@@ -11,6 +11,7 @@ import com.general.containerModel.impl.MapListenerDecorator;
 import de.biozentrum.bioinformatik.sequence.Sequence;
 import java.awt.Color;
 import java.awt.event.ActionEvent;
+import java.util.Map;
 import javax.swing.AbstractAction;
 import javax.swing.JList;
 import res.AlvisResources;
@@ -23,9 +24,11 @@ public class ActionSequenceAssignGroup extends AbstractAction{
 	private final int group;
 	private final JList<Sequence> list;
 	private final Color color;
+	private Map<Sequence, Integer> sequenceGroups;
 	
 
-	public ActionSequenceAssignGroup(JList<Sequence> list, int group, Color color) {
+	public ActionSequenceAssignGroup(Map<Sequence, Integer> sequenceGroups, JList<Sequence> list, int group, Color color) {
+		this.sequenceGroups = sequenceGroups;
 		this.group=group;
 		this.list=list;
 		this.color=color;
@@ -35,7 +38,7 @@ public class ActionSequenceAssignGroup extends AbstractAction{
 	
 	@Override
 	public void actionPerformed(ActionEvent e) {
-		MapListenerDecorator<Sequence, Integer> map = MapListenerDecorator.getInstance(Alvis.getInstance().getDataModel().getSequenceGroups());
+		MapListenerDecorator<Sequence, Integer> map = MapListenerDecorator.getInstance(sequenceGroups);
 		map.setValueIsAdjusting(true);
 		for (Sequence seq:list.getSelectedValuesList()) {
 			map.put(seq, group);

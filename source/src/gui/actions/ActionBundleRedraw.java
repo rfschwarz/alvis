@@ -24,12 +24,14 @@ import javax.swing.KeyStroke;
  */
 public class ActionBundleRedraw extends AbstractAction implements PropertyChangeListener{
 	JSequenceBundle bundle;
-	public ActionBundleRedraw(JSequenceBundle bundle) {
+	private final AlvisDataModel dataModel;
+	public ActionBundleRedraw(AlvisDataModel dataModel, JSequenceBundle bundle) {
 		super("Redraw");
 		this.bundle=bundle;
+		this.dataModel = dataModel;
 		putValue(ACCELERATOR_KEY, KeyStroke.getKeyStroke(KeyEvent.VK_R, InputEvent.CTRL_DOWN_MASK));	
-		Alvis.getInstance().getDataModel().addPropertyChangeListener(AlvisDataModel.PROPERTY_ALIGNMENT, this);
-		setEnabled(Alvis.getInstance().getDataModel().getAlignment()!=null);
+		dataModel.addPropertyChangeListener(AlvisDataModel.PROPERTY_ALIGNMENT, this);
+		setEnabled(dataModel.getAlignment()!=null);
 	}
 
 	@Override
@@ -39,7 +41,7 @@ public class ActionBundleRedraw extends AbstractAction implements PropertyChange
 
 	@Override
 	public void propertyChange(PropertyChangeEvent evt) {
-		setEnabled(Alvis.getInstance().getDataModel().getAlignment()!=null);
+		setEnabled(dataModel.getAlignment()!=null);
 	}
 	
 	

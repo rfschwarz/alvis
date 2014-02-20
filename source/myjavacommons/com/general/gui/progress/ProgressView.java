@@ -101,7 +101,7 @@ public class ProgressView extends JInternalFrame implements IView, ProgressListe
 		container.getLayeredPane().add(this);
 	}
 
-	public Component getGraphicalRepresentation() {
+	public Component getComponent() {
 		return this;
 	}
 

@@ -25,21 +25,23 @@ import org.biojava.bio.symbol.FiniteAlphabet;
  * @author Roland Schwarz (rfs32@cam.ac.uk)
  */
 public class ActionFileExportFisherScores extends AbstractAction implements PropertyChangeListener{
-	public ActionFileExportFisherScores() {
+	private AlvisDataModel dataModel;
+	public ActionFileExportFisherScores(AlvisDataModel dataModel) {
 		super("Export Fisher scores...");
-		Alvis.getInstance().getDataModel().addPropertyChangeListener(AlvisDataModel.PROPERTY_FISHER_SCORES, this);
-		setEnabled(Alvis.getInstance().getDataModel().getFisherScores()!=null);
+		this.dataModel = dataModel;
+		dataModel.addPropertyChangeListener(AlvisDataModel.PROPERTY_FISHER_SCORES, this);
+		setEnabled(dataModel.getFisherScores()!=null);
 	}
 
 	@Override
 	public void actionPerformed(ActionEvent e) {
-		FisherScoresMatrix dataMatrix=Alvis.getInstance().getDataModel().getFisherScores();			
+		FisherScoresMatrix dataMatrix=dataModel.getFisherScores();			
 		if (dataMatrix==null || dataMatrix.rows==0 || dataMatrix.columns==0) {
-			DialogFactory.showErrorMessage(Alvis.getInstance().getMainFrame(), "No Fisher scores found to export!", "Error");
+			DialogFactory.showErrorMessage("No Fisher scores found to export!", "Error");
 			return;
 		}
 
-		File file = DialogFactory.showFileSaveDialog(Alvis.getInstance().getMainFrame());
+		File file = DialogFactory.showFileSaveDialog();
 		if (file==null) return;
 
 		try {
@@ -61,7 +63,7 @@ public class ActionFileExportFisherScores extends AbstractAction implements Prop
 			// generate fisher scores comma separated values file
 			for (int i=0; i < dataMatrix.rows; i++) {
 				StringBuilder fisherScores=new StringBuilder();
-				Sequence s = Alvis.getInstance().getDataModel().getAlignment().getSequence(i);
+				Sequence s = dataModel.getAlignment().getSequence(i);
 				fisherScores.append(s.getName());
 				fisherScores.append(",");
 				for (int j=0; j<dataMatrix.columns-1; j++) {
@@ -75,13 +77,13 @@ public class ActionFileExportFisherScores extends AbstractAction implements Prop
 
 			writer.close();
 		} catch (Exception ex) {
-			DialogFactory.showErrorMessage(Alvis.getInstance().getMainFrame(), ex.getMessage(), "Error:");
+			DialogFactory.showErrorMessage(ex.getMessage(), "Error:");
 		}
 	}
 
 	@Override
 	public void propertyChange(PropertyChangeEvent evt) {
-		setEnabled(Alvis.getInstance().getDataModel().getFisherScores()!=null);
+		setEnabled(dataModel.getFisherScores()!=null);
 	}
 }
 

@@ -15,7 +15,9 @@ import alvis.Alvis.AlignmentFormat;
 import alvis.Alvis.AlignmentType;
 import cama.AlignmentReader;
 import cama.BioJavaHelper;
+import com.general.gui.dialog.DialogFactory;
 import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
+import gui.MainFrame;
 import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
@@ -58,6 +60,8 @@ import org.xml.sax.XMLReader;
  * @author Roland Schwarz (rfs32@cam.ac.uk)
  */
 public class ActionImportAlignment extends AbstractAction {
+	private AlvisDataModel dataModel;
+	private MainFrame mainFrame;
     
     class GenericFileFilter extends FileFilter {
             private Set<String> extensions;
@@ -116,8 +120,10 @@ public class ActionImportAlignment extends AbstractAction {
 
     static File currentDirectory=new File("./");
     
-    public ActionImportAlignment() {
+    public ActionImportAlignment(AlvisDataModel dataModel, MainFrame mainFrame) {
         super("Import alignment...");
+		this.dataModel = dataModel;
+		this.mainFrame = mainFrame;
     }
 
     private FiniteAlphabet guessAlphabet( File f) throws IOException {
@@ -206,7 +212,7 @@ public class ActionImportAlignment extends AbstractAction {
 
     public void presentException( Exception e) {
         String msg = e.getLocalizedMessage();
-        JOptionPane.showMessageDialog(Alvis.getInstance().getMainFrame(), msg, "Error", JOptionPane.ERROR_MESSAGE);
+        DialogFactory.showErrorMessage(msg, "Error");
     }
     
     @Override
@@ -232,7 +238,7 @@ public class ActionImportAlignment extends AbstractAction {
 	fileChooser.setFileFilter(biojavaFastaFilter);
 		
 		
-	int returnVal = fileChooser.showOpenDialog( Alvis.getInstance().getMainFrame() );
+	int returnVal = fileChooser.showOpenDialog( mainFrame );
 	currentDirectory = fileChooser.getCurrentDirectory();
 		
 	if ( returnVal == JFileChooser.APPROVE_OPTION) {
@@ -261,7 +267,7 @@ public class ActionImportAlignment extends AbstractAction {
                     e1.printStackTrace();
             }
 
-            String s = (String)JOptionPane.showInputDialog(Alvis.getInstance().getMainFrame(), "Choose sequence type", "Sequence type", JOptionPane.PLAIN_MESSAGE, null,possibilities,option);
+            String s = (String)JOptionPane.showInputDialog(mainFrame, "Choose sequence type", "Sequence type", JOptionPane.PLAIN_MESSAGE, null,possibilities,option);
 
             //If a string was returned, say so.
             AlignmentType type = AlignmentType.DNA;
@@ -286,7 +292,7 @@ public class ActionImportAlignment extends AbstractAction {
                 } catch (IOException e2) {
                         presentException(e2);
                 } catch (CustomAlphabetAbortedException e2) {
-                        JOptionPane.showMessageDialog(Alvis.getInstance().getMainFrame(),
+                        JOptionPane.showMessageDialog(mainFrame,
                                     "Could not read alphabet file.\nPlease provide the alphabet in the following format:\n" +
                                     "A A-Annotation\n" +
                                     "B B-Annotation\n" +
@@ -338,7 +344,7 @@ public class ActionImportAlignment extends AbstractAction {
                     case Custom:{
 
                             JFileChooser fileChooser = new JFileChooser(currentDirectory);
-                            int returnVal = fileChooser.showOpenDialog(Alvis.getInstance().getMainFrame());
+                            int returnVal = fileChooser.showOpenDialog(mainFrame);
 
                             if ( returnVal == JFileChooser.APPROVE_OPTION) {
                                     File f = fileChooser.getSelectedFile();
@@ -411,7 +417,7 @@ public class ActionImportAlignment extends AbstractAction {
             }
 
             public void openAlignment( FiniteAlphabet alphabet, XMLReader parser ) throws IOException, NoSuchElementException, BioException {  
-                    progressMonitor = new ProgressMonitor(Alvis.getInstance().getMainFrame(), "Initializing...", null, 0, 1);
+                    progressMonitor = new ProgressMonitor(mainFrame, "Initializing...", null, 0, 1);
                     progressMonitor.setNote("Reading file...");
                     progressMonitor.setMillisToPopup(0);
                     progressMonitor.setMillisToDecideToPopup(0);
@@ -460,8 +466,8 @@ public class ActionImportAlignment extends AbstractAction {
 
                     public void done() {
                             try {
-								    Alvis.getInstance().getDataModel().setBjAlignment(this.get());
-                                    Alvis.getInstance().getDataModel().setAlignment(this.getMultipleAlignment());
+								    dataModel.setBjAlignment(this.get());
+                                    dataModel.setAlignment(this.getMultipleAlignment());
                                     progressMonitor.setProgress(1);
 
                             } catch (InterruptedException e) {
@@ -469,10 +475,8 @@ public class ActionImportAlignment extends AbstractAction {
                                     String message = "Could not open Alignment file.";
 
 
-                                    JOptionPane.showMessageDialog(Alvis.getInstance().getMainFrame(),
-                                                message,
-                                                title,
-                                                JOptionPane.ERROR_MESSAGE);
+                                    DialogFactory.showErrorMessage(message,title);
+                                                
                             } catch (ExecutionException e) {
 
                                     String title = "Reading Error";
@@ -488,10 +492,7 @@ public class ActionImportAlignment extends AbstractAction {
                                     }
 
 
-                                    JOptionPane.showMessageDialog(Alvis.getInstance().getMainFrame(),
-                                                message,
-                                                title,
-                                                JOptionPane.ERROR_MESSAGE);
+                                    DialogFactory.showErrorMessage(message, title);
                             }
                     }
 

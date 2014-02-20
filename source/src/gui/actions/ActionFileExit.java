@@ -6,12 +6,12 @@
 
 package gui.actions;
 
-import java.awt.event.ActionEvent;
-import javax.swing.AbstractAction;
-import javax.swing.JOptionPane;
 import alvis.Alvis;
+import com.general.gui.dialog.DialogFactory;
+import java.awt.event.ActionEvent;
 import java.awt.event.InputEvent;
 import java.awt.event.KeyEvent;
+import javax.swing.AbstractAction;
 import static javax.swing.Action.ACCELERATOR_KEY;
 import javax.swing.KeyStroke;
 
@@ -20,15 +20,17 @@ import javax.swing.KeyStroke;
  * @author Roland Schwarz (rfs32@cam.ac.uk)
  */
 public class ActionFileExit extends AbstractAction {
-    public ActionFileExit() {
+	private Alvis alvis;
+    public ActionFileExit(Alvis alvis) {
         super("Exit");
+		this.alvis = alvis;
 		putValue(ACCELERATOR_KEY, KeyStroke.getKeyStroke(KeyEvent.VK_X, InputEvent.CTRL_DOWN_MASK));
     }
 
     @Override
     public void actionPerformed(ActionEvent e) {
-        if (JOptionPane.showConfirmDialog(Alvis.getInstance().getMainFrame(), "Are you sure you want to quit?", "Confirm", JOptionPane.OK_CANCEL_OPTION) == JOptionPane.OK_OPTION) {
-            Alvis.getInstance().exit();
+        if (DialogFactory.showConfirmDialog("Are you sure you want to quit?")) {
+            alvis.exit();
         }
     }
     

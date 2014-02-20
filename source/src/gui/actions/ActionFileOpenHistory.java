@@ -18,9 +18,11 @@ import java.io.IOException;
  * @author Roland Schwarz (rfs32@cam.ac.uk)
  */
 public class ActionFileOpenHistory extends FileHistoryAction{
+	private Alvis alvis;
 
-	public ActionFileOpenHistory(int historyIndex) {
+	public ActionFileOpenHistory(Alvis alvis, int historyIndex) {
 		super(historyIndex);
+		this.alvis = alvis;
 	}
 
 	@Override
@@ -31,13 +33,13 @@ public class ActionFileOpenHistory extends FileHistoryAction{
 			AlvisDataModel loadedModel = AlvisDataModel.load(getFile());
 			boolean confirmed=true;
 			if (loadedModel.getAlignment()==null) {
-				confirmed=DialogFactory.showConfirmDialog("Model file does not include a valid alignment. Continue?", Alvis.getInstance().getMainFrame());
+				confirmed=DialogFactory.showConfirmDialog("Model file does not include a valid alignment. Continue?");
 			}
 			if (confirmed) {
-				Alvis.getInstance().setDataModel(loadedModel);
+				alvis.setDataModel(loadedModel);
 			}
 		} catch (IOException | ClassNotFoundException ex) {
-			DialogFactory.showErrorMessage(Alvis.getInstance().getMainFrame(), ex.getMessage(), "File open error:");
+			DialogFactory.showErrorMessage(ex.getMessage(), "File open error:");
 		}
 	}
 	

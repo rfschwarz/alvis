@@ -6,7 +6,6 @@
 
 package gui.actions;
 
-import alvis.Alvis;
 import alvis.AlvisDataModel;
 import com.general.gui.dialog.DialogFactory;
 import gui.GUIConstants;
@@ -26,26 +25,28 @@ import javax.swing.filechooser.FileFilter;
  */
 public class ActionBundleExport extends AbstractAction implements PropertyChangeListener{
 	JSequenceBundle sequenceBundle;
+	private AlvisDataModel dataModel;
 	
-	public ActionBundleExport() {
-		this(null);
+	public ActionBundleExport(AlvisDataModel dataModel) {
+		this(dataModel, null);
 	}
 	
-	public ActionBundleExport(JSequenceBundle jsb) {
+	public ActionBundleExport(AlvisDataModel dataModel, JSequenceBundle jsb) {
 		super("Export as PNG...");
 		this.sequenceBundle=jsb;
-		Alvis.getInstance().getDataModel().addPropertyChangeListener(AlvisDataModel.PROPERTY_ALIGNMENT, this);
-		setEnabled(Alvis.getInstance().getDataModel().getAlignment()!=null);
+		this.dataModel = dataModel;
+		this.dataModel.addPropertyChangeListener(AlvisDataModel.PROPERTY_ALIGNMENT, this);
+		setEnabled(this.dataModel.getAlignment()!=null);
 	}
 
 	@Override
 	public void actionPerformed(ActionEvent e) {
-		File file = DialogFactory.showFileSaveDialog(Alvis.getInstance().getMainFrame(), new FileFilter[] {GUIConstants.PNG_FILE_FILTER});
+		File file = DialogFactory.showFileSaveDialog(new FileFilter[] {GUIConstants.PNG_FILE_FILTER});
 		if (file!=null) {
 			try {
 				ImageIO.write(sequenceBundle.getSequenceBundleImage(), "png", file);
 			} catch (IOException ex) {
-				DialogFactory.showErrorMessage(Alvis.getInstance().getMainFrame(), ex.getMessage(), "Error saving PNG:");
+				DialogFactory.showErrorMessage(ex.getMessage(), "Error saving PNG:");
 			}
 		}
 	}
@@ -67,7 +68,7 @@ public class ActionBundleExport extends AbstractAction implements PropertyChange
 
 	@Override
 	public void propertyChange(PropertyChangeEvent evt) {
-		setEnabled(Alvis.getInstance().getDataModel().getAlignment()!=null);
+		setEnabled(dataModel.getAlignment()!=null);
 	}
 	
 }

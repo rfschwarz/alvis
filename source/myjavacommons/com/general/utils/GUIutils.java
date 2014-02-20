@@ -1,10 +1,10 @@
 package com.general.utils;
 
+import com.general.mvc.view.IDisplayable;
 import java.awt.*;
 import java.awt.event.*;
 import javax.swing.*;
 
-import com.general.mvc.windowManaging.*;
 
 public class GUIutils {
 
@@ -114,14 +114,14 @@ public class GUIutils {
     }
 
     public static void closeWindow(IDisplayable dis) {
-      Window window=SwingUtilities.getWindowAncestor(dis.getGraphicalRepresentation());
+      Window window=SwingUtilities.getWindowAncestor(dis.getComponent());
       if (window!=null) {
         window.setVisible(false);
       }
     }
 
     public static boolean isVisible(IDisplayable dis) {
-      Window window=SwingUtilities.getWindowAncestor(dis.getGraphicalRepresentation());
+      Window window=SwingUtilities.getWindowAncestor(dis.getComponent());
       if (window!=null) {
         return window.isVisible();
       } else {

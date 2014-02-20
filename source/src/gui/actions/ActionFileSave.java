@@ -30,35 +30,34 @@ import javax.swing.filechooser.FileFilter;
  * @author Roland Schwarz (rfs32@cam.ac.uk)
  */
 public class ActionFileSave extends AbstractAction implements PropertyChangeListener{
-	public ActionFileSave() {
+	private Alvis alvis;
+	public ActionFileSave(Alvis alvis) {
 		super("Save...");
+		this.alvis=alvis;
 		putValue(ACCELERATOR_KEY, KeyStroke.getKeyStroke(KeyEvent.VK_S, InputEvent.CTRL_DOWN_MASK));	
-		Alvis.getInstance().getDataModel().addPropertyChangeListener(AlvisDataModel.PROPERTY_ALIGNMENT, this);
-		setEnabled(Alvis.getInstance().getDataModel().getAlignment()!=null);
+		alvis.getDataModel().addPropertyChangeListener(AlvisDataModel.PROPERTY_ALIGNMENT, this);
+		setEnabled(alvis.getDataModel().getAlignment()!=null);
 	}
 
 	@Override
 	public void actionPerformed(ActionEvent e) {
-		File chosenFile = DialogFactory.showFileSaveDialog(Alvis.getInstance().getMainFrame(), new FileFilter[] {GUIConstants.ALVIS_FILE_FILTER});
+		File chosenFile=alvis.getDataModel().getFile();
+		if (chosenFile==null) {
+			chosenFile = DialogFactory.showFileSaveDialog(new FileFilter[] {GUIConstants.ALVIS_FILE_FILTER});
+		} 
 		if (chosenFile!=null) {
 			try {
-				FileOutputStream fos = new FileOutputStream(chosenFile);
-				ObjectOutputStream oos = new ObjectOutputStream(fos);
-				oos.writeObject(Alvis.getInstance().getDataModel());				
-				oos.close();
-				fos.close();
+				alvis.getDataModel().save(chosenFile);
+				FileHistory.getInstance().registerFile(chosenFile);
 			} catch (IOException ex) {
-				DialogFactory.showErrorMessage(Alvis.getInstance().getMainFrame(), ex.getMessage(), "File save error:");
+				DialogFactory.showErrorMessage(ex.getMessage(), "File save error:");
 			}
-			FileHistory.getInstance().registerFile(chosenFile);
 		}
-
-
 	}
 
 	@Override
 	public void propertyChange(PropertyChangeEvent evt) {
-		setEnabled(Alvis.getInstance().getDataModel().getAlignment()!=null);
+		setEnabled(alvis.getDataModel().getAlignment()!=null);
 	}
 	
 	

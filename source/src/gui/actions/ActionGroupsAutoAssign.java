@@ -16,6 +16,7 @@ import alvis.algorithms.SpectralClustering.SpectralClusteringTask;
 import com.general.containerModel.impl.MapListenerDecorator;
 import com.general.gui.dialog.DialogFactory;
 import com.general.gui.progress.DefaultProgressable;
+import com.general.gui.progress.ProgressView;
 import com.general.gui.progress.Progressable;
 import com.stromberglabs.cluster.Cluster;
 import com.stromberglabs.cluster.Clusterable;
@@ -38,18 +39,22 @@ public class ActionGroupsAutoAssign extends AbstractAction implements PropertyCh
 	SpectralClustering specc=null;
 	DefaultProgressable p;
 	int nclusters=2;
-	public ActionGroupsAutoAssign() {
+	private AlvisDataModel dataModel;
+	private ProgressView progressView;
+	public ActionGroupsAutoAssign(AlvisDataModel dataModel, ProgressView progressView) {
 		super("Auto assign...");
-		Alvis.getInstance().getDataModel().addPropertyChangeListener(AlvisDataModel.PROPERTY_FISHER_KERNEL, this);
-		setEnabled(Alvis.getInstance().getDataModel().getFisherKernel()!=null);
+		this.dataModel=dataModel;
+		this.progressView = progressView;
+		dataModel.addPropertyChangeListener(AlvisDataModel.PROPERTY_FISHER_KERNEL, this);
+		setEnabled(dataModel.getFisherKernel()!=null);
 	}
 
 	@Override
 	public void actionPerformed(ActionEvent e) {
 		if (specc==null){
-			DoubleMatrix K=Alvis.getInstance().getDataModel().getFisherKernel();
+			DoubleMatrix K=dataModel.getFisherKernel();
 			if (K==null) {
-				DialogFactory.showErrorMessage(Alvis.getInstance().getMainFrame(), "No Fisher kernel found!", "Sorry");
+				DialogFactory.showErrorMessage("No Fisher kernel found!", "Sorry");
 				return;
 			}
 			specc = new SpectralClustering(K);
@@ -58,12 +63,12 @@ public class ActionGroupsAutoAssign extends AbstractAction implements PropertyCh
 		String text;
 		boolean valid=false;
 		while (!valid){
-			text = JOptionPane.showInputDialog(Alvis.getInstance().getMainFrame(), "Number of groups?", nclusters);
+			text = DialogFactory.showInputDialog("Number of groups?", nclusters);
 			if (text==null) {
 				input=null;
 				break;
 			}
-			int maxgroups = Math.min(Alvis.getInstance().getDataModel().getAlignment().getSequenceCount(), SequenceGroupsPanel.MAX_GROUPS);			
+			int maxgroups = Math.min(dataModel.getAlignment().getSequenceCount(), SequenceGroupsPanel.MAX_GROUPS);			
 			try {
 				input=Integer.valueOf(text);
 				if (input>=2 && input<=maxgroups) {
@@ -76,7 +81,7 @@ public class ActionGroupsAutoAssign extends AbstractAction implements PropertyCh
 			}
 			if (!valid){
 				String errorMsg = "Number of groups must be between 2 and " + maxgroups + ".";
-				JOptionPane.showMessageDialog(Alvis.getInstance().getMainFrame(), errorMsg, "Invalid input", JOptionPane.INFORMATION_MESSAGE);
+				DialogFactory.showInformationDialog(errorMsg, "Invalid input");
 			}
 		}
 		
@@ -88,7 +93,7 @@ public class ActionGroupsAutoAssign extends AbstractAction implements PropertyCh
 		
 		specc.setNumberOfClusters(nclusters);
 		p = new DefaultProgressable("Clustering...", true);
-		Alvis.getInstance().getMainFrame().addProgressable(p);
+		progressView.addModel(p);
 		p.setState(Progressable.STATE_RUNNING);
 		final SpectralClusteringTask task = specc.createTask();
 		task.addPropertyChangeListener(new PropertyChangeListener() {
@@ -100,7 +105,7 @@ public class ActionGroupsAutoAssign extends AbstractAction implements PropertyCh
 							Cluster[] result=task.get();
 							processResults(result);
 						} catch (InterruptedException | ExecutionException ex) {
-							DialogFactory.showErrorMessage(Alvis.getInstance().getMainFrame(), ex.getMessage(), "Error");
+							DialogFactory.showErrorMessage(ex.getMessage(), "Error");
 						}
 						cleanUp();
 					}
@@ -111,8 +116,8 @@ public class ActionGroupsAutoAssign extends AbstractAction implements PropertyCh
 	}
 
 	private void processResults(Cluster[] result){
-		MapListenerDecorator<Sequence, Integer> groups = MapListenerDecorator.getInstance(Alvis.getInstance().getDataModel().getSequenceGroups());
-		MultipleAlignment alignment = Alvis.getInstance().getDataModel().getAlignment();
+		MapListenerDecorator<Sequence, Integer> groups = MapListenerDecorator.getInstance(dataModel.getSequenceGroups());
+		MultipleAlignment alignment = dataModel.getAlignment();
 		
 		groups.setValueIsAdjusting(true);
 		for (int group=0;group<result.length;group++){
@@ -135,7 +140,7 @@ public class ActionGroupsAutoAssign extends AbstractAction implements PropertyCh
 
 	private void cleanUp() {
 		p.setState(Progressable.STATE_IDLE);
-		Alvis.getInstance().getMainFrame().removeProgressable(p);
+		progressView.removeModel(p);
 	}
 	
 	@Override

@@ -33,14 +33,8 @@ public class ColorOptionsPanel extends JPanel implements IView, ActionListener{
 	JPanel groupColorPanel;
 	JColorChooser colorChooser;
 	
-	private IndexedNavigableMap<Integer, Color> groupColors;
-	private Color selectionColor;
-	private Color backgroundColor;
-	private Color selectionMarkerColor;
-	private Color selectionCaretColor;
-	private Color fontColor;
-	private Color consensusColor;
 	private JPanel otherColorPanel;
+	SequenceBundleColorModel model;
 	
 	public ColorOptionsPanel(SequenceBundleColorModel colorModel) {
 		setColorsFromColorModel(colorModel);
@@ -48,14 +42,7 @@ public class ColorOptionsPanel extends JPanel implements IView, ActionListener{
 	}
 	
 	private void setColorsFromColorModel(SequenceBundleColorModel colorModel){
-		this.groupColors = new IndexedTreeMap<>();
-		this.groupColors.putAll(colorModel);
-		this.selectionColor = colorModel.getSelectionColor();
-		this.backgroundColor = colorModel.getBackgroundColor();
-		this.selectionCaretColor=colorModel.getSelectionCaretColor();
-		this.selectionMarkerColor=colorModel.getSelectionMarkerColor();
-		this.fontColor = colorModel.getFontColor();
-		this.consensusColor = colorModel.getConsensusColor();
+		this.model = new SequenceBundleColorModel(colorModel); // copy construct
 	}
 	
 	private void init() {
@@ -65,12 +52,12 @@ public class ColorOptionsPanel extends JPanel implements IView, ActionListener{
 		
 		groupColorPanel = new JPanel(new GridLayout(0,2));
 		groupColorPanel.setBorder(BorderFactory.createTitledBorder(BorderFactory.createEtchedBorder(EtchedBorder.LOWERED),"Group colors"));
-		for (Integer group:groupColors.keySet()) {
+		for (Integer group:model.keySet()) {
 			((GridLayout)groupColorPanel.getLayout()).setRows(((GridLayout)groupColorPanel.getLayout()).getRows()+1);
 			JButton cmd = new JButton("...");
 			cmd.setActionCommand(String.valueOf(group));
 			cmd.addActionListener(this);
-			cmd.setBackground(groupColors.get(group));
+			cmd.setBackground(model.get(group));
 			groupColorPanel.add(new JLabel("Group " + (group+1) + ":"));
 			groupColorPanel.add(cmd);
 		}
@@ -85,7 +72,7 @@ public class ColorOptionsPanel extends JPanel implements IView, ActionListener{
 		cmd = new JButton("...");
 		cmd.setActionCommand(String.valueOf(SequenceBundleColorModel.SELECTION_COLOR));
 		cmd.addActionListener(this);
-		cmd.setBackground(selectionColor);
+		cmd.setBackground(model.getSelectionColor());
 		otherColorPanel.add(cmd);
 
 		// consensus color
@@ -93,7 +80,7 @@ public class ColorOptionsPanel extends JPanel implements IView, ActionListener{
 		cmd = new JButton("...");
 		cmd.setActionCommand(String.valueOf(SequenceBundleColorModel.CONSENSUS_COLOR));
 		cmd.addActionListener(this);
-		cmd.setBackground(consensusColor);
+		cmd.setBackground(model.getConsensusColor());
 		otherColorPanel.add(cmd);
 		
 		// background color
@@ -101,7 +88,7 @@ public class ColorOptionsPanel extends JPanel implements IView, ActionListener{
 		cmd = new JButton("...");
 		cmd.addActionListener(this);
 		cmd.setActionCommand(String.valueOf(SequenceBundleColorModel.BACKGROUND_COLOR));
-		cmd.setBackground(backgroundColor);
+		cmd.setBackground(model.getBackgroundColor());
 		otherColorPanel.add(cmd);
 
 		// selection marker color
@@ -109,7 +96,7 @@ public class ColorOptionsPanel extends JPanel implements IView, ActionListener{
 		cmd = new JButton("...");
 		cmd.addActionListener(this);
 		cmd.setActionCommand(String.valueOf(SequenceBundleColorModel.SELECTION_MARKER_COLOR));
-		cmd.setBackground(selectionMarkerColor);
+		cmd.setBackground(model.getSelectionMarkerColor());
 		otherColorPanel.add(cmd);
 
 		// selection caret color
@@ -117,7 +104,7 @@ public class ColorOptionsPanel extends JPanel implements IView, ActionListener{
 		cmd = new JButton("...");
 		cmd.addActionListener(this);
 		cmd.setActionCommand(String.valueOf(SequenceBundleColorModel.SELECTION_CARET_COLOR));
-		cmd.setBackground(selectionCaretColor);
+		cmd.setBackground(model.getSelectionCaretColor());
 		otherColorPanel.add(cmd);
 
 		// font color
@@ -125,7 +112,7 @@ public class ColorOptionsPanel extends JPanel implements IView, ActionListener{
 		cmd = new JButton("...");
 		cmd.addActionListener(this);
 		cmd.setActionCommand(String.valueOf(SequenceBundleColorModel.FONT_COLOR));
-		cmd.setBackground(fontColor);
+		cmd.setBackground(model.getFontColor());
 		otherColorPanel.add(cmd);
 		
 		colorPanel.add(otherColorPanel);
@@ -180,40 +167,31 @@ public class ColorOptionsPanel extends JPanel implements IView, ActionListener{
 			cmd.setBackground(selectedColor);
 			switch(group) {
 				case SequenceBundleColorModel.BACKGROUND_COLOR:
-					backgroundColor=selectedColor;
+					model.setBackgroundColor(selectedColor);
 					break;
 				case SequenceBundleColorModel.SELECTION_COLOR:
-					selectionColor=selectedColor;
+					model.setSelectionColor(selectedColor);
 					break;
 				case SequenceBundleColorModel.SELECTION_CARET_COLOR:
-					selectionCaretColor=selectedColor;
+					model.setSelectionCaretColor(selectedColor);
 					break;
 				case SequenceBundleColorModel.SELECTION_MARKER_COLOR:
-					selectionMarkerColor=selectedColor;
+					model.setSelectionMarkerColor(selectedColor);
 					break;
 				case SequenceBundleColorModel.FONT_COLOR:
-					fontColor=selectedColor;
+					model.setFontColor(selectedColor);
 					break;
 				case SequenceBundleColorModel.CONSENSUS_COLOR:
-					consensusColor=selectedColor;
+					model.setConsensusColor(selectedColor);
 					break;
 				default:
-					groupColors.put(group, selectedColor);
+					model.put(group, selectedColor);
 			}
 		}
 	}
 
 	@Override
 	public void save() {
-		SequenceBundleColorModel newModel = new SequenceBundleColorModel(
-				this.groupColors, 
-				this.selectionColor, 
-				this.backgroundColor,
-				this.selectionMarkerColor,
-				this.selectionCaretColor,
-				this.fontColor,
-				this.consensusColor);
-		Alvis.getInstance().getDataModel().setColorModel(newModel);
 	}
 
 	@Override
@@ -227,7 +205,7 @@ public class ColorOptionsPanel extends JPanel implements IView, ActionListener{
 	}
 
 	@Override
-	public Component getGraphicalRepresentation() {
+	public Component getComponent() {
 		return this;
 	}
 
@@ -239,6 +217,13 @@ public class ColorOptionsPanel extends JPanel implements IView, ActionListener{
 	@Override
 	public void closing() {
 		
+	}
+
+	/**
+	 * @return the model
+	 */
+	public SequenceBundleColorModel getModel() {
+		return model;
 	}
 
 }

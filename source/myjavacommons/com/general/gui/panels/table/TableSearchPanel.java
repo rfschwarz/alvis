@@ -1,5 +1,6 @@
 package com.general.gui.panels.table;
 
+import com.general.mvc.view.IDisplayable;
 import java.util.regex.*;
 
 import java.awt.*;
@@ -8,7 +9,6 @@ import javax.swing.*;
 import javax.swing.event.*;
 
 import com.general.*;
-import com.general.mvc.windowManaging.*;
 import com.general.utils.GUIutils;
 
 /**
@@ -101,7 +101,7 @@ public class TableSearchPanel
                                                , GridBagConstraints.EAST, GridBagConstraints.NONE, new Insets(0, 0, 5, 5), 0, 0));
   }
 
-  public Component getGraphicalRepresentation() {
+  public Component getComponent() {
     return this;
   }
 

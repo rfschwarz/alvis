@@ -26,12 +26,12 @@ public class JTabbedPaneViewManager implements IViewManager{
   }
 
   public void addView(IView view) {
-    pane.add(view.getGraphicalRepresentation(),view.getTitle());
+    pane.add(view.getComponent(),view.getTitle());
 //    pane.validate();
   }
 
   public void removeView(IView view) {
-    pane.remove(view.getGraphicalRepresentation());
+    pane.remove(view.getComponent());
 //    pane.validate();
   }
 
@@ -44,7 +44,7 @@ public class JTabbedPaneViewManager implements IViewManager{
     if (pane instanceof JTabbedPane) {
       JTabbedPane tp=(JTabbedPane)pane;
       try {
-        tp.setSelectedComponent(view.getGraphicalRepresentation());
+        tp.setSelectedComponent(view.getComponent());
       }
       catch (IllegalArgumentException ex) {
         Log.out(ex);

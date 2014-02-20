@@ -7,8 +7,10 @@
 package gui.actions;
 
 import alvis.Alvis;
+import alvis.AlvisDataModel;
 import com.general.gui.dialog.DialogFactory;
 import gui.ColorOptionsPanel;
+import gui.sequencebundle.SequenceBundleColorModel;
 import java.awt.event.ActionEvent;
 import javax.swing.AbstractAction;
 
@@ -17,13 +19,20 @@ import javax.swing.AbstractAction;
  * @author Roland Schwarz (rfs32@cam.ac.uk)
  */
 public class ActionOptionsColors extends AbstractAction{
-	public ActionOptionsColors() {
+	private AlvisDataModel dataModel;
+	public ActionOptionsColors(AlvisDataModel dataModel) {
 		super("Colors...");
+		this.dataModel = dataModel;
 	}
 	
 	@Override
 	public void actionPerformed(ActionEvent e) {
-		DialogFactory.showModalOKCancelDialog(new ColorOptionsPanel(Alvis.getInstance().getDataModel().getColorModel()), Alvis.getInstance().getMainFrame());
+		ColorOptionsPanel cop = new ColorOptionsPanel(dataModel.getColorModel());
+		if (DialogFactory.showModalOKCancelDialog(cop)) {
+			SequenceBundleColorModel model = cop.getModel();
+			dataModel.setColorModel(model);
+		}
+
 	}
 	
 	

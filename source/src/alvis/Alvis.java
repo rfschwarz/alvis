@@ -52,7 +52,7 @@ public class Alvis {
     private MainFrame frmMain;
     private AlvisDataModel dataModel;
     
-    public static Alvis getInstance() {
+    private static Alvis getInstance() {
         if (_INSTANCE == null) {
             _INSTANCE = new Alvis();
         }
@@ -88,9 +88,8 @@ public class Alvis {
 			FileHistory.getInstance().fromProperties(fileHistory);
 		} catch (IOException ex) {}
 
-        frmMain = new MainFrame();           		
-        dataModel = new AlvisDataModel();
-		dataLogic = new AlvisDataLogic(this);
+        frmMain = new MainFrame(this);           		
+        setDataModel(new AlvisDataModel());
         frmMain.setVisible(true);
     }
     

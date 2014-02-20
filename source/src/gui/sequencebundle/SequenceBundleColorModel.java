@@ -6,6 +6,7 @@
 
 package gui.sequencebundle;
 
+import com.dictiography.collections.IndexedTreeMap;
 import com.general.containerModel.impl.MapDefaultValueDecorator;
 import de.biozentrum.bioinformatik.color.ColorChangedEvent;
 import de.biozentrum.bioinformatik.color.ColorModel;
@@ -51,6 +52,7 @@ public class SequenceBundleColorModel extends ColorModel<Integer>{
 	Color consensusColor;
 	
 	public SequenceBundleColorModel() {
+		colorMap = new MapDefaultValueDecorator<>(new IndexedTreeMap<Integer, Color>(), DEFAULT_GROUP_COLOR);
 		setDefaultColors();
 	}
 	
@@ -61,13 +63,29 @@ public class SequenceBundleColorModel extends ColorModel<Integer>{
 			Color selectionCaretColor,
 			Color fontColor,
 			Color consensusColor) {
-		this.colorMap = new MapDefaultValueDecorator<>(groupColors, DEFAULT_GROUP_COLOR);
+		this();
+		this.colorMap.putAll(groupColors);
 		this.selectionColor=selectionColor;
 		this.backgroundColor=backgroundColor;
 		this.selectionMarkerColor=selectionMarkerColor;
 		this.selectionCaretColor=selectionCaretColor;
 		this.fontColor = fontColor;
 		this.consensusColor = consensusColor;
+	}
+	
+	/**
+	 * copy constructor
+	 * @param otherModel 
+	 */
+	public SequenceBundleColorModel(SequenceBundleColorModel otherModel){
+		this();
+		this.colorMap.putAll(otherModel);
+		this.backgroundColor=otherModel.getBackgroundColor();
+		this.consensusColor=otherModel.getConsensusColor();
+		this.fontColor=otherModel.getFontColor();
+		this.selectionCaretColor=otherModel.getSelectionCaretColor();
+		this.selectionColor=otherModel.getSelectionColor();
+		this.selectionMarkerColor=otherModel.getSelectionMarkerColor();
 	}
 	
 	public void setDefaultColors() {

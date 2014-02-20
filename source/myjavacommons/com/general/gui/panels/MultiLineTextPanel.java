@@ -1,9 +1,9 @@
 package com.general.gui.panels;
 
+import com.general.mvc.view.IDisplayable;
 import java.awt.*;
 import javax.swing.*;
 
-import com.general.mvc.windowManaging.*;
 import com.general.gui.actions.DefaultActionFactory;
 
 /**
@@ -66,7 +66,7 @@ public class MultiLineTextPanel
    * @return Component
    * @todo Implement this com.general.mvc.Displayable method
    */
-  public Component getGraphicalRepresentation() {
+  public Component getComponent() {
     return this;
   }
 

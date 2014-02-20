@@ -21,12 +21,14 @@ import javax.swing.JCheckBoxMenuItem;
  */
 public class ActionBundleAutoRedraw extends AbstractAction implements PropertyChangeListener{
 	JSequenceBundle bundle;
+	private AlvisDataModel dataModel;
 	
-	public ActionBundleAutoRedraw(JSequenceBundle bundle) {
+	public ActionBundleAutoRedraw(AlvisDataModel dataModel, JSequenceBundle bundle) {
 		super("Auto redraw");
 		this.bundle=bundle;
-		Alvis.getInstance().getDataModel().addPropertyChangeListener(AlvisDataModel.PROPERTY_ALIGNMENT, this);
-		setEnabled(Alvis.getInstance().getDataModel().getAlignment()!=null);
+		this.dataModel = dataModel;
+		dataModel.addPropertyChangeListener(AlvisDataModel.PROPERTY_ALIGNMENT, this);
+		setEnabled(dataModel.getAlignment()!=null);
 	}
 
 	@Override
@@ -37,7 +39,7 @@ public class ActionBundleAutoRedraw extends AbstractAction implements PropertyCh
 
 	@Override
 	public void propertyChange(PropertyChangeEvent evt) {
-		setEnabled(Alvis.getInstance().getDataModel().getAlignment()!=null);
+		setEnabled(dataModel.getAlignment()!=null);
 	}
 	
 }

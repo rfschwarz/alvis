@@ -8,7 +8,6 @@ package alvis;
 
 import alvis.algorithms.FisherScoring.FisherScoresMatrix;
 import com.general.containerModel.impl.MapDefaultValueDecorator;
-import com.general.containerModel.impl.MapListenerDecorator;
 import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
 import de.biozentrum.bioinformatik.sequence.Sequence;
 import gui.sequencebundle.SequenceBundleColorModel;
@@ -16,8 +15,10 @@ import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
 import java.io.File;
 import java.io.FileInputStream;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
 import java.io.Serializable;
 import java.util.HashMap;
 import java.util.Map;
@@ -30,6 +31,8 @@ import org.jblas.DoubleMatrix;
  * @author Roland Schwarz (rfs32@cam.ac.uk)
  */
 public final class AlvisDataModel implements Serializable {
+	private final static long serialVersionUID=1L;
+	private transient PropertyChangeSupport pcs = new PropertyChangeSupport(this);
     public static String PROPERTY_ALIGNMENT="alignment";
 	public static String PROPERTY_SEQUENCE_GROUPS="sequenceGroups";
 	public static String PROPERTY_COLOR_MODEL="groupColors";
@@ -37,19 +40,18 @@ public final class AlvisDataModel implements Serializable {
 	public static String PROPERTY_FISHER_SCORES="fisherScores";
 	public static String PROPERTY_FISHER_KERNEL="fisherKernel";
 	public static String PROPERTY_FISHER_KERNEL_SVD="fisherKernelSVD";
-	
-	
+	public static String PROPERTY_FILE="file";
     public static final char GAP_CHAR = '-';
+	
 	private transient Alignment bjAlignment;
     private MultipleAlignment alignment;
-    private transient PropertyChangeSupport pcs = new PropertyChangeSupport(this);
 	private final Map<Sequence, Integer> sequenceGroups;
-	private final static long serialVersionUID=1L;
 	private SequenceBundleColorModel colorModel;
 	private ProfileHMM profileHMM;
 	private FisherScoresMatrix fisherScores;
 	private DoubleMatrix fisherKernel;
 	private DoubleMatrix[] fisherKernelSVD;
+	transient File file=null;
 	
     public AlvisDataModel() {
 		colorModel = new SequenceBundleColorModel();
@@ -134,9 +136,28 @@ public final class AlvisDataModel implements Serializable {
 		AlvisDataModel loadedModel = (AlvisDataModel)ois.readObject();
 		ois.close();
 		fis.close();
+		loadedModel.setFile(file);
 		return loadedModel;
 	}
+	
+	public void save(File file) throws IOException {
+		FileOutputStream fos = new FileOutputStream(file);
+		ObjectOutputStream oos = new ObjectOutputStream(fos);
+		oos.writeObject(this);				
+		oos.close();
+		fos.close();
+		setFile(file);
+	}
 
+	public String getName() {
+		String name;
+		if (file==null) {
+			name = "<New project>";
+		} else {
+			name = file.getName();
+		}
+		return name;
+	}
 	/**
 	 * @return the profileHMM
 	 */
@@ -203,4 +224,19 @@ public final class AlvisDataModel implements Serializable {
 		this.pcs.firePropertyChange(PROPERTY_FISHER_KERNEL_SVD, oldval, this.fisherKernel);
 	}
 
+	/**
+	 * @return the file
+	 */
+	public File getFile() {
+		return file;
+	}
+
+	void setFile(File file){
+		File oldval=this.file;
+		if (oldval==null || !oldval.equals(file)){
+			this.file=file;
+			this.pcs.firePropertyChange(PROPERTY_FILE,oldval, this.file);
+		} else {
+		}
+	}
 }

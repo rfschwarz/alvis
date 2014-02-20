@@ -3,7 +3,7 @@ package com.general.gui.dialog;
 import com.general.gui.noia.NoiaIconRepository;
 import com.general.gui.panels.MultiLineTextPanel;
 import com.general.mvc.view.IView;
-import com.general.mvc.windowManaging.IDisplayable;
+import com.general.mvc.view.IDisplayable;
 import com.general.utils.GUIutils;
 import java.awt.Component;
 import java.awt.Dialog;
@@ -11,6 +11,7 @@ import java.awt.Frame;
 import java.awt.Window;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
+import java.awt.event.WindowListener;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.io.File;
@@ -36,11 +37,21 @@ import javax.swing.SwingUtilities;
 
 public class DialogFactory {
     private static File lastDir=new File(".");
+	private static Component defaultComponent=null;
 
     public DialogFactory() {
     }
 
-    public static File showChooseDirectoryDialog(Component parentComponent) {
+	public static void setDefaultComponent(Component c) {
+		defaultComponent=c;
+	}
+	
+	public static Component getDefaultComponent() {
+		return defaultComponent;
+	}
+	
+    public static File showChooseDirectoryDialog() { return showChooseDirectoryDialog(defaultComponent); }
+	public static File showChooseDirectoryDialog(Component parentComponent) {
         File chosenDirectory=null;
 
         // display directory chooser dialog
@@ -56,9 +67,10 @@ public class DialogFactory {
         return chosenDirectory;
     }
 
+	public static File showSingleFileOpenDialog() { return showSingleFileOpenDialog(defaultComponent, null); }
 	public static File showSingleFileOpenDialog(Component parentComponent) { return showSingleFileOpenDialog(parentComponent, null); }
-	
-    public static File showSingleFileOpenDialog(Component parentComponent, FileFilter[] filters) {
+    public static File showSingleFileOpenDialog(FileFilter[] filters) { return showSingleFileOpenDialog(defaultComponent, filters); }
+	public static File showSingleFileOpenDialog(Component parentComponent, FileFilter[] filters) {
         File chosenFile=null;
 
         // display file chooser dialog
@@ -72,8 +84,8 @@ public class DialogFactory {
         return chosenFile;
     }
 
-    public static File[] showMultiFileOpenDialog(Component parentComponent) { return showMultiFileOpenDialog(parentComponent, null); }
-	
+    public static File[] showMultiFileOpenDialog() { return showMultiFileOpenDialog(defaultComponent, null); }
+	public static File[] showMultiFileOpenDialog(Component parentComponent) { return showMultiFileOpenDialog(parentComponent, null); }
 	public static File[] showMultiFileOpenDialog(Component parentComponent, FileFilter[] filters) {
         File[] chosenFiles=null;
 
@@ -91,8 +103,9 @@ public class DialogFactory {
         return chosenFiles;
     }
 
+	public static File showFileSaveDialog() { return showFileSaveDialog(defaultComponent, null); }
+    public static File showFileSaveDialog(FileFilter[] filters) {	return showFileSaveDialog(defaultComponent, filters); };
 	public static File showFileSaveDialog(Component parentComponent) { return showFileSaveDialog(parentComponent, null); }
-	
     public static File showFileSaveDialog(Component parentComponent, FileFilter[] filters) {
         File chosenFile=null;
         JFileChooser fileChooser=createFileSaveDialog("Choose the file to save to:",  filters);
@@ -113,7 +126,6 @@ public class DialogFactory {
     }
 
 	public static JFileChooser createFileSaveDialog(String title) {	return createFileSaveDialog(title, null); }
-	
     public static JFileChooser createFileSaveDialog(String title, FileFilter[] filters) {
       JFileChooser fileChooser=new JFileChooser(lastDir);
       fileChooser.setFileSelectionMode(JFileChooser.FILES_ONLY);
@@ -133,7 +145,6 @@ public class DialogFactory {
     }
 
 	public static JFileChooser createFileOpenDialog(String title) { return createFileOpenDialog(title, null); }
-	
     public static JFileChooser createFileOpenDialog(String title, FileFilter[] filters) {
       JFileChooser fileChooser=new JFileChooser(lastDir);
       fileChooser.setFileSelectionMode(JFileChooser.FILES_ONLY);
@@ -165,7 +176,8 @@ public class DialogFactory {
       lastDir = newlastDir;
     }
 
-    public static void showWarningsDialog(Component parentComponent, List<? extends Throwable> warnings,String title,Icon icon) {
+    public static void showWarningsDialog(List<? extends Throwable> warnings,String title,Icon icon) { showWarningsDialog(defaultComponent, warnings, title, icon); }
+	public static void showWarningsDialog(Component parentComponent, List<? extends Throwable> warnings,String title,Icon icon) {
       StringBuffer message=new StringBuffer();
       for (Throwable t:warnings) {
         message.append(t.getMessage());
@@ -174,15 +186,17 @@ public class DialogFactory {
       JOptionPane.showMessageDialog(parentComponent,new MultiLineTextPanel(message.toString()),title,JOptionPane.ERROR_MESSAGE,icon);
     }
 
-    public static void showErrorMessage(Component parentComponent, String errorMessage, String errorTitle, Icon icon) {
+    public static void showErrorMessage(String errorMessage, String errorTitle, Icon icon) { showErrorMessage(defaultComponent, errorMessage, errorTitle, icon);}
+	public static void showErrorMessage(Component parentComponent, String errorMessage, String errorTitle, Icon icon) {
       JOptionPane.showMessageDialog(parentComponent,new MultiLineTextPanel(errorMessage),errorTitle,JOptionPane.ERROR_MESSAGE,icon);
     }
-
-    public static void showErrorMessage(Component parentComponent, String errorMessage, String errorTitle) {
-      JOptionPane.showMessageDialog(parentComponent,new MultiLineTextPanel(errorMessage),errorTitle,JOptionPane.ERROR_MESSAGE,NoiaIconRepository.createImageIcon(NoiaIconRepository.Images.IMG_32X32_ACTIONS_MESSAGEBOX_CRITICAL_PNG));
+    public static void showErrorMessage(String errorMessage, String errorTitle) { showErrorMessage(defaultComponent, errorMessage, errorTitle); }
+	public static void showErrorMessage(Component parentComponent, String errorMessage, String errorTitle) {
+      showErrorMessage(parentComponent,errorMessage,errorTitle,NoiaIconRepository.createImageIcon(NoiaIconRepository.Images.IMG_32X32_ACTIONS_MESSAGEBOX_CRITICAL_PNG));
     }
 
-    public static boolean showFileOverwriteConfirmDialog(File file, Component parent) {
+    public static boolean showFileOverwriteConfirmDialog(File file) { return showFileOverwriteConfirmDialog(file, defaultComponent); }
+	public static boolean showFileOverwriteConfirmDialog(File file, Component parent) {
       if (JOptionPane.showConfirmDialog(parent,
                                         "File '"+file.getAbsolutePath()+"' already exists.\nReplace?",
                                         "Confirm replace",
@@ -193,7 +207,8 @@ public class DialogFactory {
       return false;
     }
 
-    public static boolean showConfirmDialog(String message, Component parent) {
+    public static boolean showConfirmDialog(String message) { return showConfirmDialog(message, defaultComponent); }
+	public static boolean showConfirmDialog(String message, Component parent) {
       if (JOptionPane.showConfirmDialog(parent,
                                         message,
                                         "?",
@@ -208,44 +223,29 @@ public class DialogFactory {
       return lastDir;
     }
 
-
-    public static boolean showModalOKCancelDialog(final IView view, Component parentComponent) {
+   
+	public static boolean showModalOKCancelDialog(final IView view) { return showModalOKCancelDialog(view, defaultComponent); }
+	public static boolean showModalOKCancelDialog(final IView view, Component parentComponent) {
       boolean retval=false;
 
-      final JOptionPane pane = new JOptionPane(view.getGraphicalRepresentation(),JOptionPane.PLAIN_MESSAGE,JOptionPane.OK_CANCEL_OPTION);
-
-      Window owner=null;
-      if (parentComponent instanceof Window) {
-        owner=(Window)parentComponent;
-      } else {
-        owner = SwingUtilities.windowForComponent(parentComponent);
-      }
-
-      final JDialog dlg;
-      if (owner instanceof Frame) {
-        dlg = new JDialog((Frame)owner, view.getTitle(), true);
-      } else if (owner instanceof Dialog) {
-        dlg = new JDialog((Dialog)owner, view.getTitle(), true);
-      } else {
-        dlg = new JDialog((Frame)null, view.getTitle(), true);
-      }
-      dlg.setContentPane(pane);
-      dlg.setDefaultCloseOperation(JDialog.DO_NOTHING_ON_CLOSE);
+      final JOptionPane pane = new JOptionPane(view.getComponent(),JOptionPane.PLAIN_MESSAGE,JOptionPane.OK_CANCEL_OPTION);
+//      final JDialog dlg=pane.createDialog(parentComponent, view.getTitle());
+	  final JDialog dlg = new JDialog(SwingUtilities.windowForComponent(parentComponent), view.getTitle(), Dialog.ModalityType.APPLICATION_MODAL);
+	  dlg.setContentPane(pane);
+	  dlg.setDefaultCloseOperation(JDialog.DO_NOTHING_ON_CLOSE);
       dlg.setResizable(true);
       dlg.setModal(true);
 
       dlg.addWindowListener(new WindowAdapter() {
         public void windowClosing(WindowEvent e) {
-          pane.setValue(JOptionPane.CANCEL_OPTION);
+          pane.setValue(JOptionPane.UNINITIALIZED_VALUE);
         }
       });
-
-      pane.addPropertyChangeListener(new PropertyChangeListener() {
+	  
+      pane.addPropertyChangeListener(JOptionPane.VALUE_PROPERTY, new PropertyChangeListener() {
+		@Override
         public void propertyChange(PropertyChangeEvent e) {
-          String prop = e.getPropertyName();
-          if (dlg.isVisible()
-              && (e.getSource() == pane)
-              && (prop.equals(JOptionPane.VALUE_PROPERTY))) {
+          if (dlg.isVisible() && (e.getSource() == pane)) {
 
             if (e.getNewValue()==JOptionPane.UNINITIALIZED_VALUE) {
               // ignore reset
@@ -286,8 +286,9 @@ public class DialogFactory {
       return false;
     }
 
-    public static JDialog showModelessCloseDialog(final IDisplayable dis, Component parentComponent) {
-      JOptionPane pane = new JOptionPane(dis.getGraphicalRepresentation(),JOptionPane.PLAIN_MESSAGE,JOptionPane.OK_OPTION,null,new Object[]{"Close"});
+    public static JDialog showModelessCloseDialog(final IDisplayable dis) { return showModelessCloseDialog(dis, defaultComponent); }
+	public static JDialog showModelessCloseDialog(final IDisplayable dis, Component parentComponent) {
+      JOptionPane pane = new JOptionPane(dis.getComponent(),JOptionPane.PLAIN_MESSAGE,JOptionPane.OK_OPTION,null,new Object[]{"Close"});
       JDialog dlg=pane.createDialog(parentComponent,dis.getTitle());
       dlg.setResizable(true);
       dlg.setModal(false);
@@ -303,7 +304,7 @@ public class DialogFactory {
 
     public static JFrame showInFrame(final IDisplayable dis) {
       JFrame frm=new JFrame(dis.getTitle());
-      frm.getContentPane().add(dis.getGraphicalRepresentation());
+      frm.getContentPane().add(dis.getComponent());
       //frm.setIconImage(MainFrame.getInstance().getIconImage());
       frm.addWindowListener(new WindowAdapter() {
         public void windowClosing(WindowEvent e) {
@@ -316,4 +317,14 @@ public class DialogFactory {
       return frm;
     }
 
+	public static String showInputDialog(Object message, Object initialValue) { return showInputDialog(defaultComponent, message, initialValue); }
+	public static String showInputDialog(Component parentComponent, Object message, Object initialValue) {
+		return JOptionPane.showInputDialog(parentComponent, message, initialValue);
+	}
+	
+	public static void showInformationDialog(Object message, String title) { showInformationDialog(defaultComponent, message, title); }
+	public static void showInformationDialog(Component parentComponent, Object message, String title) {
+		JOptionPane.showMessageDialog(parentComponent, message, title, JOptionPane.INFORMATION_MESSAGE, NoiaIconRepository.createImageIcon(NoiaIconRepository.Images.IMG_32X32_ACTIONS_INFO_PNG));
+	}
+	
 }
