@@ -31,13 +31,6 @@ public class Alvis {
             CLUSTAL
     }
 
-    public enum AlignmentType {
-            DNA,
-            RNA,
-            AminoAcid,
-            Custom
-    };
-    
     private static Alvis getInstance() {
         if (_INSTANCE == null) {
             _INSTANCE = new Alvis();

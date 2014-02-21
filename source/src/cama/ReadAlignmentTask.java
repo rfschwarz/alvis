@@ -1,47 +1,54 @@
 package cama;
 
+import alvis.AlvisDataModel;
 import java.io.File;
 import java.io.FileInputStream;
+import java.io.FileNotFoundException;
+import java.io.FileReader;
 import java.io.IOException;
+import java.io.Reader;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import org.biojava.bio.BioException;
 import org.biojava.bio.alignment.Alignment;
 import org.biojava.bio.alignment.SimpleAlignment;
-
 import org.biojava.bio.seq.Sequence;
 import org.biojava.bio.seq.impl.SimpleSequence;
 import org.biojava.bio.symbol.FiniteAlphabet;
 import org.biojava.bio.symbol.SimpleSymbolList;
 import org.biojava.bio.symbol.SymbolList;
+import org.biojava.utils.ChangeVetoException;
 import org.biojavax.Namespace;
 import org.biojavax.SimpleNamespace;
-import org.biojavax.bio.seq.RichSequence;
-import org.biojavax.bio.seq.SimpleRichSequence;
 import org.xml.sax.Attributes;
 import org.xml.sax.InputSource;
 import org.xml.sax.SAXException;
 import org.xml.sax.XMLReader;
 import org.xml.sax.helpers.DefaultHandler;
 
-public class AlignmentReader {
+public class ReadAlignmentTask {
 	
 	private List<Sequence> order;
 	private FiniteAlphabet alphabet;
 	private File file;
 	private Map<String, SymbolList> map;
-	private XMLReader reader;
+	private XMLReader xmlReader;
+	private Reader inputReader;
 	
-	
-	public AlignmentReader( File file, FiniteAlphabet alphabet, XMLReader reader) {
+	public ReadAlignmentTask( Reader input, FiniteAlphabet alphabet, XMLReader reader){
 		this.alphabet = alphabet;
-		this.file = file;
+		this.inputReader = input;
 		this.map = new HashMap<String, SymbolList>();
 		this.order = new ArrayList<Sequence>();
-		this.reader = reader;
+		this.xmlReader = reader;
+		
 	}
-
+	public ReadAlignmentTask( File file, FiniteAlphabet alphabet, XMLReader reader) throws FileNotFoundException {
+		this(new FileReader(file), alphabet, reader);
+	}
+	
 	public Sequence[] getSequenceOrder() {
 		return order.toArray(new Sequence[1]);
 	}
@@ -49,9 +56,28 @@ public class AlignmentReader {
 	public Alignment readAlignment() throws IOException, SAXException {
 		
 		ClustalHandler h = new ClustalHandler();
-		reader.setContentHandler( h );
-		reader.parse( new InputSource( new FileInputStream(this.file)));
+		xmlReader.setContentHandler( h );
+		xmlReader.parse( new InputSource( this.inputReader ));
 
+		// if sequences are of unequal length, fill up with gaps
+		// first determine length
+		int maxlength=0;
+		for (SymbolList sl:map.values()){
+			if (sl.length()>maxlength) maxlength=sl.length();
+		}
+		
+		for (String label :map.keySet()){
+			SymbolList seq = map.get(label);
+			SimpleSymbolList sl = new SimpleSymbolList(seq);
+			while (sl.length()<maxlength){
+				try {
+					sl.addSymbol(sl.getAlphabet().getTokenization("token").parseToken(String.valueOf(AlvisDataModel.GAP_CHAR)));
+				} catch (ChangeVetoException | BioException ex) {
+					break;
+				}
+			}
+			map.put(label, sl);
+		}
 		Alignment a = new SimpleAlignment(map);
 		return a;
 	}
