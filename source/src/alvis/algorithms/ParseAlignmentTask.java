@@ -8,7 +8,6 @@ package alvis.algorithms;
 import alvis.Alvis;
 import alvis.AlvisDataModel;
 import alvis.algorithms.ParseAlignmentTask.AlignmentParserResults;
-import cama.ReadAlignmentTask;
 import cama.BioJavaHelper;
 import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
 import java.io.BufferedReader;
@@ -146,7 +145,7 @@ public class ParseAlignmentTask extends SwingWorker<AlignmentParserResults, Void
 				break;
 		}
 
-		ReadAlignmentTask reader = new ReadAlignmentTask(this.inputReader, alphabet, parser);
+		ParseBiojavaAlignmentTask reader = new ParseBiojavaAlignmentTask(this.inputReader, alphabet, parser);
 		Alignment bjAlignment = reader.readAlignment();
 		this.sequenceOrder = reader.getSequenceOrder();
 

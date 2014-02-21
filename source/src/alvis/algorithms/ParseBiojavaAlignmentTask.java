@@ -1,8 +1,7 @@
-package cama;
+package alvis.algorithms;
 
 import alvis.AlvisDataModel;
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.FileReader;
 import java.io.IOException;
@@ -28,7 +27,7 @@ import org.xml.sax.SAXException;
 import org.xml.sax.XMLReader;
 import org.xml.sax.helpers.DefaultHandler;
 
-public class ReadAlignmentTask {
+public class ParseBiojavaAlignmentTask {
 	
 	private List<Sequence> order;
 	private FiniteAlphabet alphabet;
@@ -37,15 +36,15 @@ public class ReadAlignmentTask {
 	private XMLReader xmlReader;
 	private Reader inputReader;
 	
-	public ReadAlignmentTask( Reader input, FiniteAlphabet alphabet, XMLReader reader){
+	public ParseBiojavaAlignmentTask( Reader input, FiniteAlphabet alphabet, XMLReader reader){
 		this.alphabet = alphabet;
 		this.inputReader = input;
-		this.map = new HashMap<String, SymbolList>();
-		this.order = new ArrayList<Sequence>();
+		this.map = new HashMap<>();
+		this.order = new ArrayList<>();
 		this.xmlReader = reader;
 		
 	}
-	public ReadAlignmentTask( File file, FiniteAlphabet alphabet, XMLReader reader) throws FileNotFoundException {
+	public ParseBiojavaAlignmentTask( File file, FiniteAlphabet alphabet, XMLReader reader) throws FileNotFoundException {
 		this(new FileReader(file), alphabet, reader);
 	}
 	
