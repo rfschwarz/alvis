@@ -6,44 +6,9 @@
 
 package alvis;
 
-import alvis.algorithms.FisherScoring;
-import cama.BioJavaHelper;
-import alvis.algorithms.FisherScoring.FisherScoresMatrix;
 import alvis.algorithms.HMMFisherScoresTask;
-import alvis.algorithms.KernelTools;
-import alvis.algorithms.ProfileHMMTools;
-import com.general.gui.dialog.DialogFactory;
-import com.general.gui.progress.DefaultProgressable;
-import com.general.gui.progress.Progressable;
-import com.general.utils.GeneralUtils;
-import com.traviswheeler.libs.DefaultLogger;
-import com.traviswheeler.ninja.TreeBuilderManager;
-import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
-import de.biozentrum.bioinformatik.sequence.Sequence;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
-import java.io.BufferedReader;
-import java.io.FileNotFoundException;
-import java.io.FileReader;
-import java.io.StringReader;
-import java.util.Arrays;
-import java.util.List;
-import java.util.concurrent.ExecutionException;
-import java.util.logging.Level;
-import java.util.logging.Logger;
-import javax.swing.SwingUtilities;
-import javax.swing.SwingWorker;
-import org.biojava.bio.alignment.Alignment;
-import org.biojava.bio.dp.ProfileHMM;
-import org.biojava.bio.symbol.FiniteAlphabet;
-import org.biojava.bio.symbol.SimpleSymbolList;
-import org.biojava.bio.symbol.SymbolList;
-import org.jblas.DoubleMatrix;
-import org.jblas.MatrixFunctions;
-import org.jblas.Singular;
-import org.phylowidget.PhyloTree;
-import org.phylowidget.alvis.PhyloWidgetTools;
-import org.phylowidget.tree.TreeIO;
 
 /**
  *

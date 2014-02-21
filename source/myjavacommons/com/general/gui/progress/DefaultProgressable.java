@@ -25,6 +25,7 @@ public class DefaultProgressable extends DefaultBoundedRangeModel implements Pro
 
 	private EventListenerList listenerList = new EventListenerList();
 	private String statusText = "";
+	private String statusDescription = "";
 	private boolean indeterminate = false;
 	private int state = Progressable.STATE_IDLE;
 	Object task;
@@ -137,5 +138,23 @@ public class DefaultProgressable extends DefaultBoundedRangeModel implements Pro
 	 */
 	public void setTask(Object task) {
 		this.task = task;
+	}
+
+	/**
+	 * @return the statusDescription
+	 */
+	@Override
+	public String getStatusDescription() {
+		return statusDescription;
+	}
+
+	/**
+	 * @param statusDescription the statusDescription to set
+	 */
+	public void setStatusDescription(String statusDescription) {
+		if (!this.statusDescription.equals(statusDescription)) {
+			this.statusDescription = statusDescription;			
+			fireProgressChanged();
+		}
 	}
 }

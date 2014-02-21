@@ -34,6 +34,7 @@ import gui.actions.ActionOptionsColors;
 import gui.actions.ActionToolsAlignSequences;
 import gui.actions.ActionToolsAutoAssignGroups;
 import gui.actions.ActionToolsBuildTree;
+import gui.actions.ActionToolsRetrainHMM;
 import gui.actions.ActionViewGroupings;
 import gui.actions.ActionViewTree;
 import gui.sequencebundle.JSequenceBundle;
@@ -233,14 +234,16 @@ public final class MainFrame extends javax.swing.JFrame {
 		mnuToolsAutoAssignGroups.setAction(new ActionToolsAutoAssignGroups(alvis.getDataModel(), progressView));		
 		mnuToolsBuildTree.setAction(new ActionToolsBuildTree(alvis.getDataModel()));
 		mnuToolsAlignSequences.setAction(new ActionToolsAlignSequences(alvis.getDataModel(), this));
+		mnuToolsRetrainHMM.setAction(new ActionToolsRetrainHMM(alvis.getDataModel(), this));
 		groupsPanel.setSequenceGroups(alvis.getDataModel().getSequenceGroups());		
 		groupsPanel.setSequenceBundleColorModel(alvis.getDataModel().getColorModel());		
+		alignmentPanel.setSequenceGroups(alvis.getDataModel().getSequenceGroups()); 
+		alignmentPanel.setColorModel(alvis.getDataModel().getColorModel());
+
 		MultipleAlignment msa = alvis.getDataModel().getAlignment();
 		if (msa!=null) {
 			
 			alignmentPanel.setAlignment(msa);
-			alignmentPanel.setSequenceGroups(alvis.getDataModel().getSequenceGroups()); 
-			alignmentPanel.setColorModel(alvis.getDataModel().getColorModel());
 			
 			bundlesView.setAutomaticRedraw(false);
 			bundlesView.setAlignment(msa);
@@ -291,6 +294,7 @@ public final class MainFrame extends javax.swing.JFrame {
         mnuToolsAutoAssignGroups = new javax.swing.JMenuItem();
         mnuToolsAlignSequences = new javax.swing.JMenuItem();
         mnuToolsBuildTree = new javax.swing.JMenuItem();
+        mnuToolsRetrainHMM = new javax.swing.JMenuItem();
         mnuOptions = new javax.swing.JMenu();
         mnuOptionsColors = new javax.swing.JMenuItem();
         mnuView = new javax.swing.JMenu();
@@ -362,6 +366,9 @@ public final class MainFrame extends javax.swing.JFrame {
         mnuToolsBuildTree.setText("Build tree...");
         mnuTools.add(mnuToolsBuildTree);
 
+        mnuToolsRetrainHMM.setText("Retrain HMM...");
+        mnuTools.add(mnuToolsRetrainHMM);
+
         mnuMain.add(mnuTools);
 
         mnuOptions.setText("Options");
@@ -413,6 +420,7 @@ public final class MainFrame extends javax.swing.JFrame {
     private javax.swing.JMenuItem mnuToolsAlignSequences;
     private javax.swing.JMenuItem mnuToolsAutoAssignGroups;
     private javax.swing.JMenuItem mnuToolsBuildTree;
+    private javax.swing.JMenuItem mnuToolsRetrainHMM;
     private javax.swing.JMenu mnuView;
     private javax.swing.JCheckBoxMenuItem mnuViewGroupings;
     private javax.swing.JCheckBoxMenuItem mnuViewTree;

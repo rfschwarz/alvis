@@ -19,6 +19,7 @@ public interface Progressable extends BoundedRangeModel {
 	public static final int STATE_IDLE=0;
 	public static final int STATE_RUNNING=1;
 	public String getStatusText();
+	public String getStatusDescription();
 	public boolean isIndeterminate();
 	public void addProgressListener(ProgressListener l);
 	public void removeProgressListener(ProgressListener l);

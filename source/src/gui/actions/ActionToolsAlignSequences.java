@@ -29,7 +29,7 @@ public class ActionToolsAlignSequences extends AbstractAction implements Propert
 	private final MainFrame mainFrame;
 
 	public ActionToolsAlignSequences(AlvisDataModel dataModel, MainFrame mainFrame) {
-		super("Align sequences...");
+		super("Align sequences");
 		this.dataModel = dataModel;
 		this.mainFrame = mainFrame;
 		dataModel.addPropertyChangeListener(AlvisDataModel.PROPERTY_ALIGNMENT, this);

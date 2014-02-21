@@ -45,12 +45,14 @@ public class SequenceAlignmentTask extends SwingWorker<String, Void>{
 		ObjectFactory of = new ObjectFactory();		
 		String fasta = sequencesToFASTA(sequences);
 		InputParameters input = of.createInputParameters();
-		JAXBElement<String> inSequences = of.createInputParametersSequence(fasta);
-		input.setSequence(inSequences);
+		
+		input.setSequence(of.createInputParametersSequence(fasta));
 		input.setOutputFormat(of.createInputParametersOutputFormat("8")); // fasta
+		input.setUseLogSpace(of.createInputParametersUseLogSpace(Boolean.TRUE));
 		WsRawOutputParameters out = of.createWsRawOutputParameters();
 		
 		String jobid = run("rfs@ebi.ac.uk", "test2", input);
+		progressable.setStatusDescription(jobid);
 		while (!getStatus(jobid).equals("FINISHED")){
 			Thread.sleep(500);
 		}

@@ -110,6 +110,11 @@
                 <Property name="text" type="java.lang.String" value="Build tree..."/>
               </Properties>
             </MenuItem>
+            <MenuItem class="javax.swing.JMenuItem" name="mnuToolsRetrainHMM">
+              <Properties>
+                <Property name="text" type="java.lang.String" value="Retrain HMM..."/>
+              </Properties>
+            </MenuItem>
           </SubComponents>
         </Menu>
         <Menu class="javax.swing.JMenu" name="mnuOptions">
