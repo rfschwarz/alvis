@@ -255,7 +255,7 @@ public final class AlvisDataModel implements Serializable {
 	 */
 	public void setTree(PhyloTree tree) {
 		PhyloTree oldTree = this.tree;
-		if (oldTree==null || !oldTree.equals(this.tree)) {
+		if (oldTree==null || !oldTree.equals(tree)) {
 			this.tree = tree;
 			pcs.firePropertyChange(PROPERTY_TREE, oldTree, tree);
 		}
