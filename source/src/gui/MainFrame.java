@@ -52,6 +52,7 @@ import javax.swing.JScrollPane;
 import javax.swing.JSplitPane;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
+import javax.swing.plaf.basic.BasicComboBoxUI;
 import org.phylowidget.PhyloTree;
 import org.phylowidget.alvis.PhyloWidgetManager;
 import org.phylowidget.alvis.PhyloWidgetWrapper;
@@ -250,6 +251,8 @@ public final class MainFrame extends javax.swing.JFrame {
 		groupsPanel.setSequenceBundleColorModel(alvis.getDataModel().getColorModel());		
 		alignmentPanel.setSequenceGroups(alvis.getDataModel().getSequenceGroups()); 
 		alignmentPanel.setColorModel(alvis.getDataModel().getColorModel());
+		phyloWidget.setSequenceGroups(alvis.getDataModel().getSequenceGroups());
+		phyloWidget.setColorModel(alvis.getDataModel().getColorModel());
 
 		MultipleAlignment msa = alvis.getDataModel().getAlignment();
 		if (msa!=null) {
@@ -271,6 +274,32 @@ public final class MainFrame extends javax.swing.JFrame {
 			panMain.add(splitMain, BorderLayout.CENTER);
 //			panMain.validate();
 		}
+		
+		if (alvis.getDataModel().getTree()!=null) {
+			phyloWidget.setTree(alvis.getDataModel().getTree());
+			phyloWidget.update();
+			phyloWidget.getUI().zoomToFull();
+		}
+		
+		// alignment to tree 
+		alignmentPanel.getNameList().addListSelectionListener(new ListSelectionListener() {
+			@Override
+			public void valueChanged(ListSelectionEvent e) {
+				if (!e.getValueIsAdjusting()) {
+					int[] idx = alignmentPanel.getNameList().getSelectedIndices();
+					phyloWidget.setSelectedIndices(idx);
+				}
+			}
+		});
+		// tree to alignment
+		phyloWidget.addTreeSelectionListener(new PropertyChangeListener() {
+			@Override
+			public void propertyChange(PropertyChangeEvent evt) {
+				int[] idx = phyloWidget.getSelectedIndices();
+				alignmentPanel.getNameList().setSelectedIndices(idx);
+			}
+		});
+		
 	}
     
     /**
@@ -448,6 +477,8 @@ public final class MainFrame extends javax.swing.JFrame {
 			bundlesView.setSequenceBundleColorModel(alvis.getDataModel().getColorModel());
 			groupsPanel.setSequenceBundleColorModel(alvis.getDataModel().getColorModel());
 			alignmentPanel.setColorModel(alvis.getDataModel().getColorModel());
+			phyloWidget.setColorModel(alvis.getDataModel().getColorModel());
+			phyloWidget.update();
 		}
 	}
 	
@@ -464,6 +495,8 @@ public final class MainFrame extends javax.swing.JFrame {
 			bundlesView.setSequenceGroups(alvis.getDataModel().getSequenceGroups());
 			groupsPanel.setSequenceGroups(alvis.getDataModel().getSequenceGroups());
 			alignmentPanel.setSequenceGroups(alvis.getDataModel().getSequenceGroups());
+			phyloWidget.setSequenceGroups(alvis.getDataModel().getSequenceGroups());
+			phyloWidget.update();
 		}
 
 		private void processEvent(CollectionEvent e) {
@@ -471,6 +504,8 @@ public final class MainFrame extends javax.swing.JFrame {
 				Map<Sequence, Integer> groups = (Map)e.getSource();
 				bundlesView.setSequenceGroups(groups);
 				alignmentPanel.setSequenceGroups(groups);
+				phyloWidget.setSequenceGroups(groups);
+				phyloWidget.update();
 				// don't update groupsPanel here, it listens for events by itself
 			}
 		}
@@ -520,6 +555,8 @@ public final class MainFrame extends javax.swing.JFrame {
 				panMain.add(splitMain, BorderLayout.CENTER);
 				bundlesView.setAutomaticRedraw(true);
 				bundlesView.redraw();
+				
+				phyloWidget.setSequences(newvalue);
 			}
 			groupsPanel.setSequences(newvalue);			
 		}
@@ -533,6 +570,7 @@ public final class MainFrame extends javax.swing.JFrame {
 		@Override
 		public void propertyChange(PropertyChangeEvent evt) {
 			phyloWidget.setTree((PhyloTree)evt.getNewValue());
+			phyloWidget.update();
 		}
 		
 	}

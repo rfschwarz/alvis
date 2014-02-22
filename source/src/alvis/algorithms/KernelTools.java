@@ -24,4 +24,32 @@ public class KernelTools {
 		DoubleMatrix result = D.mmul(K).mmul(D);
 		return result;
 	}
+	
+	/**
+	 * computes pairwise distances from a kernel matrix
+	 * RCode:
+	 * M=matrix(data=diag(K),nrow=nrow(K),ncol=ncol(K))
+	 * D= M-2*K+t(M)
+     * if (correctForNumErrs){
+     *		D[which(D<0)]=0
+     * }
+	 * if (takeSquareRoot) {
+	 *		D = sqrt(D)
+	 * } 
+	 * if (toDist) {
+	 *		D = as.dist(D)
+	 * }
+	 * @param K
+	 * @return 
+	 */
+	public static DoubleMatrix kernelToDist(DoubleMatrix K, boolean takeSqrt) {
+		DoubleMatrix tmp = K.mul(-2.0);
+		tmp.addiColumnVector(K.diag());
+		tmp.addiRowVector(K.diag());
+		tmp.maxi(0.0);
+		if (takeSqrt) {
+			MatrixFunctions.sqrti(tmp);
+		}
+		return tmp;
+	}
 }

@@ -52,7 +52,7 @@ import org.phylowidget.tree.TreeIO;
 				Sequence s = dataModel.getAlignment().getSequence(i);
 				names[i]=s.getName();
 			}
-			float[][] distances = dataModel.getFisherKernel().toFloat().toArray2();
+			float[][] distances = KernelTools.kernelToDist(dataModel.getFisherKernel(), true).toFloat().toArray2();
 			TreeBuilderManager manager = new TreeBuilderManager("inmem", null, distances, names, new DefaultLogger());
 			try {
 				String treeString = manager.doJob();
