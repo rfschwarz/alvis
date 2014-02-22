@@ -13,15 +13,20 @@ public class PhyloWidgetManager {
 
     private PhyloWidgetManager(){}
 
+    private final static PhyloWidgetWrapper WRAPPER;
+    static{
+        PhyloWidgetExtension pApplet = new PhyloWidgetExtension();
+        pApplet.init();
+
+        PWContext context = (PWContext) PWPlatform.getInstance().registerApp(pApplet);
+        context.config().setMenus("context-alvis.xml;dock.xml;toolbar-alvis.xml");
+
+        WRAPPER = new PhyloWidgetWrapper(pApplet);
+        WRAPPER.setSize(new Dimension(1000, 1000));
+        WRAPPER.setDefaultCloseOperation(JFrame.HIDE_ON_CLOSE);
+    }
+
     public static PhyloWidgetWrapper createPhyloWidgetWrapper() {
-		PhyloWidgetExtension papplet = new PhyloWidgetExtension();
-		PhyloWidgetWrapper wrapper = new PhyloWidgetWrapper(papplet);
-        papplet.init();
-		wrapper.setSize(new Dimension(1000,1000));
-        PWContext pwc = (PWContext) PWPlatform.getInstance().registerApp(papplet);
-        // context-subtree.xml
-        pwc.config().setMenus("context-alvis.xml;dock.xml;toolbar-alvis.xml");
-		wrapper.setDefaultCloseOperation(JFrame.HIDE_ON_CLOSE);
-		return wrapper;
+		return WRAPPER;
     }
 }
