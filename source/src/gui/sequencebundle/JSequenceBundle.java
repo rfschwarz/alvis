@@ -319,7 +319,7 @@ public class JSequenceBundle extends JComponent {
 		int column;
 		int row;
 		
-		if (xTranslated<(bundleRenderer.getCellWidth()/2)) {
+		if (xTranslated<(bundleRenderer.getCellWidth()/2) || (p.x-getVisibleRect().x < bundleIndent)) {
 			column=GridPoint.HEADER;
 		} else if (xTranslated>=bundleRenderer.columnToXRight(alignment.getLength()-1)) {
 			column=GridPoint.OUT_OF_RANGE;

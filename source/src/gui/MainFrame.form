@@ -100,9 +100,19 @@
                 <Property name="text" type="java.lang.String" value="Auto assign groups..."/>
               </Properties>
             </MenuItem>
+            <MenuItem class="javax.swing.JMenuItem" name="mnuToolsAlignSequences">
+              <Properties>
+                <Property name="text" type="java.lang.String" value="Align sequences..."/>
+              </Properties>
+            </MenuItem>
             <MenuItem class="javax.swing.JMenuItem" name="mnuToolsBuildTree">
               <Properties>
                 <Property name="text" type="java.lang.String" value="Build tree..."/>
+              </Properties>
+            </MenuItem>
+            <MenuItem class="javax.swing.JMenuItem" name="mnuToolsRetrainHMM">
+              <Properties>
+                <Property name="text" type="java.lang.String" value="Retrain HMM..."/>
               </Properties>
             </MenuItem>
           </SubComponents>

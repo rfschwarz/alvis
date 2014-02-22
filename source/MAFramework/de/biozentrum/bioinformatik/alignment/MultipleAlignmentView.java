@@ -571,6 +571,12 @@ public class MultipleAlignmentView extends JPanel implements AlignmentEditor, Ke
 	public void mouseClicked(MouseEvent e) {
 		int row = yToSequence(e.getY());
 		int col = xToColumn(e.getX());
+		
+		if (row<0 || row>=alignment.rows() || col<0 || col>=alignment.length()) {
+			maSelectionModel.deselectAll();
+			return;
+		}
+		
 		maSelectionModel.begin();
 		if ( maSelectionModel.isSelected(row, col, ignoreGaps ) ) {
 			if ( !e.isShiftDown() && !e.isControlDown()) {

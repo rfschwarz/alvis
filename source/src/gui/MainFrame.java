@@ -6,52 +6,50 @@
 
 package gui;
 
-import gui.actions.ActionFileNew;
-import gui.actions.ActionFileOpen;
-import gui.actions.ActionFileSave;
-import gui.actions.ActionBundleAutoRedraw;
-import gui.actions.ActionBundleRedraw;
-import gui.actions.ActionFileOpenHistory;
-import gui.actions.ActionBundleExport;
-import gui.actions.ActionImportAlignment;
-import gui.actions.ActionViewGroupings;
-import gui.actions.ActionBundleShowConsensus;
-import gui.actions.ActionOptionsColors;
-import gui.actions.ActionFileExit;
-import alvis.*;
+import alvis.Alvis;
+import alvis.AlvisDataModel;
 import com.general.containerModel.CollectionEvent;
 import com.general.containerModel.CollectionListener;
 import com.general.containerModel.impl.MapListenerDecorator;
 import com.general.gui.controls.JStatusBar;
 import com.general.gui.dialog.DialogFactory;
-import com.general.gui.progress.DefaultProgressable;
 import com.general.gui.progress.ProgressView;
 import com.general.gui.progress.Progressable;
 import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
 import de.biozentrum.bioinformatik.sequence.Sequence;
+import gui.actions.ActionBundleAutoRedraw;
+import gui.actions.ActionBundleExport;
+import gui.actions.ActionBundleRedraw;
+import gui.actions.ActionBundleShowConsensus;
+import gui.actions.ActionFileExit;
 import gui.actions.ActionFileExportFisherScores;
 import gui.actions.ActionFileImportTree;
+import gui.actions.ActionFileNew;
+import gui.actions.ActionFileOpen;
+import gui.actions.ActionFileOpenHistory;
+import gui.actions.ActionFileSave;
 import gui.actions.ActionFileSaveAs;
+import gui.actions.ActionImportAlignment;
+import gui.actions.ActionOptionsColors;
+import gui.actions.ActionToolsAlignSequences;
 import gui.actions.ActionToolsAutoAssignGroups;
 import gui.actions.ActionToolsBuildTree;
+import gui.actions.ActionToolsRetrainHMM;
+import gui.actions.ActionViewGroupings;
 import gui.actions.ActionViewTree;
 import gui.sequencebundle.JSequenceBundle;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
-import java.awt.event.ActionEvent;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
-import java.util.List;
 import java.util.Map;
-import javax.swing.AbstractAction;
 import javax.swing.BorderFactory;
 import javax.swing.JMenuItem;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JSplitPane;
-import javax.swing.SwingWorker;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
 
@@ -235,15 +233,17 @@ public final class MainFrame extends javax.swing.JFrame {
 		mnuBundleAutoRedraw.setAction(new ActionBundleAutoRedraw(alvis.getDataModel(), bundlesView));
 		mnuToolsAutoAssignGroups.setAction(new ActionToolsAutoAssignGroups(alvis.getDataModel(), progressView));		
 		mnuToolsBuildTree.setAction(new ActionToolsBuildTree(alvis.getDataModel()));
-		
+		mnuToolsAlignSequences.setAction(new ActionToolsAlignSequences(alvis.getDataModel(), this));
+		mnuToolsRetrainHMM.setAction(new ActionToolsRetrainHMM(alvis.getDataModel(), this));
 		groupsPanel.setSequenceGroups(alvis.getDataModel().getSequenceGroups());		
 		groupsPanel.setSequenceBundleColorModel(alvis.getDataModel().getColorModel());		
+		alignmentPanel.setSequenceGroups(alvis.getDataModel().getSequenceGroups()); 
+		alignmentPanel.setColorModel(alvis.getDataModel().getColorModel());
+
 		MultipleAlignment msa = alvis.getDataModel().getAlignment();
 		if (msa!=null) {
 			
 			alignmentPanel.setAlignment(msa);
-			alignmentPanel.setSequenceGroups(alvis.getDataModel().getSequenceGroups()); 
-			alignmentPanel.setColorModel(alvis.getDataModel().getColorModel());
 			
 			bundlesView.setAutomaticRedraw(false);
 			bundlesView.setAlignment(msa);
@@ -292,7 +292,9 @@ public final class MainFrame extends javax.swing.JFrame {
         mnuBundleExport = new javax.swing.JMenuItem();
         mnuTools = new javax.swing.JMenu();
         mnuToolsAutoAssignGroups = new javax.swing.JMenuItem();
+        mnuToolsAlignSequences = new javax.swing.JMenuItem();
         mnuToolsBuildTree = new javax.swing.JMenuItem();
+        mnuToolsRetrainHMM = new javax.swing.JMenuItem();
         mnuOptions = new javax.swing.JMenu();
         mnuOptionsColors = new javax.swing.JMenuItem();
         mnuView = new javax.swing.JMenu();
@@ -358,8 +360,14 @@ public final class MainFrame extends javax.swing.JFrame {
         mnuToolsAutoAssignGroups.setText("Auto assign groups...");
         mnuTools.add(mnuToolsAutoAssignGroups);
 
+        mnuToolsAlignSequences.setText("Align sequences...");
+        mnuTools.add(mnuToolsAlignSequences);
+
         mnuToolsBuildTree.setText("Build tree...");
         mnuTools.add(mnuToolsBuildTree);
+
+        mnuToolsRetrainHMM.setText("Retrain HMM...");
+        mnuTools.add(mnuToolsRetrainHMM);
 
         mnuMain.add(mnuTools);
 
@@ -409,8 +417,10 @@ public final class MainFrame extends javax.swing.JFrame {
     private javax.swing.JMenu mnuOptions;
     private javax.swing.JMenuItem mnuOptionsColors;
     private javax.swing.JMenu mnuTools;
+    private javax.swing.JMenuItem mnuToolsAlignSequences;
     private javax.swing.JMenuItem mnuToolsAutoAssignGroups;
     private javax.swing.JMenuItem mnuToolsBuildTree;
+    private javax.swing.JMenuItem mnuToolsRetrainHMM;
     private javax.swing.JMenu mnuView;
     private javax.swing.JCheckBoxMenuItem mnuViewGroupings;
     private javax.swing.JCheckBoxMenuItem mnuViewTree;

@@ -119,6 +119,10 @@ public class MultipleAlignmentPanelExtension extends MultipleAlignmentPanel{
 				MultipleAlignmentView view = (MultipleAlignmentView)e.getSource();
 				int seqPos = view.yToSequence( e.getY());
 				int sitePos = view.xToColumn( e.getX());
+				if (seqPos < 0 || seqPos >= view.getAlignment().rows() || sitePos < 0 || sitePos >= view.getAlignment().length()) {
+					return;
+				}
+				
 				if (e.getButton() == MouseEvent.BUTTON1) {
 					if (e.getClickCount()==2) {
 						selectAllMatchesInSameColumn(seqPos, sitePos);
@@ -163,6 +167,8 @@ public class MultipleAlignmentPanelExtension extends MultipleAlignmentPanel{
 					lstSequences.getSelectionModel().clearSelection();
 				}
 				for (int row=r.p1.y;row<=r.p2.y;row++) {
+					if (row<0 || row>=getAlignmentView().getAlignment().rows()) continue;
+					
 					if (getAlignmentView().getSelectionModel().isAnySiteSelected(row, false)) {
 						lstSequences.getSelectionModel().addSelectionInterval(row, row);
 					} else {

@@ -4,6 +4,8 @@ import com.general.containerModel.impl.MapDefaultValueDecorator;
 import javax.swing.JPanel;
 import com.general.mvc.view.IView;
 import com.general.resources.MyJavaResources;
+import gui.GUIConstants;
+import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Dimension;
@@ -18,6 +20,7 @@ import java.awt.Point;
 import java.awt.event.ActionEvent;
 import java.awt.event.ComponentEvent;
 import java.awt.event.ComponentListener;
+import java.awt.event.MouseEvent;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.util.ArrayList;
@@ -30,10 +33,13 @@ import javax.swing.BorderFactory;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
 import javax.swing.JInternalFrame;
+import javax.swing.JTextArea;
+import javax.swing.JToolTip;
 import javax.swing.RootPaneContainer;
 import javax.swing.SwingWorker;
 import javax.swing.plaf.basic.BasicInternalFrameUI;
 import javax.swing.plaf.basic.BasicRootPaneUI;
+import prefuse.util.ui.JCustomTooltip;
 
 /**
  * <p>
@@ -128,7 +134,8 @@ public class ProgressView extends JInternalFrame implements IView, ProgressListe
 	public void addModel(final Progressable model, boolean autoRemove) {
 		models.add(model);
 		model.addProgressListener(this);
-		JProgressBar progressBar = new JProgressBar(model);
+		JProgressBar progressBar = createProgressBar();
+		progressBar.setModel(model);
 		progressBar.setOpaque(progressOpaque);
 		progressBarForModel.put(model, progressBar);
 		visibilityMap.put(model, false);
@@ -156,6 +163,27 @@ public class ProgressView extends JInternalFrame implements IView, ProgressListe
 		visibilityMap.remove(p);
 	}
 
+	public JProgressBar createProgressBar() {
+		JProgressBar bar = new JProgressBar(){
+			@Override
+			public JToolTip createToolTip() {
+				JPanel panel = new JPanel(new BorderLayout());
+				panel.setOpaque(false);
+
+				JTextArea label = new JTextArea(getToolTipText(null));
+				label.setEditable(false);
+				label.setBackground(ProgressView.this.getBackground());
+				label.setBorder(ProgressView.this.getBorder());
+
+				panel.add(label, BorderLayout.CENTER);
+				JCustomTooltip tt = new JCustomTooltip(this, panel, true);
+				tt.setOpaque(false);
+				return tt;
+			}
+		};
+		return bar;
+	}
+	
 	public int getNumberOfVisibleItems() {
 		int count = 0;
 		for (Progressable p : models) {
@@ -190,6 +218,9 @@ public class ProgressView extends JInternalFrame implements IView, ProgressListe
 			} else {
 				progressBar.setString(model.getStatusText());
 			}
+			if (model.getStatusDescription()!=null){
+				progressBar.setToolTipText(model.getStatusDescription());
+			}
 			JButton cmdCancel = buttonForModel.get(model);
 			cmdCancel.setAction(createCancelAction(model.getTask()));
 			FontMetrics fm = progressBar.getFontMetrics(progressBar.getFont());
@@ -206,7 +237,6 @@ public class ProgressView extends JInternalFrame implements IView, ProgressListe
 			} else if (model.getState() == Progressable.STATE_IDLE && visibilityMap.get(model)) {
 				this.getContentPane().remove(progressBar);
 				this.getContentPane().remove(cmdCancel);
-				System.out.println("removed");
 				visibilityMap.put(model, false);
 				index--;
 			}

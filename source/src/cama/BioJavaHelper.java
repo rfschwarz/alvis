@@ -25,6 +25,11 @@ import org.biojavax.bio.seq.RichSequenceIterator;
 
 import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
 import de.biozentrum.bioinformatik.sequence.SequenceAlphabet;
+import gui.actions.ActionImportAlignment;
+import java.io.File;
+import java.io.FileReader;
+import java.io.IOException;
+import java.io.Reader;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.logging.Level;
@@ -42,6 +47,91 @@ import org.biojava.bio.symbol.SimpleAlphabet;
 import org.biojava.utils.ChangeVetoException;
 
 public class BioJavaHelper {
+	
+    public static FiniteAlphabet guessAlphabet( File f) throws IOException {
+            Reader r = new FileReader( f);
+            Map<Character, Integer> counts = new HashMap<>();
+            int chars = 0;
+            int c = r.read();
+
+            List<Character> characters = new ArrayList<>();
+            while ( c != -1) {
+
+
+                    Character character = (char)c;
+
+                    if ( character == ' ' 
+                            || character == '\t'
+                            || character == '\n') {
+                            c = r.read();
+                            continue;
+                    }
+
+                    character = ((String.valueOf(character)).toUpperCase()).charAt(0);
+
+                    if ( !characters.contains(character))
+                            characters.add( character);
+
+
+
+                    chars++;
+                    if ( !counts.containsKey(character)) {
+                            counts.put(character, 1);
+                    }
+                    else {
+                            counts.put(character, counts.get(character)+1);
+                    }
+
+                    c = r.read();
+            }
+
+
+            List<FiniteAlphabet> alphabets = new ArrayList<>();
+            alphabets.add( RNATools.getRNA());
+            alphabets.add( DNATools.getDNA());
+            alphabets.add( ProteinTools.getAlphabet());
+
+            List<FiniteAlphabet> temp = new ArrayList<>();
+
+            Collections.sort(characters,  new CharComparator(counts));
+
+            List<Character> cc = new ArrayList<>();
+            double pp = 0;
+            for ( Character character : characters) {
+                    pp += ((double)counts.get(character)/(double)chars);
+                    if ( pp < 0.5) {
+                            cc.add( character);
+                    }
+                    else {
+                            break;
+                    }
+            }
+
+            for ( Character key : cc) {
+                    //System.out.println(  ((double)counts.get(key)/(double)chars) + "  " + key);
+
+                            for ( FiniteAlphabet a : alphabets) {
+                                    try {
+                                            a.getTokenization("token").parseToken(String.valueOf(key));
+                                            temp.add(a);
+                                    } catch (IllegalSymbolException e) {
+                                    } catch (BioException e) {
+                                    }
+                            }
+                            alphabets = temp;
+                            temp = new ArrayList<>();
+                            if ( alphabets.isEmpty())
+                                    break;
+
+            }
+
+            if ( alphabets.size() > 0) {
+                    return alphabets.get(0);
+            }
+
+            return null;
+    }
+	
 	public static Alignment createAlignment( RichSequenceIterator iterator, List<RichSequence> sequenceOrder) throws NoSuchElementException, BioException {
 		Map<String, SymbolList> map = new HashMap<>();
 		while ( iterator.hasNext()) {
@@ -213,11 +303,14 @@ public class BioJavaHelper {
 		
 		FiniteAlphabet alph = null;
 		for ( String label : labelOrder) {
-			Sequence seq = (Sequence)alignment.symbolListForLabel(label);
+			SymbolList seq = alignment.symbolListForLabel(label);
 			if ( alph == null) {
 				alph = (FiniteAlphabet)seq.getAlphabet();
 			}
-			sequences.add(convertSequence(seq, enforceUpperCase));
+			String seqString = seq.seqString();
+			if (enforceUpperCase) seqString = seqString.toUpperCase();
+			de.biozentrum.bioinformatik.sequence.Sequence bzSequence = new de.biozentrum.bioinformatik.sequence.Sequence(label, seqString);
+			sequences.add(bzSequence);
 		}
 		
 		MultipleAlignment mul =  MAFactory.createMultipleAlignment(sequences);
@@ -281,4 +374,27 @@ public class BioJavaHelper {
 		}
 		
 	}
+
+    static class CharComparator implements Comparator {
+
+            private Map<Character, Integer> counts;
+
+            public CharComparator( Map<Character, Integer> counts) {
+                    this.counts = counts;
+            }
+
+            @Override
+            public int compare(Object o1, Object o2) {
+                    if ( o1 instanceof Character 
+                                    && o2 instanceof Character) {
+                            Character c1 = (Character)o1;
+                            Character c2 = (Character)o2;
+
+                            return counts.get(c1) > counts.get(c2) ? -1 : 1;
+                    }
+                    return 0;
+            }
+
+    }
+
 }

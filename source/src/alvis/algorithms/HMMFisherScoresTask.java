@@ -18,6 +18,7 @@ import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
 import de.biozentrum.bioinformatik.sequence.Sequence;
 import java.util.Arrays;
 import java.util.List;
+import java.util.concurrent.CancellationException;
 import java.util.concurrent.ExecutionException;
 import javax.swing.SwingUtilities;
 import javax.swing.SwingWorker;
@@ -135,6 +136,11 @@ import org.jblas.Singular;
 				dataModel.setFisherKernelSVD(results.svd);
 			} catch (InterruptedException | ExecutionException ex) {
 				DialogFactory.showErrorMessage(ex.getMessage(), "Error");
+			} catch (CancellationException ex) { // user cancelled
+				dataModel.setFisherScores(null);
+				dataModel.setProfileHMM(null);
+				dataModel.setFisherKernel(null);
+				dataModel.setFisherKernelSVD(null);
 			}
 		}
 
