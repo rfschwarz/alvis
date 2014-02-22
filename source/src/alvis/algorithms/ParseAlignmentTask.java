@@ -50,7 +50,6 @@ public class ParseAlignmentTask extends SwingWorker<AlignmentParserResults, Void
 	private final Reader inputReader;
 	private final Reader customAlphabetReader;
 	private FiniteAlphabet alphabet;
-	private XMLReader parser;
 	private Sequence[] sequenceOrder;
 	private MultipleAlignment camaAlignment;
 	Alignment biojavaAlignment;
@@ -104,7 +103,7 @@ public class ParseAlignmentTask extends SwingWorker<AlignmentParserResults, Void
 							if (line.length() > 2) {
 								s2 = line.substring(2);
 							}
-							Symbol sym = null;
+							Symbol sym;
 							if (s2 != null) {
 								sym = AlphabetManager.createSymbol(s2);
 							} else {
@@ -131,7 +130,6 @@ public class ParseAlignmentTask extends SwingWorker<AlignmentParserResults, Void
 				break;
 		}
 
-		//config.setAlphabetIndex(BioJavaHelper.createNonatomicAlphabetIndex( alph));
 		XMLReader parser = null;
 
 		switch (format) {

@@ -81,7 +81,6 @@ public class ActionToolsAlignSequences extends AbstractAction implements Propert
 						dataModel.setAlignment(results.alignment);
 					} catch (InterruptedException ex) {
 						DialogFactory.showErrorMessage("Task canceled", "Canceled:");
-
 					} catch (ExecutionException e) {
 						DialogFactory.showErrorMessage(e.getCause().getMessage(), "Error parsing alignment:");
 					}
