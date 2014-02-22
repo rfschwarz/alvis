@@ -52,6 +52,9 @@ import javax.swing.JScrollPane;
 import javax.swing.JSplitPane;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
+import org.phylowidget.PhyloTree;
+import org.phylowidget.alvis.PhyloWidgetManager;
+import org.phylowidget.alvis.PhyloWidgetWrapper;
 
 /**
  *
@@ -74,6 +77,8 @@ public final class MainFrame extends javax.swing.JFrame {
 	GroupColorsPropertyHandler groupColorsPropertyHandler;
 	private final JMenuItem[] mnuFileOpenHistory = new JMenuItem[8];
 	private Alvis alvis;
+	private PhyloWidgetWrapper phyloWidget;
+	private TreePropertyHandler treePropertyHandler;
 	
     /**
      * Creates new form MainFrame
@@ -140,6 +145,10 @@ public final class MainFrame extends javax.swing.JFrame {
 
 		mnuBundleConsensus.setAction(new ActionBundleShowConsensus(bundlesView));
 		progressView.addModel(bundlesView.getProgressModel());		
+		
+		phyloWidget = PhyloWidgetManager.createPhyloWidgetWrapper();
+		phyloWidget.setLocationRelativeTo(null);
+		phyloWidget.setSize(800,600);
 		
 //		mnuFile.add(new AbstractAction(){
 //			@Override
@@ -212,6 +221,8 @@ public final class MainFrame extends javax.swing.JFrame {
 		alignmentPropertyHandler = new AlignmentPropertyHandler();
 		sequenceGroupsPropertyHandler = new SequenceGroupsPropertyHandler();
 		groupColorsPropertyHandler = new GroupColorsPropertyHandler();
+		treePropertyHandler = new TreePropertyHandler();
+		
 		// init menus
         mnuFileExit.setAction(new ActionFileExit(alvis));
         mnuImportAlignment.setAction(new ActionImportAlignment(alvis.getDataModel(), this));
@@ -227,7 +238,7 @@ public final class MainFrame extends javax.swing.JFrame {
 		mnuToolsAutoAssignGroups.setAction(new ActionToolsAutoAssignGroups(alvis.getDataModel(), progressView));
 		mnuFileExportFisherScores.setAction(new ActionFileExportFisherScores(alvis.getDataModel()));
 		mnuFileImportTree.setAction(new ActionFileImportTree(alvis.getDataModel()));
-		mnuViewTree.setAction(new ActionViewTree(alvis.getDataModel(), this));
+		mnuViewTree.setAction(new ActionViewTree(alvis.getDataModel(), phyloWidget));
 		mnuBundleExport.setAction(new ActionBundleExport(alvis.getDataModel(), bundlesView));
 		mnuBundleRedraw.setAction(new ActionBundleRedraw(alvis.getDataModel(), bundlesView));
 		mnuBundleAutoRedraw.setAction(new ActionBundleAutoRedraw(alvis.getDataModel(), bundlesView));
@@ -512,6 +523,18 @@ public final class MainFrame extends javax.swing.JFrame {
 			}
 			groupsPanel.setSequences(newvalue);			
 		}
+	}
+	
+	private class TreePropertyHandler implements PropertyChangeListener {
+		public TreePropertyHandler() {
+			alvis.getDataModel().addPropertyChangeListener(AlvisDataModel.PROPERTY_TREE, this);
+		}
+		
+		@Override
+		public void propertyChange(PropertyChangeEvent evt) {
+			phyloWidget.setTree((PhyloTree)evt.getNewValue());
+		}
+		
 	}
 
 	private final class StatusBarManager implements PropertyChangeListener, ListSelectionListener{

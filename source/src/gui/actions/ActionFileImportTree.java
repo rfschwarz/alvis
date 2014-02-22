@@ -11,13 +11,10 @@ import com.general.gui.dialog.DialogFactory;
 import gui.GUIConstants;
 import java.awt.event.ActionEvent;
 import java.io.File;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 import javax.swing.AbstractAction;
 import javax.swing.filechooser.FileFilter;
 import org.phylowidget.PhyloTree;
 import org.phylowidget.alvis.PhyloWidgetTools;
-import org.phylowidget.tree.TreeIO;
 
 /**
  *
