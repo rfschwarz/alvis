@@ -58,7 +58,8 @@ import org.phylowidget.tree.TreeIO;
 				String treeString = manager.doJob();
 				PhyloTree tree = new PhyloTree();
 				TreeIO.parseReader(tree, new BufferedReader(new StringReader(treeString)));
-				dataModel.setTree(tree);
+                results.treeString = treeString;
+                results.tree = tree;
 			} catch (Exception ex) {
 				DialogFactory.showErrorMessage(ex.getMessage(), "Error building tree!");
 			}
