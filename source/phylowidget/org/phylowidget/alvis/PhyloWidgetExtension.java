@@ -21,6 +21,7 @@ import java.util.Set;
 import org.phylowidget.PWContext;
 import org.phylowidget.PhyloTree;
 import org.phylowidget.PhyloWidget;
+import org.phylowidget.UsefulConstants;
 import org.phylowidget.tree.PhyloNode;
 import org.phylowidget.ui.PhyloUI;
 
@@ -82,15 +83,15 @@ public class PhyloWidgetExtension extends PhyloWidget implements AlvisPhyloWidge
                     String rgb = c.getRed() + "," + c.getGreen() + "," + c.getBlue();
                     n.setAnnotation("alvisgrpcol", rgb);
                     if (selectedNodes.contains(seqpos)) {
-                        n.setAnnotation("lcol", getHighlightColorRGB());
+                        //n.setAnnotation("lcol", getHighlightColorRGB());
                         n.setAnnotation("ncol", getHighlightColorRGB());
+                        n.setAnnotation("nsh", "triangle");
                         // n.setAnnotation("bcol", getHighlightColorRGB());
-
                     } else {
                         n.setAnnotation("ncol", rgb);
                         n.setAnnotation("lcol", rgb);
                         n.setAnnotation("bcol", null);
-
+                        n.setAnnotation("nsh", null);
                     }
                 }
                 seqpos++;
