@@ -723,8 +723,11 @@ public class TreeIO
 			Matcher m = singleQuotePattern.matcher(label);
 			label = m.replaceAll("'");
 		}
+        /*
 		if (label.indexOf("_") != -1)
 			label = label.replace('_', ' ');
+	    */
+
 		//		label = label.trim();
 		return label;
 	}
