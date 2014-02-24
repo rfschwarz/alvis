@@ -309,10 +309,16 @@ public final class NodeRenderer implements UsefulConstants
 
 			if (shape == TRIANGLE)
 			{
-				canvas.beginShape();
-				float r = thisDotSize * .75f;
-				canvas.vertex(offX + 0.866f * r, offY + 0.5f * r);
-				canvas.vertex(offX - 0.866f * r, offY + 0.5f * r);
+//				canvas.beginShape();
+//				float r = thisDotSize * .75f;
+//				canvas.vertex(offX + 0.866f * r, offY + 0.5f * r);
+//				canvas.vertex(offX - 0.866f * r, offY + 0.5f * r);
+//				canvas.vertex(offX, offY - 1 * r);
+//				canvas.endShape();
+                canvas.beginShape();
+				float r = thisDotSize * 2.0f;
+				canvas.vertex(offX + 0.866f * r, offY);
+				canvas.vertex(offX, offY + 1f * r);
 				canvas.vertex(offX, offY - 1 * r);
 				canvas.endShape();
 			} else if (shape == SQUARE)
@@ -790,8 +796,24 @@ public final class NodeRenderer implements UsefulConstants
 //				{
 //					canvas.rotate(PApplet.radians(context.config().textRotation));
 //				}
-				if (actuallyRender)
-					canvas.text(tree.getLabel(n), 0, 0 + r.dFont * curTextSize / r.textSize);
+				if (actuallyRender) {
+                    canvas.text(tree.getLabel(n), 0, 0 + r.dFont * curTextSize / r.textSize);
+
+                    // box before text
+                    // canvas.rect(0 - 15, -curTextSize / 2, 15, curTextSize);
+
+                    // triangle before text
+                    //canvas.triangle(0 - 20, -curTextSize / 2, 0 - 20, curTextSize / 2, 5, 0);
+
+
+//                    box around text
+//                    canvas.noFill();
+//                    canvas.strokeWeight(1);
+//                    canvas.stroke(textColor(n));
+//                    canvas.rect(0, 0 - 2 * r.dFont * curTextSize / r.textSize, (n.unitTextWidth * curTextSize), curTextSize);
+
+
+                }
 			}
 			if (actuallyRender)
 				n.lastTextSize = curTextSize;
