@@ -8,13 +8,7 @@ package org.phylowidget.alvis;
 
 import java.io.BufferedReader;
 import java.io.File;
-import java.io.FileNotFoundException;
 import java.io.FileReader;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.net.URI;
-import java.net.URL;
-import java.nio.Buffer;
 import org.phylowidget.PhyloTree;
 import org.phylowidget.tree.TreeIO;
 

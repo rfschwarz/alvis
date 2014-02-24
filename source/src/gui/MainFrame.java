@@ -557,6 +557,7 @@ public final class MainFrame extends javax.swing.JFrame {
 				bundlesView.redraw();
 				
 				phyloWidget.setSequences(newvalue);
+				phyloWidget.update();
 			}
 			groupsPanel.setSequences(newvalue);			
 		}
@@ -570,6 +571,10 @@ public final class MainFrame extends javax.swing.JFrame {
 		@Override
 		public void propertyChange(PropertyChangeEvent evt) {
 			phyloWidget.setTree((PhyloTree)evt.getNewValue());
+			if (alvis.getDataModel().getAlignment()!=null){
+				phyloWidget.setSequences(alvis.getDataModel().getAlignment());
+			}
+			phyloWidget.setSequenceGroups(alvis.getDataModel().getSequenceGroups());
 			phyloWidget.update();
 		}
 		

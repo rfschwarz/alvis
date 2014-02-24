@@ -19,6 +19,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
+import java.util.regex.Matcher;
 import javax.swing.SwingWorker;
 import org.biojava.bio.alignment.Alignment;
 import org.biojava.bio.program.sax.ClustalWAlignmentSAXParser;
@@ -39,6 +40,7 @@ import org.xml.sax.XMLReader;
  * @author Roland Schwarz <rfs32@cam.ac.uk>
  */
 public class ParseAlignmentTask extends SwingWorker<AlignmentParserResults, Void> {
+
 	public class AlignmentParserResults {
 		public MultipleAlignment alignment;
 		public Alignment biojavaAlignment;
@@ -176,6 +178,7 @@ public class ParseAlignmentTask extends SwingWorker<AlignmentParserResults, Void
 	public Alignment getBiojavaAlignment() {
 		return biojavaAlignment;
 	}
+
 
 	public class CustomAlphabetAbortedException extends Exception {
 	}

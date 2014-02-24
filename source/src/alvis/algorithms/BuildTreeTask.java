@@ -19,6 +19,7 @@ import java.io.BufferedReader;
 import java.io.StringReader;
 import java.util.List;
 import java.util.concurrent.ExecutionException;
+import java.util.regex.Matcher;
 import javax.swing.SwingWorker;
 import org.phylowidget.PhyloTree;
 import org.phylowidget.tree.TreeIO;
@@ -50,7 +51,9 @@ import org.phylowidget.tree.TreeIO;
 			String[] names = new String[nseq];
 			for (int i=0;i<nseq;i++) {
 				Sequence s = dataModel.getAlignment().getSequence(i);
-				names[i]=s.getName();
+				String label = s.getName();
+				label = label.replaceAll("'", Matcher.quoteReplacement("\'"));
+				names[i] = "'" + label + "'";
 			}
 			float[][] distances = KernelTools.kernelToDist(dataModel.getFisherKernel(), true).toFloat().toArray2();
 			TreeBuilderManager manager = new TreeBuilderManager("inmem", null, distances, names, new DefaultLogger());
