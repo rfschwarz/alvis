@@ -47,6 +47,8 @@ import org.phylowidget.tree.RootedTree;
 
 import processing.core.PApplet;
 
+import javax.swing.*;
+
 public class NodeTraverser extends AbstractUIObject implements TweenListener, KeyListener
 {
 	public static final int LEFT = 0, RIGHT = 1, UP = 2, DOWN = 3;
@@ -307,20 +309,23 @@ public class NodeTraverser extends AbstractUIObject implements TweenListener, Ke
 				break;
 			case (MouseEvent.MOUSE_CLICKED):
 //			case (MouseEvent.MOUSE_RELEASED):
-                boolean isAlvis = context.ui().contextMenu instanceof PhyloAlvisSelector;
+                // boolean isAlvis = context.ui().contextMenu instanceof PhyloAlvisSelector && ;
 
                 if (containsPoint && t.respondToOtherEvents() && pressedWithinNode) {
-                    if (isAlvis) {
+                    if (SwingUtilities.isLeftMouseButton(e)) {
                         ((PhyloAlvisSelector) context.ui().contextMenu).open(getCurRange(), e);
                     } else {
                         openContextMenu();
                     }
-                    isGlowing = false;
                 } else {
-                    if (isAlvis) {
+                    if (SwingUtilities.isLeftMouseButton(e)) {
                         ((PhyloAlvisSelector) context.ui().contextMenu).open(new NodeRange(), e); // mouse clicked outside of any node
+                    } else {
+                        openContextMenu();
                     }
                 }
+                isGlowing = false;
+                //glowTween.stop();
 				break;
 		}
 		if (!containsPoint)
