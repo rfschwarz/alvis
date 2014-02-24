@@ -265,8 +265,8 @@ public class SequenceBundleRenderer {
 		curves = new CubicCurve2D[view.alignment.getSequenceCount()+1][Math.max(0, view.alignment.getLength()-1)];		
 		for (int z = 0; z <= view.alignment.getSequenceCount(); z++) {
 			for (int ii=0; ii<view.alignment.getLength()-1; ii++) {
-				double xfrom;
-				double xto;
+				float xfrom;
+				float xto;
 				if (ii==0) {
 					xfrom = columnToXLeft(ii)+1;
 				} else {
@@ -277,7 +277,7 @@ public class SequenceBundleRenderer {
 				} else {
 					xto = columnToXCenter(ii+1)-1;
 				}
-				curves[z][ii]=new CubicCurve2D.Double(xfrom, yPositions[z][ii], xfrom+TANG_L, yPositions[z][ii], xto-TANG_R, yPositions[z][ii+1], xto, yPositions[z][ii+1]);
+				curves[z][ii]=new CubicCurve2D.Float(xfrom, yPositions[z][ii], xfrom+TANG_L, yPositions[z][ii], xto-TANG_R, yPositions[z][ii+1], xto, yPositions[z][ii+1]);
 			}
 		}		
 		

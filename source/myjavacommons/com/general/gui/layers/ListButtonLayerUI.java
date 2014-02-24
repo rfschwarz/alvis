@@ -52,10 +52,14 @@ public class ListButtonLayerUI extends LayerUI<JList>{
 		Graphics2D g2 = (Graphics2D)g.create();
 		GUIutils.setQualityRenderingHints(g2);
 		
-		int height=c.getHeight();
+//		int height=c.getHeight();
+//		int width=24;
+//		int offsetX =c.getWidth()-width; 
+//		g2.translate(offsetX, 0);
+		int height=c.getVisibleRect().height;
 		int width=24;
-		int offsetX =c.getWidth()-width; 
-		g2.translate(offsetX, 0);
+		int offsetX =c.getVisibleRect().width-width; 
+		g2.translate(offsetX + c.getVisibleRect().x, c.getVisibleRect().y);
 		
 		// draw faded out rectangle
 		// Gray it out.

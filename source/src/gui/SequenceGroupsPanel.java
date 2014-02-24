@@ -6,7 +6,7 @@
 
 package gui;
 
-import alvis.SequenceComparator;
+import alvis.algorithm.comparison.SequenceComparatorByName;
 import com.general.containerModel.CollectionEvent;
 import com.general.containerModel.CollectionListener;
 import com.general.containerModel.impl.MapDefaultValueDecorator;
@@ -114,7 +114,7 @@ public class SequenceGroupsPanel extends JPanel implements CollectionListener<Se
 		this.removeAll();
 		this.listModels = new ArrayList<>(MAX_GROUPS);
 		for (int i=0;i<MAX_GROUPS;i++) {
-			IndexedTreeSetListModel<Sequence> listModel = new IndexedTreeSetListModel<>(new SequenceComparator());
+			IndexedTreeSetListModel<Sequence> listModel = new IndexedTreeSetListModel<>(new SequenceComparatorByName());
 			listModels.add(listModel);
 		}
 		// now fill the list models

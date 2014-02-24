@@ -7,7 +7,7 @@
 package gui.actions;
 
 import alvis.AlvisDataModel;
-import alvis.algorithms.HMMFisherScoresTask;
+import alvis.algorithm.HMMFisherScoresTask;
 import gui.MainFrame;
 import java.awt.event.ActionEvent;
 import java.beans.PropertyChangeEvent;

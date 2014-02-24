@@ -6,7 +6,6 @@
 
 package gui.actions;
 
-import alvis.Alvis;
 import alvis.AlvisDataModel;
 import com.general.gui.dialog.DialogFactory;
 import gui.ColorOptionsPanel;

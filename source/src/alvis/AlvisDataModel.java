@@ -6,7 +6,7 @@
 
 package alvis;
 
-import alvis.algorithms.FisherScoring.FisherScoresMatrix;
+import alvis.algorithm.FisherScoring.FisherScoresMatrix;
 import com.general.containerModel.impl.MapDefaultValueDecorator;
 import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
 import de.biozentrum.bioinformatik.sequence.Sequence;

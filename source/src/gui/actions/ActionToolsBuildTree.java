@@ -7,7 +7,7 @@
 package gui.actions;
 
 import alvis.AlvisDataModel;
-import alvis.algorithms.BuildTreeTask;
+import alvis.algorithm.BuildTreeTask;
 import java.awt.event.ActionEvent;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;

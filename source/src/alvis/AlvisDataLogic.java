@@ -6,7 +6,7 @@
 
 package alvis;
 
-import alvis.algorithms.HMMFisherScoresTask;
+import alvis.algorithm.HMMFisherScoresTask;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 

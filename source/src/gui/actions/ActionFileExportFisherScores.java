@@ -8,7 +8,7 @@ package gui.actions;
 
 import alvis.Alvis;
 import alvis.AlvisDataModel;
-import alvis.algorithms.FisherScoring.FisherScoresMatrix;
+import alvis.algorithm.FisherScoring.FisherScoresMatrix;
 import com.general.gui.dialog.DialogFactory;
 import de.biozentrum.bioinformatik.sequence.Sequence;
 import java.awt.event.ActionEvent;

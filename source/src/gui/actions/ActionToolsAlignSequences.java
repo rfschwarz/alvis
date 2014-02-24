@@ -7,8 +7,8 @@ package gui.actions;
 
 import alvis.Alvis;
 import alvis.AlvisDataModel;
-import alvis.algorithms.ParseAlignmentTask;
-import alvis.algorithms.SequenceAlignmentTask;
+import alvis.algorithm.ParseAlignmentTask;
+import alvis.algorithm.SequenceAlignmentTask;
 import com.general.gui.dialog.DialogFactory;
 import gui.MainFrame;
 import java.awt.event.ActionEvent;

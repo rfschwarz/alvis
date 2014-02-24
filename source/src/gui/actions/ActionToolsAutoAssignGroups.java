@@ -7,9 +7,9 @@
 package gui.actions;
 
 import alvis.AlvisDataModel;
-import alvis.algorithms.JBlasClusterableAdapter;
-import alvis.algorithms.SpectralClustering;
-import alvis.algorithms.SpectralClustering.SpectralClusteringTask;
+import alvis.algorithm.JBlasClusterableAdapter;
+import alvis.algorithm.SpectralClustering;
+import alvis.algorithm.SpectralClustering.SpectralClusteringTask;
 import com.general.containerModel.impl.MapListenerDecorator;
 import com.general.gui.dialog.DialogFactory;
 import com.general.gui.progress.DefaultProgressable;
