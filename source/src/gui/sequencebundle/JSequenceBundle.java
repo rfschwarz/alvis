@@ -289,7 +289,8 @@ public class JSequenceBundle extends JComponent {
 		gc.drawImage(bundleRenderer.getBackgroundImageColumnHeader(), legendImage.getWidth(), 0, null);
 		fillToRight(gc, bundleRenderer.getBackgroundImageVerticalLines(), width , legendImage.getWidth(),0);				
 
-		gc.drawImage(bundleRenderer.getSequenceImage().getAsBufferedImage(), legendImage.getWidth(), 0, null);
+//		gc.drawImage(bundleRenderer.getSequenceImage().getAsBufferedImage(), legendImage.getWidth(), 0, null);
+		gc.drawImage(bundleRenderer.getSequenceImage(), legendImage.getWidth(), 0, null);
 		
 		gc.dispose();
 		
