@@ -26,7 +26,7 @@ import javax.swing.JOptionPane;
 public class ActionEditSortSequences extends AbstractAction implements PropertyChangeListener{
 	private final AlvisDataModel dataModel;
 	public ActionEditSortSequences(AlvisDataModel dataModel) {
-		super("Sort sequences...");
+		super("Sort...");
 		this.dataModel = dataModel;
 		this.dataModel.addPropertyChangeListener(AlvisDataModel.PROPERTY_ALIGNMENT, this);
 		setEnabled(this.dataModel.getAlignment()!=null);

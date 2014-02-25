@@ -62,7 +62,7 @@
         </Menu>
         <Menu class="javax.swing.JMenu" name="mnuEdit">
           <Properties>
-            <Property name="text" type="java.lang.String" value="Edit"/>
+            <Property name="text" type="java.lang.String" value="Sequences"/>
           </Properties>
           <SubComponents>
             <MenuItem class="javax.swing.JMenuItem" name="mnuEditSelectAll">
@@ -82,6 +82,11 @@
                 <Property name="text" type="java.lang.String" value="Sort sequences..."/>
               </Properties>
             </MenuItem>
+            <Menu class="javax.swing.JMenu" name="mnuSequencesAssignToGroup">
+              <Properties>
+                <Property name="text" type="java.lang.String" value="Assign to group"/>
+              </Properties>
+            </Menu>
           </SubComponents>
         </Menu>
         <Menu class="javax.swing.JMenu" name="mnuView">

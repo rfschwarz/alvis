@@ -37,11 +37,15 @@ import gui.actions.ActionToolsAutoAssignGroups;
 import gui.actions.ActionToolsBuildTree;
 import gui.actions.ActionToolsRetrainHMM;
 import gui.actions.ActionEditSortSequences;
+import gui.actions.ActionSequenceAssignGroup;
 import gui.actions.ActionViewGroupings;
 import gui.actions.ActionViewTree;
 import gui.sequencebundle.JSequenceBundle;
 import java.awt.BorderLayout;
+import java.awt.Color;
 import java.awt.Dimension;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.beans.PropertyChangeEvent;
@@ -54,6 +58,8 @@ import javax.swing.JScrollPane;
 import javax.swing.JSplitPane;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
+import javax.swing.event.MenuEvent;
+import javax.swing.event.MenuListener;
 import javax.swing.plaf.basic.BasicComboBoxUI;
 import org.phylowidget.PhyloTree;
 import org.phylowidget.alvis.PhyloWidgetManager;
@@ -155,6 +161,25 @@ public final class MainFrame extends javax.swing.JFrame {
 		
 		mnuEditSelectAll.setAction(new ActionEditSelect(alignmentPanel.getNameList(), ActionEditSelect.SelectionType.ALL));
 		mnuEditDeselectAll.setAction(new ActionEditSelect(alignmentPanel.getNameList(), ActionEditSelect.SelectionType.NONE));
+		
+		mnuSequencesAssignToGroup.addMenuListener(new MenuListener() {
+			@Override
+			public void menuSelected(MenuEvent e) {
+				for (int i=0;i<SequenceGroupsPanel.MAX_GROUPS;i++) {
+					mnuSequencesAssignToGroup.add(new ActionSequenceAssignGroup(alvis.getDataModel().getSequenceGroups(), alignmentPanel.getNameList(), i, alvis.getDataModel().getColorModel().get(i)));
+				}
+			}
+
+			@Override
+			public void menuDeselected(MenuEvent e) {
+				mnuSequencesAssignToGroup.removeAll();
+			}
+
+			@Override
+			public void menuCanceled(MenuEvent e) {
+				throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+			}
+		});
 //		mnuFile.add(newAbstractAction(){
 //			@Override
 //			public void actionPerformed(ActionEvent e) {
@@ -335,6 +360,7 @@ public final class MainFrame extends javax.swing.JFrame {
         mnuEditDeselectAll = new javax.swing.JMenuItem();
         jSeparator4 = new javax.swing.JPopupMenu.Separator();
         mnuEditSortSequences = new javax.swing.JMenuItem();
+        mnuSequencesAssignToGroup = new javax.swing.JMenu();
         mnuView = new javax.swing.JMenu();
         mnuViewGroupings = new javax.swing.JCheckBoxMenuItem();
         mnuViewTree = new javax.swing.JCheckBoxMenuItem();
@@ -388,7 +414,7 @@ public final class MainFrame extends javax.swing.JFrame {
 
         mnuMain.add(mnuFile);
 
-        mnuEdit.setText("Edit");
+        mnuEdit.setText("Sequences");
 
         mnuEditSelectAll.setText("Select all");
         mnuEdit.add(mnuEditSelectAll);
@@ -399,6 +425,9 @@ public final class MainFrame extends javax.swing.JFrame {
 
         mnuEditSortSequences.setText("Sort sequences...");
         mnuEdit.add(mnuEditSortSequences);
+
+        mnuSequencesAssignToGroup.setText("Assign to group");
+        mnuEdit.add(mnuSequencesAssignToGroup);
 
         mnuMain.add(mnuEdit);
 
@@ -486,6 +515,7 @@ public final class MainFrame extends javax.swing.JFrame {
     private javax.swing.JMenuBar mnuMain;
     private javax.swing.JMenu mnuOptions;
     private javax.swing.JMenuItem mnuOptionsColors;
+    private javax.swing.JMenu mnuSequencesAssignToGroup;
     private javax.swing.JMenu mnuTools;
     private javax.swing.JMenuItem mnuToolsAlignSequences;
     private javax.swing.JMenuItem mnuToolsAutoAssignGroups;
