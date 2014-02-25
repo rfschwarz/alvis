@@ -7,6 +7,7 @@
 package gui.actions;
 
 import alvis.AlvisDataModel;
+import alvis.algorithm.SortSequencesTask;
 import alvis.algorithm.comparison.SequenceComparatorByGroup;
 import alvis.algorithm.comparison.SequenceComparatorByName;
 import com.general.gui.dialog.DialogFactory;
@@ -14,6 +15,7 @@ import java.awt.event.ActionEvent;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.util.Comparator;
+import java.util.concurrent.ExecutionException;
 import javax.swing.AbstractAction;
 import javax.swing.JOptionPane;
 
@@ -21,9 +23,9 @@ import javax.swing.JOptionPane;
  *
  * @author Roland Schwarz <rfs32@cam.ac.uk>
  */
-public class ActionToolsSortSequences extends AbstractAction implements PropertyChangeListener{
+public class ActionEditSortSequences extends AbstractAction implements PropertyChangeListener{
 	private final AlvisDataModel dataModel;
-	public ActionToolsSortSequences(AlvisDataModel dataModel) {
+	public ActionEditSortSequences(AlvisDataModel dataModel) {
 		super("Sort sequences...");
 		this.dataModel = dataModel;
 		this.dataModel.addPropertyChangeListener(AlvisDataModel.PROPERTY_ALIGNMENT, this);
@@ -33,14 +35,30 @@ public class ActionToolsSortSequences extends AbstractAction implements Property
 	@Override
 	public void actionPerformed(ActionEvent e) {
 		Comparator[] comparators = new Comparator[] { new SequenceComparatorByName(), new SequenceComparatorByGroup(dataModel.getSequenceGroups()) };
-		int answer = JOptionPane.showOptionDialog(DialogFactory.getDefaultComponent(), "Choose sorting order:", "Sort sequences:", JOptionPane.OK_CANCEL_OPTION, JOptionPane.QUESTION_MESSAGE, null, comparators, comparators[0]);
-		if (answer == JOptionPane.OK_OPTION) {
-			throw new UnsupportedOperationException("not there yet");
+		Comparator chosenComparator = (Comparator) DialogFactory.showInputDialog("Select sequence ordering:", "Order sequences", comparators, comparators[0]);
+		if (chosenComparator!=null) {
+			final SortSequencesTask task = new SortSequencesTask(dataModel, chosenComparator);
+			task.addPropertyChangeListener(new PropertyChangeListener() {
+				@Override
+				public void propertyChange(PropertyChangeEvent evt) {
+					processResult(task);
+				}
+			});
+//			task.execute();
+			task.doit();
 		}
 	}
 
+	private void processResult(SortSequencesTask task){
+		try {
+			task.get();
+		} catch (InterruptedException | ExecutionException ex) {
+			DialogFactory.showErrorMessage(ex.getMessage(), "Error:");
+		}
+	}
+	
 	@Override
 	public void propertyChange(PropertyChangeEvent evt) {
-		throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+		setEnabled(this.dataModel.getAlignment()!=null);
 	}
 }

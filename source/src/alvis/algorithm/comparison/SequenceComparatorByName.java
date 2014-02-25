@@ -28,7 +28,7 @@ public class SequenceComparatorByName implements Comparator {
 
 	@Override
 	public String toString() {
-		return "Name -> Sequence";
+		return "Name, actual sequence";
 	}
 	
 }

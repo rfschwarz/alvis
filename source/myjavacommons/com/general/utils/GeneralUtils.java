@@ -6,7 +6,10 @@
 
 package com.general.utils;
 
+import java.util.Arrays;
 import java.util.Collection;
+import java.util.Comparator;
+import java.util.List;
 import javax.swing.JList;
 import javax.swing.ListSelectionModel;
 
@@ -94,5 +97,29 @@ public class GeneralUtils {
 			retval[i]=(float)in[i];
 		}
 		return retval;
+	}
+	
+	public static int[] integerArrayToInt(Integer[] in){
+		int[] retval = new int[in.length];
+		for (int i=0;i<in.length;i++){
+			retval[i]=in[i];
+		}
+		return retval;
+	}
+	
+	public static int[] order(final List list, final Comparator comparator){
+		Integer[] indices = new Integer[list.size()];
+		for (int i=0;i<list.size();i++){
+			indices[i]=i;
+		}
+		Arrays.sort(indices, new Comparator() {
+			@Override
+			public int compare(Object o1, Object o2) {
+				Integer i1 = (Integer)o1;
+				Integer i2 = (Integer)o2;
+				return comparator.compare(list.get(i1), list.get(i2));
+			}
+		});
+		return integerArrayToInt(indices);
 	}
 }

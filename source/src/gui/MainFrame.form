@@ -75,6 +75,13 @@
                 <Property name="text" type="java.lang.String" value="Deselect all"/>
               </Properties>
             </MenuItem>
+            <MenuItem class="javax.swing.JPopupMenu$Separator" name="jSeparator4">
+            </MenuItem>
+            <MenuItem class="javax.swing.JMenuItem" name="mnuEditSortSequences">
+              <Properties>
+                <Property name="text" type="java.lang.String" value="Sort sequences..."/>
+              </Properties>
+            </MenuItem>
           </SubComponents>
         </Menu>
         <Menu class="javax.swing.JMenu" name="mnuView">
@@ -138,11 +145,6 @@
             <MenuItem class="javax.swing.JMenuItem" name="mnuToolsAlignSequences">
               <Properties>
                 <Property name="text" type="java.lang.String" value="Align sequences..."/>
-              </Properties>
-            </MenuItem>
-            <MenuItem class="javax.swing.JMenuItem" name="mnuToolsSortSequences">
-              <Properties>
-                <Property name="text" type="java.lang.String" value="Sort sequences..."/>
               </Properties>
             </MenuItem>
             <MenuItem class="javax.swing.JMenuItem" name="mnuToolsBuildTree">

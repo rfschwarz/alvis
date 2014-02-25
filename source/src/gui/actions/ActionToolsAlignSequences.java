@@ -15,6 +15,7 @@ import java.awt.event.ActionEvent;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.io.StringReader;
+import java.util.concurrent.CancellationException;
 import java.util.concurrent.ExecutionException;
 import javax.swing.AbstractAction;
 import javax.swing.SwingWorker;
@@ -77,13 +78,12 @@ public class ActionToolsAlignSequences extends AbstractAction implements Propert
 				if (evt.getPropertyName().equals("state") && evt.getNewValue().equals(SwingWorker.StateValue.DONE)) {
 					try {
 						ParseAlignmentTask.AlignmentParserResults results = parser.get();
-						dataModel.setBjAlignment(results.biojavaAlignment);
 						dataModel.setAlignment(results.alignment);
-					} catch (InterruptedException ex) {
+					} catch (CancellationException ex) {
 						DialogFactory.showErrorMessage("Task canceled", "Canceled:");
-					} catch (ExecutionException e) {
+					} catch (ExecutionException | InterruptedException e) {
 						DialogFactory.showErrorMessage(e.getCause().getMessage(), "Error parsing alignment:");
-					}
+					} 
 				}
 			}
 		});

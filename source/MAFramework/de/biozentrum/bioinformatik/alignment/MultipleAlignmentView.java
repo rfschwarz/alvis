@@ -1295,16 +1295,19 @@ public class MultipleAlignmentView extends JPanel implements AlignmentEditor, Ke
 		}
 
 		public void alignmentChanged(AlignmentChangedEvent e) {
-			if ( isActive)
-				setActive( false);
+//			if ( isActive)
+//				setActive( false);
 			needsRecalculate = true;
-			
+			if (isActive)
+				setActive(true);
 		}
 
 		public void alignmentStructureChanged(AlignmentStructureChangedEvent e) {
-			if ( isActive)
-				setActive( false);
+//			if ( isActive)
+//				setActive( false);
 			needsRecalculate = true;
+			if (isActive)
+				setActive(true);
 		}
 		
 		
@@ -1516,7 +1519,6 @@ public class MultipleAlignmentView extends JPanel implements AlignmentEditor, Ke
 			if ( isActive)
 				setActive( false);
 			needsRecalculate = true;
-			
 		}
 
 		public void alignmentStructureChanged(AlignmentStructureChangedEvent e) {

@@ -34,7 +34,7 @@ public final class AlvisDataLogic implements PropertyChangeListener{
 	}
 
 	private void alignmentChanged() {
-		if (alvis.getDataModel().getBjAlignment()!=null) {
+		if (alvis.getDataModel().getAlignment()!=null) {
 			trainHMMAndComputeFisherScores();
 		}
 		alvis.getDataModel().getSequenceGroups().clear();

@@ -115,7 +115,6 @@ public class ActionImportAlignment extends AbstractAction {
 							if (evt.getPropertyName().equals("state") && evt.getNewValue().equals(SwingWorker.StateValue.DONE)) {
 								try {
 									ParseAlignmentTask.AlignmentParserResults results = parser.get();
-									dataModel.setBjAlignment(results.biojavaAlignment);
 									dataModel.setAlignment(results.alignment);
 								} catch (InterruptedException ex) {
 									String title = "Invalid file format";

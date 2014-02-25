@@ -26,6 +26,7 @@ import de.biozentrum.bioinformatik.sequence.events.SequenceListener;
 import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.Serializable;
+import java.util.List;
 
 
 /**
@@ -36,16 +37,16 @@ public class MultipleAlignment implements Iterable<Sequence>, SequenceListener, 
 	private final static long serialVersionUID=1L;	
 	protected transient ArrayList<AlignmentListener> listeners;
 	
-	protected ArrayList<Sequence> sequences;
+	protected List<Sequence> sequences;
 	private SequenceAlphabet alphabet;
 	
 	public MultipleAlignment() {
-		this.listeners = new ArrayList<AlignmentListener>();
-		this.sequences = new ArrayList<Sequence>();
+		this.listeners = new ArrayList<>();
+		this.sequences = new ArrayList<>();
 	}
 	
-	public MultipleAlignment( ArrayList<Sequence> sequences ) {
-		this.listeners = new ArrayList<AlignmentListener>();
+	public MultipleAlignment( List<Sequence> sequences ) {
+		this.listeners = new ArrayList<>();
 		this.sequences = sequences;
 	}
 	
@@ -303,13 +304,13 @@ public class MultipleAlignment implements Iterable<Sequence>, SequenceListener, 
 		return alphabet;
 	}
 	
-	protected void fireAlignmentModelEvent( AlignmentStructureChangedEvent e ) {
+	public void fireAlignmentModelEvent( AlignmentStructureChangedEvent e ) {
 		for ( AlignmentListener listener : listeners ) {
 			listener.alignmentStructureChanged( e );
 		}
 	}
 	
-	protected void fireAlignmentModelEvent( AlignmentChangedEvent e ) {
+	public void fireAlignmentModelEvent( AlignmentChangedEvent e ) {
 		for ( AlignmentListener listener : listeners ) {
 			listener.alignmentChanged( e );
 		}
@@ -326,7 +327,7 @@ public class MultipleAlignment implements Iterable<Sequence>, SequenceListener, 
 		}
 	}
 
-	public ArrayList<Sequence> getSequences() {
+	public List<Sequence> getSequences() {
 		return sequences;
 	}
 	

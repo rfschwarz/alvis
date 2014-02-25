@@ -537,16 +537,31 @@ public class FisherScoring {
 			this.alphabet = alphabet;	
 		}
 		
+		FisherScoresMatrix(DoubleMatrix matrix, Symbol[] columnHeader, FiniteAlphabet alphabet){
+			super(matrix.toArray2());
+			this.columnHeader=columnHeader;
+			this.alphabet=alphabet;
+		}
+		
+		FisherScoresMatrix(FisherScoresMatrix matrix){
+			this(matrix, matrix.getColumnHeader(), matrix.getAlphabet());
+		}
+
 		public FiniteAlphabet getAlphabet() {
 			return this.alphabet;
 		}
 
+		
 		/**
 		 * @param index
 		 * @return the columnHeader
 		 */
 		public Symbol getSymbolForColumn(int index) {
 			return columnHeader[index];
+		}
+		
+		public Symbol[] getColumnHeader() {
+			return columnHeader;
 		}
 		
 	}

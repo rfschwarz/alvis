@@ -59,10 +59,11 @@ import org.jblas.Singular;
 		protected HMMFisherScoresTaskResults doInBackground() throws Exception {
 			HMMFisherScoresTaskResults results = new HMMFisherScoresTaskResults();
 			MultipleAlignment alignment = dataModel.getAlignment();
-			Alignment bjAlignment = dataModel.getBjAlignment();
+//			Alignment bjAlignment = dataModel.getBjAlignment();
 			int nSequences = alignment.getSequenceCount();
 			if (nSequences==0) return null;
 			FiniteAlphabet alphabet = BioJavaHelper.convertAlphabet(alignment.getAlphabet());
+			Alignment bjAlignment = BioJavaHelper.convertAlignment(alignment);
 			results.pHMM = ProfileHMMTools.createProfile(bjAlignment, 0.51, 1);
 			FisherScoring fs = new FisherScoring(results.pHMM, alphabet, FisherScoring.createFisherScoringParameters(new FisherScoring.LogStrategyFast()));
 			FisherScoring.FisherScoresMatrix fisherScores = fs.createFisherScoresMatrix(dataModel.getAlignment().getSequenceCount());

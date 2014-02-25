@@ -53,7 +53,7 @@ public final class AlvisDataModel implements Serializable {
 	public static String PROPERTY_TREE="tree";
     public static final char GAP_CHAR = '-';
 	
-	private transient Alignment bjAlignment;
+//	private transient Alignment bjAlignment;
     private MultipleAlignment alignment;
 	private final Map<Sequence, Integer> sequenceGroups;
 	private SequenceBundleColorModel colorModel;
@@ -68,6 +68,7 @@ public final class AlvisDataModel implements Serializable {
 		colorModel = new SequenceBundleColorModel();
 		sequenceGroups = new MapDefaultValueDecorator<>(new HashMap<Sequence, Integer>(), 0);
     }
+	
 	
     public void addPropertyChangeListener(PropertyChangeListener listener) {
 		this.pcs.addPropertyChangeListener(listener);
@@ -94,19 +95,6 @@ public final class AlvisDataModel implements Serializable {
 		}
 		return type;
 	}
-    /**
-     * @return the bjAlignment
-     */
-    public Alignment getBjAlignment() {
-        return bjAlignment;
-    }
-
-    /**
-     * @param bjAlignment the bjAlignment to set
-     */
-    public void setBjAlignment(Alignment bjAlignment) {
-        this.bjAlignment = bjAlignment;
-    }
 
     /**
      * @return the bzAlignment

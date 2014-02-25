@@ -35,7 +35,7 @@ public class SequenceComparatorByGroup implements Comparator {
 
 	@Override
 	public String toString() {
-		return "Group -> " + sequenceComparatorByName.toString();
+		return "Group, " + sequenceComparatorByName.toString().toLowerCase();
 	}
 	
 	

@@ -322,6 +322,10 @@ public class DialogFactory {
 		return JOptionPane.showInputDialog(parentComponent, message, initialValue);
 	}
 	
+	public static Object showInputDialog(Object message, String title, Object[] selectionValues, Object initialSelection){
+		return JOptionPane.showInputDialog(defaultComponent, message, title, JOptionPane.QUESTION_MESSAGE, null, selectionValues, initialSelection);
+	}
+	
 	public static void showInformationDialog(Object message, String title) { showInformationDialog(defaultComponent, message, title); }
 	public static void showInformationDialog(Component parentComponent, Object message, String title) {
 		JOptionPane.showMessageDialog(parentComponent, message, title, JOptionPane.INFORMATION_MESSAGE, NoiaIconRepository.createImageIcon(NoiaIconRepository.Images.IMG_32X32_ACTIONS_INFO_PNG));

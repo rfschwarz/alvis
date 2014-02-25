@@ -32,7 +32,11 @@ public class MultipleAlignmentCached extends MultipleAlignment {
     
     @Override
     public char[] getColumn(int position) {
-        return cachingStrategy.columnAt(position);
+		if (position>=0 && position<this.length()) {
+			return cachingStrategy.columnAt(position);
+		} else {
+			return new char[this.rows()];
+		}
     }
     
 }

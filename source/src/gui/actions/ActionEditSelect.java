@@ -21,9 +21,9 @@ public class ActionEditSelect extends AbstractAction{
 	
 	public ActionEditSelect(JList list, SelectionType op) {
 		if (op==SelectionType.ALL) {
-			putValue(NAME, "Select all");
+			putValue(NAME, "Select all sequences");
 		} else {
-			putValue(NAME, "Deselect all");
+			putValue(NAME, "Deselect all sequences");
 		}
 		this.op = op;
 		this.list = list;
