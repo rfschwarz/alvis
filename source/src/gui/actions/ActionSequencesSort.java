@@ -17,15 +17,14 @@ import java.beans.PropertyChangeListener;
 import java.util.Comparator;
 import java.util.concurrent.ExecutionException;
 import javax.swing.AbstractAction;
-import javax.swing.JOptionPane;
 
 /**
  *
  * @author Roland Schwarz <rfs32@cam.ac.uk>
  */
-public class ActionEditSortSequences extends AbstractAction implements PropertyChangeListener{
+public class ActionSequencesSort extends AbstractAction implements PropertyChangeListener{
 	private final AlvisDataModel dataModel;
-	public ActionEditSortSequences(AlvisDataModel dataModel) {
+	public ActionSequencesSort(AlvisDataModel dataModel) {
 		super("Sort...");
 		this.dataModel = dataModel;
 		this.dataModel.addPropertyChangeListener(AlvisDataModel.PROPERTY_ALIGNMENT, this);

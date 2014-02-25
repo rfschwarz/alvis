@@ -14,12 +14,12 @@ import javax.swing.JList;
  *
  * @author Roland Schwarz <rfs32@cam.ac.uk>
  */
-public class ActionEditSelect extends AbstractAction{
+public class ActionSequencesSelect extends AbstractAction{
 	private final SelectionType op;
 	private final JList list;
 	public static enum SelectionType { ALL, NONE };
 	
-	public ActionEditSelect(JList list, SelectionType op) {
+	public ActionSequencesSelect(JList list, SelectionType op) {
 		if (op==SelectionType.ALL) {
 			putValue(NAME, "Select all");
 		} else {

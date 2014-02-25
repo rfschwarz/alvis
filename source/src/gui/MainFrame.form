@@ -65,49 +65,43 @@
             </MenuItem>
           </SubComponents>
         </Menu>
-        <Menu class="javax.swing.JMenu" name="mnuEdit">
+        <Menu class="javax.swing.JMenu" name="mnuSequences">
           <Properties>
             <Property name="text" type="java.lang.String" value="Sequences"/>
           </Properties>
           <SubComponents>
-            <MenuItem class="javax.swing.JMenuItem" name="mnuEditSelectAll">
+            <MenuItem class="javax.swing.JMenuItem" name="mnuSequencesSelectAll">
               <Properties>
                 <Property name="text" type="java.lang.String" value="Select all"/>
               </Properties>
             </MenuItem>
-            <MenuItem class="javax.swing.JMenuItem" name="mnuEditDeselectAll">
+            <MenuItem class="javax.swing.JMenuItem" name="mnuSequencesDeselectAll">
               <Properties>
                 <Property name="text" type="java.lang.String" value="Deselect all"/>
               </Properties>
             </MenuItem>
             <MenuItem class="javax.swing.JPopupMenu$Separator" name="jSeparator4">
             </MenuItem>
-            <MenuItem class="javax.swing.JMenuItem" name="mnuEditSortSequences">
-              <Properties>
-                <Property name="text" type="java.lang.String" value="Sort sequences..."/>
-              </Properties>
-            </MenuItem>
             <Menu class="javax.swing.JMenu" name="mnuSequencesAssignToGroup">
               <Properties>
                 <Property name="text" type="java.lang.String" value="Assign to group"/>
               </Properties>
             </Menu>
-          </SubComponents>
-        </Menu>
-        <Menu class="javax.swing.JMenu" name="mnuView">
-          <Properties>
-            <Property name="text" type="java.lang.String" value="View"/>
-          </Properties>
-          <SubComponents>
-            <MenuItem class="javax.swing.JCheckBoxMenuItem" name="mnuViewGroupings">
+            <MenuItem class="javax.swing.JMenuItem" name="mnuSequencesAutoAssign">
               <Properties>
-                <Property name="text" type="java.lang.String" value="Groupings"/>
+                <Property name="text" type="java.lang.String" value="Auto assign groups..."/>
               </Properties>
             </MenuItem>
-            <MenuItem class="javax.swing.JCheckBoxMenuItem" name="mnuViewTree">
+            <MenuItem class="javax.swing.JPopupMenu$Separator" name="jSeparator5">
+            </MenuItem>
+            <MenuItem class="javax.swing.JMenuItem" name="mnuSequencesSort">
               <Properties>
-                <Property name="selected" type="boolean" value="true"/>
-                <Property name="text" type="java.lang.String" value="Tree"/>
+                <Property name="text" type="java.lang.String" value="Sort sequences..."/>
+              </Properties>
+            </MenuItem>
+            <MenuItem class="javax.swing.JMenuItem" name="mnuSequencesAlign">
+              <Properties>
+                <Property name="text" type="java.lang.String" value="Align sequences..."/>
               </Properties>
             </MenuItem>
           </SubComponents>
@@ -147,16 +141,6 @@
             <Property name="text" type="java.lang.String" value="Tools"/>
           </Properties>
           <SubComponents>
-            <MenuItem class="javax.swing.JMenuItem" name="mnuToolsAutoAssignGroups">
-              <Properties>
-                <Property name="text" type="java.lang.String" value="Auto assign groups..."/>
-              </Properties>
-            </MenuItem>
-            <MenuItem class="javax.swing.JMenuItem" name="mnuToolsAlignSequences">
-              <Properties>
-                <Property name="text" type="java.lang.String" value="Align sequences..."/>
-              </Properties>
-            </MenuItem>
             <MenuItem class="javax.swing.JMenuItem" name="mnuToolsBuildTree">
               <Properties>
                 <Property name="text" type="java.lang.String" value="Build tree..."/>
@@ -165,6 +149,24 @@
             <MenuItem class="javax.swing.JMenuItem" name="mnuToolsRetrainHMM">
               <Properties>
                 <Property name="text" type="java.lang.String" value="Retrain HMM..."/>
+              </Properties>
+            </MenuItem>
+          </SubComponents>
+        </Menu>
+        <Menu class="javax.swing.JMenu" name="mnuView">
+          <Properties>
+            <Property name="text" type="java.lang.String" value="View"/>
+          </Properties>
+          <SubComponents>
+            <MenuItem class="javax.swing.JCheckBoxMenuItem" name="mnuViewGroupings">
+              <Properties>
+                <Property name="text" type="java.lang.String" value="Groupings"/>
+              </Properties>
+            </MenuItem>
+            <MenuItem class="javax.swing.JCheckBoxMenuItem" name="mnuViewTree">
+              <Properties>
+                <Property name="selected" type="boolean" value="true"/>
+                <Property name="text" type="java.lang.String" value="Tree"/>
               </Properties>
             </MenuItem>
           </SubComponents>

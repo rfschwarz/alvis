@@ -19,7 +19,7 @@ import de.biozentrum.bioinformatik.alignment.events.AlignmentStructureChangedEve
 import de.biozentrum.bioinformatik.alignment.selection.AlignmentSelectionModel;
 import de.biozentrum.bioinformatik.sequence.Sequence;
 import de.biozentrum.bioinformatik.sequence.SequenceColorModel;
-import gui.actions.ActionSequenceAssignGroup;
+import gui.actions.ActionSequencesAssignGroup;
 import gui.search.AQLSequenceSearcher;
 import gui.search.ISequenceSearcher;
 import gui.search.RegexpSequenceSearcher;
@@ -94,7 +94,7 @@ public class MultipleAlignmentPanelExtension extends MultipleAlignmentPanel{
 				if (!lstSequences.isSelectionEmpty() && e.getButton()==MouseEvent.BUTTON3){
 					mnuAssignGroup = new JMenu("Assign group...");
 					for (int i=0;i<SequenceGroupsPanel.MAX_GROUPS;i++){
-						mnuAssignGroup.add(new ActionSequenceAssignGroup(sequenceGroups, lstSequences, i, colorModel.get(i)));
+						mnuAssignGroup.add(new ActionSequencesAssignGroup(sequenceGroups, lstSequences, i, colorModel.get(i)));
 					}
 					listPopup.removeAll();
 					listPopup.add(mnuAssignGroup);

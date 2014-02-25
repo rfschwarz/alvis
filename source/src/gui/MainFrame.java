@@ -21,7 +21,7 @@ import gui.actions.ActionBundleAutoRedraw;
 import gui.actions.ActionBundleExport;
 import gui.actions.ActionBundleRedraw;
 import gui.actions.ActionBundleShowConsensus;
-import gui.actions.ActionEditSelect;
+import gui.actions.ActionSequencesSelect;
 import gui.actions.ActionFileExit;
 import gui.actions.ActionFileExportFisherScores;
 import gui.actions.ActionFileImportTree;
@@ -32,13 +32,13 @@ import gui.actions.ActionFileSave;
 import gui.actions.ActionFileSaveAs;
 import gui.actions.ActionImportAlignment;
 import gui.actions.ActionOptionsColors;
-import gui.actions.ActionToolsAlignSequences;
-import gui.actions.ActionToolsAutoAssignGroups;
+import gui.actions.ActionSequencesAlign;
+import gui.actions.ActionSequencesAutoAssign;
 import gui.actions.ActionToolsBuildTree;
 import gui.actions.ActionToolsRetrainHMM;
-import gui.actions.ActionEditSortSequences;
+import gui.actions.ActionSequencesSort;
 import gui.actions.ActionFileExportTree;
-import gui.actions.ActionSequenceAssignGroup;
+import gui.actions.ActionSequencesAssignGroup;
 import gui.actions.ActionViewGroupings;
 import gui.actions.ActionViewTree;
 import gui.sequencebundle.JSequenceBundle;
@@ -160,14 +160,14 @@ public final class MainFrame extends javax.swing.JFrame {
 		phyloWidget.setLocationRelativeTo(null);
 		phyloWidget.setSize(800,600);
 		
-		mnuEditSelectAll.setAction(new ActionEditSelect(alignmentPanel.getNameList(), ActionEditSelect.SelectionType.ALL));
-		mnuEditDeselectAll.setAction(new ActionEditSelect(alignmentPanel.getNameList(), ActionEditSelect.SelectionType.NONE));
+		mnuSequencesSelectAll.setAction(new ActionSequencesSelect(alignmentPanel.getNameList(), ActionSequencesSelect.SelectionType.ALL));
+		mnuSequencesDeselectAll.setAction(new ActionSequencesSelect(alignmentPanel.getNameList(), ActionSequencesSelect.SelectionType.NONE));
 		
 		mnuSequencesAssignToGroup.addMenuListener(new MenuListener() {
 			@Override
 			public void menuSelected(MenuEvent e) {
 				for (int i=0;i<SequenceGroupsPanel.MAX_GROUPS;i++) {
-					mnuSequencesAssignToGroup.add(new ActionSequenceAssignGroup(alvis.getDataModel().getSequenceGroups(), alignmentPanel.getNameList(), i, alvis.getDataModel().getColorModel().get(i)));
+					mnuSequencesAssignToGroup.add(new ActionSequencesAssignGroup(alvis.getDataModel().getSequenceGroups(), alignmentPanel.getNameList(), i, alvis.getDataModel().getColorModel().get(i)));
 				}
 			}
 
@@ -266,7 +266,7 @@ public final class MainFrame extends javax.swing.JFrame {
 			mnuFileOpenHistory[i]=new JMenuItem(new ActionFileOpenHistory(alvis, i));
 			mnuFileHistory.add(mnuFileOpenHistory[i]);
 		}
-		mnuToolsAutoAssignGroups.setAction(new ActionToolsAutoAssignGroups(alvis.getDataModel(), progressView));
+		mnuSequencesAutoAssign.setAction(new ActionSequencesAutoAssign(alvis.getDataModel(), progressView));
 		mnuFileExportFisherScores.setAction(new ActionFileExportFisherScores(alvis.getDataModel()));
 		mnuFileImportTree.setAction(new ActionFileImportTree(alvis.getDataModel()));
 		mnuFileExportTree.setAction(new ActionFileExportTree(alvis.getDataModel()));
@@ -274,18 +274,18 @@ public final class MainFrame extends javax.swing.JFrame {
 		mnuBundleExport.setAction(new ActionBundleExport(alvis.getDataModel(), bundlesView));
 		mnuBundleRedraw.setAction(new ActionBundleRedraw(alvis.getDataModel(), bundlesView));
 		mnuBundleAutoRedraw.setAction(new ActionBundleAutoRedraw(alvis.getDataModel(), bundlesView));
-		mnuToolsAutoAssignGroups.setAction(new ActionToolsAutoAssignGroups(alvis.getDataModel(), progressView));		
+		mnuSequencesAutoAssign.setAction(new ActionSequencesAutoAssign(alvis.getDataModel(), progressView));		
 		mnuToolsBuildTree.setAction(new ActionToolsBuildTree(alvis.getDataModel()));
-		mnuToolsAlignSequences.setAction(new ActionToolsAlignSequences(alvis.getDataModel(), this));
+		mnuSequencesAlign.setAction(new ActionSequencesAlign(alvis.getDataModel(), this));
 		mnuToolsRetrainHMM.setAction(new ActionToolsRetrainHMM(alvis.getDataModel(), this));
-		mnuEditSortSequences.setAction(new ActionEditSortSequences(alvis.getDataModel()));
+		mnuSequencesSort.setAction(new ActionSequencesSort(alvis.getDataModel()));
 		groupsPanel.setSequenceGroups(alvis.getDataModel().getSequenceGroups());		
 		groupsPanel.setSequenceBundleColorModel(alvis.getDataModel().getColorModel());		
 		alignmentPanel.setSequenceGroups(alvis.getDataModel().getSequenceGroups()); 
 		alignmentPanel.setColorModel(alvis.getDataModel().getColorModel());
 		phyloWidget.setSequenceGroups(alvis.getDataModel().getSequenceGroups());
 		phyloWidget.setColorModel(alvis.getDataModel().getColorModel());
-
+		phyloWidget.setListSelectionModel(alignmentPanel.getNameList().getSelectionModel());
 		
 		MultipleAlignment msa = alvis.getDataModel().getAlignment();
 		if (msa!=null) {
@@ -314,24 +314,7 @@ public final class MainFrame extends javax.swing.JFrame {
 			phyloWidget.getUI().zoomToFull();
 		} 
 		
-		// alignment to tree 
-		alignmentPanel.getNameList().addListSelectionListener(new ListSelectionListener() {
-			@Override
-			public void valueChanged(ListSelectionEvent e) {
-				if (!e.getValueIsAdjusting()) {
-					int[] idx = alignmentPanel.getNameList().getSelectedIndices();
-					phyloWidget.setSelectedIndices(idx);
-				}
-			}
-		});
-		// tree to alignment
-		phyloWidget.addTreeSelectionListener(new PropertyChangeListener() {
-			@Override
-			public void propertyChange(PropertyChangeEvent evt) {
-				int[] idx = phyloWidget.getSelectedIndices();
-				alignmentPanel.getNameList().setSelectedIndices(idx);
-			}
-		});
+	
 		
 	}
     
@@ -358,15 +341,15 @@ public final class MainFrame extends javax.swing.JFrame {
         mnuFileExportFisherScores = new javax.swing.JMenuItem();
         jSeparator2 = new javax.swing.JPopupMenu.Separator();
         mnuFileExit = new javax.swing.JMenuItem();
-        mnuEdit = new javax.swing.JMenu();
-        mnuEditSelectAll = new javax.swing.JMenuItem();
-        mnuEditDeselectAll = new javax.swing.JMenuItem();
+        mnuSequences = new javax.swing.JMenu();
+        mnuSequencesSelectAll = new javax.swing.JMenuItem();
+        mnuSequencesDeselectAll = new javax.swing.JMenuItem();
         jSeparator4 = new javax.swing.JPopupMenu.Separator();
-        mnuEditSortSequences = new javax.swing.JMenuItem();
         mnuSequencesAssignToGroup = new javax.swing.JMenu();
-        mnuView = new javax.swing.JMenu();
-        mnuViewGroupings = new javax.swing.JCheckBoxMenuItem();
-        mnuViewTree = new javax.swing.JCheckBoxMenuItem();
+        mnuSequencesAutoAssign = new javax.swing.JMenuItem();
+        jSeparator5 = new javax.swing.JPopupMenu.Separator();
+        mnuSequencesSort = new javax.swing.JMenuItem();
+        mnuSequencesAlign = new javax.swing.JMenuItem();
         mnuBundle = new javax.swing.JMenu();
         mnuBundleConsensus = new javax.swing.JCheckBoxMenuItem();
         mnuBundleAutoRedraw = new javax.swing.JCheckBoxMenuItem();
@@ -374,10 +357,11 @@ public final class MainFrame extends javax.swing.JFrame {
         jSeparator3 = new javax.swing.JPopupMenu.Separator();
         mnuBundleExport = new javax.swing.JMenuItem();
         mnuTools = new javax.swing.JMenu();
-        mnuToolsAutoAssignGroups = new javax.swing.JMenuItem();
-        mnuToolsAlignSequences = new javax.swing.JMenuItem();
         mnuToolsBuildTree = new javax.swing.JMenuItem();
         mnuToolsRetrainHMM = new javax.swing.JMenuItem();
+        mnuView = new javax.swing.JMenu();
+        mnuViewGroupings = new javax.swing.JCheckBoxMenuItem();
+        mnuViewTree = new javax.swing.JCheckBoxMenuItem();
         mnuOptions = new javax.swing.JMenu();
         mnuOptionsColors = new javax.swing.JMenuItem();
 
@@ -420,33 +404,29 @@ public final class MainFrame extends javax.swing.JFrame {
 
         mnuMain.add(mnuFile);
 
-        mnuEdit.setText("Sequences");
+        mnuSequences.setText("Sequences");
 
-        mnuEditSelectAll.setText("Select all");
-        mnuEdit.add(mnuEditSelectAll);
+        mnuSequencesSelectAll.setText("Select all");
+        mnuSequences.add(mnuSequencesSelectAll);
 
-        mnuEditDeselectAll.setText("Deselect all");
-        mnuEdit.add(mnuEditDeselectAll);
-        mnuEdit.add(jSeparator4);
-
-        mnuEditSortSequences.setText("Sort sequences...");
-        mnuEdit.add(mnuEditSortSequences);
+        mnuSequencesDeselectAll.setText("Deselect all");
+        mnuSequences.add(mnuSequencesDeselectAll);
+        mnuSequences.add(jSeparator4);
 
         mnuSequencesAssignToGroup.setText("Assign to group");
-        mnuEdit.add(mnuSequencesAssignToGroup);
+        mnuSequences.add(mnuSequencesAssignToGroup);
 
-        mnuMain.add(mnuEdit);
+        mnuSequencesAutoAssign.setText("Auto assign groups...");
+        mnuSequences.add(mnuSequencesAutoAssign);
+        mnuSequences.add(jSeparator5);
 
-        mnuView.setText("View");
+        mnuSequencesSort.setText("Sort sequences...");
+        mnuSequences.add(mnuSequencesSort);
 
-        mnuViewGroupings.setText("Groupings");
-        mnuView.add(mnuViewGroupings);
+        mnuSequencesAlign.setText("Align sequences...");
+        mnuSequences.add(mnuSequencesAlign);
 
-        mnuViewTree.setSelected(true);
-        mnuViewTree.setText("Tree");
-        mnuView.add(mnuViewTree);
-
-        mnuMain.add(mnuView);
+        mnuMain.add(mnuSequences);
 
         mnuBundle.setText("Bundle");
 
@@ -468,12 +448,6 @@ public final class MainFrame extends javax.swing.JFrame {
 
         mnuTools.setText("Tools");
 
-        mnuToolsAutoAssignGroups.setText("Auto assign groups...");
-        mnuTools.add(mnuToolsAutoAssignGroups);
-
-        mnuToolsAlignSequences.setText("Align sequences...");
-        mnuTools.add(mnuToolsAlignSequences);
-
         mnuToolsBuildTree.setText("Build tree...");
         mnuTools.add(mnuToolsBuildTree);
 
@@ -481,6 +455,17 @@ public final class MainFrame extends javax.swing.JFrame {
         mnuTools.add(mnuToolsRetrainHMM);
 
         mnuMain.add(mnuTools);
+
+        mnuView.setText("View");
+
+        mnuViewGroupings.setText("Groupings");
+        mnuView.add(mnuViewGroupings);
+
+        mnuViewTree.setSelected(true);
+        mnuViewTree.setText("Tree");
+        mnuView.add(mnuViewTree);
+
+        mnuMain.add(mnuView);
 
         mnuOptions.setText("Options");
 
@@ -499,15 +484,12 @@ public final class MainFrame extends javax.swing.JFrame {
     private javax.swing.JPopupMenu.Separator jSeparator2;
     private javax.swing.JPopupMenu.Separator jSeparator3;
     private javax.swing.JPopupMenu.Separator jSeparator4;
+    private javax.swing.JPopupMenu.Separator jSeparator5;
     private javax.swing.JMenu mnuBundle;
     private javax.swing.JCheckBoxMenuItem mnuBundleAutoRedraw;
     private javax.swing.JCheckBoxMenuItem mnuBundleConsensus;
     private javax.swing.JMenuItem mnuBundleExport;
     private javax.swing.JMenuItem mnuBundleRedraw;
-    private javax.swing.JMenu mnuEdit;
-    private javax.swing.JMenuItem mnuEditDeselectAll;
-    private javax.swing.JMenuItem mnuEditSelectAll;
-    private javax.swing.JMenuItem mnuEditSortSequences;
     private javax.swing.JMenu mnuFile;
     private javax.swing.JMenuItem mnuFileExit;
     private javax.swing.JMenuItem mnuFileExportFisherScores;
@@ -522,10 +504,14 @@ public final class MainFrame extends javax.swing.JFrame {
     private javax.swing.JMenuBar mnuMain;
     private javax.swing.JMenu mnuOptions;
     private javax.swing.JMenuItem mnuOptionsColors;
+    private javax.swing.JMenu mnuSequences;
+    private javax.swing.JMenuItem mnuSequencesAlign;
     private javax.swing.JMenu mnuSequencesAssignToGroup;
+    private javax.swing.JMenuItem mnuSequencesAutoAssign;
+    private javax.swing.JMenuItem mnuSequencesDeselectAll;
+    private javax.swing.JMenuItem mnuSequencesSelectAll;
+    private javax.swing.JMenuItem mnuSequencesSort;
     private javax.swing.JMenu mnuTools;
-    private javax.swing.JMenuItem mnuToolsAlignSequences;
-    private javax.swing.JMenuItem mnuToolsAutoAssignGroups;
     private javax.swing.JMenuItem mnuToolsBuildTree;
     private javax.swing.JMenuItem mnuToolsRetrainHMM;
     private javax.swing.JMenu mnuView;

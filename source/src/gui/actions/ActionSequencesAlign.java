@@ -24,13 +24,13 @@ import javax.swing.SwingWorker;
  *
  * @author Roland Schwarz <rfs32@cam.ac.uk>
  */
-public class ActionToolsAlignSequences extends AbstractAction implements PropertyChangeListener{
+public class ActionSequencesAlign extends AbstractAction implements PropertyChangeListener{
 
 	private final AlvisDataModel dataModel;
 	private final MainFrame mainFrame;
 
-	public ActionToolsAlignSequences(AlvisDataModel dataModel, MainFrame mainFrame) {
-		super("Align sequences");
+	public ActionSequencesAlign(AlvisDataModel dataModel, MainFrame mainFrame) {
+		super("Align using WebPrank");
 		this.dataModel = dataModel;
 		this.mainFrame = mainFrame;
 		dataModel.addPropertyChangeListener(AlvisDataModel.PROPERTY_ALIGNMENT, this);

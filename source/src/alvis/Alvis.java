@@ -15,6 +15,7 @@ import java.io.IOException;
 import java.util.Properties;
 import javax.swing.UIManager;
 import javax.swing.UIManager.LookAndFeelInfo;
+import org.rosuda.JRI.Rengine;
 
 /**
  *
