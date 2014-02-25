@@ -289,8 +289,8 @@ public class JSequenceBundle extends JComponent {
 		gc.drawImage(bundleRenderer.getBackgroundImageColumnHeader(), legendImage.getWidth(), 0, null);
 		fillToRight(gc, bundleRenderer.getBackgroundImageVerticalLines(), width , legendImage.getWidth(),0);				
 
-//		gc.drawImage(bundleRenderer.getSequenceImage().getAsBufferedImage(), legendImage.getWidth(), 0, null);
-		gc.drawImage(bundleRenderer.getSequenceImage(), legendImage.getWidth(), 0, null);
+		gc.drawImage(bundleRenderer.getSequenceImage().getAsBufferedImage(), legendImage.getWidth(), 0, null);
+//		gc.drawImage(bundleRenderer.getSequenceImage(), legendImage.getWidth(), 0, null);
 		
 		gc.dispose();
 		
@@ -320,13 +320,14 @@ public class JSequenceBundle extends JComponent {
 		int column;
 		int row;
 		
-		if (xTranslated<(bundleRenderer.getCellWidth()/2) || (p.x-getVisibleRect().x < bundleIndent)) {
+//		if (xTranslated<(bundleRenderer.getCellWidth()/2) || (p.x-getVisibleRect().x < bundleIndent)) {
+		if ((p.x-getVisibleRect().x < bundleIndent)) {			
 			column=GridPoint.HEADER;
 		} else if (xTranslated>=bundleRenderer.columnToXRight(alignment.getLength()-1)) {
 			column=GridPoint.OUT_OF_RANGE;
 		} else {
-			int tmp = xTranslated - ((bundleRenderer.getCellWidth()-2) / 2);
-			column = (int) Math.floor(tmp / bundleRenderer.getCellWidth());
+//			int tmp = xTranslated - ((bundleRenderer.getCellWidth()-2) / 2);
+			column = (int) Math.floor(xTranslated / bundleRenderer.getCellWidth());
 		}
 		
 		if (yTranslated<0) {
@@ -620,7 +621,7 @@ public class JSequenceBundle extends JComponent {
 	 * @param bundleIndent the bundleIndent to set
 	 */
 	public void setBundleIndent(int bundleIndent) {
-		this.bundleIndent = bundleIndent;
+		this.bundleIndent = bundleIndent + bundleRenderer.getCellWidth()/2;
 		repaint();
 	}
 
