@@ -23,9 +23,9 @@ import com.general.Log;
  */
 public class DefaultProgressable extends DefaultBoundedRangeModel implements Progressable {
 
-	private EventListenerList listenerList = new EventListenerList();
+	private final EventListenerList listenerList = new EventListenerList();
 	private String statusText = "";
-	private String statusDescription = "";
+	private String statusDescription = null;
 	private boolean indeterminate = false;
 	private int state = Progressable.STATE_IDLE;
 	Object task;
