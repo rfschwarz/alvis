@@ -37,6 +37,7 @@ import gui.actions.ActionToolsAutoAssignGroups;
 import gui.actions.ActionToolsBuildTree;
 import gui.actions.ActionToolsRetrainHMM;
 import gui.actions.ActionEditSortSequences;
+import gui.actions.ActionFileExportTree;
 import gui.actions.ActionSequenceAssignGroup;
 import gui.actions.ActionViewGroupings;
 import gui.actions.ActionViewTree;
@@ -268,6 +269,7 @@ public final class MainFrame extends javax.swing.JFrame {
 		mnuToolsAutoAssignGroups.setAction(new ActionToolsAutoAssignGroups(alvis.getDataModel(), progressView));
 		mnuFileExportFisherScores.setAction(new ActionFileExportFisherScores(alvis.getDataModel()));
 		mnuFileImportTree.setAction(new ActionFileImportTree(alvis.getDataModel()));
+		mnuFileExportTree.setAction(new ActionFileExportTree(alvis.getDataModel()));
 		mnuViewTree.setAction(new ActionViewTree(alvis.getDataModel(), phyloWidget));
 		mnuBundleExport.setAction(new ActionBundleExport(alvis.getDataModel(), bundlesView));
 		mnuBundleRedraw.setAction(new ActionBundleRedraw(alvis.getDataModel(), bundlesView));
@@ -299,8 +301,8 @@ public final class MainFrame extends javax.swing.JFrame {
 			bundlesView.setAutomaticRedraw(true);
 			bundlesView.redraw();
 	
-			groupsPanel.setSequences(alvis.getDataModel().getAlignment());
-
+			groupsPanel.setSequences(msa);
+			phyloWidget.setSequences(msa);
 
 			panMain.add(splitMain, BorderLayout.CENTER);
 //			panMain.validate();
@@ -310,7 +312,7 @@ public final class MainFrame extends javax.swing.JFrame {
 			phyloWidget.setTree(alvis.getDataModel().getTree());
 			phyloWidget.update();
 			phyloWidget.getUI().zoomToFull();
-		}
+		} 
 		
 		// alignment to tree 
 		alignmentPanel.getNameList().addListSelectionListener(new ListSelectionListener() {
@@ -352,6 +354,7 @@ public final class MainFrame extends javax.swing.JFrame {
         jSeparator1 = new javax.swing.JPopupMenu.Separator();
         mnuImportAlignment = new javax.swing.JMenuItem();
         mnuFileImportTree = new javax.swing.JMenuItem();
+        mnuFileExportTree = new javax.swing.JMenuItem();
         mnuFileExportFisherScores = new javax.swing.JMenuItem();
         jSeparator2 = new javax.swing.JPopupMenu.Separator();
         mnuFileExit = new javax.swing.JMenuItem();
@@ -404,6 +407,9 @@ public final class MainFrame extends javax.swing.JFrame {
 
         mnuFileImportTree.setText("Import Tree...");
         mnuFile.add(mnuFileImportTree);
+
+        mnuFileExportTree.setText("Export tree...");
+        mnuFile.add(mnuFileExportTree);
 
         mnuFileExportFisherScores.setText("Export Fisher scores...");
         mnuFile.add(mnuFileExportFisherScores);
@@ -505,6 +511,7 @@ public final class MainFrame extends javax.swing.JFrame {
     private javax.swing.JMenu mnuFile;
     private javax.swing.JMenuItem mnuFileExit;
     private javax.swing.JMenuItem mnuFileExportFisherScores;
+    private javax.swing.JMenuItem mnuFileExportTree;
     private javax.swing.JMenu mnuFileHistory;
     private javax.swing.JMenuItem mnuFileImportTree;
     private javax.swing.JMenuItem mnuFileNew;

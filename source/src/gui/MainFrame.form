@@ -46,6 +46,11 @@
                 <Property name="text" type="java.lang.String" value="Import Tree..."/>
               </Properties>
             </MenuItem>
+            <MenuItem class="javax.swing.JMenuItem" name="mnuFileExportTree">
+              <Properties>
+                <Property name="text" type="java.lang.String" value="Export tree..."/>
+              </Properties>
+            </MenuItem>
             <MenuItem class="javax.swing.JMenuItem" name="mnuFileExportFisherScores">
               <Properties>
                 <Property name="text" type="java.lang.String" value="Export Fisher scores..."/>

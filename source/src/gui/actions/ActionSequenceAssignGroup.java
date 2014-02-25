@@ -6,15 +6,14 @@
 
 package gui.actions;
 
-import alvis.Alvis;
 import com.general.containerModel.impl.MapListenerDecorator;
 import de.biozentrum.bioinformatik.sequence.Sequence;
+import gui.AlvisResources;
 import java.awt.Color;
 import java.awt.event.ActionEvent;
 import java.util.Map;
 import javax.swing.AbstractAction;
 import javax.swing.JList;
-import gui.AlvisResources;
 
 /**
  *

@@ -23,10 +23,11 @@ import java.io.ObjectOutputStream;
 import java.io.Serializable;
 import java.util.HashMap;
 import java.util.Map;
-import org.biojava.bio.alignment.Alignment;
 import org.biojava.bio.dp.ProfileHMM;
 import org.jblas.DoubleMatrix;
 import org.phylowidget.PhyloTree;
+import org.phylowidget.alvis.PhyloWidgetTools;
+import org.phylowidget.tree.TreeIO;
 
 /**
  *
@@ -51,6 +52,7 @@ public final class AlvisDataModel implements Serializable {
 	public static String PROPERTY_FISHER_KERNEL_SVD="fisherKernelSVD";
 	public static String PROPERTY_FILE="file";
 	public static String PROPERTY_TREE="tree";
+	public static String PROPERTY_TREE_STRING="treeString";
     public static final char GAP_CHAR = '-';
 	
 //	private transient Alignment bjAlignment;
@@ -61,8 +63,9 @@ public final class AlvisDataModel implements Serializable {
 	private FisherScoresMatrix fisherScores;
 	private DoubleMatrix fisherKernel;
 	private DoubleMatrix[] fisherKernelSVD;
-	private PhyloTree tree;
-	transient File file=null;
+	private transient PhyloTree tree;
+	private String treeString;
+	private transient File file=null;
 	
     public AlvisDataModel() {
 		colorModel = new SequenceBundleColorModel();
@@ -122,8 +125,19 @@ public final class AlvisDataModel implements Serializable {
 	private void readObject(ObjectInputStream in) throws IOException, ClassNotFoundException {
         in.defaultReadObject();
 		pcs = new PropertyChangeSupport(this);
+		if (this.treeString!=null) {
+			PhyloTree tree = new PhyloTree();
+			TreeIO.parseNewickString(tree, treeString);
+			this.tree = tree;
+		} else {
+			this.tree = null;
+		}
     }	
 
+	private void writeObject(ObjectOutputStream out) throws IOException {
+		out.defaultWriteObject();
+	}
+	
 	/**
 	 * @return the groupColors
 	 */
@@ -269,4 +283,23 @@ public final class AlvisDataModel implements Serializable {
 			pcs.firePropertyChange(PROPERTY_TREE, oldTree, tree);
 		}
 	}
+
+	/**
+	 * @return the treeString
+	 */
+	public String getTreeString() {
+		return treeString;
+	}
+
+	/**
+	 * @param treeString the treeString to set
+	 */
+	public void setTreeString(String treeString) {
+		String oldString = this.treeString;
+		if (oldString==null || !oldString.equals(treeString)) {
+			this.treeString = treeString;
+			pcs.firePropertyChange(PROPERTY_TREE_STRING, oldString, this.treeString);
+		}
+	}
+
 }

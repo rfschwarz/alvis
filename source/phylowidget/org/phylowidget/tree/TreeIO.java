@@ -556,6 +556,12 @@ public class TreeIO
 		return createTreeString(tree, config);
 	}
 
+	public static String createNewickString(RootedTree tree, TreeOutputConfig config)
+	{
+		config.outputNHX = false;
+		return createTreeString(tree, config);
+	}
+	
 	public static String createNHXString(RootedTree tree)
 	{
 		TreeOutputConfig config = new TreeOutputConfig();
@@ -934,7 +940,7 @@ public class TreeIO
 		}
 	}
 
-	static final class TreeOutputConfig
+	public static final class TreeOutputConfig
 	{
 		public boolean scrapeNaughtyChars;
 		public boolean outputAllInnerNodes;

@@ -7,8 +7,11 @@
 package org.phylowidget.alvis;
 
 import java.io.BufferedReader;
+import java.io.BufferedWriter;
 import java.io.File;
 import java.io.FileReader;
+import java.io.FileWriter;
+import java.io.IOException;
 import org.phylowidget.PhyloTree;
 import org.phylowidget.tree.TreeIO;
 
@@ -22,4 +25,13 @@ public class PhyloWidgetTools {
 		TreeIO.parseReader(tree, new BufferedReader(new FileReader(file)));
 		return tree;
 	}
+	
+	public static void saveTree(PhyloTree tree, File file) throws IOException{ // seriously? great exception handling phylowidget...
+		String newick = TreeIO.createNewickString(tree);
+		BufferedWriter writer = new BufferedWriter(new FileWriter(file));
+		writer.write(newick);
+		writer.flush();
+		writer.close();
+	}
+	
 }

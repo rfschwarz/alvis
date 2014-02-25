@@ -9,6 +9,7 @@ package alvis;
 import alvis.algorithm.HMMFisherScoresTask;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
+import org.phylowidget.tree.TreeIO;
 
 /**
  *
@@ -30,7 +31,9 @@ public final class AlvisDataLogic implements PropertyChangeListener{
 	public void propertyChange(PropertyChangeEvent evt) {
 		if (evt.getPropertyName().equals(AlvisDataModel.PROPERTY_ALIGNMENT)) {
 			alignmentChanged();
-		}
+		} else if (evt.getPropertyName().equals(AlvisDataModel.PROPERTY_TREE)) {
+			treeChanged();
+		} 
 	}
 
 	private void alignmentChanged() {
@@ -40,10 +43,23 @@ public final class AlvisDataLogic implements PropertyChangeListener{
 		alvis.getDataModel().getSequenceGroups().clear();
 	}
 	
+	private void treeChanged() {
+		String treeString;
+		if (alvis.getDataModel().getTree()!=null) {
+			TreeIO.TreeOutputConfig config = new TreeIO.TreeOutputConfig();
+			config.outputNHX=false;
+			config.scrapeNaughtyChars=false;
+			treeString = TreeIO.createNewickString(alvis.getDataModel().getTree(), config);
+		} else {
+			treeString=null;
+		}
+		alvis.getDataModel().setTreeString(treeString);
+	}
 
 	public void trainHMMAndComputeFisherScores() {
 		final HMMFisherScoresTask worker = new HMMFisherScoresTask(alvis.getDataModel());
 		alvis.getMainFrame().addProgressable(worker.getProgressable());
 		worker.execute();
 	}
+
 }
