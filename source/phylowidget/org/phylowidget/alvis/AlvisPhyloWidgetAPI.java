@@ -13,6 +13,8 @@ import java.util.Map;
 import org.phylowidget.PhyloTree;
 import org.phylowidget.ui.PhyloUI;
 
+import javax.swing.*;
+
 /**
  *
  * @author Roland Schwarz <rfs32@cam.ac.uk>
@@ -24,9 +26,16 @@ public interface AlvisPhyloWidgetAPI {
     public void setTree(PhyloTree tree);
     public void update();
     public int[] getSelectedIndices();
-    public void setSelectedIndices(int[] selectedIndices, boolean fireEvent);
     public void setSelectedIndices(int[] selectedIndices);
+
+    @Deprecated
     public void addTreeSelectionListener(PropertyChangeListener listener);
+
+    @Deprecated
     public void removeTreeSelectionListener(PropertyChangeListener listener);
-	public PhyloUI getUI();
+
+    public ListSelectionModel getListSelectionModel();
+    public void setListSelectionModel(ListSelectionModel model);
+
+    public PhyloUI getUI();
 }

@@ -7,7 +7,8 @@ import org.phylowidget.PhyloTree;
 import java.awt.*;
 import java.beans.PropertyChangeListener;
 import java.util.*;
-import javax.swing.JFrame;
+import javax.swing.*;
+
 import org.phylowidget.ui.PhyloUI;
 
 /**
@@ -61,12 +62,17 @@ public class PhyloWidgetWrapper extends JFrame implements AlvisPhyloWidgetAPI{
 		return phyloWidgetApplet.getSelectedIndices();
 	}
 
-	@Override
-	public void setSelectedIndices(int[] selectedIndices, boolean fireEvent) {
-		phyloWidgetApplet.setSelectedIndices(selectedIndices, fireEvent);
-	}
+    @Override
+    public ListSelectionModel getListSelectionModel() {
+        return phyloWidgetApplet.getListSelectionModel();
+    }
 
-	@Override
+    @Override
+    public void setListSelectionModel(ListSelectionModel model) {
+        phyloWidgetApplet.setListSelectionModel(model);
+    }
+
+    @Override
 	public void setSelectedIndices(int[] selectedIndices) {
 		phyloWidgetApplet.setSelectedIndices(selectedIndices);
 	}

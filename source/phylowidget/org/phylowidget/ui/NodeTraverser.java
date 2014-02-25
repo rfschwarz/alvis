@@ -312,19 +312,21 @@ public class NodeTraverser extends AbstractUIObject implements TweenListener, Ke
                 // boolean isAlvis = context.ui().contextMenu instanceof PhyloAlvisSelector && ;
 
                 if (containsPoint && t.respondToOtherEvents() && pressedWithinNode) {
+                    isGlowing = false;
                     if (SwingUtilities.isLeftMouseButton(e)) {
                         ((PhyloAlvisSelector) context.ui().contextMenu).open(getCurRange(), e);
                     } else {
                         openContextMenu();
                     }
                 } else {
+                    isGlowing = false;
                     if (SwingUtilities.isLeftMouseButton(e)) {
                         ((PhyloAlvisSelector) context.ui().contextMenu).open(new NodeRange(), e); // mouse clicked outside of any node
                     } else {
                         openContextMenu();
                     }
                 }
-                isGlowing = false;
+
                 //glowTween.stop();
 				break;
 		}

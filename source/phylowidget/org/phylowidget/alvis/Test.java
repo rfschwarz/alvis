@@ -2,15 +2,13 @@ package org.phylowidget.alvis;
 
 import de.biozentrum.bioinformatik.sequence.Sequence;
 import gui.sequencebundle.SequenceBundleColorModel;
-import org.phylowidget.PWContext;
-import org.phylowidget.PWPlatform;
 import org.phylowidget.PhyloTree;
 import org.phylowidget.tree.TreeIO;
 
 import javax.swing.*;
+import javax.swing.event.ListSelectionEvent;
+import javax.swing.event.ListSelectionListener;
 import java.awt.*;
-import java.beans.PropertyChangeEvent;
-import java.beans.PropertyChangeListener;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -22,7 +20,7 @@ import java.util.Map;
  */
 public class Test {
     private static final String TEST_TREE_1 = "((A, (B, C)), (D, (E, F)));";
-    private static final String TEST_TREE_2 = "((A,((B,C),(D,E))),(F,((G,H),(I,J))));";
+    private static final String TEST_TREE_2 = "((One,((Two,Three),(Four,five))),('Six 6',(('Seven 7',Eight_8),('9,Nine',10))));";
 
     private void run() {
         final PhyloWidgetWrapper pw = PhyloWidgetManager.createPhyloWidgetWrapper();
@@ -33,16 +31,16 @@ public class Test {
 
         // Example: setting the sequences. NOTE: tree leaf names are expected to equal sequence names!
         List<Sequence> sequences = new ArrayList<>();
-        Sequence A = new Sequence("A", "TCAGTCAGTCAGTCAGTCAG");
-        Sequence B = new Sequence("B", "TCAGTCAGTCAGTCAGTCAG");
-        Sequence C = new Sequence("C", "TCAGTCAGTCAGTCAGTCAG");
-        Sequence D = new Sequence("D", "TCAGTCAGTCAGTCAGTCAG");
-        Sequence E = new Sequence("E", "TCAGTCAGTCAGTCAGTCAG");
-        Sequence F = new Sequence("F", "TCAGTCAGTCAGTCAGTCAG");
-        Sequence G = new Sequence("G", "TCAGTCAGTCAGTCAGTCAG");
-        Sequence H = new Sequence("H", "TCAGTCAGTCAGTCAGTCAG");
-        Sequence I = new Sequence("I", "TCAGTCAGTCAGTCAGTCAG");
-        Sequence J = new Sequence("J", "TCAGTCAGTCAGTCAGTCAG");
+        Sequence A = new Sequence("One", "TCAGTCAGTCAGTCAGTCAG");
+        Sequence B = new Sequence("Two", "TCAGTCAGTCAGTCAGTCAG");
+        Sequence C = new Sequence("Three", "TCAGTCAGTCAGTCAGTCAG");
+        Sequence D = new Sequence("Four", "TCAGTCAGTCAGTCAGTCAG");
+        Sequence E = new Sequence("five", "TCAGTCAGTCAGTCAGTCAG");
+        Sequence F = new Sequence("Six 6", "TCAGTCAGTCAGTCAGTCAG");
+        Sequence G = new Sequence("Seven 7", "TCAGTCAGTCAGTCAGTCAG");
+        Sequence H = new Sequence("Eight_8", "TCAGTCAGTCAGTCAGTCAG");
+        Sequence I = new Sequence("9,Nine", "TCAGTCAGTCAGTCAGTCAG");
+        Sequence J = new Sequence("10", "TCAGTCAGTCAGTCAGTCAG");
         sequences.add(A);
         sequences.add(B);
         sequences.add(C);
@@ -72,22 +70,18 @@ public class Test {
         colorModel.put(0, Color.BLUE);
         colorModel.put(1, Color.CYAN);
         colorModel.put(2, Color.GREEN);
-        colorModel.put(3, Color.ORANGE);
+        colorModel.put(3, Color.DARK_GRAY);
         pw.setColorModel(colorModel);
 
-        pw.addTreeSelectionListener(new PropertyChangeListener() {
+
+        ListSelectionModel mySelection = new DefaultListSelectionModel();
+        mySelection.addListSelectionListener(new ListSelectionListener() {
             @Override
-            public void propertyChange(PropertyChangeEvent evt) {
-                int[] s = (int[]) evt.getNewValue();
-                System.out.print("selected: [ ");
-                for (int value : s) System.out.printf("%s ", value);
-                System.out.println("]");
+            public void valueChanged(ListSelectionEvent e) {
+                if (!e.getValueIsAdjusting()) System.out.println(pw.getSelectedIndices().length + " selected.");
             }
         });
-
-
-
-        // pw.setTree(TEST_TREE_1);
+        pw.setListSelectionModel(mySelection);
 
 
         pw.setVisible(true);
