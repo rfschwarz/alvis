@@ -50,7 +50,7 @@ public class NexmlIO
 			InputStream in = url.openStream();
 			NexmlIO io = new NexmlIO(PhyloTree.class);
 			RootedTree tree = io.parseStream(in);
-			System.out.println(tree.getNewick());
+			//System.out.println(tree.getNewick());
 		} catch (Exception e)
 		{
 			e.printStackTrace();
@@ -213,7 +213,7 @@ public class NexmlIO
 			Element el = (Element) nl.item(i);
 			Object node = createNode(el, tree, otuMap);
 			nodeMap.put(el.getAttribute("id"), node);
-			tree.addVertex(node);
+			tree.addVertex((DefaultVertex)node);
 			if (el.getAttribute("root").length() > 0 && el.getAttribute("root").equals("true"))
 			{
 				tree.setRoot((DefaultVertex) node);

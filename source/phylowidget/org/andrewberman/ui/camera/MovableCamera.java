@@ -164,7 +164,7 @@ public class MovableCamera extends Camera implements MouseWheelListener,
 		
 		if (!respondToKeyboard)
 			return;
-		 System.out.println(e.getKeyCode());
+		 //System.out.println(e.getKeyCode());
 
 		int code = e.getKeyCode();
 		float nudgeAmt = 10 * 1f / getZ();

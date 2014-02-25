@@ -413,9 +413,9 @@ final public class PhyloNode extends CachedVertex implements Comparable, UsefulC
 			{
 				return (PhyloTree) range.render.getTree();
 			}
-			System.out.println("Render null!");
+			//System.out.println("Render null!");
 		}
-		System.out.println("Range null!");
+		//System.out.println("Range null!");
 		return null;
 	}
 	

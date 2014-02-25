@@ -277,7 +277,7 @@ public abstract class Menu extends MenuItem implements UIObject
 	public void addListener(UIListener o)
 	{
 		listeners.add(o);
-		System.out.println("Listeners: " + listeners);
+		//System.out.println("Listeners: " + listeners);
 	}
 
 	public void removeListener(UIListener o)

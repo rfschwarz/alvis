@@ -38,8 +38,8 @@ public class UIContext
 	{
 //		getThreadGroup();
 //		nextContextID++;
-		System.out.println("Initting "+this);
-		System.out.println(Thread.currentThread().getName()+"  "+Thread.currentThread().getThreadGroup().getName());
+		//System.out.println("Initting "+this);
+		//System.out.println(Thread.currentThread().getName()+"  "+Thread.currentThread().getThreadGroup().getName());
 		eventManager = new EventManager(this);
 		focusManager = new FocusManager(this);
 		fontLoader = new FontLoader(this.applet);

@@ -198,7 +198,7 @@ public class PhyloWidget extends PWPublicMethods
 		while (!settingsAndMethods.isEmpty())
 		{
 			StringPair sp = settingsAndMethods.remove(0); // Remove first.
-			System.out.println(sp);
+			//System.out.println(sp);
 			if (sp.a == METHOD_FLAG)
 			{
 				try
@@ -213,7 +213,7 @@ public class PhyloWidget extends PWPublicMethods
 						matched = true;
 						s = match.group(1);
 						args = new Object[] { match.group(2) };
-						System.out.println(s + "  " + args);
+						//System.out.println(s + "  " + args);
 						m = PhyloUI.class.getMethod(s, String.class);
 						m.invoke(pwc.ui(), args);
 					}
@@ -328,7 +328,7 @@ public class PhyloWidget extends PWPublicMethods
 	{
 		if (pwc.config().debug)
 		{
-			System.out.println(setting + "\t" + newValue);
+			//System.out.println(setting + "\t" + newValue);
 		}
 		synchronized (settingsAndMethods)
 		{
@@ -389,7 +389,7 @@ public class PhyloWidget extends PWPublicMethods
 	@Override
 	public void setAnnotations(String nodeLabel, String annotationJson)
 	{
-		System.out.println("SETTING ANNOTATION\n");
+		//System.out.println("SETTING ANNOTATION\n");
 		PhyloTree tree = (PhyloTree) pwc.trees().getTree();
 		if (tree == null)
 			return;
@@ -397,7 +397,7 @@ public class PhyloWidget extends PWPublicMethods
 		PhyloNode n = nodes.get(0);
 		if (n == null)
 			return;
-		System.out.println("JSON: " + annotationJson);
+		//System.out.println("JSON: " + annotationJson);
 		n.setAnnotationsFromJson(annotationJson);
 	}
 
