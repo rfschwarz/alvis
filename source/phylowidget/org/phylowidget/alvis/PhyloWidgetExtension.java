@@ -200,13 +200,36 @@ public class PhyloWidgetExtension extends PhyloWidget implements AlvisPhyloWidge
 		return this.getPWContext().ui();
 	}
 
-    public void addTreeSelectionListener(PropertyChangeListener listener) {
-        // doesn't do anything - will be removed
+    @Override
+    public int[] getSequenceNodeOrder() {
+        if (sequences == null) return null;
+
+        List<PhyloNode> leaves = getPWContext().trees().getTree().getAllLeaves();
+
+        Iterator<Sequence> iter = sequences.iterator();
+        List<String> sequenceName = new ArrayList<>();
+        while (iter.hasNext())
+            sequenceName.add(iter.next().getName());
+
+
+        List<Integer> out = new ArrayList<>();
+
+        for (PhyloNode n : leaves) {
+            int si = sequenceName.indexOf(n.getLabel());
+            if (si >= 0) out.add(si);
+        }
+
+        return convertIntegers(out);
     }
 
-    public void removeTreeSelectionListener(PropertyChangeListener listener) {
-        // doesn't  do anything - will be removed
+    private static int[] convertIntegers(List<Integer> integers)
+    {
+        int[] ret = new int[integers.size()];
+        Iterator<Integer> iterator = integers.iterator();
+        for (int i = 0; i < ret.length; i++)
+        {
+            ret[i] = iterator.next().intValue();
+        }
+        return ret;
     }
-
-	
 }
