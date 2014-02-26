@@ -119,6 +119,7 @@ public class SettingsPanel extends javax.swing.JPanel implements IView{
 		// check if chosen file is loadable
 		try {
 			System.load(path.toString());
+			
 		} catch (UnsatisfiedLinkError error){
 			DialogFactory.showErrorMessage("Could not load shared library. Here's what the JVM said:\n" + error.getMessage(), "Error loading DLL");
 			return false;

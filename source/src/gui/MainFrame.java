@@ -563,7 +563,7 @@ public final class MainFrame extends javax.swing.JFrame {
 
 		private void processEvent(CollectionEvent e) {
 			if (!e.getValueIsAdjusting()) {
-				Map<Sequence, Integer> groups = (Map)e.getSource();
+				Map<Sequence, Integer> groups = alvis.getDataModel().getSequenceGroups();
 				bundlesView.setSequenceGroups(groups);
 				alignmentPanel.setSequenceGroups(groups);
 				phyloWidget.setSequenceGroups(groups);
