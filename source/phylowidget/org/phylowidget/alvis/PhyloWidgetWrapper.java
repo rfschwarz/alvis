@@ -77,17 +77,12 @@ public class PhyloWidgetWrapper extends JFrame implements AlvisPhyloWidgetAPI{
 		phyloWidgetApplet.setSelectedIndices(selectedIndices);
 	}
 
-	@Override
-	public void addTreeSelectionListener(PropertyChangeListener listener) {
-		phyloWidgetApplet.addTreeSelectionListener(listener);
-	}
+    @Override
+    public int[] getSequenceNodeOrder() {
+        return phyloWidgetApplet.getSequenceNodeOrder();
+    }
 
-	@Override
-	public void removeTreeSelectionListener(PropertyChangeListener listener) {
-		phyloWidgetApplet.removeTreeSelectionListener(listener);
-	}
-
-	@Override
+    @Override
 	public PhyloUI getUI() {
 		return phyloWidgetApplet.getUI();
 	}

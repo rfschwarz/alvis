@@ -27,15 +27,8 @@ public interface AlvisPhyloWidgetAPI {
     public void update();
     public int[] getSelectedIndices();
     public void setSelectedIndices(int[] selectedIndices);
-
-    @Deprecated
-    public void addTreeSelectionListener(PropertyChangeListener listener);
-
-    @Deprecated
-    public void removeTreeSelectionListener(PropertyChangeListener listener);
-
     public ListSelectionModel getListSelectionModel();
     public void setListSelectionModel(ListSelectionModel model);
-
+    public int[] getSequenceNodeOrder();
     public PhyloUI getUI();
 }
