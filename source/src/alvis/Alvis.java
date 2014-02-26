@@ -6,26 +6,37 @@
 
 package alvis;
 
+import alvis.algorithm.rengine.AlvisRCallback;
+import com.general.gui.SplashScreen;
+import com.general.gui.dialog.DialogFactory;
 import com.general.gui.fileHistory.FileHistory;
+import com.general.utils.GeneralUtils;
+import gui.AlvisResources;
 import gui.MainFrame;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.nio.file.Paths;
 import java.util.Properties;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import javax.swing.UIManager;
 import javax.swing.UIManager.LookAndFeelInfo;
+import org.rosuda.JRI.Rengine;
 
 /**
  *
  * @author Roland Schwarz (rfs32@cam.ac.uk)
  */
 public class Alvis {
-	public static final String HISTORY_FILENAME="alvis.history";
+	public static final String ALVIS_CONFIG_FILE=".alvis";
 	AlvisDataLogic dataLogic;
     private static Alvis _INSTANCE=null;
     private MainFrame frmMain;
     private AlvisDataModel dataModel;
 	AlvisSettings settings;
+	Rengine rengine;
+	AlvisRCallback callback;
 
 	private Alvis() {
 		this.settings = new AlvisSettings();
@@ -74,6 +85,9 @@ public class Alvis {
     }
     
     public void run() {
+		SplashScreen splash = new SplashScreen(AlvisResources.ALVIS_SPLASH);
+		splash.setVisible(true);
+		splash.setStatusText("Setting look and feel...");
 		try {
 			for (LookAndFeelInfo info : UIManager.getInstalledLookAndFeels()) {
 				if ("Nimbus".equals(info.getName())) {
@@ -84,30 +98,50 @@ public class Alvis {
 		} catch (Exception e) {
 		// If Nimbus is not available, you can set the GUI to another look and feel.
 		}		
-		
+		splash.setStatusText("Loading settings...");
 		loadSettings();
 		
+		// check if JRI is configured and chosen file is loadable
+		if (this.settings.getPathToJRI()!=null && !this.settings.getPathToJRI().equals("")){
+			splash.setStatusText("Firing up R Engine...");
+			try {
+				GeneralUtils.addLibraryPath(Paths.get(settings.getPathToJRI()).getParent().toString());
+				callback = new AlvisRCallback(frmMain);
+				rengine = new Rengine(new String[] {"--nosave"}, true, callback);
+			} catch (UnsatisfiedLinkError | IOException | NoSuchFieldException | IllegalAccessException error){
+				System.out.println("Couldn't load JRI library.");
+			}
+		} 
+		splash.setStatusText("Creating UI...");
         frmMain = new MainFrame(this);           		
         setDataModel(new AlvisDataModel());
+		splash.setStatusText("Waiting for you to read the splash screen...");
+		try {
+			Thread.sleep(3000);
+		} catch (InterruptedException ex) {}
+		
         frmMain.setVisible(true);
+		splash.dispose();
     }
     
 	private void loadSettings() {
 		// load properties
 		String home = System.getProperty("user.home");
-		Properties fileHistory = new Properties();
+		Properties globalSettings = new Properties();
 		try {
-			fileHistory.load(new FileInputStream(home+"/"+HISTORY_FILENAME));
-			FileHistory.getInstance().fromProperties(fileHistory);
+			globalSettings.load(new FileInputStream(home+"/"+ALVIS_CONFIG_FILE));
+			FileHistory.getInstance().fromProperties(globalSettings);
+			this.settings.fromProperties(globalSettings);
 		} catch (IOException ex) {}
 	}
 	
 	private void saveSettings() {
 		// save properties
 		String home = System.getProperty("user.home");
-		Properties fileHistory = FileHistory.getInstance().toProperties();
+		Properties globalSettings = FileHistory.getInstance().toProperties();
+		this.settings.toProperties(globalSettings);
 		try {
-			fileHistory.store(new FileOutputStream(home+"/"+HISTORY_FILENAME), "Alvis file history");
+			globalSettings.store(new FileOutputStream(home+"/"+ALVIS_CONFIG_FILE), "Alvis settings");
 		} catch (IOException ex) {}
 	}
 	

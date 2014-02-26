@@ -3,9 +3,11 @@
  * To change this template file, choose Tools | Templates
  * and open the template in the editor.
  */
-
 package com.general.utils;
 
+import java.io.File;
+import java.io.IOException;
+import java.lang.reflect.Field;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Comparator;
@@ -18,108 +20,136 @@ import javax.swing.ListSelectionModel;
  * @author Roland Schwarz (rfs32@cam.ac.uk)
  */
 public class GeneralUtils {
+
 	public static int[] whichTrue(boolean[] in) {
 		// translate array of boolean into array of matching indices
-		int nMatches=0;
-		for (int i=0;i<in.length;i++){
-			if (in[i]) nMatches++;
+		int nMatches = 0;
+		for (int i = 0; i < in.length; i++) {
+			if (in[i]) {
+				nMatches++;
+			}
 		}
-		
+
 		int[] result = new int[nMatches];
-		if (nMatches>0) {
-			int k=0;
-			for (int j=0;j<in.length;j++){
+		if (nMatches > 0) {
+			int k = 0;
+			for (int j = 0; j < in.length; j++) {
 				if (in[j]) {
-					result[k++]=j;
+					result[k++] = j;
 				}
-			}	
+			}
 		}
 		return result;
 	}
-	
+
 	public static double sum(double[] in) {
-		double retval=0;
-		for (double i:in){
+		double retval = 0;
+		for (double i : in) {
 			retval += i;
 		}
 		return retval;
 	}
-	
+
 	public static int sum(int[] in) {
-		int retval=0;
-		for (int i:in){
+		int retval = 0;
+		for (int i : in) {
 			retval += i;
 		}
 		return retval;
 	}
 
 	public static Double sum(Double[] in) {
-		double retval=0;
-		for (double i:in){
+		double retval = 0;
+		for (double i : in) {
 			retval += i;
-		}
-		return retval;
-	}
-	
-	public static Integer sum(Integer[] in) {
-		int retval=0;
-		for (int i:in){
-			retval += i;
-		}
-		return retval;
-	}
-	
-	public static int[] range(int from, int to) {
-		return range(from, to, 1);
-	}
-	public static int[] range(int from, int to, int stepsize) {
-		int length = Math.abs(to-from);
-		int[] retval = new int[length];
-		int value=from;
-		for (int count=0;count<length;count++){
-			retval[count]=value;
-			value+=stepsize;
 		}
 		return retval;
 	}
 
-	public static int cumsum(int in){
-		int sum=0;
-		for (int i=1;i<=in;i++){
-			sum+=i;
+	public static Integer sum(Integer[] in) {
+		int retval = 0;
+		for (int i : in) {
+			retval += i;
+		}
+		return retval;
+	}
+
+	public static int[] range(int from, int to) {
+		return range(from, to, 1);
+	}
+
+	public static int[] range(int from, int to, int stepsize) {
+		int length = Math.abs(to - from);
+		int[] retval = new int[length];
+		int value = from;
+		for (int count = 0; count < length; count++) {
+			retval[count] = value;
+			value += stepsize;
+		}
+		return retval;
+	}
+
+	public static int cumsum(int in) {
+		int sum = 0;
+		for (int i = 1; i <= in; i++) {
+			sum += i;
 		}
 		return sum;
 	}
-	
-	public static float[] doubleArrayToFloat(double[] in){
+
+	public static float[] doubleArrayToFloat(double[] in) {
 		float[] retval = new float[in.length];
-		for (int i=0;i<in.length;i++){
-			retval[i]=(float)in[i];
+		for (int i = 0; i < in.length; i++) {
+			retval[i] = (float) in[i];
 		}
 		return retval;
 	}
-	
-	public static int[] integerArrayToInt(Integer[] in){
+
+	public static int[] integerArrayToInt(Integer[] in) {
 		int[] retval = new int[in.length];
-		for (int i=0;i<in.length;i++){
-			retval[i]=in[i];
+		for (int i = 0; i < in.length; i++) {
+			retval[i] = in[i];
 		}
 		return retval;
 	}
-	
-	public static int[] order(final List list, final Comparator comparator){
+
+	public static int[] order(final List list, final Comparator comparator) {
 		Integer[] indices = new Integer[list.size()];
-		for (int i=0;i<list.size();i++){
-			indices[i]=i;
+		for (int i = 0; i < list.size(); i++) {
+			indices[i] = i;
 		}
 		Arrays.sort(indices, new Comparator() {
 			@Override
 			public int compare(Object o1, Object o2) {
-				Integer i1 = (Integer)o1;
-				Integer i2 = (Integer)o2;
+				Integer i1 = (Integer) o1;
+				Integer i2 = (Integer) o2;
 				return comparator.compare(list.get(i1), list.get(i2));
 			}
 		});
 		return integerArrayToInt(indices);
+	}
+
+	public static void addLibraryPath(String s) throws IOException, IllegalAccessException, NoSuchFieldException {
+			// This enables the java.library.path to be modified at runtime
+		// From a Sun engineer at http://forums.sun.com/thread.jspa?threadID=707176
+		// 
+
+//		Field field = ClassLoader.class.getDeclaredField("usr_paths");
+//		field.setAccessible(true);
+//		String[] paths = (String[]) field.get(null);
+//		for (int i = 0; i < paths.length; i++) {
+//			if (s.equals(paths[i])) {
+//				return;
+//			}
+//		}
+//		String[] tmp = new String[paths.length + 1];
+//		System.arraycopy(paths, 0, tmp, 0, paths.length);
+//		tmp[paths.length] = s;
+//		field.set(null, tmp);
+		System.setProperty("java.library.path", System.getProperty("java.library.path") + File.pathSeparator + s);
+		Field fieldSysPath = ClassLoader.class.getDeclaredField( "sys_paths" );
+		fieldSysPath.setAccessible( true );
+		fieldSysPath.set( null, null );
+
 	}
 }

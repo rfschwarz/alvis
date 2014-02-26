@@ -37,6 +37,7 @@ public class AlvisResources {
 	public static ImageIcon DNA_32x32;
 	public static ImageIcon ALVIS_LOGO_32x32;
 	public static ImageIcon ALVIS_LOGO_48x48;
+	public static ImageIcon ALVIS_SPLASH;
 	
     
     // load the resources, if that gets too time consuming remove and put explicitely on a worker thread
@@ -85,6 +86,7 @@ public class AlvisResources {
 		DNA_32x32=createImageIcon("/res/images/dna-icon_32x32.png");
 		ALVIS_LOGO_32x32=createImageIcon("/res/images/alvis_icon_32x32.png");
 		ALVIS_LOGO_48x48=createImageIcon("/res/images/alvis_icon_48x48.png");
+		ALVIS_SPLASH=createImageIcon("/res/images/alvis_splash.png");
 	}
     
     private static ImageIcon createImageIcon(String resource) {

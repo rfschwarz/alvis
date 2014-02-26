@@ -6,11 +6,14 @@
 
 package alvis;
 
+import java.util.Properties;
+
 /**
  *
  * @author Roland Schwarz <rfs32@cam.ac.uk>
  */
 public final class AlvisSettings {
+	public static final String PROP_PATH_JRI="pathToJRI";
 	String pathToJRI;
 
 	public AlvisSettings() {
@@ -20,7 +23,19 @@ public final class AlvisSettings {
 		setAll(settings);
 	}
 	
-
+	public Properties toProperties(Properties p){
+		p.put(PROP_PATH_JRI, pathToJRI);
+		return p;
+	}
+	public Properties toProperties(){
+		Properties p = new Properties();
+		return toProperties(p);
+	}
+	
+	public void fromProperties(Properties p){
+		setPathToJRI(p.getProperty(PROP_PATH_JRI));
+	}
+	
 	public void setAll(AlvisSettings settings){
 		this.pathToJRI = settings.getPathToJRI();
 	}

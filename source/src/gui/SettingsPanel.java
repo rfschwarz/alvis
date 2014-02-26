@@ -9,9 +9,11 @@ package gui;
 import alvis.AlvisSettings;
 import com.general.gui.dialog.DialogFactory;
 import com.general.mvc.view.IView;
+import com.general.utils.GeneralUtils;
 import java.awt.Component;
 import java.awt.event.ActionEvent;
 import java.io.File;
+import java.io.FilenameFilter;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -21,6 +23,9 @@ import java.util.logging.Logger;
 import javax.swing.AbstractAction;
 import javax.swing.Action;
 import javax.swing.JPanel;
+import javax.swing.JTextField;
+import javax.swing.filechooser.FileFilter;
+import javax.swing.filechooser.FileNameExtensionFilter;
 
 /**
  *
@@ -77,7 +82,7 @@ public class SettingsPanel extends javax.swing.JPanel implements IView{
         gridBagConstraints.weightx = 1.0;
         add(txtPathToJRI, gridBagConstraints);
 
-        jLabel1.setText("Path to JRI DLL");
+        jLabel1.setText("Path to JRI.DLL");
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 0;
@@ -100,7 +105,7 @@ public class SettingsPanel extends javax.swing.JPanel implements IView{
 	}
 
 	private Action createCmdJRIBrowseAction() {
-		return new CmdJRIBrowseAction();
+		return new CmdBrowseAction(txtPathToJRI);
 	}
 
 	@Override
@@ -111,16 +116,17 @@ public class SettingsPanel extends javax.swing.JPanel implements IView{
 	@Override
 	public boolean verify() {
 		// check if path to jri exists
-		Path path = Paths.get(txtPathToJRI.getText());
-		if (!(Files.exists(path) && Files.isReadable(path))){
-			DialogFactory.showErrorMessage("Path to file '"+path+"' is invalid.", "Error");
+		Path jriPath = Paths.get(txtPathToJRI.getText());
+		if (!(Files.exists(jriPath) && Files.isReadable(jriPath))){
+			DialogFactory.showErrorMessage("Path to directory '"+jriPath+"' is invalid.", "Error");
 			return false;
 		}
+		
 		// check if chosen file is loadable
 		try {
-			System.load(path.toString());
-			
-		} catch (UnsatisfiedLinkError error){
+			GeneralUtils.addLibraryPath(jriPath.getParent().toString());
+			System.loadLibrary("jri");
+		} catch (UnsatisfiedLinkError | IOException | IllegalAccessException | NoSuchFieldException error){
 			DialogFactory.showErrorMessage("Could not load shared library. Here's what the JVM said:\n" + error.getMessage(), "Error loading DLL");
 			return false;
 		}
@@ -146,17 +152,19 @@ public class SettingsPanel extends javax.swing.JPanel implements IView{
 	public void closing() {
 	}
 	
-	private class CmdJRIBrowseAction extends AbstractAction {
-		public CmdJRIBrowseAction(){
+	private class CmdBrowseAction extends AbstractAction {
+		private final JTextField textField;
+		public CmdBrowseAction(JTextField textField){
 			super("Browse...");
+			this.textField=textField;
 		}
 		
 		@Override
 		public void actionPerformed(ActionEvent e) {
-			File file = DialogFactory.showSingleFileOpenDialog();
+			File file = DialogFactory.showSingleFileOpenDialog(new FileFilter[] {GUIConstants.DLL_FILE_FILTER});
 			if (file!=null){
 				try {
-					txtPathToJRI.setText(file.getCanonicalPath());
+					textField.setText(file.getCanonicalPath());
 				} catch (IOException ex) {
 					DialogFactory.showErrorMessage(ex.getMessage(), "Error");
 				}

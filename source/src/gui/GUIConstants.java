@@ -9,6 +9,7 @@ package gui;
 import de.biozentrum.bioinformatik.sequence.Sequence;
 import java.awt.Color;
 import java.awt.datatransfer.DataFlavor;
+import java.io.File;
 import javax.swing.filechooser.FileNameExtensionFilter;
 
 /**
@@ -31,4 +32,5 @@ public class GUIConstants {
 	public static final FileNameExtensionFilter NEWICK_FILE_FILTER = new FileNameExtensionFilter("NEWICK format", "new", "tree");
 	public static final FileNameExtensionFilter FASTA_FILE_FILTER = new FileNameExtensionFilter("FASTA", "fas", "fasta");
 	public static final FileNameExtensionFilter CLUSTAL_FILE_FILTER = new FileNameExtensionFilter("Clustal format", "aln", "clustal");	
+	public static final FileNameExtensionFilter DLL_FILE_FILTER = new FileNameExtensionFilter("DLLs", "dll", "so");
 }
