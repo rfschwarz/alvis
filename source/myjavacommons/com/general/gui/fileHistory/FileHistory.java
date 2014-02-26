@@ -49,7 +49,11 @@ public class FileHistory {
   }
 
   public Properties toProperties() {
-    Properties props=new Properties();
+	  Properties props = new Properties();
+	  return toProperties(props);
+  }
+  
+  public Properties toProperties(Properties props) {
     int i=0;
     for (File file:fileList) {
       props.setProperty(HISTORY_TAG+i,file.getAbsolutePath());

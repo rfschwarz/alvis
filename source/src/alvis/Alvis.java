@@ -7,15 +7,13 @@
 package alvis;
 
 import com.general.gui.fileHistory.FileHistory;
-import gui.*;
-import java.awt.Dimension;
+import gui.MainFrame;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.util.Properties;
 import javax.swing.UIManager;
 import javax.swing.UIManager.LookAndFeelInfo;
-import org.rosuda.JRI.Rengine;
 
 /**
  *
@@ -27,6 +25,17 @@ public class Alvis {
     private static Alvis _INSTANCE=null;
     private MainFrame frmMain;
     private AlvisDataModel dataModel;
+	AlvisSettings settings;
+
+	private Alvis() {
+		this.settings = new AlvisSettings();
+	}
+	/**
+	 * @return the settings
+	 */
+	public AlvisSettings getSettings() {
+		return settings;
+	}
     public enum AlignmentFormat {
             FASTA,
             CLUSTAL
@@ -63,11 +72,6 @@ public class Alvis {
     public MainFrame getMainFrame() {
         return frmMain;
     }
-    /**
-     *
-     */
-    public Alvis() {
-    }
     
     public void run() {
 		try {
@@ -81,6 +85,14 @@ public class Alvis {
 		// If Nimbus is not available, you can set the GUI to another look and feel.
 		}		
 		
+		loadSettings();
+		
+        frmMain = new MainFrame(this);           		
+        setDataModel(new AlvisDataModel());
+        frmMain.setVisible(true);
+    }
+    
+	private void loadSettings() {
 		// load properties
 		String home = System.getProperty("user.home");
 		Properties fileHistory = new Properties();
@@ -88,21 +100,20 @@ public class Alvis {
 			fileHistory.load(new FileInputStream(home+"/"+HISTORY_FILENAME));
 			FileHistory.getInstance().fromProperties(fileHistory);
 		} catch (IOException ex) {}
-
-        frmMain = new MainFrame(this);           		
-        setDataModel(new AlvisDataModel());
-        frmMain.setVisible(true);
-    }
-    
-    public void exit() {
+	}
+	
+	private void saveSettings() {
 		// save properties
 		String home = System.getProperty("user.home");
 		Properties fileHistory = FileHistory.getInstance().toProperties();
 		try {
 			fileHistory.store(new FileOutputStream(home+"/"+HISTORY_FILENAME), "Alvis file history");
 		} catch (IOException ex) {}
-		
-        System.exit(0);
+	}
+	
+    public void exit() {
+		saveSettings();
+		System.exit(0);
     }
     
     /**

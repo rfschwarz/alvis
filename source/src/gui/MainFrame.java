@@ -38,6 +38,7 @@ import gui.actions.ActionToolsBuildTree;
 import gui.actions.ActionToolsRetrainHMM;
 import gui.actions.ActionSequencesSort;
 import gui.actions.ActionFileExportTree;
+import gui.actions.ActionOptionsSettings;
 import gui.actions.ActionSequencesAssignGroup;
 import gui.actions.ActionViewGroupings;
 import gui.actions.ActionViewTree;
@@ -181,6 +182,9 @@ public final class MainFrame extends javax.swing.JFrame {
 				throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
 			}
 		});
+		
+		mnuOptionsSettings.setAction(new ActionOptionsSettings(alvis.getSettings()));
+		
 //		mnuFile.add(newAbstractAction(){
 //			@Override
 //			public void actionPerformed(ActionEvent e) {
@@ -364,6 +368,7 @@ public final class MainFrame extends javax.swing.JFrame {
         mnuViewTree = new javax.swing.JCheckBoxMenuItem();
         mnuOptions = new javax.swing.JMenu();
         mnuOptionsColors = new javax.swing.JMenuItem();
+        mnuOptionsSettings = new javax.swing.JMenuItem();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setTitle("Alvis");
@@ -472,6 +477,9 @@ public final class MainFrame extends javax.swing.JFrame {
         mnuOptionsColors.setText("Colors...");
         mnuOptions.add(mnuOptionsColors);
 
+        mnuOptionsSettings.setText("Settings...");
+        mnuOptions.add(mnuOptionsSettings);
+
         mnuMain.add(mnuOptions);
 
         setJMenuBar(mnuMain);
@@ -504,6 +512,7 @@ public final class MainFrame extends javax.swing.JFrame {
     private javax.swing.JMenuBar mnuMain;
     private javax.swing.JMenu mnuOptions;
     private javax.swing.JMenuItem mnuOptionsColors;
+    private javax.swing.JMenuItem mnuOptionsSettings;
     private javax.swing.JMenu mnuSequences;
     private javax.swing.JMenuItem mnuSequencesAlign;
     private javax.swing.JMenu mnuSequencesAssignToGroup;
