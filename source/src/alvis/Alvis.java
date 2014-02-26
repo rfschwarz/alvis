@@ -108,6 +108,7 @@ public class Alvis {
 				GeneralUtils.addLibraryPath(Paths.get(settings.getPathToJRI()).getParent().toString());
 				callback = new AlvisRCallback(frmMain);
 				rengine = new Rengine(new String[] {"--nosave"}, true, callback);
+				
 			} catch (UnsatisfiedLinkError | IOException | NoSuchFieldException | IllegalAccessException error){
 				System.out.println("Couldn't load JRI library.");
 			}
@@ -115,10 +116,10 @@ public class Alvis {
 		splash.setStatusText("Creating UI...");
         frmMain = new MainFrame(this);           		
         setDataModel(new AlvisDataModel());
-		splash.setStatusText("Waiting for you to read the splash screen...");
-		try {
-			Thread.sleep(3000);
-		} catch (InterruptedException ex) {}
+//		splash.setStatusText("Waiting for you to read the splash screen...");
+//		try {
+//			Thread.sleep(3000);
+//		} catch (InterruptedException ex) {}
 		
         frmMain.setVisible(true);
 		splash.dispose();
