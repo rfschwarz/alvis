@@ -40,6 +40,8 @@ import gui.actions.ActionSequencesSort;
 import gui.actions.ActionFileExportTree;
 import gui.actions.ActionOptionsSettings;
 import gui.actions.ActionSequencesAssignGroup;
+import gui.actions.ActionSequencesComputeAlignmentKernel;
+import gui.actions.ActionSequencesComputeFisherKernel;
 import gui.actions.ActionViewGroupings;
 import gui.actions.ActionViewTree;
 import gui.sequencebundle.JSequenceBundle;
@@ -282,7 +284,9 @@ public final class MainFrame extends javax.swing.JFrame {
 		mnuToolsBuildTree.setAction(new ActionToolsBuildTree(alvis.getDataModel()));
 		mnuSequencesAlign.setAction(new ActionSequencesAlign(alvis.getDataModel(), this));
 		mnuToolsRetrainHMM.setAction(new ActionToolsRetrainHMM(alvis.getDataModel(), this));
-		mnuSequencesSort.setAction(new ActionSequencesSort(alvis.getDataModel()));
+		mnuSequencesSort.setAction(new ActionSequencesSort(alvis.getDataModel(), phyloWidget));
+		mnuSequencesComputeFisherKernel.setAction(new ActionSequencesComputeFisherKernel(alvis.getDataModel(), this));
+		mnuSequencesComputeAlignmentKernel.setAction(new ActionSequencesComputeAlignmentKernel(alvis.getDataModel(), this));
 		groupsPanel.setSequenceGroups(alvis.getDataModel().getSequenceGroups());		
 		groupsPanel.setSequenceBundleColorModel(alvis.getDataModel().getColorModel());		
 		alignmentPanel.setSequenceGroups(alvis.getDataModel().getSequenceGroups()); 
@@ -353,6 +357,10 @@ public final class MainFrame extends javax.swing.JFrame {
         mnuSequencesAutoAssign = new javax.swing.JMenuItem();
         jSeparator5 = new javax.swing.JPopupMenu.Separator();
         mnuSequencesSort = new javax.swing.JMenuItem();
+        jSeparator6 = new javax.swing.JPopupMenu.Separator();
+        mnuSequencesComputeFisherKernel = new javax.swing.JMenuItem();
+        mnuSequencesComputeAlignmentKernel = new javax.swing.JMenuItem();
+        jSeparator7 = new javax.swing.JPopupMenu.Separator();
         mnuSequencesAlign = new javax.swing.JMenuItem();
         mnuBundle = new javax.swing.JMenu();
         mnuBundleConsensus = new javax.swing.JCheckBoxMenuItem();
@@ -425,10 +433,23 @@ public final class MainFrame extends javax.swing.JFrame {
         mnuSequences.add(mnuSequencesAutoAssign);
         mnuSequences.add(jSeparator5);
 
-        mnuSequencesSort.setText("Sort sequences...");
+        mnuSequencesSort.setText("Sort...");
+        mnuSequencesSort.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                mnuSequencesSortActionPerformed(evt);
+            }
+        });
         mnuSequences.add(mnuSequencesSort);
+        mnuSequences.add(jSeparator6);
 
-        mnuSequencesAlign.setText("Align sequences...");
+        mnuSequencesComputeFisherKernel.setText("Compute Fisher kernel");
+        mnuSequences.add(mnuSequencesComputeFisherKernel);
+
+        mnuSequencesComputeAlignmentKernel.setText("Compute alignment kernel");
+        mnuSequences.add(mnuSequencesComputeAlignmentKernel);
+        mnuSequences.add(jSeparator7);
+
+        mnuSequencesAlign.setText("Align...");
         mnuSequences.add(mnuSequencesAlign);
 
         mnuMain.add(mnuSequences);
@@ -487,12 +508,18 @@ public final class MainFrame extends javax.swing.JFrame {
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
+    private void mnuSequencesSortActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mnuSequencesSortActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_mnuSequencesSortActionPerformed
+
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JPopupMenu.Separator jSeparator1;
     private javax.swing.JPopupMenu.Separator jSeparator2;
     private javax.swing.JPopupMenu.Separator jSeparator3;
     private javax.swing.JPopupMenu.Separator jSeparator4;
     private javax.swing.JPopupMenu.Separator jSeparator5;
+    private javax.swing.JPopupMenu.Separator jSeparator6;
+    private javax.swing.JPopupMenu.Separator jSeparator7;
     private javax.swing.JMenu mnuBundle;
     private javax.swing.JCheckBoxMenuItem mnuBundleAutoRedraw;
     private javax.swing.JCheckBoxMenuItem mnuBundleConsensus;
@@ -517,6 +544,8 @@ public final class MainFrame extends javax.swing.JFrame {
     private javax.swing.JMenuItem mnuSequencesAlign;
     private javax.swing.JMenu mnuSequencesAssignToGroup;
     private javax.swing.JMenuItem mnuSequencesAutoAssign;
+    private javax.swing.JMenuItem mnuSequencesComputeAlignmentKernel;
+    private javax.swing.JMenuItem mnuSequencesComputeFisherKernel;
     private javax.swing.JMenuItem mnuSequencesDeselectAll;
     private javax.swing.JMenuItem mnuSequencesSelectAll;
     private javax.swing.JMenuItem mnuSequencesSort;

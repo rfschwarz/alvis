@@ -32,6 +32,8 @@ public class MyJavaResources {
     
 	private MyJavaResources() {} // static only
     
+	public static void init(){} // to force loading if desired
+	
     private static void loadResources() {
 		OK_32x32=createImageIcon("images/ok_32x32.png");
 		NOTOK_32x32=createImageIcon("images/notok_32x32.png");

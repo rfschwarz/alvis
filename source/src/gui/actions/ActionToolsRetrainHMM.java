@@ -7,21 +7,24 @@
 package gui.actions;
 
 import alvis.AlvisDataModel;
-import alvis.algorithm.HMMFisherScoresTask;
+import alvis.algorithm.TrainHMMTask;
+import com.general.gui.dialog.DialogFactory;
 import gui.MainFrame;
 import java.awt.event.ActionEvent;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
+import java.util.concurrent.ExecutionException;
 import javax.swing.AbstractAction;
 import javax.swing.SwingWorker;
+import org.biojava.bio.dp.ProfileHMM;
 
 /**
  *
  * @author Roland Schwarz <rfs32@cam.ac.uk>
  */
 public class ActionToolsRetrainHMM extends AbstractAction implements PropertyChangeListener{
-	private AlvisDataModel dataModel;
-	private MainFrame frmMain;
+	private final AlvisDataModel dataModel;
+	private final MainFrame frmMain;
 	public ActionToolsRetrainHMM(AlvisDataModel dataModel, MainFrame frmMain) {
 		super("Retrain HMM");
 		this.dataModel = dataModel;
@@ -32,12 +35,18 @@ public class ActionToolsRetrainHMM extends AbstractAction implements PropertyCha
 
 	@Override
 	public void actionPerformed(ActionEvent e) {
-		final HMMFisherScoresTask task = new HMMFisherScoresTask(dataModel);
+		final TrainHMMTask task = new TrainHMMTask(dataModel.getAlignment());
 		task.addPropertyChangeListener(new PropertyChangeListener() {
 			@Override
 			public void propertyChange(PropertyChangeEvent evt) {
 				if (evt.getPropertyName().equals("state") && evt.getNewValue().equals(SwingWorker.StateValue.DONE)) {
 					frmMain.removeProgressable(task.getProgressable());
+					try {
+						ProfileHMM pHMM = task.get();
+						dataModel.setProfileHMM(pHMM);
+					} catch (ExecutionException | InterruptedException ex) {
+						DialogFactory.showErrorMessage(ex.toString(), "Error");
+					}
 				}
 			}
 		});

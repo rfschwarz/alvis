@@ -9,14 +9,18 @@ package gui.actions;
 import alvis.AlvisDataModel;
 import alvis.algorithm.SortSequencesTask;
 import alvis.algorithm.comparison.SequenceComparatorByGroup;
+import alvis.algorithm.comparison.SequenceComparatorByIndex;
 import alvis.algorithm.comparison.SequenceComparatorByName;
 import com.general.gui.dialog.DialogFactory;
 import java.awt.event.ActionEvent;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
+import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.List;
 import java.util.concurrent.ExecutionException;
 import javax.swing.AbstractAction;
+import org.phylowidget.alvis.AlvisPhyloWidgetAPI;
 
 /**
  *
@@ -24,8 +28,10 @@ import javax.swing.AbstractAction;
  */
 public class ActionSequencesSort extends AbstractAction implements PropertyChangeListener{
 	private final AlvisDataModel dataModel;
-	public ActionSequencesSort(AlvisDataModel dataModel) {
+	private AlvisPhyloWidgetAPI phyloWidget;
+	public ActionSequencesSort(AlvisDataModel dataModel, AlvisPhyloWidgetAPI phyloWidget) {
 		super("Sort...");
+		this.phyloWidget = phyloWidget;
 		this.dataModel = dataModel;
 		this.dataModel.addPropertyChangeListener(AlvisDataModel.PROPERTY_ALIGNMENT, this);
 		setEnabled(this.dataModel.getAlignment()!=null);
@@ -33,8 +39,15 @@ public class ActionSequencesSort extends AbstractAction implements PropertyChang
 
 	@Override
 	public void actionPerformed(ActionEvent e) {
-		Comparator[] comparators = new Comparator[] { new SequenceComparatorByName(), new SequenceComparatorByGroup(dataModel.getSequenceGroups()) };
-		Comparator chosenComparator = (Comparator) DialogFactory.showInputDialog("Select sequence ordering:", "Order sequences", comparators, comparators[0]);
+		List<Comparator> comparators = new ArrayList<>();
+		comparators.add(new SequenceComparatorByName());
+		comparators.add(new SequenceComparatorByGroup(dataModel.getSequenceGroups()));
+		if (dataModel.getTree()!=null){
+			phyloWidget.setSequences(dataModel.getAlignment());
+			phyloWidget.update();
+			comparators.add(new SequenceComparatorByIndex(dataModel.getAlignment().getSequences(), phyloWidget.getSequenceNodeOrder(), "Tree position"));
+		}
+		Comparator chosenComparator = (Comparator) DialogFactory.showInputDialog("Select sequence ordering:", "Order sequences", comparators.toArray(), comparators.get(0));
 		if (chosenComparator!=null) {
 			final SortSequencesTask task = new SortSequencesTask(dataModel, chosenComparator);
 			task.addPropertyChangeListener(new PropertyChangeListener() {

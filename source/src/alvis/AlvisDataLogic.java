@@ -6,9 +6,12 @@
 
 package alvis;
 
-import alvis.algorithm.HMMFisherScoresTask;
+import alvis.algorithm.TrainHMMTask;
+import com.general.gui.dialog.DialogFactory;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
+import javax.swing.SwingWorker;
+import org.biojava.bio.dp.ProfileHMM;
 import org.phylowidget.tree.TreeIO;
 
 /**
@@ -38,7 +41,7 @@ public final class AlvisDataLogic implements PropertyChangeListener{
 
 	private void alignmentChanged() {
 		if (alvis.getDataModel().getAlignment()!=null) {
-			trainHMMAndComputeFisherScores();
+			trainHMM();
 		}
 		alvis.getDataModel().getSequenceGroups().clear();
 	}
@@ -56,10 +59,23 @@ public final class AlvisDataLogic implements PropertyChangeListener{
 		alvis.getDataModel().setTreeString(treeString);
 	}
 
-	public void trainHMMAndComputeFisherScores() {
-		final HMMFisherScoresTask worker = new HMMFisherScoresTask(alvis.getDataModel());
-		alvis.getMainFrame().addProgressable(worker.getProgressable());
-		worker.execute();
-	}
+	public void trainHMM() {
+		final TrainHMMTask task = new TrainHMMTask(alvis.getDataModel().getAlignment());
+		alvis.getMainFrame().addProgressable(task.getProgressable());
+		task.addPropertyChangeListener(new PropertyChangeListener() {
 
+			@Override
+			public void propertyChange(PropertyChangeEvent evt) {
+				if (evt.getPropertyName().equals("state") && evt.getNewValue().equals(SwingWorker.StateValue.DONE)){
+					try {
+						ProfileHMM pHMM = task.get();
+						alvis.getDataModel().setProfileHMM(pHMM);
+					} catch (Exception ex){
+						DialogFactory.showErrorMessage(ex.toString(), "Error");
+					}
+				}
+			}
+		});
+		task.execute();
+	}
 }

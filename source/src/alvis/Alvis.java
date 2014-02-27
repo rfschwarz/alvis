@@ -6,10 +6,11 @@
 
 package alvis;
 
+import alvis.algorithm.SubstitutionMatrixRepository;
 import alvis.algorithm.rengine.AlvisRCallback;
 import com.general.gui.SplashScreen;
-import com.general.gui.dialog.DialogFactory;
 import com.general.gui.fileHistory.FileHistory;
+import com.general.resources.MyJavaResources;
 import com.general.utils.GeneralUtils;
 import gui.AlvisResources;
 import gui.MainFrame;
@@ -18,10 +19,9 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.nio.file.Paths;
 import java.util.Properties;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 import javax.swing.UIManager;
 import javax.swing.UIManager.LookAndFeelInfo;
+import javax.swing.UnsupportedLookAndFeelException;
 import org.rosuda.JRI.Rengine;
 
 
@@ -89,6 +89,43 @@ public class Alvis {
 		SplashScreen splash = new SplashScreen(AlvisResources.ALVIS_SPLASH);
 		splash.setVisible(true);
 		splash.setStatusText("Setting look and feel...");
+		setLookAndFeel();		
+		splash.setStatusText("Loading settings...");
+		loadSettings();
+		// check if JRI is configured and chosen file is loadable
+		if (this.settings.getPathToJRI()!=null && !this.settings.getPathToJRI().equals("")){
+			splash.setStatusText("Starting R Engine...");
+			startREngine();
+		} 
+		splash.setStatusText("Loading resources...");
+		AlvisResources.init();
+		MyJavaResources.init();
+		SubstitutionMatrixRepository.init();
+		
+		splash.setStatusText("Creating UI...");
+        frmMain = new MainFrame(this);           		
+        setDataModel(new AlvisDataModel());
+//		splash.setStatusText("Waiting for you to read the splash screen...");
+//		try {
+//			Thread.sleep(2000);
+//		} catch (InterruptedException ex) {}
+		
+        frmMain.setVisible(true);
+		splash.dispose();
+    }
+
+	private void startREngine() {
+		System.setProperty("jri.ignore.ule", "yes");
+		try {
+			GeneralUtils.addLibraryPath(Paths.get(settings.getPathToJRI()).getParent().toString());
+			callback = new AlvisRCallback(frmMain);
+			rengine = new Rengine(new String[] {"--vanilla"}, false, callback);
+		} catch (UnsatisfiedLinkError | IOException | NoSuchFieldException | IllegalAccessException error){
+			System.out.println("Couldn't load JRI library.");
+		}
+	}
+
+	private void setLookAndFeel() {
 		try {
 			for (LookAndFeelInfo info : UIManager.getInstalledLookAndFeels()) {
 				if ("Nimbus".equals(info.getName())) {
@@ -96,35 +133,10 @@ public class Alvis {
 					break;
 				}
 			}
-		} catch (Exception e) {
-		// If Nimbus is not available, you can set the GUI to another look and feel.
-		}		
-		splash.setStatusText("Loading settings...");
-		loadSettings();
-		
-		// check if JRI is configured and chosen file is loadable
-		if (this.settings.getPathToJRI()!=null && !this.settings.getPathToJRI().equals("")){
-			splash.setStatusText("Firing up R Engine...");
-			try {
-				GeneralUtils.addLibraryPath(Paths.get(settings.getPathToJRI()).getParent().toString());
-				callback = new AlvisRCallback(frmMain);
-//				rengine = new Rengine(new String[] {"--no-save"}, true, callback);
-				
-			} catch (UnsatisfiedLinkError | IOException | NoSuchFieldException | IllegalAccessException error){
-				System.out.println("Couldn't load JRI library.");
-			}
-		} 
-		splash.setStatusText("Creating UI...");
-        frmMain = new MainFrame(this);           		
-        setDataModel(new AlvisDataModel());
-		splash.setStatusText("Waiting for you to read the splash screen...");
-		try {
-			Thread.sleep(3000);
-		} catch (InterruptedException ex) {}
-		
-        frmMain.setVisible(true);
-		splash.dispose();
-    }
+		} catch (ClassNotFoundException | IllegalAccessException | InstantiationException | UnsupportedLookAndFeelException e) {
+			// If Nimbus is not available, you can set the GUI to another look and feel.
+		}
+	}
     
 	private void loadSettings() {
 		// load properties

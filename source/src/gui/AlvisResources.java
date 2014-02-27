@@ -45,6 +45,8 @@ public class AlvisResources {
         loadResources();
     }
     
+	public static void init(){} // to force loading if desires
+	
 	public static Image createDnDIcon() {
 		return createDnDIcon(0);
 	}

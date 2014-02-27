@@ -15,7 +15,7 @@ package com.general.containerModel;
 public interface Nameable {
   public void setName(String name);
   public String getName();
-  public void setLongName(String name);
-  public String getLongName();
+  public void setDescription(String name);
+  public String getDescription();
 
 }

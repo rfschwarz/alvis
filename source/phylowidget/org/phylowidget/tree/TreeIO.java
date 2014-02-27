@@ -696,7 +696,9 @@ public class TreeIO
 		} else
 		{
 			// Otherwise, just turn whitespace into underbars.
-			s = s.replaceAll(" ", "_");
+			if (scrapeNaughtyChars) { // RFS 26/02/2014
+				s = s.replaceAll(" ", "_");
+			}
 		}
 		/*
 		 * Now, if the label is just a number (i.e. "#123") we assume that this

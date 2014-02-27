@@ -6,13 +6,6 @@
 
 package alvis.algorithm;
 
-import com.sun.org.apache.xerces.internal.impl.dv.util.Base64;
-import de.biozentrum.bioinformatik.sequence.Sequence;
-import java.io.UnsupportedEncodingException;
-import java.util.logging.Level;
-import java.util.logging.Logger;
-import javax.xml.bind.DatatypeConverter;
-import javax.xml.bind.JAXBElement;
 import alvis.algorithm.prank.soap.InputParameters;
 import alvis.algorithm.prank.soap.JDispatcherService;
 import alvis.algorithm.prank.soap.JDispatcherService_Service;
@@ -23,18 +16,18 @@ import alvis.algorithm.prank.soap.WsRawOutputParameters;
 import alvis.algorithm.prank.soap.WsResultTypes;
 import com.general.gui.progress.DefaultProgressable;
 import com.general.gui.progress.Progressable;
-import javax.swing.SwingUtilities;
+import de.biozentrum.bioinformatik.sequence.Sequence;
 import javax.swing.SwingWorker;
 
 /**
  *
  * @author Roland Schwarz <rfs32@cam.ac.uk>
  */
-public class SequenceAlignmentTask extends SwingWorker<String, Void>{
+public class AlignSequencesTask extends SwingWorker<String, Void>{
 	private final Iterable<Sequence> sequences;
 	private final DefaultProgressable progressable;
 	
-	public SequenceAlignmentTask(Iterable<Sequence> sequences){
+	public AlignSequencesTask(Iterable<Sequence> sequences){
 		this.sequences = sequences;
 		this.progressable = new DefaultProgressable(this, "Aligning sequences...", true);
 	}

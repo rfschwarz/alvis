@@ -7,7 +7,6 @@
 package gui.actions;
 
 import alvis.AlvisDataModel;
-import gui.MainFrame;
 import java.awt.event.ActionEvent;
 import java.awt.event.WindowEvent;
 import java.awt.event.WindowListener;
@@ -15,7 +14,6 @@ import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import javax.swing.AbstractAction;
 import javax.swing.JCheckBoxMenuItem;
-import org.phylowidget.alvis.PhyloWidgetManager;
 import org.phylowidget.alvis.PhyloWidgetWrapper;
 /**
  *
@@ -43,6 +41,7 @@ public class ActionViewTree extends AbstractAction implements WindowListener, Pr
 			show = mnu.isSelected();
 		}
 		phyloWidget.setVisible(show);
+		phyloWidget.getUI().zoomToFull();
 	}
 
 	

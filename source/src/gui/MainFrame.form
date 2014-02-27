@@ -96,12 +96,29 @@
             </MenuItem>
             <MenuItem class="javax.swing.JMenuItem" name="mnuSequencesSort">
               <Properties>
-                <Property name="text" type="java.lang.String" value="Sort sequences..."/>
+                <Property name="text" type="java.lang.String" value="Sort..."/>
               </Properties>
+              <Events>
+                <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="mnuSequencesSortActionPerformed"/>
+              </Events>
+            </MenuItem>
+            <MenuItem class="javax.swing.JPopupMenu$Separator" name="jSeparator6">
+            </MenuItem>
+            <MenuItem class="javax.swing.JMenuItem" name="mnuSequencesComputeFisherKernel">
+              <Properties>
+                <Property name="text" type="java.lang.String" value="Compute Fisher kernel"/>
+              </Properties>
+            </MenuItem>
+            <MenuItem class="javax.swing.JMenuItem" name="mnuSequencesComputeAlignmentKernel">
+              <Properties>
+                <Property name="text" type="java.lang.String" value="Compute alignment kernel"/>
+              </Properties>
+            </MenuItem>
+            <MenuItem class="javax.swing.JPopupMenu$Separator" name="jSeparator7">
             </MenuItem>
             <MenuItem class="javax.swing.JMenuItem" name="mnuSequencesAlign">
               <Properties>
-                <Property name="text" type="java.lang.String" value="Align sequences..."/>
+                <Property name="text" type="java.lang.String" value="Align..."/>
               </Properties>
             </MenuItem>
           </SubComponents>

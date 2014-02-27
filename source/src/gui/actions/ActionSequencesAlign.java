@@ -8,7 +8,7 @@ package gui.actions;
 import alvis.Alvis;
 import alvis.AlvisDataModel;
 import alvis.algorithm.ParseAlignmentTask;
-import alvis.algorithm.SequenceAlignmentTask;
+import alvis.algorithm.AlignSequencesTask;
 import com.general.gui.dialog.DialogFactory;
 import gui.MainFrame;
 import java.awt.event.ActionEvent;
@@ -39,7 +39,7 @@ public class ActionSequencesAlign extends AbstractAction implements PropertyChan
 
 	@Override
 	public void actionPerformed(ActionEvent e) {
-		final SequenceAlignmentTask aligner = new SequenceAlignmentTask(dataModel.getAlignment());
+		final AlignSequencesTask aligner = new AlignSequencesTask(dataModel.getAlignment());
 		mainFrame.addProgressable(aligner.getProgressable());
 		aligner.addPropertyChangeListener(new PropertyChangeListener() {
 			@Override
@@ -53,7 +53,7 @@ public class ActionSequencesAlign extends AbstractAction implements PropertyChan
 		aligner.execute();
 	}
 
-	private void processResults(SequenceAlignmentTask aligner) {
+	private void processResults(AlignSequencesTask aligner) {
 		String fastaString = null;
 		try {
 			fastaString = aligner.get();

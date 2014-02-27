@@ -53,7 +53,7 @@ public class GridCellToolTipPanel extends SBToolTipPanel{
 	}
 	
 	public String getText() { 
-		if (!gridPosition.isWithinGrid()) {
+		if (!gridPosition.isWithinGrid() || gridPosition.y>view.getAlphabet().size()) {
 			return "";
 		} 
 		
