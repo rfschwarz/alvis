@@ -5,7 +5,6 @@ import gui.sequencebundle.SequenceBundleColorModel;
 import org.phylowidget.PhyloTree;
 
 import java.awt.*;
-import java.beans.PropertyChangeListener;
 import java.util.*;
 import javax.swing.*;
 

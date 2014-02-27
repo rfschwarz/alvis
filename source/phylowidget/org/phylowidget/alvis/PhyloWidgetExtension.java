@@ -10,7 +10,6 @@ import com.general.utils.GUIutils;
 import de.biozentrum.bioinformatik.sequence.Sequence;
 import gui.sequencebundle.SequenceBundleColorModel;
 import java.awt.Color;
-import java.beans.PropertyChangeListener;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
