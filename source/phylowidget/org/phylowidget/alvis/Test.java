@@ -3,6 +3,7 @@ package org.phylowidget.alvis;
 import de.biozentrum.bioinformatik.sequence.Sequence;
 import gui.sequencebundle.SequenceBundleColorModel;
 import org.phylowidget.PhyloTree;
+import org.phylowidget.tree.PhyloNode;
 import org.phylowidget.tree.TreeIO;
 
 import javax.swing.*;
@@ -78,7 +79,15 @@ public class Test {
         mySelection.addListSelectionListener(new ListSelectionListener() {
             @Override
             public void valueChanged(ListSelectionEvent e) {
-                if (!e.getValueIsAdjusting()) System.out.println(pw.getSelectedIndices().length + " selected.");
+                if (!e.getValueIsAdjusting()){
+                    System.out.println(pw.getSelectedIndices().length + " selected.");
+                    for (int i : pw.getSequenceNodeOrder()) {
+                        System.out.printf("%s ", i);
+                    }
+                    System.out.println();
+                }
+
+
             }
         });
         pw.setListSelectionModel(mySelection);
