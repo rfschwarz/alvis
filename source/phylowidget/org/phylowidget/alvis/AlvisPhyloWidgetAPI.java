@@ -8,7 +8,6 @@ package org.phylowidget.alvis;
 
 import de.biozentrum.bioinformatik.sequence.Sequence;
 import gui.sequencebundle.SequenceBundleColorModel;
-import java.beans.PropertyChangeListener;
 import java.util.Map;
 import org.phylowidget.PhyloTree;
 import org.phylowidget.ui.PhyloUI;
