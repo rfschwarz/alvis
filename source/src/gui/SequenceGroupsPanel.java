@@ -446,7 +446,7 @@ public class SequenceGroupsPanel extends JPanel implements CollectionListener<Se
 			JTextArea label = new JTextArea(getToolTipText(null));
 			label.setEditable(false);
 			label.setBackground(GUIConstants.BACKGROUND_COLOR);
-			label.setBorder(BorderFactory.createLineBorder(GUIConstants.BORDER_COLOR));
+			label.setBorder(GUIConstants.DEFAULT_BORDER);
 			
 			panel.add(label, BorderLayout.CENTER);
 			JCustomTooltip tt = new JCustomTooltip(this, panel, false);

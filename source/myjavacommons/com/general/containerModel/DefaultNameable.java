@@ -6,11 +6,14 @@
 
 package com.general.containerModel;
 
+import java.io.Serializable;
+
 /**
  *
  * @author Roland Schwarz <rfs32@cam.ac.uk>
  */
-public class DefaultNameable implements Nameable{
+public class DefaultNameable implements Nameable, Serializable{
+	private final static long serialVersionUID=1L;
 	String name;
 	String description;
 	public DefaultNameable() {

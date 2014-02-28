@@ -128,9 +128,15 @@
             <Property name="text" type="java.lang.String" value="Bundle"/>
           </Properties>
           <SubComponents>
-            <MenuItem class="javax.swing.JCheckBoxMenuItem" name="mnuBundleConsensus">
+            <MenuItem class="javax.swing.JCheckBoxMenuItem" name="mnuBundleShowConsensus">
               <Properties>
                 <Property name="text" type="java.lang.String" value="Show consensus"/>
+              </Properties>
+            </MenuItem>
+            <MenuItem class="javax.swing.JCheckBoxMenuItem" name="mnuBundleShowSelection">
+              <Properties>
+                <Property name="selected" type="boolean" value="true"/>
+                <Property name="text" type="java.lang.String" value="Show selection"/>
               </Properties>
             </MenuItem>
             <MenuItem class="javax.swing.JCheckBoxMenuItem" name="mnuBundleAutoRedraw">

@@ -31,7 +31,7 @@ public class ActionBundleShowConsensus extends AbstractAction{
 			show = mnu.isSelected();
 		}
 		if (bundle!=null){
-			bundle.setShowConsensus(show);
+			bundle.setShowingConsensus(show);
 		}
 	}
 	

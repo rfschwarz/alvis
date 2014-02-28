@@ -10,17 +10,20 @@ import alvis.Alvis;
 import alvis.AlvisDataModel;
 import com.general.containerModel.CollectionEvent;
 import com.general.containerModel.CollectionListener;
+import com.general.containerModel.Nameable;
 import com.general.containerModel.impl.MapListenerDecorator;
 import com.general.gui.controls.JStatusBar;
 import com.general.gui.dialog.DialogFactory;
 import com.general.gui.progress.ProgressView;
 import com.general.gui.progress.Progressable;
+import com.general.resources.MyJavaResources;
 import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
 import de.biozentrum.bioinformatik.sequence.Sequence;
 import gui.actions.ActionBundleAutoRedraw;
 import gui.actions.ActionBundleExport;
 import gui.actions.ActionBundleRedraw;
 import gui.actions.ActionBundleShowConsensus;
+import gui.actions.ActionBundleShowSelection;
 import gui.actions.ActionSequencesSelect;
 import gui.actions.ActionFileExit;
 import gui.actions.ActionFileExportFisherScores;
@@ -46,8 +49,8 @@ import gui.actions.ActionViewGroupings;
 import gui.actions.ActionViewTree;
 import gui.sequencebundle.JSequenceBundle;
 import java.awt.BorderLayout;
-import java.awt.Color;
 import java.awt.Dimension;
+import java.awt.Image;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.WindowAdapter;
@@ -56,10 +59,13 @@ import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.util.Map;
 import javax.swing.BorderFactory;
+import javax.swing.Icon;
+import javax.swing.ImageIcon;
 import javax.swing.JMenuItem;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JSplitPane;
+import javax.swing.border.Border;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
 import javax.swing.event.MenuEvent;
@@ -74,7 +80,6 @@ import org.phylowidget.alvis.PhyloWidgetWrapper;
  * @author Roland Schwarz (rfs32@cam.ac.uk)
  */
 public final class MainFrame extends javax.swing.JFrame {
-	private static final Dimension DEFAULT_WINDOW_SIZE=new Dimension(1024,768);
     MultipleAlignmentPanelExtension alignmentPanel;
 	SequenceGroupsPanel groupsPanel;
 	
@@ -119,20 +124,23 @@ public final class MainFrame extends javax.swing.JFrame {
 		if (isVisible()) {
 			setSize(size);
 		} else {
-			setSize(DEFAULT_WINDOW_SIZE);
+			setSize(GUIConstants.DEFAULT_WINDOW_SIZE);
 		}
 	}
 	
     private void myInitComponents() {
 		progressView=new ProgressView(this);
 		progressView.getContentPane().setBackground(GUIConstants.BACKGROUND_COLOR);
-		progressView.setBorder(BorderFactory.createLineBorder(GUIConstants.BORDER_COLOR));
+		progressView.setBorder(GUIConstants.DEFAULT_BORDER);
 		panMain = new JPanel(new BorderLayout());
 		groupsPanel = new SequenceGroupsPanel();
         mnuViewGroupings.setAction(new ActionViewGroupings(panMain, groupsPanel));
 		JPanel southPanel = new JPanel(new BorderLayout());
-		stbStatus = new JStatusBar(3, JStatusBar.ALIGN_LEFT);
+		stbStatus = new JStatusBar(10);
+		stbStatus.addGlue(3);
 		stbStatus.setPaneInfo(JStatusBar.ALL_PANES, JStatusBar.BORDER_STYLE_ETCHED, JStatusBar.AUTO_WIDTH);
+		stbStatus.setTooltipBackground(GUIConstants.BACKGROUND_COLOR);
+		stbStatus.setTooltipBorder(GUIConstants.DEFAULT_BORDER);
 		southPanel.add(stbStatus, BorderLayout.CENTER);
 		panMain.add(southPanel, BorderLayout.SOUTH);
         getContentPane().add(panMain);
@@ -156,7 +164,8 @@ public final class MainFrame extends javax.swing.JFrame {
 		scrBundles.getHorizontalScrollBar().setModel(alignmentPanel.getAlignmentScrollPane().getHorizontalScrollBar().getModel());
 		splitMain.setTopComponent(scrBundles);
 
-		mnuBundleConsensus.setAction(new ActionBundleShowConsensus(bundlesView));
+		mnuBundleShowConsensus.setAction(new ActionBundleShowConsensus(bundlesView));
+		mnuBundleShowSelection.setAction(new ActionBundleShowSelection(bundlesView));
 		progressView.addModel(bundlesView.getProgressModel());		
 		
 		phyloWidget = PhyloWidgetManager.createPhyloWidgetWrapper();
@@ -318,7 +327,9 @@ public final class MainFrame extends javax.swing.JFrame {
 		if (alvis.getDataModel().getTree()!=null) {
 			phyloWidget.setTree(alvis.getDataModel().getTree());
 			phyloWidget.update();
-			phyloWidget.getUI().zoomToFull();
+			if (phyloWidget.isVisible()){
+				phyloWidget.getUI().zoomToFull();
+			}
 		} 
 		
 	
@@ -362,7 +373,8 @@ public final class MainFrame extends javax.swing.JFrame {
         jSeparator7 = new javax.swing.JPopupMenu.Separator();
         mnuSequencesAlign = new javax.swing.JMenuItem();
         mnuBundle = new javax.swing.JMenu();
-        mnuBundleConsensus = new javax.swing.JCheckBoxMenuItem();
+        mnuBundleShowConsensus = new javax.swing.JCheckBoxMenuItem();
+        mnuBundleShowSelection = new javax.swing.JCheckBoxMenuItem();
         mnuBundleAutoRedraw = new javax.swing.JCheckBoxMenuItem();
         mnuBundleRedraw = new javax.swing.JMenuItem();
         jSeparator3 = new javax.swing.JPopupMenu.Separator();
@@ -455,8 +467,12 @@ public final class MainFrame extends javax.swing.JFrame {
 
         mnuBundle.setText("Bundle");
 
-        mnuBundleConsensus.setText("Show consensus");
-        mnuBundle.add(mnuBundleConsensus);
+        mnuBundleShowConsensus.setText("Show consensus");
+        mnuBundle.add(mnuBundleShowConsensus);
+
+        mnuBundleShowSelection.setSelected(true);
+        mnuBundleShowSelection.setText("Show selection");
+        mnuBundle.add(mnuBundleShowSelection);
 
         mnuBundleAutoRedraw.setSelected(true);
         mnuBundleAutoRedraw.setText("Auto redraw");
@@ -521,9 +537,10 @@ public final class MainFrame extends javax.swing.JFrame {
     private javax.swing.JPopupMenu.Separator jSeparator7;
     private javax.swing.JMenu mnuBundle;
     private javax.swing.JCheckBoxMenuItem mnuBundleAutoRedraw;
-    private javax.swing.JCheckBoxMenuItem mnuBundleConsensus;
     private javax.swing.JMenuItem mnuBundleExport;
     private javax.swing.JMenuItem mnuBundleRedraw;
+    private javax.swing.JCheckBoxMenuItem mnuBundleShowConsensus;
+    private javax.swing.JCheckBoxMenuItem mnuBundleShowSelection;
     private javax.swing.JMenu mnuFile;
     private javax.swing.JMenuItem mnuFileExit;
     private javax.swing.JMenuItem mnuFileExportFisherScores;
@@ -671,8 +688,15 @@ public final class MainFrame extends javax.swing.JFrame {
 	}
 
 	private final class StatusBarManager implements PropertyChangeListener, ListSelectionListener{
+		private final static int FIELD_ROW_COUNT=0;
+		private final static int FIELD_COL_COUNT=1;
+		private final static int FIELD_SEL_COUNT=2;
+		private final static int FIELD_KERNEL_COUNT=3;
+		private final static int FIELD_TREE=4;
+		
 		public StatusBarManager() {
 			registerListeners();
+			update();
 		}
 		
 		public void registerListeners() {
@@ -680,6 +704,8 @@ public final class MainFrame extends javax.swing.JFrame {
 			if (alignmentPanel!=null) {
 				alignmentPanel.getNameList().addListSelectionListener(this);			
 			}
+			alvis.getDataModel().addPropertyChangeListener(AlvisDataModel.PROPERTY_KERNELS, this);
+			alvis.getDataModel().addPropertyChangeListener(AlvisDataModel.PROPERTY_TREE, this);			
 		}
 		
 		
@@ -696,17 +722,50 @@ public final class MainFrame extends javax.swing.JFrame {
 		public void update() {
 			MultipleAlignment newvalue = alvis.getDataModel().getAlignment();
 			if (newvalue!=null) {
-				stbStatus.setPaneText(0, newvalue.getSequenceCount() + " sequences");
-				stbStatus.setPaneText(1, newvalue.getLength() + " columns");
-			}
-			if (alignmentPanel!=null) {
-				int selectionCount = alignmentPanel.getNameList().getSelectedIndices().length;
-				if (selectionCount>0) {
-					stbStatus.setPaneText(2, selectionCount + " sequence" + (selectionCount>1?"s":"") + " selected");
-				} else {
-					stbStatus.setPaneText(2, "");
+				stbStatus.setPaneText(FIELD_ROW_COUNT, newvalue.getSequenceCount() + " sequences");
+				stbStatus.setPaneText(FIELD_COL_COUNT, newvalue.getLength() + " sites");
+				if (alignmentPanel!=null) {
+					int selectionCount = alignmentPanel.getNameList().getSelectedIndices().length;
+					if (selectionCount>0) {
+						stbStatus.setPaneText(FIELD_SEL_COUNT, selectionCount + " sequence" + (selectionCount>1?"s":"") + " selected");
+					} else {
+						stbStatus.setPaneText(FIELD_SEL_COUNT, "");
+					}
 				}
-			}
+			
+				// kernel count
+				String text;
+				String tooltip="";
+				Icon theicon;
+				int nKernels = alvis.getDataModel().getKernelMatrices().size();
+				if (nKernels>0) {
+					text = String.valueOf(alvis.getDataModel().getKernelMatrices().size()) + " kernel" + (nKernels==1?"":"s");
+					for (Nameable id : alvis.getDataModel().getKernelMatrices().keySet()) {
+						tooltip+="* ";
+						tooltip+=id.getName();
+						tooltip+="\n";
+					}
+					theicon = MyJavaResources.OK_16x16;
+				} else {
+					text = "no kernels";
+					tooltip = "Construct a kernel matrix using the 'Sequences' menu!\nThis will allow you to build trees and automatically assign groups.";
+					theicon = MyJavaResources.NOTOK_16x16;
+				}
+				stbStatus.setPaneText(FIELD_KERNEL_COUNT, text);
+				stbStatus.setPaneToolTipText(FIELD_KERNEL_COUNT, tooltip.trim());
+				stbStatus.setPaneIcon(FIELD_KERNEL_COUNT, theicon);
+				
+				// tree
+				if (alvis.getDataModel().getTree()!=null){
+					stbStatus.setPaneText(FIELD_TREE, "tree");
+					stbStatus.setToolTipText(null);
+					stbStatus.setPaneIcon(FIELD_TREE, MyJavaResources.OK_16x16);
+				} else {
+					stbStatus.setPaneText(FIELD_TREE, "no tree");
+					stbStatus.setToolTipText("Once you have computed a kernel matrix you can build a tree using the 'Tools' menu!");
+					stbStatus.setPaneIcon(FIELD_TREE, MyJavaResources.NOTOK_16x16);
+				}
+			}			
 		}
 	}
 }

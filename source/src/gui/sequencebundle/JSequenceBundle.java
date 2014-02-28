@@ -79,7 +79,8 @@ public class JSequenceBundle extends JComponent {
 	DefaultProgressable progressModel = new DefaultProgressable();
 	SequenceBundleColorModel colorModel;
 	boolean automaticRedraw=true;
-	boolean showConsensus=false;
+	boolean showingConsensus=false;
+	boolean showingSelection;
 			
 	public JSequenceBundle(char gapChar, int cellWidth) {
 		this(null, null, null, gapChar, cellWidth);
@@ -233,7 +234,7 @@ public class JSequenceBundle extends JComponent {
 		
 		gc.drawImage(visibleSubImage(bundleRenderer.getSequenceImage()),bundleIndent + getVisibleRect().x,getVisibleRect().y,null);
 		GridPoint.GridRectangle visRect = getVisibleGridRectangle();
-		if (showConsensus) {
+		if (showingConsensus) {
 			BufferedImage consensus = bundleRenderer.renderConsensusSequence(Math.max(0, visRect.p1.x-1), visRect.p2.x);
 			// Ok this is pretty tricky to place the consensus such that it looks homogenous on the bundle, that's because of the stupid half a
 			// cell space at the beginning. A lot of this was try and error.
@@ -251,7 +252,9 @@ public class JSequenceBundle extends JComponent {
 			gc.drawImage(consensus, bundleIndent + getVisibleRect().x, 0, null);
 		}
 		
-		gc.drawImage(visibleSubImage(bundleRenderer.getSelectedSequenceImage()),bundleIndent + getVisibleRect().x,getVisibleRect().y,null);		
+		if (showingSelection) {
+			gc.drawImage(visibleSubImage(bundleRenderer.getSelectedSequenceImage()),bundleIndent + getVisibleRect().x,getVisibleRect().y,null);		
+		}
 		
 		// draw selection markers
 		for (GridPoint gp:gridSelectionModel.getSelectedGridPoints()) {
@@ -649,19 +652,34 @@ public class JSequenceBundle extends JComponent {
 	/**
 	 * @return the showConsensus
 	 */
-	public boolean getShowConsensus() {
-		return showConsensus;
+	public boolean isShowingConsensus() {
+		return showingConsensus;
 	}
 
 	/**
 	 * @param showConsensus the showConsensus to set
 	 */
-	public void setShowConsensus(boolean showConsensus) {
-		if (this.showConsensus!=showConsensus){
-			this.showConsensus = showConsensus;
-			if (automaticRedraw) {
-				repaint(); // redraw not necessary, just repaint
-			}
+	public void setShowingConsensus(boolean showConsensus) {
+		if (this.showingConsensus!=showConsensus){
+			this.showingConsensus = showConsensus;
+			repaint(); // redraw not necessary, just repaint
+		}
+	}
+
+	/**
+	 * @return the showingSelection
+	 */
+	public boolean isShowingSelection() {
+		return showingSelection;
+	}
+
+	/**
+	 * @param showingSelection the showingSelection to set
+	 */
+	public void setShowingSelection(boolean showingSelection) {
+		if (this.showingSelection!=showingSelection){
+			this.showingSelection = showingSelection;
+			repaint(); // redraw not necessary, just repaint
 		}
 	}
 

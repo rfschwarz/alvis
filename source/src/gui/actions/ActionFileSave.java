@@ -50,7 +50,7 @@ public class ActionFileSave extends AbstractAction implements PropertyChangeList
 				alvis.getDataModel().save(chosenFile);
 				FileHistory.getInstance().registerFile(chosenFile);
 			} catch (IOException ex) {
-				DialogFactory.showErrorMessage(ex.getMessage(), "File save error:");
+				DialogFactory.showErrorMessage(ex.toString(), "File save error:");
 			}
 		}
 	}

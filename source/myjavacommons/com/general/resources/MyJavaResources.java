@@ -8,6 +8,7 @@ package com.general.resources;
 
 
 
+import java.awt.Image;
 import java.net.URL;
 import javax.swing.ImageIcon;
 
@@ -17,7 +18,9 @@ import javax.swing.ImageIcon;
  */
 public class MyJavaResources {
     public static ImageIcon OK_32x32;
+	public static ImageIcon OK_16x16;
 	public static ImageIcon NOTOK_32x32;
+	public static ImageIcon NOTOK_16x16;
 	public static ImageIcon DELETE_32x32;
 	public static ImageIcon DELETE_64x64;
 	public static ImageIcon SELECT_ALL_32x32;
@@ -36,7 +39,9 @@ public class MyJavaResources {
 	
     private static void loadResources() {
 		OK_32x32=createImageIcon("images/ok_32x32.png");
+		OK_16x16 = new ImageIcon(OK_32x32.getImage().getScaledInstance(16, 16, Image.SCALE_SMOOTH));
 		NOTOK_32x32=createImageIcon("images/notok_32x32.png");
+		NOTOK_16x16 = new ImageIcon(NOTOK_32x32.getImage().getScaledInstance(16, 16, Image.SCALE_SMOOTH));		
 		DELETE_32x32=createImageIcon("images/red_cross_32x32.png");
 		DELETE_64x64=createImageIcon("images/red_cross_64x64.png");
 		SELECT_ALL_32x32=createImageIcon("images/select_all_32x32.png");		
