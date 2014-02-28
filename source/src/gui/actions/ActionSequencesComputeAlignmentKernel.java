@@ -10,7 +10,6 @@ import alvis.AlvisDataModel;
 import alvis.algorithm.ComputeAlignmentKernelTask;
 import alvis.algorithm.matrix.NameableSubstitutionMatrix;
 import alvis.algorithm.matrix.SubstitutionMatrixRepository;
-import com.general.containerModel.Nameable;
 import com.general.gui.dialog.DialogFactory;
 import gui.MainFrame;
 import gui.SelectNameablePanel;
@@ -21,7 +20,6 @@ import java.util.List;
 import java.util.concurrent.ExecutionException;
 import javax.swing.AbstractAction;
 import javax.swing.SwingWorker;
-import org.biojava.bio.alignment.SubstitutionMatrix;
 import org.jblas.DoubleMatrix;
 
 /**
@@ -42,7 +40,8 @@ public class ActionSequencesComputeAlignmentKernel extends AbstractAction implem
 	@Override
 	public void actionPerformed(ActionEvent e) {
 		List<NameableSubstitutionMatrix> subsmats = SubstitutionMatrixRepository.getSubstitutionMatrices(dataModel.getAlignmentType());
-		SelectNameablePanel panel = new SelectNameablePanel(subsmats, "Choose substitution matrix:");
+		NameableSubstitutionMatrix defaultmat = SubstitutionMatrixRepository.getDefaultSubstitutionMatrix(dataModel.getAlignmentType());
+		SelectNameablePanel panel = new SelectNameablePanel(subsmats, defaultmat, "Choose substitution matrix:");
 		if (!DialogFactory.showModalOKCancelDialog(panel)) { // cancelled
 			return; 
 		}

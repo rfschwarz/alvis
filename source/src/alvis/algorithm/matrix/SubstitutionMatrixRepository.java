@@ -67,7 +67,7 @@ public class SubstitutionMatrixRepository {
 			}
 			NameableSubstitutionMatrix matrix = new NameableSubstitutionMatrix(alpha, mat, name);
 			matrix.setDescription(matrix.toString());
-			if (matrix.getName().startsWith("BLOSUM65")) {
+			if (matrix.getName().startsWith("BLOSUM62")) {
 				defaultAmino = matrix;
 			} else if (matrix.getName().startsWith("NUC.4.4")) {
 				defaultNucl = matrix;

@@ -30,6 +30,14 @@ public class SelectNameablePanel extends javax.swing.JPanel implements IView{
 		initComponents();
 	}
 
+	public SelectNameablePanel(Collection<? extends Nameable> data, Nameable initialSelection, String title) {
+		this.data=data;
+		this.title=title;
+		this.listModel = new IndexedTreeSetListModel<>(new NameableComparator(), data);
+		initComponents();
+		lstNames.setSelectedValue(initialSelection, true);
+	}
+
 	public SelectNameablePanel(Collection<? extends Nameable> data, String title) {
 		this.data=data;
 		this.title=title;
