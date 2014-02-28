@@ -6,7 +6,8 @@
 
 package alvis;
 
-import alvis.algorithm.FisherScoring.FisherScoresMatrix;
+import alvis.algorithm.matrix.FisherScoresMatrix;
+import com.general.containerModel.Nameable;
 import com.general.containerModel.impl.MapDefaultValueDecorator;
 import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
 import de.biozentrum.bioinformatik.sequence.Sequence;
@@ -21,12 +22,13 @@ import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.io.Serializable;
+import java.util.Collection;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 import org.biojava.bio.dp.ProfileHMM;
 import org.jblas.DoubleMatrix;
 import org.phylowidget.PhyloTree;
-import org.phylowidget.alvis.PhyloWidgetTools;
 import org.phylowidget.tree.TreeIO;
 
 /**
@@ -48,8 +50,8 @@ public final class AlvisDataModel implements Serializable {
 	public static String PROPERTY_COLOR_MODEL="groupColors";
 	public static String PROPERTY_PROFILE_HMM="profileHMM";
 	public static String PROPERTY_FISHER_SCORES="fisherScores";
-	public static String PROPERTY_FISHER_KERNEL="fisherKernel";
-	public static String PROPERTY_FISHER_KERNEL_SVD="fisherKernelSVD";
+	public static String PROPERTY_KERNELS="kernels";
+	public static String PROPERTY_FISHER_SVD="fisherSVD";
 	public static String PROPERTY_FILE="file";
 	public static String PROPERTY_TREE="tree";
 	public static String PROPERTY_TREE_STRING="treeString";
@@ -58,10 +60,10 @@ public final class AlvisDataModel implements Serializable {
 //	private transient Alignment bjAlignment;
     private MultipleAlignment alignment;
 	private final Map<Sequence, Integer> sequenceGroups;
+	private final Map<DoubleMatrix, Nameable> kernelMatrices;
 	private SequenceBundleColorModel colorModel;
 	private ProfileHMM profileHMM;
 	private FisherScoresMatrix fisherScores;
-	private DoubleMatrix fisherKernel;
 	private DoubleMatrix[] fisherKernelSVD;
 	private transient PhyloTree tree;
 	private String treeString;
@@ -70,6 +72,7 @@ public final class AlvisDataModel implements Serializable {
     public AlvisDataModel() {
 		colorModel = new SequenceBundleColorModel();
 		sequenceGroups = new MapDefaultValueDecorator<>(new HashMap<Sequence, Integer>(), 0);
+		this.kernelMatrices = new HashMap<>();
     }
 	
 	
@@ -219,22 +222,6 @@ public final class AlvisDataModel implements Serializable {
 	}
 
 	/**
-	 * @return the fisherScores
-	 */
-	public DoubleMatrix getFisherKernel() {
-		return fisherKernel;
-	}
-
-	/**
-	 * @param fisherScores the fisherScores to set
-	 */
-	public void setFisherKernel(DoubleMatrix fisherKernel) {
-		DoubleMatrix oldval=this.fisherKernel;
-		this.fisherKernel = fisherKernel;
-		this.pcs.firePropertyChange(PROPERTY_FISHER_KERNEL, oldval, this.fisherKernel);
-	}
-
-	/**
 	 * @return the fisherKernelSVD
 	 */
 	public DoubleMatrix[] getFisherKernelSVD() {
@@ -247,7 +234,7 @@ public final class AlvisDataModel implements Serializable {
 	public void setFisherKernelSVD(DoubleMatrix[] fisherKernelSVD) {
 		DoubleMatrix[] oldval = this.fisherKernelSVD;
 		this.fisherKernelSVD = fisherKernelSVD;
-		this.pcs.firePropertyChange(PROPERTY_FISHER_KERNEL_SVD, oldval, this.fisherKernel);
+		this.pcs.firePropertyChange(PROPERTY_FISHER_SVD, oldval, this.fisherKernelSVD);
 	}
 
 	/**
@@ -300,6 +287,25 @@ public final class AlvisDataModel implements Serializable {
 			this.treeString = treeString;
 			pcs.firePropertyChange(PROPERTY_TREE_STRING, oldString, this.treeString);
 		}
+	}
+	
+	public void addKernelMatrix(DoubleMatrix K, Nameable description){
+		kernelMatrices.put(K, description);
+		pcs.firePropertyChange(PROPERTY_KERNELS, null, K);
+	}
+	
+	public void removeKernelMatrix(DoubleMatrix K){
+		if(kernelMatrices.remove(K)!=null){
+			pcs.firePropertyChange(PROPERTY_KERNELS, K, null);
+		}
+	}
+	
+	public Nameable getKernelDescription(DoubleMatrix K){
+		return kernelMatrices.get(K);
+	}
+	
+	public Map<DoubleMatrix,Nameable> getKernelMatrices() {
+		return Collections.unmodifiableMap(kernelMatrices);
 	}
 
 }

@@ -7,7 +7,7 @@
 package gui.actions;
 
 import alvis.AlvisDataModel;
-import alvis.algorithm.JBlasClusterableAdapter;
+import alvis.algorithm.matrix.JBlasClusterableAdapter;
 import alvis.algorithm.SpectralClustering;
 import alvis.algorithm.SpectralClustering.SpectralClusteringTask;
 import com.general.containerModel.impl.MapListenerDecorator;
@@ -35,27 +35,25 @@ import org.jblas.DoubleMatrix;
  */
 public class ActionSequencesAutoAssign extends AbstractAction implements PropertyChangeListener{
 	SpectralClustering specc=null;
+	DoubleMatrix K=null;
 	DefaultProgressable p;
 	int nclusters=2;
-	private AlvisDataModel dataModel;
-	private ProgressView progressView;
+	private final AlvisDataModel dataModel;
+	private final ProgressView progressView;
 	
 	public ActionSequencesAutoAssign(AlvisDataModel dataModel, ProgressView progressView) {
 		super("Auto assign to groups...");
 		this.dataModel=dataModel;
 		this.progressView = progressView;
-		dataModel.addPropertyChangeListener(AlvisDataModel.PROPERTY_FISHER_KERNEL, this);
-		setEnabled(dataModel.getFisherKernel()!=null);
+		dataModel.addPropertyChangeListener(AlvisDataModel.PROPERTY_KERNELS, this);
+		setEnabled(!dataModel.getKernelMatrices().isEmpty());
 	}
 
 	@Override
 	public void actionPerformed(ActionEvent e) {
-		if (specc==null){
-			DoubleMatrix K=dataModel.getFisherKernel();
-			if (K==null) {
-				DialogFactory.showErrorMessage("No Fisher kernel found!", "Sorry");
-				return;
-			}
+		DoubleMatrix newK = (DoubleMatrix) DialogFactory.showInputDialog("Choose your Kernel:", "Kernel", dataModel.getKernelMatrices().keySet().toArray(), null);		
+		if (newK!=null && K!=newK){
+			K=newK;
 			specc = new SpectralClustering(K);
 		}
 		Integer input=null;
@@ -144,7 +142,6 @@ public class ActionSequencesAutoAssign extends AbstractAction implements Propert
 	
 	@Override
 	public void propertyChange(PropertyChangeEvent evt) {
-		setEnabled(evt.getNewValue()!=null);
-		specc=null;
+		setEnabled(!dataModel.getKernelMatrices().isEmpty());
 	}
 }

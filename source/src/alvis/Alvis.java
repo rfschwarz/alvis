@@ -6,7 +6,7 @@
 
 package alvis;
 
-import alvis.algorithm.SubstitutionMatrixRepository;
+import alvis.algorithm.matrix.SubstitutionMatrixRepository;
 import alvis.algorithm.rengine.AlvisRCallback;
 import com.general.gui.SplashScreen;
 import com.general.gui.fileHistory.FileHistory;

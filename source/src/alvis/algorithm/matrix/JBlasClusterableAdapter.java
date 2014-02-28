@@ -4,9 +4,8 @@
  * and open the template in the editor.
  */
 
-package alvis.algorithm;
+package alvis.algorithm.matrix;
 
-import com.general.utils.GeneralUtils;
 import com.stromberglabs.cluster.Clusterable;
 import java.util.Collection;
 import java.util.Iterator;

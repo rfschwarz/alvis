@@ -1,5 +1,6 @@
 package alvis.algorithm;
 
+import alvis.algorithm.matrix.FisherScoresMatrix;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Set;
@@ -524,45 +525,5 @@ public class FisherScoring {
 			columnHeader[i]=symbolForFisherColumn(i);
 		}
 		return new FisherScoresMatrix(nrows, getFisherScoreDimensions(), columnHeader, alphabet);
-	}
-	
-	public static class FisherScoresMatrix extends DoubleMatrix implements Serializable{
-		Symbol[] columnHeader;
-		FiniteAlphabet alphabet;
-		private static final long serialVersionUID=1l;
-		
-		FisherScoresMatrix(int rows, int columns, Symbol[] columnHeader, FiniteAlphabet alphabet){
-			super(rows, columns);
-			this.columnHeader = columnHeader;
-			this.alphabet = alphabet;	
-		}
-		
-		FisherScoresMatrix(DoubleMatrix matrix, Symbol[] columnHeader, FiniteAlphabet alphabet){
-			super(matrix.toArray2());
-			this.columnHeader=columnHeader;
-			this.alphabet=alphabet;
-		}
-		
-		FisherScoresMatrix(FisherScoresMatrix matrix){
-			this(matrix, matrix.getColumnHeader(), matrix.getAlphabet());
-		}
-
-		public FiniteAlphabet getAlphabet() {
-			return this.alphabet;
-		}
-
-		
-		/**
-		 * @param index
-		 * @return the columnHeader
-		 */
-		public Symbol getSymbolForColumn(int index) {
-			return columnHeader[index];
-		}
-		
-		public Symbol[] getColumnHeader() {
-			return columnHeader;
-		}
-		
 	}
 }

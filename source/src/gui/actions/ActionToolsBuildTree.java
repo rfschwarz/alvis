@@ -8,10 +8,15 @@ package gui.actions;
 
 import alvis.AlvisDataModel;
 import alvis.algorithm.BuildTreeTask;
+import alvis.algorithm.BuildTreeTask.BuildTreeResults;
+import com.general.gui.dialog.DialogFactory;
 import java.awt.event.ActionEvent;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
+import java.util.concurrent.ExecutionException;
 import javax.swing.AbstractAction;
+import javax.swing.SwingWorker;
+import org.jblas.DoubleMatrix;
 
 /**
  *
@@ -22,19 +27,39 @@ public class ActionToolsBuildTree extends AbstractAction implements PropertyChan
 	public ActionToolsBuildTree(AlvisDataModel dataModel) {
 		super("Build tree...");
 		this.dataModel=dataModel;
-		this.dataModel.addPropertyChangeListener(AlvisDataModel.PROPERTY_FISHER_KERNEL, this);
-		setEnabled(this.dataModel.getFisherKernel()!=null);
+		this.dataModel.addPropertyChangeListener(AlvisDataModel.PROPERTY_KERNELS, this);
+		setEnabled(this.dataModel.getKernelMatrices().isEmpty());
 	}
 	
 	@Override
 	public void actionPerformed(ActionEvent e) {
-		BuildTreeTask task = new BuildTreeTask(dataModel);
-		task.execute();
+		DoubleMatrix K = (DoubleMatrix) DialogFactory.showInputDialog("Choose your Kernel:", "Kernel", dataModel.getKernelMatrices().keySet().toArray(), null);
+		if (K!=null){
+			final BuildTreeTask task = new BuildTreeTask(dataModel, K);
+			task.addPropertyChangeListener(new PropertyChangeListener() {
+				@Override
+				public void propertyChange(PropertyChangeEvent evt) {
+					if (evt.getPropertyName().equals("state") && evt.getNewValue().equals(SwingWorker.StateValue.DONE)){
+						processResult(task);
+					}
+				}
+			});
+			task.execute();
+		}
 	}
 
 	@Override
 	public void propertyChange(PropertyChangeEvent evt) {
-		setEnabled(evt.getNewValue()!=null);
+		setEnabled(this.dataModel.getKernelMatrices().isEmpty());
+	}
+
+	private void processResult(BuildTreeTask task) {
+		try {
+			BuildTreeResults results = task.get();
+			dataModel.setTree(results.tree);
+		} catch (InterruptedException|ExecutionException ex){
+			DialogFactory.showErrorMessage(ex.toString(), "Error building tree:");
+		}
 	}
 	
 }

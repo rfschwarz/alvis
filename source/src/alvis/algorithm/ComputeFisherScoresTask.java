@@ -5,8 +5,10 @@
  */
 package alvis.algorithm;
 
+import alvis.algorithm.matrix.FisherScoresMatrix;
 import alvis.algorithm.ComputeFisherScoresTask.FisherScoresTaskResult;
 import cama.BioJavaHelper;
+import com.general.containerModel.Nameable;
 import com.general.gui.progress.DefaultProgressable;
 import com.general.gui.progress.Progressable;
 import com.general.utils.GeneralUtils;
@@ -29,13 +31,22 @@ import org.jblas.Singular;
  * @author Roland Schwarz <rfs32@cam.ac.uk>
  */
 public class ComputeFisherScoresTask extends SwingWorker<FisherScoresTaskResult, Integer> {
-
+	public static final Nameable FISHER_KERNEL_DESCRIPTION = new Nameable() {
+		@Override
+		public String getName() {
+			return "Fisher kernel";
+		}
+		@Override
+		public String getDescription() {
+			return "Kernel computed on the fisher scores of the profileHMM trained on the multiple alignment.\n"+
+					"The kernel matrix is normalized.";
+		}
+	};
 	private final ProfileHMM profileHMM;
 	private final MultipleAlignment alignment;
 
 	public class FisherScoresTaskResult {
-
-		public FisherScoring.FisherScoresMatrix fisherScores;
+		public FisherScoresMatrix fisherScores;
 		public DoubleMatrix fisherKernel;
 		public DoubleMatrix[] svd;
 	}
@@ -60,7 +71,7 @@ public class ComputeFisherScoresTask extends SwingWorker<FisherScoresTaskResult,
 		}
 		FiniteAlphabet alphabet = BioJavaHelper.convertAlphabet(alignment.getAlphabet());
 		FisherScoring fs = new FisherScoring(profileHMM, alphabet, FisherScoring.createFisherScoringParameters(new FisherScoring.LogStrategyFast()));
-		FisherScoring.FisherScoresMatrix fisherScores = fs.createFisherScoresMatrix(nSequences);
+		FisherScoresMatrix fisherScores = fs.createFisherScoresMatrix(nSequences);
 
 		for (int i = 0; i < nSequences; i++) {
 			publish(i);

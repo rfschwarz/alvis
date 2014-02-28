@@ -9,7 +9,7 @@ package gui.actions;
 import alvis.AlvisDataModel;
 import alvis.algorithm.ComputeAlignmentKernelTask;
 import alvis.algorithm.ComputeFisherScoresTask;
-import alvis.algorithm.SubstitutionMatrixRepository;
+import alvis.algorithm.matrix.SubstitutionMatrixRepository;
 import com.general.gui.dialog.DialogFactory;
 import gui.MainFrame;
 import java.awt.event.ActionEvent;
@@ -49,7 +49,7 @@ public class ActionSequencesComputeAlignmentKernel extends AbstractAction implem
 						DoubleMatrix result = task.get();
 					} catch (ExecutionException | InterruptedException ex) {
 						DialogFactory.showErrorMessage(ex.toString(), "Error");
-					}
+				 	}
 				}
 			}
 		});

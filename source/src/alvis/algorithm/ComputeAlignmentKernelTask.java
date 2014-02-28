@@ -6,18 +6,15 @@
 package alvis.algorithm;
 
 import alvis.AlvisDataModel;
-import cama.BioJavaHelper;
 import com.general.gui.progress.DefaultProgressable;
 import com.general.gui.progress.Progressable;
 import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
-import de.biozentrum.bioinformatik.sequence.Sequence;
 import java.util.List;
 import javax.swing.SwingWorker;
 import org.biojava.bio.BioException;
 import org.biojava.bio.alignment.SubstitutionMatrix;
 import org.biojava.bio.seq.io.SymbolTokenization;
 import org.biojava.bio.symbol.Symbol;
-import org.biojava.bio.symbol.SymbolList;
 import org.jblas.DoubleMatrix;
 
 /**
@@ -25,7 +22,8 @@ import org.jblas.DoubleMatrix;
  * @author Roland Schwarz <rfs32@cam.ac.uk>
  */
 public class ComputeAlignmentKernelTask extends SwingWorker<DoubleMatrix, Integer> {
-
+	private final static String ALIGNMENT_KERNEL_TEXT = "Evolutionary Kernel based on the %s matrix.\n"+
+			"This kernel was directly derived from the multiple alignment.";
 	private final MultipleAlignment alignment;
 	private final SubstitutionMatrix subsMat;
 	final DefaultProgressable progress;
@@ -43,6 +41,8 @@ public class ComputeAlignmentKernelTask extends SwingWorker<DoubleMatrix, Intege
 	@Override
 	protected DoubleMatrix doInBackground() throws Exception{
 		progress.setMaximum(alignment.rows()*(alignment.rows()-1)/2);
+		String title = "Evolutionary kernel [" + subsMat.getName() + "]";
+		String desc = String.format(ALIGNMENT_KERNEL_TEXT, subsMat.getName());
 		DoubleMatrix K = new DoubleMatrix(alignment.rows(), alignment.rows());
 		for (int i = 0; i < alignment.rows(); i++) {
 			for (int j = 0; j <= i; j++) {

@@ -1,7 +1,5 @@
 package com.general.containerModel;
 
-import java.util.Collection;
-
 /**
  * <p>Title: YANA - Yet Another Network Analyzer</p>
  *

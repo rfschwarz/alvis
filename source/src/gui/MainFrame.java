@@ -280,7 +280,6 @@ public final class MainFrame extends javax.swing.JFrame {
 		mnuBundleExport.setAction(new ActionBundleExport(alvis.getDataModel(), bundlesView));
 		mnuBundleRedraw.setAction(new ActionBundleRedraw(alvis.getDataModel(), bundlesView));
 		mnuBundleAutoRedraw.setAction(new ActionBundleAutoRedraw(alvis.getDataModel(), bundlesView));
-		mnuSequencesAutoAssign.setAction(new ActionSequencesAutoAssign(alvis.getDataModel(), progressView));		
 		mnuToolsBuildTree.setAction(new ActionToolsBuildTree(alvis.getDataModel()));
 		mnuSequencesAlign.setAction(new ActionSequencesAlign(alvis.getDataModel(), this));
 		mnuToolsRetrainHMM.setAction(new ActionToolsRetrainHMM(alvis.getDataModel(), this));

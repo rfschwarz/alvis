@@ -6,6 +6,7 @@
 
 package alvis.algorithm;
 
+import alvis.algorithm.matrix.JBlasClusterableAdapter;
 import com.general.utils.GeneralUtils;
 import com.stromberglabs.cluster.Cluster;
 import com.stromberglabs.cluster.Clusterable;

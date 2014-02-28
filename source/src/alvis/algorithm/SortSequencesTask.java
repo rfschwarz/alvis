@@ -7,16 +7,14 @@
 package alvis.algorithm;
 
 import alvis.AlvisDataModel;
-import alvis.algorithm.FisherScoring.FisherScoresMatrix;
+import alvis.algorithm.matrix.FisherScoresMatrix;
 import com.general.utils.GeneralUtils;
 import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
 import de.biozentrum.bioinformatik.alignment.events.AlignmentStructureChangedEvent;
 import de.biozentrum.bioinformatik.alignment.events.MAEvent;
 import de.biozentrum.bioinformatik.sequence.Sequence;
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
-import java.util.List;
 import javax.swing.SwingUtilities;
 import javax.swing.SwingWorker;
 import org.jblas.DoubleMatrix;
@@ -54,12 +52,14 @@ public class SortSequencesTask extends SwingWorker<Object,Integer>{
 		});
 		FisherScoresMatrix oldFisher = dataModel.getFisherScores();
 		FisherScoresMatrix newFisher = new FisherScoresMatrix(oldFisher.getRows(order), oldFisher.getColumnHeader(), oldFisher.getAlphabet());
-		DoubleMatrix newK = dataModel.getFisherKernel().get(order, order);
+		for (DoubleMatrix oldK:dataModel.getKernelMatrices().keySet()){
+			DoubleMatrix newK = oldK.get(order, order);
+			dataModel.addKernelMatrix(newK, dataModel.getKernelDescription(oldK));
+		}
 		DoubleMatrix[] newSVD = new DoubleMatrix[3];
 		newSVD[0]=dataModel.getFisherKernelSVD()[0].getRows(order);
 		newSVD[1]=dataModel.getFisherKernelSVD()[1];
 		newSVD[2]=dataModel.getFisherKernelSVD()[2];
-		dataModel.setFisherKernel(newK);
 		dataModel.setFisherScores(newFisher);
 		dataModel.setFisherKernelSVD(newSVD);
 		return null;

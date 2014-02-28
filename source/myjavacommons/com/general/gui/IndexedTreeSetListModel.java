@@ -7,11 +7,9 @@
 package com.general.gui;
 
 import com.dictiography.collections.IndexedTreeSet;
+import java.util.Collection;
 import java.util.Comparator;
-import java.util.Iterator;
-import java.util.TreeSet;
 import javax.swing.AbstractListModel;
-import javax.swing.DefaultListModel;
 
 /**
  *
@@ -19,7 +17,7 @@ import javax.swing.DefaultListModel;
  * 
  */
 public class IndexedTreeSetListModel<T> extends AbstractListModel<T> {
-	private IndexedTreeSet<T> data;
+	private final IndexedTreeSet<T> data;
 	
 	public IndexedTreeSetListModel() {
 		data = new IndexedTreeSet<>();
@@ -27,6 +25,11 @@ public class IndexedTreeSetListModel<T> extends AbstractListModel<T> {
 	public IndexedTreeSetListModel(Comparator<T> comparator) {
 		data = new IndexedTreeSet<>(comparator);
 	}
+	public IndexedTreeSetListModel(Comparator<T> comparator, Collection<? extends T> data) {
+		this.data = new IndexedTreeSet<>(comparator);
+		this.data.addAll(data);
+	}
+	
 
 	@Override
 	public int getSize() {
