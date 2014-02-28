@@ -16,14 +16,15 @@ public class PhyloWidgetManager {
     private final static PhyloWidgetWrapper WRAPPER;
     static{
         PhyloWidgetExtension pApplet = new PhyloWidgetExtension();
-        pApplet.init();
-
-        PWContext context = (PWContext) PWPlatform.getInstance().registerApp(pApplet);
-        context.config().setMenus("context-alvis.xml;dock.xml;toolbar-alvis.xml");
 
         WRAPPER = new PhyloWidgetWrapper(pApplet);
         WRAPPER.setSize(new Dimension(1000, 1000));
         WRAPPER.setDefaultCloseOperation(JFrame.HIDE_ON_CLOSE);
+
+        pApplet.init();
+        PWContext context = (PWContext) PWPlatform.getInstance().registerApp(pApplet);
+        context.config().setMenus("context-alvis.xml;dock.xml;toolbar-alvis.xml");
+
     }
 
     public static PhyloWidgetWrapper createPhyloWidgetWrapper() {
