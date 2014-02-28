@@ -10,6 +10,7 @@ import alvis.AlvisDataModel;
 import alvis.algorithm.BuildTreeTask;
 import alvis.algorithm.BuildTreeTask.BuildTreeResults;
 import com.general.gui.dialog.DialogFactory;
+import gui.SelectNameablePanel;
 import java.awt.event.ActionEvent;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
@@ -28,12 +29,17 @@ public class ActionToolsBuildTree extends AbstractAction implements PropertyChan
 		super("Build tree...");
 		this.dataModel=dataModel;
 		this.dataModel.addPropertyChangeListener(AlvisDataModel.PROPERTY_KERNELS, this);
-		setEnabled(this.dataModel.getKernelMatrices().isEmpty());
+		setEnabled(!this.dataModel.getKernelMatrices().isEmpty());
 	}
 	
 	@Override
 	public void actionPerformed(ActionEvent e) {
-		DoubleMatrix K = (DoubleMatrix) DialogFactory.showInputDialog("Choose your Kernel:", "Kernel", dataModel.getKernelMatrices().keySet().toArray(), null);
+		SelectNameablePanel panel = new SelectNameablePanel(dataModel.getKernelMatrices().keySet());
+		if (!DialogFactory.showModalOKCancelDialog(panel)) { // cancelled
+			return; 
+		}
+		DoubleMatrix K = dataModel.getKernelMatrix(panel.getSelectedObject());
+
 		if (K!=null){
 			final BuildTreeTask task = new BuildTreeTask(dataModel, K);
 			task.addPropertyChangeListener(new PropertyChangeListener() {
@@ -50,7 +56,7 @@ public class ActionToolsBuildTree extends AbstractAction implements PropertyChan
 
 	@Override
 	public void propertyChange(PropertyChangeEvent evt) {
-		setEnabled(this.dataModel.getKernelMatrices().isEmpty());
+		setEnabled(!this.dataModel.getKernelMatrices().isEmpty());
 	}
 
 	private void processResult(BuildTreeTask task) {

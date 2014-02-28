@@ -8,13 +8,16 @@ package gui.actions;
 
 import alvis.AlvisDataModel;
 import alvis.algorithm.ComputeAlignmentKernelTask;
-import alvis.algorithm.ComputeFisherScoresTask;
+import alvis.algorithm.matrix.NameableSubstitutionMatrix;
 import alvis.algorithm.matrix.SubstitutionMatrixRepository;
+import com.general.containerModel.Nameable;
 import com.general.gui.dialog.DialogFactory;
 import gui.MainFrame;
+import gui.SelectNameablePanel;
 import java.awt.event.ActionEvent;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
+import java.util.List;
 import java.util.concurrent.ExecutionException;
 import javax.swing.AbstractAction;
 import javax.swing.SwingWorker;
@@ -38,7 +41,13 @@ public class ActionSequencesComputeAlignmentKernel extends AbstractAction implem
 
 	@Override
 	public void actionPerformed(ActionEvent e) {
-		final SubstitutionMatrix subsmat = SubstitutionMatrixRepository.getDefaultSubstitutionMatrix(dataModel.getAlignmentType());
+		List<NameableSubstitutionMatrix> subsmats = SubstitutionMatrixRepository.getSubstitutionMatrices(dataModel.getAlignmentType());
+		SelectNameablePanel panel = new SelectNameablePanel(subsmats, "Choose substitution matrix:");
+		if (!DialogFactory.showModalOKCancelDialog(panel)) { // cancelled
+			return; 
+		}
+		NameableSubstitutionMatrix subsmat = (NameableSubstitutionMatrix) panel.getSelectedObject();
+		
 		final ComputeAlignmentKernelTask task = new ComputeAlignmentKernelTask(dataModel.getAlignment(), subsmat, 5, 2);
 		task.addPropertyChangeListener(new PropertyChangeListener() {
 			@Override
@@ -47,6 +56,7 @@ public class ActionSequencesComputeAlignmentKernel extends AbstractAction implem
 					frmMain.removeProgressable(task.getProgressable());
 					try {
 						DoubleMatrix result = task.get();
+						dataModel.addKernelMatrix(task.getKernelDescription(), result);
 					} catch (ExecutionException | InterruptedException ex) {
 						DialogFactory.showErrorMessage(ex.toString(), "Error");
 				 	}

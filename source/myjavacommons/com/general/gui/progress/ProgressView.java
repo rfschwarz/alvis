@@ -123,10 +123,6 @@ public class ProgressView extends JInternalFrame implements IView, ProgressListe
 		return false;
 	}
 
-	public JPanel getButtonPanel() {
-		return null;
-	}
-
 	public void addModel(Progressable model) { addModel(model, true); }
 	public void addModel(final Progressable model, boolean autoRemove) {
 		models.add(model);

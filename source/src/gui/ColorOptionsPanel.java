@@ -200,11 +200,6 @@ public class ColorOptionsPanel extends JPanel implements IView, ActionListener{
 	}
 
 	@Override
-	public JPanel getButtonPanel() {
-		return null;
-	}
-
-	@Override
 	public Component getComponent() {
 		return this;
 	}

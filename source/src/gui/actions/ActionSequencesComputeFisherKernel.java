@@ -43,7 +43,7 @@ public class ActionSequencesComputeFisherKernel extends AbstractAction implement
 					frmMain.removeProgressable(task.getProgressable());
 					try {
 						ComputeFisherScoresTask.FisherScoresTaskResult results = task.get();
-						dataModel.addKernelMatrix(results.fisherKernel, ComputeFisherScoresTask.FISHER_KERNEL_DESCRIPTION);
+						dataModel.addKernelMatrix(ComputeFisherScoresTask.FISHER_KERNEL_DESCRIPTION, results.fisherKernel);
 						dataModel.setFisherScores(results.fisherScores);
 						dataModel.setFisherKernelSVD(results.svd);
 					} catch (ExecutionException | InterruptedException ex) {

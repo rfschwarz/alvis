@@ -8,6 +8,7 @@ package alvis.algorithm;
 
 import alvis.AlvisDataModel;
 import alvis.algorithm.matrix.FisherScoresMatrix;
+import com.general.containerModel.Nameable;
 import com.general.utils.GeneralUtils;
 import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
 import de.biozentrum.bioinformatik.alignment.events.AlignmentStructureChangedEvent;
@@ -52,9 +53,10 @@ public class SortSequencesTask extends SwingWorker<Object,Integer>{
 		});
 		FisherScoresMatrix oldFisher = dataModel.getFisherScores();
 		FisherScoresMatrix newFisher = new FisherScoresMatrix(oldFisher.getRows(order), oldFisher.getColumnHeader(), oldFisher.getAlphabet());
-		for (DoubleMatrix oldK:dataModel.getKernelMatrices().keySet()){
+		for (Nameable id:dataModel.getKernelMatrices().keySet()){
+			DoubleMatrix oldK = dataModel.getKernelMatrix(id);
 			DoubleMatrix newK = oldK.get(order, order);
-			dataModel.addKernelMatrix(newK, dataModel.getKernelDescription(oldK));
+			dataModel.addKernelMatrix(id, newK);
 		}
 		DoubleMatrix[] newSVD = new DoubleMatrix[3];
 		newSVD[0]=dataModel.getFisherKernelSVD()[0].getRows(order);

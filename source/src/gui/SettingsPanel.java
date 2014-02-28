@@ -130,11 +130,6 @@ public class SettingsPanel extends javax.swing.JPanel implements IView{
 	}
 
 	@Override
-	public JPanel getButtonPanel() {
-		return null;
-	}
-
-	@Override
 	public Component getComponent() {
 		return this;
 	}

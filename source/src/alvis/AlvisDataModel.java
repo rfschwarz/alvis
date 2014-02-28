@@ -24,8 +24,10 @@ import java.io.ObjectOutputStream;
 import java.io.Serializable;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.ConcurrentModificationException;
 import java.util.HashMap;
 import java.util.Map;
+import javax.swing.SwingUtilities;
 import org.biojava.bio.dp.ProfileHMM;
 import org.jblas.DoubleMatrix;
 import org.phylowidget.PhyloTree;
@@ -60,7 +62,7 @@ public final class AlvisDataModel implements Serializable {
 //	private transient Alignment bjAlignment;
     private MultipleAlignment alignment;
 	private final Map<Sequence, Integer> sequenceGroups;
-	private final Map<DoubleMatrix, Nameable> kernelMatrices;
+	private final Map<Nameable, DoubleMatrix> kernelMatrices;
 	private SequenceBundleColorModel colorModel;
 	private ProfileHMM profileHMM;
 	private FisherScoresMatrix fisherScores;
@@ -109,10 +111,16 @@ public final class AlvisDataModel implements Serializable {
         return alignment;
     }
 
+	private void checkEDT() {
+		if (!SwingUtilities.isEventDispatchThread()) {
+			throw new ConcurrentModificationException("not on EDT!");
+		}
+	}
     /**
      * @param newAlignment the alignment to set
      */
     public void setAlignment(MultipleAlignment newAlignment) {
+		checkEDT();
 		MultipleAlignment oldAlignment = this.alignment;
 		this.alignment=newAlignment;
         this.pcs.firePropertyChange(PROPERTY_ALIGNMENT, oldAlignment, newAlignment);
@@ -152,6 +160,7 @@ public final class AlvisDataModel implements Serializable {
 	 * @param colorModel
 	 */
 	public void setColorModel(SequenceBundleColorModel colorModel) {
+		checkEDT();
 		SequenceBundleColorModel oldval = this.colorModel;
 		if (!oldval.equals(colorModel)) {
 			this.colorModel = colorModel;
@@ -198,6 +207,7 @@ public final class AlvisDataModel implements Serializable {
 	 * @param profileHMM the profileHMM to set
 	 */
 	public void setProfileHMM(ProfileHMM profileHMM) {
+		checkEDT();
 		ProfileHMM oldval = this.profileHMM;
 		if (oldval==null || !oldval.equals(profileHMM)) {
 			this.profileHMM = profileHMM;			
@@ -216,6 +226,7 @@ public final class AlvisDataModel implements Serializable {
 	 * @param fisherScores the fisherScores to set
 	 */
 	public void setFisherScores(FisherScoresMatrix fisherScores) {
+		checkEDT();
 		DoubleMatrix oldval=this.fisherScores;
 		this.fisherScores = fisherScores;
 		this.pcs.firePropertyChange(PROPERTY_FISHER_SCORES, oldval, this.fisherScores);
@@ -232,6 +243,7 @@ public final class AlvisDataModel implements Serializable {
 	 * @param fisherKernelSVD the fisherKernelSVD to set
 	 */
 	public void setFisherKernelSVD(DoubleMatrix[] fisherKernelSVD) {
+		checkEDT();
 		DoubleMatrix[] oldval = this.fisherKernelSVD;
 		this.fisherKernelSVD = fisherKernelSVD;
 		this.pcs.firePropertyChange(PROPERTY_FISHER_SVD, oldval, this.fisherKernelSVD);
@@ -245,6 +257,7 @@ public final class AlvisDataModel implements Serializable {
 	}
 
 	void setFile(File file){
+		checkEDT();
 		File oldval=this.file;
 		if (oldval==null || !oldval.equals(file)){
 			this.file=file;
@@ -264,6 +277,7 @@ public final class AlvisDataModel implements Serializable {
 	 * @param tree the tree to set
 	 */
 	public void setTree(PhyloTree tree) {
+		checkEDT();
 		PhyloTree oldTree = this.tree;
 		if (oldTree==null || !oldTree.equals(tree)) {
 			this.tree = tree;
@@ -282,6 +296,7 @@ public final class AlvisDataModel implements Serializable {
 	 * @param treeString the treeString to set
 	 */
 	public void setTreeString(String treeString) {
+		checkEDT();
 		String oldString = this.treeString;
 		if (oldString==null || !oldString.equals(treeString)) {
 			this.treeString = treeString;
@@ -289,23 +304,25 @@ public final class AlvisDataModel implements Serializable {
 		}
 	}
 	
-	public void addKernelMatrix(DoubleMatrix K, Nameable description){
-		kernelMatrices.put(K, description);
+	public void addKernelMatrix(Nameable description, DoubleMatrix K){
+		checkEDT();
+		kernelMatrices.put(description,K);
 		pcs.firePropertyChange(PROPERTY_KERNELS, null, K);
 	}
 	
-	public void removeKernelMatrix(DoubleMatrix K){
-		if(kernelMatrices.remove(K)!=null){
+	public void removeKernelMatrix(Nameable description){
+		checkEDT();
+		DoubleMatrix K;
+		if((K=kernelMatrices.remove(description))!=null){
 			pcs.firePropertyChange(PROPERTY_KERNELS, K, null);
 		}
 	}
 	
-	public Nameable getKernelDescription(DoubleMatrix K){
-		return kernelMatrices.get(K);
-	}
-	
-	public Map<DoubleMatrix,Nameable> getKernelMatrices() {
+	public Map<Nameable,DoubleMatrix> getKernelMatrices() {
 		return Collections.unmodifiableMap(kernelMatrices);
 	}
 
+	public DoubleMatrix getKernelMatrix(Nameable id){
+		return kernelMatrices.get(id);
+	}
 }

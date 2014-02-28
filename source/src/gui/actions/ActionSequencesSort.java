@@ -56,8 +56,8 @@ public class ActionSequencesSort extends AbstractAction implements PropertyChang
 					processResult(task);
 				}
 			});
-//			task.execute();
-			task.doit();
+			task.execute();
+//			task.doit();
 		}
 	}
 

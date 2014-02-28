@@ -13,7 +13,6 @@ import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
 import org.biojava.bio.BioException;
-import org.biojava.bio.alignment.SubstitutionMatrix;
 import org.biojava.bio.seq.DNATools;
 import org.biojava.bio.seq.ProteinTools;
 import org.biojava.bio.seq.RNATools;
@@ -27,9 +26,9 @@ public class SubstitutionMatrixRepository {
 
 	private static final String PREFIX = "/res/subsmat/";
 	private static final String NAME_LIST = "matrix_ids";
-	private static final List<SubstitutionMatrix> matrices = new ArrayList<>();
-	private static SubstitutionMatrix defaultAmino;
-	private static SubstitutionMatrix defaultNucl;
+	private static final List<NameableSubstitutionMatrix> matrices = new ArrayList<>();
+	private static NameableSubstitutionMatrix defaultAmino;
+	private static NameableSubstitutionMatrix defaultNucl;
 
 	static {
 		try {
@@ -62,7 +61,12 @@ public class SubstitutionMatrixRepository {
 			} else {
 				alpha = ProteinTools.getAlphabet();
 			}
-			SubstitutionMatrix matrix = new SubstitutionMatrix(alpha, mat, inputLine);
+			String name = inputLine;
+			if (name.endsWith(".mod")){
+				name = name.substring(0, name.length()-4);
+			}
+			NameableSubstitutionMatrix matrix = new NameableSubstitutionMatrix(alpha, mat, name);
+			matrix.setDescription(matrix.toString());
 			if (matrix.getName().startsWith("BLOSUM65")) {
 				defaultAmino = matrix;
 			} else if (matrix.getName().startsWith("NUC.4.4")) {
@@ -72,8 +76,8 @@ public class SubstitutionMatrixRepository {
 		}
 	}
 
-	public static List<SubstitutionMatrix> getSubstitutionMatrices(AlvisDataModel.AlignmentType type) {
-		List<SubstitutionMatrix> subList = new ArrayList<>();
+	public static List<NameableSubstitutionMatrix> getSubstitutionMatrices(AlvisDataModel.AlignmentType type) {
+		List<NameableSubstitutionMatrix> subList = new ArrayList<>();
 		FiniteAlphabet testAlpha = null;
 		if (type.equals(AlvisDataModel.AlignmentType.AminoAcid)) {
 			testAlpha = ProteinTools.getAlphabet();
@@ -84,7 +88,7 @@ public class SubstitutionMatrixRepository {
 		}
 
 		if (testAlpha != null) {
-			for (SubstitutionMatrix sm : matrices) {
+			for (NameableSubstitutionMatrix sm : matrices) {
 				if (sm.getAlphabet().equals(testAlpha)) {
 					subList.add(sm);
 				}
@@ -93,7 +97,7 @@ public class SubstitutionMatrixRepository {
 		return subList;
 	}
 
-	public static SubstitutionMatrix getDefaultSubstitutionMatrix(AlvisDataModel.AlignmentType type) {
+	public static NameableSubstitutionMatrix getDefaultSubstitutionMatrix(AlvisDataModel.AlignmentType type) {
 		if (type.equals(AlvisDataModel.AlignmentType.AminoAcid)) {
 			return defaultAmino;
 		} else if (type.equals(AlvisDataModel.AlignmentType.DNA)) {
@@ -102,5 +106,4 @@ public class SubstitutionMatrixRepository {
 			return null;
 		}
 	}
-
 }

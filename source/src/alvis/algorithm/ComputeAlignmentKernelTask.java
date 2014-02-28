@@ -6,6 +6,8 @@
 package alvis.algorithm;
 
 import alvis.AlvisDataModel;
+import com.general.containerModel.DefaultNameable;
+import com.general.containerModel.Nameable;
 import com.general.gui.progress.DefaultProgressable;
 import com.general.gui.progress.Progressable;
 import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
@@ -27,8 +29,9 @@ public class ComputeAlignmentKernelTask extends SwingWorker<DoubleMatrix, Intege
 	private final MultipleAlignment alignment;
 	private final SubstitutionMatrix subsMat;
 	final DefaultProgressable progress;
-	private int gapExtend;
-	private int gapOpen;
+	private final int gapExtend;
+	private final int gapOpen;
+	Nameable kernelDescription;
 	
 	public ComputeAlignmentKernelTask(MultipleAlignment alignment, SubstitutionMatrix subsMatrix, int gapOpen, int gapExtend) {
 		this.alignment = alignment;
@@ -36,13 +39,14 @@ public class ComputeAlignmentKernelTask extends SwingWorker<DoubleMatrix, Intege
 		this.gapOpen = gapOpen;
 		this.gapExtend = gapExtend;
 		this.progress = new DefaultProgressable(this, "Computing alignment kernel...", false);
+		String title = "Evolutionary kernel [" + subsMat.getName() + "]";
+		String desc = String.format(ALIGNMENT_KERNEL_TEXT, subsMat.getName());
+		this.kernelDescription=new DefaultNameable(title,desc);
 	}
 
 	@Override
 	protected DoubleMatrix doInBackground() throws Exception{
 		progress.setMaximum(alignment.rows()*(alignment.rows()-1)/2);
-		String title = "Evolutionary kernel [" + subsMat.getName() + "]";
-		String desc = String.format(ALIGNMENT_KERNEL_TEXT, subsMat.getName());
 		DoubleMatrix K = new DoubleMatrix(alignment.rows(), alignment.rows());
 		for (int i = 0; i < alignment.rows(); i++) {
 			for (int j = 0; j <= i; j++) {
@@ -109,6 +113,13 @@ public class ComputeAlignmentKernelTask extends SwingWorker<DoubleMatrix, Intege
 	 */
 	public Progressable getProgressable() {
 		return progress;
+	}
+
+	/**
+	 * @return the kernelDescription
+	 */
+	public Nameable getKernelDescription() {
+		return kernelDescription;
 	}
 
 }

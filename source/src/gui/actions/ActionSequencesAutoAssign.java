@@ -10,6 +10,7 @@ import alvis.AlvisDataModel;
 import alvis.algorithm.matrix.JBlasClusterableAdapter;
 import alvis.algorithm.SpectralClustering;
 import alvis.algorithm.SpectralClustering.SpectralClusteringTask;
+import com.general.containerModel.Nameable;
 import com.general.containerModel.impl.MapListenerDecorator;
 import com.general.gui.dialog.DialogFactory;
 import com.general.gui.progress.DefaultProgressable;
@@ -19,6 +20,7 @@ import com.stromberglabs.cluster.Cluster;
 import com.stromberglabs.cluster.Clusterable;
 import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
 import de.biozentrum.bioinformatik.sequence.Sequence;
+import gui.SelectNameablePanel;
 import gui.SequenceGroupsPanel;
 import java.awt.event.ActionEvent;
 import java.beans.PropertyChangeEvent;
@@ -51,7 +53,12 @@ public class ActionSequencesAutoAssign extends AbstractAction implements Propert
 
 	@Override
 	public void actionPerformed(ActionEvent e) {
-		DoubleMatrix newK = (DoubleMatrix) DialogFactory.showInputDialog("Choose your Kernel:", "Kernel", dataModel.getKernelMatrices().keySet().toArray(), null);		
+		SelectNameablePanel panel = new SelectNameablePanel(dataModel.getKernelMatrices().keySet());
+		if (!DialogFactory.showModalOKCancelDialog(panel)) { // cancelled
+			return; 
+		}
+		Nameable id = panel.getSelectedObject();
+		DoubleMatrix newK = dataModel.getKernelMatrix(id);
 		if (newK!=null && K!=newK){
 			K=newK;
 			specc = new SpectralClustering(K);

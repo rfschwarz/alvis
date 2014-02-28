@@ -42,9 +42,9 @@ for f in files:
             if remove:
                 entries=entries[:-1]
         if add_whitespace:
-            lines_mod.append(" " + " ".join(entries))
+            lines_mod.append("\t" + "\t".join(entries))
         else:
-            lines_mod.append(" ".join(entries))
+            lines_mod.append("\t".join(entries))
 
     with open(dir+"/"+f+".mod", "wb") as fd:
         fd.write("\n".join(lines_mod))
