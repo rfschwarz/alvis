@@ -61,6 +61,8 @@ import javax.swing.JScrollPane;
 import javax.swing.JTextField;
 import javax.swing.ListSelectionModel;
 import javax.swing.TransferHandler;
+import javax.swing.event.ListSelectionEvent;
+import javax.swing.event.ListSelectionListener;
 
 /**
  *
@@ -102,6 +104,19 @@ public class MultipleAlignmentPanelExtension extends MultipleAlignmentPanel{
 				}
 			}
 			
+		});
+		getAlignmentView().setSequenceSelectionModel(lstSequences.getSelectionModel());
+		lstSequences.addListSelectionListener(new ListSelectionListener() {
+			@Override
+			public void valueChanged(ListSelectionEvent e) {
+				int minSel = e.getFirstIndex();
+				Rectangle bounds = lstSequences.getCellBounds(minSel, minSel);
+				if (!lstSequences.getVisibleRect().contains(bounds)){
+					Rectangle scrollTo = bounds;
+					scrollTo.y+=getVisibleRect().height/2;
+					lstSequences.scrollRectToVisible(scrollTo);
+				}
+			}
 		});
 		
 		final JScrollPane c = (JScrollPane) super.getNameList().getParent().getParent();
@@ -316,7 +331,9 @@ public class MultipleAlignmentPanelExtension extends MultipleAlignmentPanel{
         public void keyReleased(KeyEvent e) {
             String searchString = txtSearch.getText().trim();
 			try {
-				getSequenceSearcher().setSearchString(searchString);
+				if (!"".equals(searchString)){
+					getSequenceSearcher().setSearchString(searchString);
+				}
 				layerUI.setValid(true);
 				txtSearch.setToolTipText(null);
 				panOptions.revalidate();

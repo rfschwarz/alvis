@@ -739,7 +739,7 @@ public final class MainFrame extends javax.swing.JFrame {
 				Icon theicon;
 				int nKernels = alvis.getDataModel().getKernelMatrices().size();
 				if (nKernels>0) {
-					text = String.valueOf(alvis.getDataModel().getKernelMatrices().size()) + " kernel" + (nKernels==1?"":"s");
+					text =  "kernel" + (nKernels==1?"":"s") + " ("+nKernels+")";
 					for (Nameable id : alvis.getDataModel().getKernelMatrices().keySet()) {
 						tooltip+="* ";
 						tooltip+=id.getName();
