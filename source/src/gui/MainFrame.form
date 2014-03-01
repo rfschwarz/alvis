@@ -85,7 +85,29 @@
                 <Property name="text" type="java.lang.String" value="Deselect all"/>
               </Properties>
             </MenuItem>
+            <MenuItem class="javax.swing.JMenuItem" name="mnuSequencesInvertSelection">
+              <Properties>
+                <Property name="text" type="java.lang.String" value="Invert selection"/>
+              </Properties>
+            </MenuItem>
             <MenuItem class="javax.swing.JPopupMenu$Separator" name="jSeparator4">
+            </MenuItem>
+            <MenuItem class="javax.swing.JMenuItem" name="mnuSequencesHideSelected">
+              <Properties>
+                <Property name="text" type="java.lang.String" value="Hide selected sequences"/>
+              </Properties>
+            </MenuItem>
+            <MenuItem class="javax.swing.JMenuItem" name="mnuSequencesShowSelected">
+              <Properties>
+                <Property name="text" type="java.lang.String" value="Show selected sequences"/>
+              </Properties>
+            </MenuItem>
+            <MenuItem class="javax.swing.JMenuItem" name="mnuSequencesShowAll">
+              <Properties>
+                <Property name="text" type="java.lang.String" value="Show all"/>
+              </Properties>
+            </MenuItem>
+            <MenuItem class="javax.swing.JPopupMenu$Separator" name="jSeparator8">
             </MenuItem>
             <Menu class="javax.swing.JMenu" name="mnuSequencesAssignToGroup">
               <Properties>

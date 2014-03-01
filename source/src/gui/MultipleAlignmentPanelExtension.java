@@ -109,11 +109,12 @@ public class MultipleAlignmentPanelExtension extends MultipleAlignmentPanel{
 		lstSequences.addListSelectionListener(new ListSelectionListener() {
 			@Override
 			public void valueChanged(ListSelectionEvent e) {
-				int minSel = e.getFirstIndex();
-				Rectangle bounds = lstSequences.getCellBounds(minSel, minSel);
-				if (!lstSequences.getVisibleRect().contains(bounds)){
-					Rectangle scrollTo = bounds;
-					lstSequences.scrollRectToVisible(scrollTo);
+				if (!e.getValueIsAdjusting()){
+					int minSel = e.getFirstIndex();
+					Rectangle bounds = lstSequences.getCellBounds(minSel, minSel);
+					if (!lstSequences.getVisibleRect().contains(bounds)){
+						getAlignmentScrollPane().getViewport().setViewPosition(bounds.getLocation());
+					}
 				}
 			}
 		});

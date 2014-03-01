@@ -5,4 +5,7 @@ public interface AlignmentVisibilityModel {
 	public void removeVisibilityListener( AlignmentVisibilityListener listener );
 	
 	public boolean isVisible( int sequence, int column );
+	
+	public boolean getValueIsAdjusting();
+	public void setValueIsAdjusting(boolean value);
 }

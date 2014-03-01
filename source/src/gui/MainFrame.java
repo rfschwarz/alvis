@@ -45,7 +45,11 @@ import gui.actions.ActionOptionsSettings;
 import gui.actions.ActionSequencesAssignGroup;
 import gui.actions.ActionSequencesComputeAlignmentKernel;
 import gui.actions.ActionSequencesComputeFisherKernel;
+import gui.actions.ActionSequencesHideSelected;
+import gui.actions.ActionSequencesInvertSelection;
 import gui.actions.ActionSequencesSelectByGroup;
+import gui.actions.ActionSequencesShowAll;
+import gui.actions.ActionSequencesShowSelected;
 import gui.actions.ActionViewGroupings;
 import gui.actions.ActionViewTree;
 import gui.sequencebundle.JSequenceBundle;
@@ -213,7 +217,10 @@ public final class MainFrame extends javax.swing.JFrame {
 			}
 		});
 		mnuOptionsSettings.setAction(new ActionOptionsSettings(alvis.getSettings()));
-		
+		mnuSequencesHideSelected.setAction(new ActionSequencesHideSelected(alignmentPanel));
+		mnuSequencesShowSelected.setAction(new ActionSequencesShowSelected(alignmentPanel));
+		mnuSequencesShowAll.setAction(new ActionSequencesShowAll(alignmentPanel));
+		mnuSequencesInvertSelection.setAction(new ActionSequencesInvertSelection(alignmentPanel.getNameList()));
 //		mnuFile.add(newAbstractAction(){
 //			@Override
 //			public void actionPerformed(ActionEvent e) {
@@ -332,6 +339,7 @@ public final class MainFrame extends javax.swing.JFrame {
 			bundlesView.setSequenceBundleColorModel(alvis.getDataModel().getColorModel());
 			bundlesView.setSequenceSelectionModel(alignmentPanel.getNameList().getSelectionModel()); 
 			bundlesView.setAlignmentSelectionModel(alignmentPanel.getAlignmentView().getSelectionModel());
+			bundlesView.setVisibilityModel(alignmentPanel.getVisibilityModel());
 			bundlesView.setAutomaticRedraw(true);
 			bundlesView.redraw();
 	
@@ -381,7 +389,12 @@ public final class MainFrame extends javax.swing.JFrame {
         mnuSequencesSelectAll = new javax.swing.JMenuItem();
         mnuSequencesSelectByGroup = new javax.swing.JMenu();
         mnuSequencesDeselectAll = new javax.swing.JMenuItem();
+        mnuSequencesInvertSelection = new javax.swing.JMenuItem();
         jSeparator4 = new javax.swing.JPopupMenu.Separator();
+        mnuSequencesHideSelected = new javax.swing.JMenuItem();
+        mnuSequencesShowSelected = new javax.swing.JMenuItem();
+        mnuSequencesShowAll = new javax.swing.JMenuItem();
+        jSeparator8 = new javax.swing.JPopupMenu.Separator();
         mnuSequencesAssignToGroup = new javax.swing.JMenu();
         mnuSequencesAutoAssign = new javax.swing.JMenuItem();
         jSeparator5 = new javax.swing.JPopupMenu.Separator();
@@ -457,7 +470,20 @@ public final class MainFrame extends javax.swing.JFrame {
 
         mnuSequencesDeselectAll.setText("Deselect all");
         mnuSequences.add(mnuSequencesDeselectAll);
+
+        mnuSequencesInvertSelection.setText("Invert selection");
+        mnuSequences.add(mnuSequencesInvertSelection);
         mnuSequences.add(jSeparator4);
+
+        mnuSequencesHideSelected.setText("Hide selected sequences");
+        mnuSequences.add(mnuSequencesHideSelected);
+
+        mnuSequencesShowSelected.setText("Show selected sequences");
+        mnuSequences.add(mnuSequencesShowSelected);
+
+        mnuSequencesShowAll.setText("Show all");
+        mnuSequences.add(mnuSequencesShowAll);
+        mnuSequences.add(jSeparator8);
 
         mnuSequencesAssignToGroup.setText("Assign to group");
         mnuSequences.add(mnuSequencesAssignToGroup);
@@ -557,6 +583,7 @@ public final class MainFrame extends javax.swing.JFrame {
     private javax.swing.JPopupMenu.Separator jSeparator5;
     private javax.swing.JPopupMenu.Separator jSeparator6;
     private javax.swing.JPopupMenu.Separator jSeparator7;
+    private javax.swing.JPopupMenu.Separator jSeparator8;
     private javax.swing.JMenu mnuBundle;
     private javax.swing.JCheckBoxMenuItem mnuBundleAutoRedraw;
     private javax.swing.JMenuItem mnuBundleExport;
@@ -585,8 +612,12 @@ public final class MainFrame extends javax.swing.JFrame {
     private javax.swing.JMenuItem mnuSequencesComputeAlignmentKernel;
     private javax.swing.JMenuItem mnuSequencesComputeFisherKernel;
     private javax.swing.JMenuItem mnuSequencesDeselectAll;
+    private javax.swing.JMenuItem mnuSequencesHideSelected;
+    private javax.swing.JMenuItem mnuSequencesInvertSelection;
     private javax.swing.JMenuItem mnuSequencesSelectAll;
     private javax.swing.JMenu mnuSequencesSelectByGroup;
+    private javax.swing.JMenuItem mnuSequencesShowAll;
+    private javax.swing.JMenuItem mnuSequencesShowSelected;
     private javax.swing.JMenuItem mnuSequencesSort;
     private javax.swing.JMenu mnuTools;
     private javax.swing.JMenuItem mnuToolsBuildTree;
@@ -681,7 +712,9 @@ public final class MainFrame extends javax.swing.JFrame {
 				// sync selection models
 				bundlesView.setSequenceSelectionModel(alignmentPanel.getNameList().getSelectionModel()); 
 				bundlesView.setAlignmentSelectionModel(alignmentPanel.getAlignmentView().getSelectionModel());
-
+				
+				bundlesView.setVisibilityModel(alignmentPanel.getVisibilityModel());
+				
 				panMain.add(splitMain, BorderLayout.CENTER);
 				bundlesView.setAutomaticRedraw(true);
 				bundlesView.redraw();

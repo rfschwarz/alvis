@@ -13,6 +13,9 @@ import com.general.utils.GeneralUtils;
 import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
 import de.biozentrum.bioinformatik.alignment.selection.AlignmentSelectionModel;
 import de.biozentrum.bioinformatik.alignment.selection.DefaultAlignmentSelectionModel;
+import de.biozentrum.bioinformatik.alignment.visibility.AlignmentVisibilityListener;
+import de.biozentrum.bioinformatik.alignment.visibility.AlignmentVisibilityChangedEvent;
+import de.biozentrum.bioinformatik.alignment.visibility.SequenceVisibilityModel;
 import de.biozentrum.bioinformatik.sequence.Sequence;
 import de.biozentrum.bioinformatik.sequence.SequenceAlphabet;
 import gui.TransferableSequences;
@@ -57,7 +60,7 @@ import gui.AlvisResources;
  *
  * @author Roland Schwarz (rfs32@cam.ac.uk)
  */
-public class JSequenceBundle extends JComponent {
+public class JSequenceBundle extends JComponent implements AlignmentVisibilityListener{
 	char gapChar;
 	Map<Sequence, Integer> sequenceGroups;
 	MultipleAlignment alignment;
@@ -81,6 +84,7 @@ public class JSequenceBundle extends JComponent {
 	boolean automaticRedraw=true;
 	boolean showingConsensus=false;
 	boolean showingSelection=true;
+	SequenceVisibilityModel visibilityModel;
 			
 	public JSequenceBundle(char gapChar, int cellWidth) {
 		this(null, null, null, gapChar, cellWidth);
@@ -107,6 +111,9 @@ public class JSequenceBundle extends JComponent {
 			this.alphabet = new SequenceAlphabet();
 		}
 		alignmentSelectionModel = new DefaultAlignmentSelectionModel(this.alignment);
+		visibilityModel = new SequenceVisibilityModel();
+		visibilityModel.addVisibilityListener(this);
+		
 		bundleRenderer =  new SequenceBundleRenderer(this);						
 		bundleRenderer.setCellWidth(cellWidth);
 		legendRenderer = AbstractLegendRenderer.createDefaultLegendRenderer(this.alphabet, this.colorModel);
@@ -680,6 +687,28 @@ public class JSequenceBundle extends JComponent {
 		if (this.showingSelection!=showingSelection){
 			this.showingSelection = showingSelection;
 			repaint(); // redraw not necessary, just repaint
+		}
+	}
+
+	/**
+	 * @return the sequenceVisibilityModel
+	 */
+	public SequenceVisibilityModel getVisibilityModel() {
+		return visibilityModel;
+	}
+
+	/**
+	 * @param sequenceVisibilityModel the sequenceVisibilityModel to set
+	 */
+	public void setVisibilityModel(SequenceVisibilityModel sequenceVisibilityModel) {
+		this.visibilityModel = sequenceVisibilityModel;
+		sequenceVisibilityModel.addVisibilityListener(this);		
+	}
+
+	@Override
+	public void visibilityChanged(AlignmentVisibilityChangedEvent e) {
+		if (automaticRedraw && !e.getValueIsAdjusting()) {
+			redraw();
 		}
 	}
 

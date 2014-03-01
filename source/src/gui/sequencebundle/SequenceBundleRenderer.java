@@ -332,7 +332,7 @@ public class SequenceBundleRenderer {
 		g.setStroke(new BasicStroke(2));
 		GUIutils.setQualityRenderingHints(g);
 		g.translate(-columnToXLeft(columnFrom), 0);
-		drawBundleSegments(g, consensusIndex, segmentIndices, consensusColor, false);
+		drawBundleSegments(g, consensusIndex, segmentIndices, consensusColor, false, true);
 		g.setStroke(s);
 		g.dispose();
 		return img;
@@ -351,27 +351,6 @@ public class SequenceBundleRenderer {
 		ColorModel cm = ColorModel.getRGBdefault();
 		SampleModel sm = cm.createCompatibleSampleModel(tileWidth, getDrawingAreaHeight());
 		sequenceImage = new DiskMemImage(getDrawingAreaWidth(), getDrawingAreaHeight(), sm, cm);
-//		sequenceImage = createBufferedImage(getDrawingAreaWidth(), getDrawingAreaHeight());
-		
-//		sequenceImage.getTileCache().setDiagnostics(true);
-//		sequenceImage.getTileCache().addObserver(new Observer() {
-//			@Override
-//			public void update(Observable o, Object otile) {
-//				DiskCachedTile tile = (DiskCachedTile)otile;
-//
-//				StringBuffer sb = new StringBuffer();
-//				sb.append("Tile at ");
-//				sb.append(tile.getLocation());
-//				sb.append(" ");
-//
-//				int actionValue = tile.getAction();
-//				sb.append(DiskCachedTile.TileAction.get(actionValue).getDescription());
-//
-//				System.out.println(sb.toString() + " - " + String.format("%d tiles cached; %d resident in memory", sequenceImage.getTileCache().getNumTiles(), sequenceImage.getTileCache().getNumResidentTiles()));				
-//			}
-//		});
-//		Graphics2D g = sequenceImage.createGraphics();
-//		GUIutils.setQualityRenderingHints(g);
 		drawSequencesInBackground(sequenceImage,allSequences, sequenceColors, true);
 	}
 
@@ -439,12 +418,6 @@ public class SequenceBundleRenderer {
 		this.backgroundImageVerticalLines=img;
 	}
 	
-	void drawSequences(Graphics2D g, int[] sequenceIndices, Color[] colors, boolean adjustAlpha) {	
-		int[] columnIndices = GeneralUtils.range(0, view.alignment.getLength()-1);
-		drawBundleSegments(g, sequenceIndices, columnIndices, colors, adjustAlpha);
-		g.dispose();
-    }
-
 	void drawSequencesInBackground(final DiskMemImage img, final int[] sequenceIndices, final Color[] colors, final boolean adjustAlpha) {	
 		final int numberOfTiles = (int)Math.ceil(((double)view.alignment.getLength()-1)/COLUMNS_PER_TILE);							
 		if (numberOfTiles==0 || sequenceIndices.length==0) return;
@@ -475,7 +448,7 @@ public class SequenceBundleRenderer {
 								translate = -j*COLUMNS_PER_TILE*cellWidth -cellWidth/2;
 							}
 							g.translate(translate, 0);											
-							drawBundleSegments(g, sequenceIndices, columnIndices, colors, adjustAlpha);
+							drawBundleSegments(g, sequenceIndices, columnIndices, colors, adjustAlpha, true);
 							g.dispose();
 							Raster data = bimg.getData().createTranslatedChild(-translate, 0);
 							img.setData(data);
@@ -517,10 +490,15 @@ public class SequenceBundleRenderer {
 		worker.execute();
     }
 	
-	void drawBundleSegments(Graphics2D g, int[] sequenceIndices, int[] segmentIndices, Color[] colors, boolean adjustAlpha) {	
+	void drawBundleSegments(Graphics2D g, int[] sequenceIndices, int[] segmentIndices, Color[] colors, boolean adjustAlpha, boolean honorVisibilityModel) {	
         for (int y:segmentIndices) {		
 			for (int i=0;i<sequenceIndices.length;i++) {
 				int z=sequenceIndices[i];
+				if (honorVisibilityModel){
+					if (!(view.visibilityModel.isVisible(z, y) && view.visibilityModel.isVisible(z, y+1))) {
+						continue;
+					}
+				}
 				Color color = colors[i % colors.length]; // recycle if necessary
 				if (!adjustAlpha) {
 					g.setColor(color);
@@ -531,7 +509,6 @@ public class SequenceBundleRenderer {
                 g.draw(curves[z][y]);
             }
         }
-//		g.dispose();
     }
 	
 	public int rowToYTop(int row) {

@@ -51,8 +51,8 @@ import de.biozentrum.bioinformatik.alignment.selection.AlignmentSelectionModel;
 import de.biozentrum.bioinformatik.alignment.selection.DefaultAlignmentSelectionModel;
 import de.biozentrum.bioinformatik.alignment.visibility.AlignmentVisibilityListener;
 import de.biozentrum.bioinformatik.alignment.visibility.AlignmentVisibilityModel;
-import de.biozentrum.bioinformatik.alignment.visibility.AlignmentVisibiltyChangedEvent;
-import de.biozentrum.bioinformatik.alignment.visibility.DefaultVisibilityModel;
+import de.biozentrum.bioinformatik.alignment.visibility.AlignmentVisibilityChangedEvent;
+import de.biozentrum.bioinformatik.alignment.visibility.DefaultAlignmentVisibilityModel;
 import de.biozentrum.bioinformatik.color.ColorChangedEvent;
 import de.biozentrum.bioinformatik.color.ColorModelListener;
 import de.biozentrum.bioinformatik.sequence.SequenceAlphabet;
@@ -87,7 +87,7 @@ public class MultipleAlignmentView extends JPanel implements AlignmentEditor, Ke
 	
 	private SequenceColorModel colorModel;
 	
-	private AlignmentVisibilityModel visibilityModel;
+	AlignmentVisibilityModel visibilityModel;
 	
 	private ListSelectionModel columnSelectionModel;
 	private ListSelectionModel sequenceSelectionModel;
@@ -136,7 +136,7 @@ public class MultipleAlignmentView extends JPanel implements AlignmentEditor, Ke
 		this.setFocusTraversalKeysEnabled(false);
 		
 		
-		this.setVisibilityModel( new DefaultVisibilityModel() );
+		this.setVisibilityModel( new DefaultAlignmentVisibilityModel() );
 		
 		sequenceSelectionModel = new DefaultListSelectionModel();
 		columnSelectionModel = new DefaultListSelectionModel();
@@ -906,7 +906,7 @@ public class MultipleAlignmentView extends JPanel implements AlignmentEditor, Ke
 		repaint();
 	}
 	
-	public void visibiltyChanged(AlignmentVisibiltyChangedEvent e) {
+	public void visibilityChanged(AlignmentVisibilityChangedEvent e) {
 		needsRedraw = true;
 		repaint();	
 	
@@ -983,6 +983,13 @@ public class MultipleAlignmentView extends JPanel implements AlignmentEditor, Ke
 	 */
 	public Point getEndDrag() {
 		return endDrag;
+	}
+
+	/**
+	 * @return the visibilityModel
+	 */
+	public AlignmentVisibilityModel getVisibilityModel() {
+		return visibilityModel;
 	}
 
 	private class LogoView extends JPanel implements AlignmentListener, MouseListener {
