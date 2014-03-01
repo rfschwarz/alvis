@@ -24,8 +24,7 @@ import javax.swing.event.ListSelectionListener;
 public class ActionSequencesAssignGroup extends AbstractAction implements ListSelectionListener{
 	private final int group;
 	private final JList<Sequence> list;
-	private final Color color;
-	private Map<Sequence, Integer> sequenceGroups;
+	private final Map<Sequence, Integer> sequenceGroups;
 	
 
 	public ActionSequencesAssignGroup(Map<Sequence, Integer> sequenceGroups, JList<Sequence> list, int group, Color color) {
@@ -34,7 +33,6 @@ public class ActionSequencesAssignGroup extends AbstractAction implements ListSe
 		this.list=list;
 		this.list.getSelectionModel().addListSelectionListener(this);
 		setEnabled(!this.list.getSelectionModel().isSelectionEmpty());
-		this.color=color;
 		putValue(NAME, String.valueOf(group+1));
 		putValue(SMALL_ICON, AlvisResources.createColoredSquare(12, color));	
 	}

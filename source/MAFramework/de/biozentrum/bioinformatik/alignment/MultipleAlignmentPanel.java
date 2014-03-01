@@ -40,25 +40,25 @@ public class MultipleAlignmentPanel extends JPanel {
 		nameModel = new NameModel();
 		nameList = new SequenceNameList( nameModel );
 		
-		JScrollPane nameScroll = new JScrollPane( nameList );
-		nameScroll.setHorizontalScrollBarPolicy( JScrollPane.HORIZONTAL_SCROLLBAR_NEVER );
-		nameScroll.setVerticalScrollBarPolicy( JScrollPane.VERTICAL_SCROLLBAR_NEVER );
+		JScrollPane nameScrollPane = new JScrollPane( nameList );
+		nameScrollPane.setHorizontalScrollBarPolicy( JScrollPane.HORIZONTAL_SCROLLBAR_ALWAYS );
+		nameScrollPane.setVerticalScrollBarPolicy( JScrollPane.VERTICAL_SCROLLBAR_NEVER );
 		Border b = BorderFactory.createMatteBorder(1, 0, 1, 0, Color.GRAY);
-		nameScroll.setBorder(b);
+		nameScrollPane.setBorder(b);
 		alignmentView = new MultipleAlignmentView();
 		nameList.setSelectionModel( alignmentView.getSequenceSelectionModel());
 		
 		alignmentScrollPane = new JScrollPane( alignmentView );
-		alignmentScrollPane.getVerticalScrollBar().setModel( nameScroll.getVerticalScrollBar().getModel() );
-		alignmentScrollPane.setHorizontalScrollBarPolicy( JScrollPane.HORIZONTAL_SCROLLBAR_NEVER );
-		alignmentScrollPane.setVerticalScrollBarPolicy( JScrollPane.VERTICAL_SCROLLBAR_NEVER );
-		nameScroll.getVerticalScrollBar().setUnitIncrement(alignmentView.getCharBoxSize()+3);			
+		alignmentScrollPane.getVerticalScrollBar().setModel( nameScrollPane.getVerticalScrollBar().getModel() );
+		alignmentScrollPane.setHorizontalScrollBarPolicy( JScrollPane.HORIZONTAL_SCROLLBAR_ALWAYS );
+		alignmentScrollPane.setVerticalScrollBarPolicy( JScrollPane.VERTICAL_SCROLLBAR_ALWAYS );
+		nameScrollPane.getVerticalScrollBar().setUnitIncrement(alignmentView.getCharBoxSize()+3);			
 		alignmentScrollPane.getVerticalScrollBar().setUnitIncrement(alignmentView.getCharBoxSize()+3);	
 		alignmentScrollPane.getVerticalScrollBar().setBlockIncrement(1);	
-		nameScroll.getVerticalScrollBar().setBlockIncrement(1);
+		nameScrollPane.getVerticalScrollBar().setBlockIncrement(1);
 		alignmentScrollPane.setBorder(b);
-		nameScroll.setWheelScrollingEnabled(false);		
-		nameScroll.addMouseWheelListener(new MouseWheelListener() {
+		nameScrollPane.setWheelScrollingEnabled(false);		
+		nameScrollPane.addMouseWheelListener(new MouseWheelListener() {
 			@Override
 			public void mouseWheelMoved(MouseWheelEvent e) {
 				MouseWheelListener[] listeners = alignmentScrollPane.getMouseWheelListeners();
@@ -69,27 +69,14 @@ public class MultipleAlignmentPanel extends JPanel {
 			}
 		});
 		
-		JScrollBar horizontalSequenceBar = alignmentScrollPane.getHorizontalScrollBar();
-		JScrollBar verticalSequenceBar = alignmentScrollPane.getVerticalScrollBar();
-		
-		JPanel alignmentPanel = new JPanel();
-		alignmentPanel.setLayout( new BorderLayout() );
-		alignmentPanel.add( horizontalSequenceBar, BorderLayout.NORTH);
-		alignmentPanel.add( alignmentScrollPane, BorderLayout.CENTER );
-//		alignmentPanel.setBorder(BorderFactory.createLineBorder(Color.BLACK));
 		
 		JScrollPane headerPane = new JScrollPane( alignmentView.getLogoView() );
 		headerPane.setHorizontalScrollBarPolicy( JScrollPane.HORIZONTAL_SCROLLBAR_NEVER );
 		headerPane.setVerticalScrollBarPolicy( JScrollPane.VERTICAL_SCROLLBAR_NEVER );
-		headerPane.getHorizontalScrollBar().setModel( horizontalSequenceBar.getModel() );
+		headerPane.getHorizontalScrollBar().setModel( alignmentScrollPane.getHorizontalScrollBar().getModel() );
 		headerPane.setBorder(null);
-//		headerPane.setViewportBorder(null);
-		//headerPane.setBorder(BorderFactory.createEtchedBorder(EtchedBorder.LOWERED));
-		//headerPane.setBorder(BorderFactory.createLineBorder(new Color(0,0,80)));
 		
-		int scrollBarWidth = (int) verticalSequenceBar.getPreferredSize().getWidth();
-		
-		
+		int scrollBarWidth = (int) alignmentScrollPane.getVerticalScrollBar().getPreferredSize().getWidth();
 		JPanel scrollSpacer = new JPanel();
 		scrollSpacer.setBackground( Color.WHITE );
 		scrollSpacer.setPreferredSize( new Dimension( scrollBarWidth, 10 ));
@@ -98,29 +85,15 @@ public class MultipleAlignmentPanel extends JPanel {
 		headerView.add( headerPane, BorderLayout.CENTER );
 		headerView.add( scrollSpacer, BorderLayout.EAST );
 		
-		JPanel verticalScrollBarWrapper = new JPanel();
-		JPanel cornerView = new JPanel();
-		cornerView.setBackground( Color.WHITE );
-		cornerView.setPreferredSize( new Dimension( scrollBarWidth, scrollBarWidth ));
-		
-		verticalScrollBarWrapper.setLayout( new BorderLayout() );
-		verticalScrollBarWrapper.add( cornerView, BorderLayout.NORTH);
-		verticalScrollBarWrapper.add( verticalSequenceBar, BorderLayout.CENTER);
-		
-		JPanel alignmentScroller = new JPanel();
-		alignmentScroller.setLayout( new BorderLayout() );
-		alignmentScroller.add( headerView , BorderLayout.NORTH );
-		alignmentScroller.add( alignmentPanel, BorderLayout.CENTER );
-		//alignmentScroller.add( horizontalSequenceBar, BorderLayout.SOUTH );
-		alignmentScroller.add( verticalScrollBarWrapper, BorderLayout.EAST );
+		JPanel rightPanel = new JPanel();
+		rightPanel.setLayout( new BorderLayout() );
+		rightPanel.add( headerView , BorderLayout.NORTH );
+		rightPanel.add( alignmentScrollPane, BorderLayout.CENTER );
 		
 		final JPanel leftPanel = new JPanel();
 		leftPanel.setLayout( new BorderLayout() );
-		leftPanel.add( nameScroll.getHorizontalScrollBar(), BorderLayout.NORTH );
-		leftPanel.add( nameScroll, BorderLayout.CENTER );
+		leftPanel.add( nameScrollPane, BorderLayout.CENTER );
 
-		final JPanel namesScroller = new JPanel();
-		
 		spacerPanel = new JPanel(new BorderLayout());
 		spacerPanel.setPreferredSize( new Dimension( 0, alignmentView.getLogoView().getPreferredSize().height ) );
 		alignmentView.getLogoView().addComponentListener(new ComponentAdapter() {
@@ -128,19 +101,16 @@ public class MultipleAlignmentPanel extends JPanel {
 			public void componentResized(ComponentEvent e) {
 				spacerPanel.setPreferredSize(alignmentView.getLogoView().getPreferredSize());
 				spacerPanel.setSize(alignmentView.getLogoView().getSize());
-				namesScroller.validate(); // strange graphics bug otherwise
+				leftPanel.validate(); // strange graphics bug otherwise
 			}
 		});
 		spacerPanel.setBackground( Color.WHITE );
 		
-		namesScroller.setLayout( new BorderLayout() );
-		namesScroller.add( spacerPanel, BorderLayout.NORTH );
-		namesScroller.add( leftPanel, BorderLayout.CENTER );
-		
+		leftPanel.add(spacerPanel, BorderLayout.NORTH);
 		
 		splitPane = new JSplitPane( JSplitPane.HORIZONTAL_SPLIT );
-		splitPane.add( namesScroller, SwingConstants.LEFT );
-		splitPane.add( alignmentScroller, SwingConstants.RIGHT );
+		splitPane.add( leftPanel, SwingConstants.LEFT );
+		splitPane.add( rightPanel, SwingConstants.RIGHT );
 		splitPane.setDividerLocation(200);
 		splitPane.setResizeWeight(0.0);
 		

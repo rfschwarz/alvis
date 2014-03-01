@@ -75,6 +75,11 @@
                 <Property name="text" type="java.lang.String" value="Select all"/>
               </Properties>
             </MenuItem>
+            <Menu class="javax.swing.JMenu" name="mnuSequencesSelectByGroup">
+              <Properties>
+                <Property name="text" type="java.lang.String" value="Select by group"/>
+              </Properties>
+            </Menu>
             <MenuItem class="javax.swing.JMenuItem" name="mnuSequencesDeselectAll">
               <Properties>
                 <Property name="text" type="java.lang.String" value="Deselect all"/>

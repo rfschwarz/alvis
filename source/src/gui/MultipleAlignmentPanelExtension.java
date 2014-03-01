@@ -21,7 +21,7 @@ import de.biozentrum.bioinformatik.sequence.Sequence;
 import de.biozentrum.bioinformatik.sequence.SequenceColorModel;
 import gui.actions.ActionSequencesAssignGroup;
 import gui.search.AQLSequenceSearcher;
-import gui.search.ISequenceSearcher;
+import gui.search.SequenceSearcher;
 import gui.search.RegexpSequenceSearcher;
 import gui.sequencebundle.SequenceBundleColorModel;
 import gui.sequencebundle.event.GridPoint;
@@ -113,7 +113,6 @@ public class MultipleAlignmentPanelExtension extends MultipleAlignmentPanel{
 				Rectangle bounds = lstSequences.getCellBounds(minSel, minSel);
 				if (!lstSequences.getVisibleRect().contains(bounds)){
 					Rectangle scrollTo = bounds;
-					scrollTo.y+=getVisibleRect().height/2;
 					lstSequences.scrollRectToVisible(scrollTo);
 				}
 			}
@@ -282,7 +281,7 @@ public class MultipleAlignmentPanelExtension extends MultipleAlignmentPanel{
 	
     private class SearchPanel extends JPanel implements KeyListener{
         private JTextField txtSearch = new JTextField("Enter search string");
-		private ISequenceSearcher sequenceSearcher=new RegexpSequenceSearcher(new ArrayList<Sequence>());
+		private SequenceSearcher sequenceSearcher=new RegexpSequenceSearcher(new ArrayList<Sequence>());
 		private JPanel panOptions = new JPanel(new FlowLayout(FlowLayout.LEADING, 0, 0));
 		private JCheckBox chkSubstring = new JCheckBox("Substring");
 		private ValidationLayerUI layerUI = new ValidationLayerUI();
@@ -378,14 +377,14 @@ public class MultipleAlignmentPanelExtension extends MultipleAlignmentPanel{
 		/**
 		 * @return the searcher
 		 */
-		public ISequenceSearcher getSequenceSearcher() {
+		public SequenceSearcher getSequenceSearcher() {
 			return sequenceSearcher;
 		}
 
 		/**
 		 * @param searcher the searcher to set
 		 */
-		public void setSequenceSearcher(ISequenceSearcher searcher) {
+		public void setSequenceSearcher(SequenceSearcher searcher) {
 			this.sequenceSearcher = searcher;
 		}
 

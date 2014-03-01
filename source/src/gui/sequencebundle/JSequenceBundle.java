@@ -80,7 +80,7 @@ public class JSequenceBundle extends JComponent {
 	SequenceBundleColorModel colorModel;
 	boolean automaticRedraw=true;
 	boolean showingConsensus=false;
-	boolean showingSelection;
+	boolean showingSelection=true;
 			
 	public JSequenceBundle(char gapChar, int cellWidth) {
 		this(null, null, null, gapChar, cellWidth);

@@ -6,7 +6,6 @@
 
 package gui.search;
 
-import gui.search.ISequenceSearcher;
 import com.general.Range;
 import com.general.utils.GeneralUtils;
 import de.biozentrum.bioinformatik.sequence.Sequence;
@@ -17,7 +16,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
 
-public class RegexpSequenceSearcher implements ISequenceSearcher{
+public class RegexpSequenceSearcher implements SequenceSearcher{
 	private Pattern pattern=null;
 	private final List<Sequence> sequences;
 	private String regexp="";

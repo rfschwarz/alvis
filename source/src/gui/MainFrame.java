@@ -45,6 +45,7 @@ import gui.actions.ActionOptionsSettings;
 import gui.actions.ActionSequencesAssignGroup;
 import gui.actions.ActionSequencesComputeAlignmentKernel;
 import gui.actions.ActionSequencesComputeFisherKernel;
+import gui.actions.ActionSequencesSelectByGroup;
 import gui.actions.ActionViewGroupings;
 import gui.actions.ActionViewTree;
 import gui.sequencebundle.JSequenceBundle;
@@ -182,18 +183,35 @@ public final class MainFrame extends javax.swing.JFrame {
 					mnuSequencesAssignToGroup.add(new ActionSequencesAssignGroup(alvis.getDataModel().getSequenceGroups(), alignmentPanel.getNameList(), i, alvis.getDataModel().getColorModel().get(i)));
 				}
 			}
-
 			@Override
 			public void menuDeselected(MenuEvent e) {
 				mnuSequencesAssignToGroup.removeAll();
 			}
-
 			@Override
 			public void menuCanceled(MenuEvent e) {
-				throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
 			}
 		});
-		
+
+		mnuSequencesSelectByGroup.addMenuListener(new MenuListener() {
+			@Override
+			public void menuSelected(MenuEvent e) {
+				boolean enabled=false;
+				for (int i=0;i<SequenceGroupsPanel.MAX_GROUPS;i++) {
+					if (alvis.getDataModel().getSequenceGroups().containsValue(i)) {
+						mnuSequencesSelectByGroup.add(new ActionSequencesSelectByGroup(alvis.getDataModel().getAlignment(), alvis.getDataModel().getSequenceGroups(), alignmentPanel.getNameList(), i, alvis.getDataModel().getColorModel().get(i)));
+						enabled=true;
+					}
+				}
+				mnuSequencesSelectByGroup.setEnabled(enabled);
+			}
+			@Override
+			public void menuDeselected(MenuEvent e) {
+				mnuSequencesSelectByGroup.removeAll();
+			}
+			@Override
+			public void menuCanceled(MenuEvent e) {
+			}
+		});
 		mnuOptionsSettings.setAction(new ActionOptionsSettings(alvis.getSettings()));
 		
 //		mnuFile.add(newAbstractAction(){
@@ -361,6 +379,7 @@ public final class MainFrame extends javax.swing.JFrame {
         mnuFileExit = new javax.swing.JMenuItem();
         mnuSequences = new javax.swing.JMenu();
         mnuSequencesSelectAll = new javax.swing.JMenuItem();
+        mnuSequencesSelectByGroup = new javax.swing.JMenu();
         mnuSequencesDeselectAll = new javax.swing.JMenuItem();
         jSeparator4 = new javax.swing.JPopupMenu.Separator();
         mnuSequencesAssignToGroup = new javax.swing.JMenu();
@@ -432,6 +451,9 @@ public final class MainFrame extends javax.swing.JFrame {
 
         mnuSequencesSelectAll.setText("Select all");
         mnuSequences.add(mnuSequencesSelectAll);
+
+        mnuSequencesSelectByGroup.setText("Select by group");
+        mnuSequences.add(mnuSequencesSelectByGroup);
 
         mnuSequencesDeselectAll.setText("Deselect all");
         mnuSequences.add(mnuSequencesDeselectAll);
@@ -564,6 +586,7 @@ public final class MainFrame extends javax.swing.JFrame {
     private javax.swing.JMenuItem mnuSequencesComputeFisherKernel;
     private javax.swing.JMenuItem mnuSequencesDeselectAll;
     private javax.swing.JMenuItem mnuSequencesSelectAll;
+    private javax.swing.JMenu mnuSequencesSelectByGroup;
     private javax.swing.JMenuItem mnuSequencesSort;
     private javax.swing.JMenu mnuTools;
     private javax.swing.JMenuItem mnuToolsBuildTree;

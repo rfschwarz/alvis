@@ -21,7 +21,7 @@ import java.util.List;
  *
  * @author Roland Schwarz (rfs32@cam.ac.uk)
  */
-public class AQLSequenceSearcher implements ISequenceSearcher{
+public class AQLSequenceSearcher implements SequenceSearcher{
 	List<Sequence> sequences;
 	boolean matchingSubstring=true;
 	private List<List<Range<Integer>>> sequenceHits;

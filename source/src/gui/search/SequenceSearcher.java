@@ -13,7 +13,7 @@ import java.util.List;
  *
  * @author Roland Schwarz (rfs32@cam.ac.uk)
  */
-public interface ISequenceSearcher {
+public interface SequenceSearcher {
 	public boolean isMatchingSubstring();
 	public void setMatchingSubstring(boolean ms);
 	public List<List<Range<Integer>>> getSequenceHits();
