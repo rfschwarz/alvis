@@ -55,6 +55,8 @@ import static javax.swing.TransferHandler.COPY;
 import org.jaitools.tiledimage.DiskMemImage;
 import prefuse.util.ui.JCustomTooltip;
 import gui.AlvisResources;
+import java.awt.geom.AffineTransform;
+import java.text.DecimalFormat;
 
 /**
  *
@@ -208,18 +210,6 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 			return ((BufferedImage)img).getSubimage(x,0,subImgWidth, subImgHeight);
 		} else if (img instanceof DiskMemImage){
 			DiskMemImage dmimg = (DiskMemImage)img;
-//			int tileFrom = dmimg.XToTileX(visibleRect.x);
-//			int tileOffset = visibleRect.x - dmimg.getTileWidth()*tileFrom;
-//			int tileTo = Math.min(dmimg.XToTileX(visibleRect.x + visibleRect.width), dmimg.getNumXTiles()-1);
-//			int totalTileWidth = (tileTo-tileFrom+1)*dmimg.getTileWidth();
-//			WritableRaster newraster = dmimg.getTile(tileFrom,0).createCompatibleWritableRaster(totalTileWidth, dmimg.getTileHeight());			
-//			BufferedImage tmp = new BufferedImage(totalTileWidth, dmimg.getTileHeight(), BufferedImage.TYPE_INT_ARGB);
-//			for(int tile=tileFrom;tile<=tileTo;tile++){
-//				Raster tileRaster = dmimg.getTile(tile, 0);
-//				newraster.setRect(tileRaster);
-//			}
-//			tmp.setData(newraster);
-//			return tmp.getSubimage(tileOffset, 0, Math.min(visibleRect.width, totalTileWidth-tileOffset), visibleRect.height);			
 			return dmimg.getAsBufferedImage(visibleRect, null);
 		} else {
 			throw new IllegalArgumentException("Image must be BufferedImage or DiskMemImage!");
@@ -228,9 +218,11 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 	
 	@Override
 	protected void paintComponent(Graphics g) {
+		long time = System.currentTimeMillis();
 		int width=getVisibleRect().width;
 		
 		Graphics2D gc = (Graphics2D)g;
+		gc.setClip(getVisibleRect());
 		gc.setColor(colorModel.getBackgroundColor());
 		gc.fillRect(0, 0, getWidth(), getHeight());
 
@@ -238,8 +230,16 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 		gc.drawImage(legendImage, getVisibleRect().x,0,null);		
 		gc.drawImage(visibleSubImage(bundleRenderer.getBackgroundImageColumnHeader()), bundleIndent+getVisibleRect().x,0, null);
 		fillToRight(gc, bundleRenderer.getBackgroundImageVerticalLines(), getVisibleRect().width+getVisibleRect().x, bundleIndent, bundleIndent+getVisibleRect().x-bundleRenderer.getCellWidth()/2);				
+
+		// from here on extend clipping area to precent drawing onto legend
+		Rectangle r = getVisibleRect();
+		r.x+=bundleIndent;
+		gc.setClip(r);
+		AffineTransform at = new AffineTransform();
+//		at.setToTranslation(bundleIndent + getVisibleRect().x, getVisibleRect().y);
+		at.setToTranslation(bundleIndent, getVisibleRect().y);
+		gc.drawRenderedImage(bundleRenderer.getSequenceImage(), at);
 		
-		gc.drawImage(visibleSubImage(bundleRenderer.getSequenceImage()),bundleIndent + getVisibleRect().x,getVisibleRect().y,null);
 		GridPoint.GridRectangle visRect = getVisibleGridRectangle();
 		if (showingConsensus) {
 			BufferedImage consensus = bundleRenderer.renderConsensusSequence(Math.max(0, visRect.p1.x-1), visRect.p2.x);
@@ -260,7 +260,7 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 		}
 		
 		if (showingSelection) {
-			gc.drawImage(visibleSubImage(bundleRenderer.getSelectedSequenceImage()),bundleIndent + getVisibleRect().x,getVisibleRect().y,null);		
+			gc.drawRenderedImage(bundleRenderer.getSelectedSequenceImage(), at);
 		}
 		
 		// draw selection markers
@@ -276,6 +276,7 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 		}
 
 		gc.dispose();
+		System.out.println("paintComponent time: " + new DecimalFormat("##.####").format((System.currentTimeMillis()-time)/1000.0));
 	}
 	
 	public void redraw() {
