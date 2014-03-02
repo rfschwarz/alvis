@@ -22,7 +22,7 @@ public class ActionBundleShowGroup extends AbstractAction{
 	private final JSequenceBundle bundle;
 	private final int group;
 	public ActionBundleShowGroup(JSequenceBundle bundle, int group, Color color){
-		super(String.valueOf(group));
+		super(String.valueOf(group+1));
 		this.bundle=bundle;
 		this.group = group;
 		putValue(SMALL_ICON, AlvisResources.createColoredSquare(12, color));

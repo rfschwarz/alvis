@@ -236,7 +236,7 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 		r.width-=bundleIndent;
 		gc.setClip(r);
 		AffineTransform at = new AffineTransform();
-		at.setToTranslation(bundleIndent, getVisibleRect().y);
+		at.setToTranslation(bundleIndent, 0);
 		for (int group:bundleRenderer.groupIDs) {
 			if (groupVisibility.get(group)){
 				gc.drawRenderedImage(bundleRenderer.getSequenceImage(group), at);
@@ -307,8 +307,6 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 			at.setToTranslation(legendImage.getWidth(), 0);
 			gc.drawRenderedImage(bundleRenderer.getSequenceImage(group), at);
 		}
-//		gc.drawImage(bundleRenderer.getSequenceImage(), legendImage.getWidth(), 0, null);
-		
 		gc.dispose();
 		
 		return theImage;

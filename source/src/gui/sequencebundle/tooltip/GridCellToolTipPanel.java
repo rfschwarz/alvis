@@ -84,10 +84,10 @@ public class GridCellToolTipPanel extends SBToolTipPanel{
 			countText = "No occurences";
 		} else {
 			countText = counts + " occurence";
-			if (counts>1) countText+= "s ";	
+			if (counts>1) countText+= "s";	
 			double pc = (double)counts / view.getAlignment().getSequenceCount();
 			DecimalFormat df = new DecimalFormat("#.##");			
-			countText = countText + "(" + df.format(pc*100) + "%)";
+			countText = countText + " (" + df.format(pc*100) + "%)";
 		}
 		
 		String text = "<html><b>" + currentLetter + " - " + threeLetter + "</b><br>" 
