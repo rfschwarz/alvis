@@ -66,8 +66,7 @@ public class SequenceBundleRenderer {
 	private final ExecutorService threadPool = Executors.newFixedThreadPool(MAX_NUMBER_OF_THREADS);	
 	
 	boolean initialised=false;
-	private DiskMemImage sequenceImage;
-//	private BufferedImage sequenceImage;
+	private DiskMemImage[] sequenceImage;
 	private DiskMemImage selectedSequenceImage;
 	private BufferedImage selectionCaret;
 	BufferedImage selectionMarker;	
@@ -339,19 +338,17 @@ public class SequenceBundleRenderer {
 	}
 	
 	public void renderAllSequences() {
-		int seqCount = view.alignment.getSequenceCount();
-		int[] allSequences = new int[seqCount];
-		Color[] sequenceColors = new Color[seqCount];
-		for (int i=0;i<seqCount;i++){
-			allSequences[i]=i;
-			Integer group = view.sequenceGroups.get(view.alignment.getSequence(i));
-			sequenceColors[i] = view.colorModel.get(group);
-		}
-
 		ColorModel cm = ColorModel.getRGBdefault();
 		SampleModel sm = cm.createCompatibleSampleModel(tileWidth, getDrawingAreaHeight());
-		sequenceImage = new DiskMemImage(getDrawingAreaWidth(), getDrawingAreaHeight(), sm, cm);
-		drawSequencesInBackground(sequenceImage,allSequences, sequenceColors, true);
+//		sequenceImage = new DiskMemImage(getDrawingAreaWidth(), getDrawingAreaHeight(), sm, cm);
+		sequenceImage = new DiskMemImage[numberOfGroups];
+		Color[] groupColors = new Color[numberOfGroups];
+		for (int i=0;i<numberOfGroups;i++){
+			sequenceImage[i]=new DiskMemImage(getDrawingAreaWidth(), getDrawingAreaHeight(), sm, cm);
+			int groupID = groupIDs.exact(i);
+			groupColors[i] = view.colorModel.get(groupID);
+		}
+		drawSequencesInBackground(sequenceImage, groupIndexToSequenceIndices, groupColors, true);		
 	}
 
 	private void renderColumnHeaders() {
@@ -441,8 +438,6 @@ public class SequenceBundleRenderer {
 							BufferedImage bimg = createBufferedImage(width, getDrawingAreaHeight());					
 							Graphics2D g = bimg.createGraphics();					
 							GUIutils.setQualityRenderingHints(g);
-		//					g.setColor(Color.RED);
-		//					g.drawRect(0, 0, bimg.getWidth(), bimg.getHeight());
 							int translate=0;
 							if (j!=0) {
 								translate = -j*COLUMNS_PER_TILE*cellWidth -cellWidth/2;
@@ -452,6 +447,86 @@ public class SequenceBundleRenderer {
 							g.dispose();
 							Raster data = bimg.getData().createTranslatedChild(-translate, 0);
 							img.setData(data);
+							publish(j);
+						}
+					});
+				}
+				return null;
+			}
+
+			@Override
+			protected void process(List<Integer> chunks) {
+				if (!chunks.isEmpty()){
+					view.progressModel.setValue(chunks.get(chunks.size()-1));
+				}
+				view.repaint();
+			}
+
+			@Override
+			protected void done() {
+				try{
+					get();
+				} catch (InterruptedException | ExecutionException ex){
+					ex.printStackTrace();
+				}
+				time = System.currentTimeMillis()-time;
+				System.out.println("Rendering time: " + new DecimalFormat("##.####").format(time/1000.0));
+				view.repaint();
+				view.progressModel.setState(Progressable.STATE_IDLE);
+			}
+		 };
+		view.progressModel.setTask(worker);
+		view.progressModel.setState(Progressable.STATE_RUNNING);
+		view.progressModel.setMinimum(0);
+		view.progressModel.setMaximum(numberOfTiles-1);
+		view.progressModel.setValue(0);
+		view.progressModel.setIndeterminate(false);
+		view.progressModel.setStatusText("Rendering...");
+		worker.execute();
+    }
+
+	/**
+	 * Draws the given sequence indices on a worker thread;
+	 * @param img An array of images to which to write to
+	 * @param sequenceIndices An array of array of int, giving the indices to draw per image
+	 * @param colors One color object per image
+	 * @param adjustAlpha whether to adjust the alpha
+	 */
+	void drawSequencesInBackground(final DiskMemImage[] img, final int[][] sequenceIndices, final Color[] colors, final boolean adjustAlpha) {	
+		final int numberOfTiles = (int)Math.ceil(((double)view.alignment.getLength()-1)/COLUMNS_PER_TILE);							
+		if (numberOfTiles==0 || sequenceIndices.length==0) return;
+		SwingWorker<Object, Integer> worker = new SwingWorker<Object, Integer>() {
+			long time;
+			@Override
+			public Object doInBackground() throws Exception{
+				time = System.currentTimeMillis();					
+				for (int i=0;i<numberOfTiles;i++) {
+					final int j = i;
+					threadPool.submit(new Runnable() {
+						@Override
+						public void run() {
+							final int[] columnIndices = GeneralUtils.range(j*COLUMNS_PER_TILE, Math.min((j+1)*COLUMNS_PER_TILE, view.alignment.getLength()-1));					
+							int width;
+							if (j==0 || j==(numberOfTiles-1)) { // first and last tiles are larger
+								width = COLUMNS_PER_TILE * cellWidth + cellWidth/2;
+							} else {
+								width = COLUMNS_PER_TILE * cellWidth;
+							}
+							int n = sequenceIndices.length;
+							for (int k=0;k<n;k++){
+								BufferedImage bimg = createBufferedImage(width, getDrawingAreaHeight());					
+								Graphics2D g = bimg.createGraphics();					
+								GUIutils.setQualityRenderingHints(g);
+								int translate=0;
+								if (j!=0) {
+									translate = -j*COLUMNS_PER_TILE*cellWidth -cellWidth/2;
+								}
+								g.translate(translate, 0);											
+								drawBundleSegments(g, sequenceIndices[k], columnIndices, new Color[] {colors[k]}, adjustAlpha, true);
+								g.dispose();
+								Raster data = bimg.getData().createTranslatedChild(-translate, 0);
+								img[k].setData(data);
+							}
 							publish(j);
 						}
 					});
@@ -618,8 +693,9 @@ public class SequenceBundleRenderer {
 //	public BufferedImage getSequenceImage() {
 //		return this.sequenceImage;
 //	}
-	public DiskMemImage getSequenceImage() {
-		return this.sequenceImage;
+	public DiskMemImage getSequenceImage(int groupID) {
+		int groupIndex = groupIDs.entryIndex(groupID);
+		return this.sequenceImage[groupIndex];
 	}
 
 	/**

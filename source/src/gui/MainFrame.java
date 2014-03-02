@@ -13,6 +13,7 @@ import com.general.containerModel.CollectionListener;
 import com.general.containerModel.Nameable;
 import com.general.containerModel.impl.MapListenerDecorator;
 import com.general.gui.controls.JStatusBar;
+import com.general.gui.controls.StayOpenCheckBoxMenuItem;
 import com.general.gui.dialog.DialogFactory;
 import com.general.gui.progress.ProgressView;
 import com.general.gui.progress.Progressable;
@@ -23,6 +24,7 @@ import gui.actions.ActionBundleAutoRedraw;
 import gui.actions.ActionBundleExport;
 import gui.actions.ActionBundleRedraw;
 import gui.actions.ActionBundleShowConsensus;
+import gui.actions.ActionBundleShowGroup;
 import gui.actions.ActionBundleShowSelection;
 import gui.actions.ActionSequencesSelect;
 import gui.actions.ActionFileExit;
@@ -66,6 +68,7 @@ import java.util.Map;
 import javax.swing.BorderFactory;
 import javax.swing.Icon;
 import javax.swing.ImageIcon;
+import javax.swing.JCheckBoxMenuItem;
 import javax.swing.JMenuItem;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
@@ -199,14 +202,9 @@ public final class MainFrame extends javax.swing.JFrame {
 		mnuSequencesSelectByGroup.addMenuListener(new MenuListener() {
 			@Override
 			public void menuSelected(MenuEvent e) {
-				boolean enabled=false;
 				for (int i=0;i<SequenceGroupsPanel.MAX_GROUPS;i++) {
-					if (alvis.getDataModel().getSequenceGroups().containsValue(i)) {
-						mnuSequencesSelectByGroup.add(new ActionSequencesSelectByGroup(alvis.getDataModel().getAlignment(), alvis.getDataModel().getSequenceGroups(), alignmentPanel.getNameList(), i, alvis.getDataModel().getColorModel().get(i)));
-						enabled=true;
-					}
+					mnuSequencesSelectByGroup.add(new ActionSequencesSelectByGroup(alvis.getDataModel().getAlignment(), alvis.getDataModel().getSequenceGroups(), alignmentPanel.getNameList(), i, alvis.getDataModel().getColorModel().get(i)));
 				}
-				mnuSequencesSelectByGroup.setEnabled(enabled);
 			}
 			@Override
 			public void menuDeselected(MenuEvent e) {
@@ -216,6 +214,25 @@ public final class MainFrame extends javax.swing.JFrame {
 			public void menuCanceled(MenuEvent e) {
 			}
 		});
+		
+		mnuBundleShowGroup.addMenuListener(new MenuListener() {
+			@Override
+			public void menuSelected(MenuEvent e) {
+				for (int i=0;i<SequenceGroupsPanel.MAX_GROUPS;i++) {
+					StayOpenCheckBoxMenuItem item = new StayOpenCheckBoxMenuItem();
+					item.setAction(new ActionBundleShowGroup(bundlesView, i, alvis.getDataModel().getColorModel().get(i)));
+					mnuBundleShowGroup.add(item);
+				}
+			}
+			@Override
+			public void menuDeselected(MenuEvent e) {
+				mnuBundleShowGroup.removeAll();
+			}
+			@Override
+			public void menuCanceled(MenuEvent e) {
+			}
+		});
+		
 		mnuOptionsSettings.setAction(new ActionOptionsSettings(alvis.getSettings()));
 		mnuSequencesHideSelected.setAction(new ActionSequencesHideSelected(alignmentPanel));
 		mnuSequencesShowSelected.setAction(new ActionSequencesShowSelected(alignmentPanel));
@@ -405,8 +422,10 @@ public final class MainFrame extends javax.swing.JFrame {
         jSeparator7 = new javax.swing.JPopupMenu.Separator();
         mnuSequencesAlign = new javax.swing.JMenuItem();
         mnuBundle = new javax.swing.JMenu();
+        mnuBundleShowGroup = new javax.swing.JMenu();
         mnuBundleShowConsensus = new javax.swing.JCheckBoxMenuItem();
         mnuBundleShowSelection = new javax.swing.JCheckBoxMenuItem();
+        jSeparator9 = new javax.swing.JPopupMenu.Separator();
         mnuBundleAutoRedraw = new javax.swing.JCheckBoxMenuItem();
         mnuBundleRedraw = new javax.swing.JMenuItem();
         jSeparator3 = new javax.swing.JPopupMenu.Separator();
@@ -515,12 +534,16 @@ public final class MainFrame extends javax.swing.JFrame {
 
         mnuBundle.setText("Bundle");
 
+        mnuBundleShowGroup.setText("Show group");
+        mnuBundle.add(mnuBundleShowGroup);
+
         mnuBundleShowConsensus.setText("Show consensus");
         mnuBundle.add(mnuBundleShowConsensus);
 
         mnuBundleShowSelection.setSelected(true);
         mnuBundleShowSelection.setText("Show selection");
         mnuBundle.add(mnuBundleShowSelection);
+        mnuBundle.add(jSeparator9);
 
         mnuBundleAutoRedraw.setSelected(true);
         mnuBundleAutoRedraw.setText("Auto redraw");
@@ -584,11 +607,13 @@ public final class MainFrame extends javax.swing.JFrame {
     private javax.swing.JPopupMenu.Separator jSeparator6;
     private javax.swing.JPopupMenu.Separator jSeparator7;
     private javax.swing.JPopupMenu.Separator jSeparator8;
+    private javax.swing.JPopupMenu.Separator jSeparator9;
     private javax.swing.JMenu mnuBundle;
     private javax.swing.JCheckBoxMenuItem mnuBundleAutoRedraw;
     private javax.swing.JMenuItem mnuBundleExport;
     private javax.swing.JMenuItem mnuBundleRedraw;
     private javax.swing.JCheckBoxMenuItem mnuBundleShowConsensus;
+    private javax.swing.JMenu mnuBundleShowGroup;
     private javax.swing.JCheckBoxMenuItem mnuBundleShowSelection;
     private javax.swing.JMenu mnuFile;
     private javax.swing.JMenuItem mnuFileExit;

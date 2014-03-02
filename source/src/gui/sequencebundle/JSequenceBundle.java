@@ -13,11 +13,12 @@ import com.general.utils.GeneralUtils;
 import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
 import de.biozentrum.bioinformatik.alignment.selection.AlignmentSelectionModel;
 import de.biozentrum.bioinformatik.alignment.selection.DefaultAlignmentSelectionModel;
-import de.biozentrum.bioinformatik.alignment.visibility.AlignmentVisibilityListener;
 import de.biozentrum.bioinformatik.alignment.visibility.AlignmentVisibilityChangedEvent;
+import de.biozentrum.bioinformatik.alignment.visibility.AlignmentVisibilityListener;
 import de.biozentrum.bioinformatik.alignment.visibility.SequenceVisibilityModel;
 import de.biozentrum.bioinformatik.sequence.Sequence;
 import de.biozentrum.bioinformatik.sequence.SequenceAlphabet;
+import gui.AlvisResources;
 import gui.TransferableSequences;
 import gui.sequencebundle.event.DefaultGridSelectionModel;
 import gui.sequencebundle.event.GridPoint;
@@ -37,6 +38,7 @@ import java.awt.datatransfer.Transferable;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseMotionAdapter;
+import java.awt.geom.AffineTransform;
 import java.awt.image.BufferedImage;
 import java.awt.image.ColorModel;
 import java.awt.image.RenderedImage;
@@ -46,7 +48,6 @@ import java.util.HashMap;
 import java.util.Map;
 import javax.swing.DefaultListSelectionModel;
 import javax.swing.JComponent;
-import javax.swing.JPanel;
 import javax.swing.JToolTip;
 import javax.swing.ListSelectionModel;
 import javax.swing.ToolTipManager;
@@ -54,9 +55,6 @@ import javax.swing.TransferHandler;
 import static javax.swing.TransferHandler.COPY;
 import org.jaitools.tiledimage.DiskMemImage;
 import prefuse.util.ui.JCustomTooltip;
-import gui.AlvisResources;
-import java.awt.geom.AffineTransform;
-import java.text.DecimalFormat;
 
 /**
  *
@@ -86,6 +84,7 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 	boolean automaticRedraw=true;
 	boolean showingConsensus=false;
 	boolean showingSelection=true;
+	Map<Integer, Boolean> groupVisibility;
 	SequenceVisibilityModel visibilityModel;
 			
 	public JSequenceBundle(char gapChar, int cellWidth) {
@@ -115,6 +114,7 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 		alignmentSelectionModel = new DefaultAlignmentSelectionModel(this.alignment);
 		visibilityModel = new SequenceVisibilityModel();
 		visibilityModel.addVisibilityListener(this);
+		this.groupVisibility = new MapDefaultValueDecorator<>(new HashMap<Integer, Boolean>(), true);
 		
 		bundleRenderer =  new SequenceBundleRenderer(this);						
 		bundleRenderer.setCellWidth(cellWidth);
@@ -218,7 +218,6 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 	
 	@Override
 	protected void paintComponent(Graphics g) {
-		long time = System.currentTimeMillis();
 		int width=getVisibleRect().width;
 		
 		Graphics2D gc = (Graphics2D)g;
@@ -234,11 +233,15 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 		// from here on extend clipping area to precent drawing onto legend
 		Rectangle r = getVisibleRect();
 		r.x+=bundleIndent;
+		r.width-=bundleIndent;
 		gc.setClip(r);
 		AffineTransform at = new AffineTransform();
-//		at.setToTranslation(bundleIndent + getVisibleRect().x, getVisibleRect().y);
 		at.setToTranslation(bundleIndent, getVisibleRect().y);
-		gc.drawRenderedImage(bundleRenderer.getSequenceImage(), at);
+		for (int group:bundleRenderer.groupIDs) {
+			if (groupVisibility.get(group)){
+				gc.drawRenderedImage(bundleRenderer.getSequenceImage(group), at);
+			}
+		}
 		
 		GridPoint.GridRectangle visRect = getVisibleGridRectangle();
 		if (showingConsensus) {
@@ -276,7 +279,6 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 		}
 
 		gc.dispose();
-		System.out.println("paintComponent time: " + new DecimalFormat("##.####").format((System.currentTimeMillis()-time)/1000.0));
 	}
 	
 	public void redraw() {
@@ -300,7 +302,11 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 		gc.drawImage(bundleRenderer.getBackgroundImageColumnHeader(), legendImage.getWidth(), 0, null);
 		fillToRight(gc, bundleRenderer.getBackgroundImageVerticalLines(), width , legendImage.getWidth(),0);				
 
-		gc.drawImage(bundleRenderer.getSequenceImage().getAsBufferedImage(), legendImage.getWidth(), 0, null);
+		for (int group:bundleRenderer.groupIDs) {
+			AffineTransform at = new AffineTransform();
+			at.setToTranslation(legendImage.getWidth(), 0);
+			gc.drawRenderedImage(bundleRenderer.getSequenceImage(group), at);
+		}
 //		gc.drawImage(bundleRenderer.getSequenceImage(), legendImage.getWidth(), 0, null);
 		
 		gc.dispose();
@@ -713,6 +719,17 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 		}
 	}
 
+	public boolean isShowingGroup(int group){
+		return groupVisibility.get(group);
+	}
+	
+	public void setShowingGroup(int group, boolean value){
+		groupVisibility.put(group, value);
+		if (sequenceGroups.containsValue(group)){
+			repaint();
+		}
+	}
+	
 	private class SequenceTransferHandler extends TransferHandler {
 		int seqCount=0;
 		

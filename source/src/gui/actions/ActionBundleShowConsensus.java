@@ -7,7 +7,6 @@
 package gui.actions;
 
 import gui.sequencebundle.JSequenceBundle;
-import java.awt.BorderLayout;
 import java.awt.event.ActionEvent;
 import javax.swing.AbstractAction;
 import javax.swing.JCheckBoxMenuItem;

@@ -155,6 +155,11 @@
             <Property name="text" type="java.lang.String" value="Bundle"/>
           </Properties>
           <SubComponents>
+            <Menu class="javax.swing.JMenu" name="mnuBundleShowGroup">
+              <Properties>
+                <Property name="text" type="java.lang.String" value="Show group"/>
+              </Properties>
+            </Menu>
             <MenuItem class="javax.swing.JCheckBoxMenuItem" name="mnuBundleShowConsensus">
               <Properties>
                 <Property name="text" type="java.lang.String" value="Show consensus"/>
@@ -165,6 +170,8 @@
                 <Property name="selected" type="boolean" value="true"/>
                 <Property name="text" type="java.lang.String" value="Show selection"/>
               </Properties>
+            </MenuItem>
+            <MenuItem class="javax.swing.JPopupMenu$Separator" name="jSeparator9">
             </MenuItem>
             <MenuItem class="javax.swing.JCheckBoxMenuItem" name="mnuBundleAutoRedraw">
               <Properties>
