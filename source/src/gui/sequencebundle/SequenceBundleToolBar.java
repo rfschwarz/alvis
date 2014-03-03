@@ -7,7 +7,10 @@
 package gui.sequencebundle;
 
 import com.general.gui.controls.NumericTextField;
+import com.general.gui.controls.StayOpenCheckBoxMenuItem;
 import com.general.gui.noia.NoiaIconRepository;
+import gui.actions.ActionBundleShowGroup;
+import gui.actions.ActionBundleShowSelection;
 import gui.sequencebundle.event.GridPoint;
 import java.awt.Point;
 import java.awt.Rectangle;
@@ -15,7 +18,12 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
+import javax.swing.Action;
 import javax.swing.JButton;
+import javax.swing.JCheckBoxMenuItem;
+import javax.swing.JLabel;
+import javax.swing.JMenu;
+import javax.swing.JToggleButton;
 import javax.swing.JToolBar;
 
 /**
@@ -30,11 +38,17 @@ public class SequenceBundleToolBar extends JToolBar{
 	private JButton cmdGoto;
 	private NumericTextField txtGoto;
 	private JSequenceBundle bundle;
+	private JMenu mnuShowGroup;
 	public SequenceBundleToolBar(JSequenceBundle bundle) {
 		this.bundle=bundle;
 		init();
 	}
 
+	public void update() {
+		this.removeAll();
+		init();
+	}
+	
 	private void init() {
 		cmdAllLeft = new JButton(NoiaIconRepository.createImageIcon(NoiaIconRepository.Images.IMG_16X16_ACTIONS_2LEFTARROW_PNG));
 		cmdAllLeft.addActionListener(new ActionListener() {
@@ -43,6 +57,9 @@ public class SequenceBundleToolBar extends JToolBar{
 				bundle.scrollRectToVisible(new Rectangle(0, 0, 1, 1));
 			}
 		});
+		cmdAllLeft.setToolTipText("Go to beginning");
+		cmdAllLeft.setFocusable(false);
+		
 		cmdAllRight = new JButton(NoiaIconRepository.createImageIcon(NoiaIconRepository.Images.IMG_16X16_ACTIONS_2RIGHTARROW_PNG));
 		cmdAllRight.addActionListener(new ActionListener() {
 			@Override
@@ -50,6 +67,9 @@ public class SequenceBundleToolBar extends JToolBar{
 				bundle.scrollRectToVisible(new Rectangle(bundle.getWidth()-1, 0, 1, 1));
 			}
 		});
+		cmdAllRight.setToolTipText("Go to end");
+		cmdAllRight.setFocusable(false);
+		
 		cmdLeft = new JButton(NoiaIconRepository.createImageIcon(NoiaIconRepository.Images.IMG_16X16_ACTIONS_1LEFTARROW_PNG));
 		cmdLeft.addActionListener(new ActionListener() {
 			@Override
@@ -60,16 +80,23 @@ public class SequenceBundleToolBar extends JToolBar{
 				bundle.scrollRectToVisible(rect);
 			}
 		});
+		cmdLeft.setToolTipText("Go left");
+		cmdLeft.setFocusable(false);
+		
 		cmdRight = new JButton(NoiaIconRepository.createImageIcon(NoiaIconRepository.Images.IMG_16X16_ACTIONS_1RIGHTARROW_PNG));
 		cmdRight.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
 				Rectangle rect = bundle.getVisibleRect();
-				rect.x-=100;
+				rect.x+=rect.width;
+				rect.x+=100;
 				rect.width=1;
 				bundle.scrollRectToVisible(rect);
 			}
 		});
+		cmdRight.setToolTipText("Go right");
+		cmdRight.setFocusable(false);
+		
 		cmdGoto = new JButton("Goto:");
 		cmdGoto.addActionListener(new ActionListener() {
 			@Override
@@ -86,6 +113,7 @@ public class SequenceBundleToolBar extends JToolBar{
 				} catch (NumberFormatException ex){}
 			}
 		});
+		cmdGoto.setFocusable(false);
 		
 		txtGoto = new NumericTextField(10);
 		txtGoto.setMaximumValue(bundle.getAlignment().getLength());
@@ -101,6 +129,7 @@ public class SequenceBundleToolBar extends JToolBar{
 			}
 			
 		});
+		
 		this.add(cmdAllLeft);
 		this.add(cmdLeft);
 		this.add(cmdRight);
@@ -108,6 +137,20 @@ public class SequenceBundleToolBar extends JToolBar{
 		this.add(new Separator());
 		this.add(cmdGoto);
 		this.add(txtGoto);
+		this.add(new Separator());
+		this.add(new JLabel("Show groups: "));
+		for (int group:bundle.bundleRenderer.groupIDs) {
+//			StayOpenCheckBoxMenuItem item = new StayOpenCheckBoxMenuItem();
+			Action item = new ActionBundleShowGroup(bundle, group, bundle.getSequenceBundleColorModel().get(group));
+			JToggleButton tb = new JToggleButton(item);
+			tb.setFocusable(false);
+			this.add(tb);
+		}
+		this.add(new Separator());
+		JToggleButton tb = new JToggleButton(new ActionBundleShowSelection(bundle));
+		tb.setFocusable(false);
+		this.add(tb);
+		this.add(new Separator());
 	}
 	
 }

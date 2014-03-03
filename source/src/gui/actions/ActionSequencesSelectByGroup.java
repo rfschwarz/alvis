@@ -6,18 +6,13 @@
 
 package gui.actions;
 
-import com.general.containerModel.impl.MapListenerDecorator;
 import de.biozentrum.bioinformatik.sequence.Sequence;
 import gui.AlvisResources;
 import java.awt.Color;
 import java.awt.event.ActionEvent;
-import java.beans.PropertyChangeEvent;
-import java.beans.PropertyChangeListener;
 import java.util.Map;
 import javax.swing.AbstractAction;
-import javax.swing.JList;
-import javax.swing.event.ListSelectionEvent;
-import javax.swing.event.ListSelectionListener;
+import javax.swing.ListSelectionModel;
 
 /**
  *
@@ -25,11 +20,11 @@ import javax.swing.event.ListSelectionListener;
  */
 public class ActionSequencesSelectByGroup extends AbstractAction {
 	private final int group;
-	private final JList<Sequence> list;
+	private final ListSelectionModel list;
 	private final Map<Sequence, Integer> sequenceGroups;
 	private final Iterable<Sequence> allSequences;
 
-	public ActionSequencesSelectByGroup(Iterable<Sequence> allSequences, Map<Sequence, Integer> sequenceGroups, JList<Sequence> list, int group, Color color) {
+	public ActionSequencesSelectByGroup(Iterable<Sequence> allSequences, Map<Sequence, Integer> sequenceGroups, ListSelectionModel list, int group, Color color) {
 		this.sequenceGroups = sequenceGroups;
 		this.allSequences = allSequences;
 		this.group=group;

@@ -9,7 +9,7 @@ package gui.actions;
 import gui.sequencebundle.JSequenceBundle;
 import java.awt.event.ActionEvent;
 import javax.swing.AbstractAction;
-import javax.swing.JCheckBoxMenuItem;
+import javax.swing.AbstractButton;
 
 /**
  *
@@ -20,13 +20,14 @@ public class ActionBundleShowSelection extends AbstractAction{
 	public ActionBundleShowSelection(JSequenceBundle bundle){
 		super("Show selection");
 		this.bundle=bundle;
+		putValue(SELECTED_KEY, bundle.isShowingSelection());
 	}
 			
 	@Override
 	public void actionPerformed(ActionEvent e) {
 		boolean show=true;
-		if (e.getSource() instanceof JCheckBoxMenuItem) {
-			JCheckBoxMenuItem mnu = (JCheckBoxMenuItem)e.getSource();
+		if (e.getSource() instanceof AbstractButton) {
+			AbstractButton mnu = (AbstractButton)e.getSource();
 			show = mnu.isSelected();
 		}
 		if (bundle!=null){

@@ -135,7 +135,6 @@ public final class MainFrame extends javax.swing.JFrame {
 		progressView.setBorder(GUIConstants.DEFAULT_BORDER);
 		panMain = new JPanel(new BorderLayout());
 		groupsPanel = new SequenceGroupsPanel();
-        mnuViewGroupings.setAction(new ActionViewGroupings(panMain, groupsPanel));
 		JPanel southPanel = new JPanel(new BorderLayout());
 		stbStatus = new JStatusBar(10);
 		stbStatus.addGlue(3);
@@ -197,7 +196,7 @@ public final class MainFrame extends javax.swing.JFrame {
 			public void menuSelected(MenuEvent e) {
 				mnuSequencesSelectByGroup.removeAll();				
 				for (int i=0;i<SequenceGroupsPanel.MAX_GROUPS;i++) {
-					mnuSequencesSelectByGroup.add(new ActionSequencesSelectByGroup(alvis.getDataModel().getAlignment(), alvis.getDataModel().getSequenceGroups(), alignmentPanel.getNameList(), i, alvis.getDataModel().getColorModel().get(i)));
+					mnuSequencesSelectByGroup.add(new ActionSequencesSelectByGroup(alvis.getDataModel().getAlignment(), alvis.getDataModel().getSequenceGroups(), alignmentPanel.getAlignmentView().getSequenceSelectionModel(), i, alvis.getDataModel().getColorModel().get(i)));
 				}
 			}
 			@Override
@@ -323,6 +322,7 @@ public final class MainFrame extends javax.swing.JFrame {
 		mnuFileExportTree.setAction(new ActionFileExportTree(alvis.getDataModel()));
 		mnuFileExportGroups.setAction(new ActionFileExportGroups(alvis.getDataModel()));
 		mnuViewTree.setAction(new ActionViewTree(alvis.getDataModel(), phyloWidget));
+        mnuViewGroupings.setAction(new ActionViewGroupings(panMain, groupsPanel));		
 		mnuBundleExport.setAction(new ActionBundleExport(alvis.getDataModel(), bundlesView));
 		mnuBundleRedraw.setAction(new ActionBundleRedraw(alvis.getDataModel(), bundlesView));
 		mnuBundleAutoRedraw.setAction(new ActionBundleAutoRedraw(alvis.getDataModel(), bundlesView));
@@ -359,7 +359,7 @@ public final class MainFrame extends javax.swing.JFrame {
 			phyloWidget.setSequences(msa);
 
 			panMain.add(splitMain, BorderLayout.CENTER);
-			panMain.add(bundlesView.getSequenceBundleToolBar(), BorderLayout.NORTH);
+			panMain.add(bundlesView.createSequenceBundleToolBar(), BorderLayout.NORTH);
 //			panMain.validate();
 		}
 		
@@ -742,6 +742,8 @@ public final class MainFrame extends javax.swing.JFrame {
 				bundlesView.setVisibilityModel(alignmentPanel.getVisibilityModel());
 				
 				panMain.add(splitMain, BorderLayout.CENTER);
+				panMain.add(bundlesView.createSequenceBundleToolBar(), BorderLayout.NORTH);				
+				
 				bundlesView.setAutomaticRedraw(true);
 				bundlesView.redraw();
 				

@@ -11,6 +11,7 @@ import gui.sequencebundle.JSequenceBundle;
 import java.awt.Color;
 import java.awt.event.ActionEvent;
 import javax.swing.AbstractAction;
+import javax.swing.AbstractButton;
 import static javax.swing.Action.SMALL_ICON;
 import javax.swing.JCheckBoxMenuItem;
 
@@ -32,8 +33,8 @@ public class ActionBundleShowGroup extends AbstractAction{
 	@Override
 	public void actionPerformed(ActionEvent e) {
 		boolean show=true;
-		if (e.getSource() instanceof JCheckBoxMenuItem) {
-			JCheckBoxMenuItem mnu = (JCheckBoxMenuItem)e.getSource();
+		if (e.getSource() instanceof AbstractButton) {
+			AbstractButton mnu = (AbstractButton)e.getSource();
 			show = mnu.isSelected();
 		}
 		if (bundle!=null){

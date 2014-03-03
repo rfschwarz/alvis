@@ -9,7 +9,7 @@ package gui.actions;
 import java.awt.BorderLayout;
 import java.awt.event.ActionEvent;
 import javax.swing.AbstractAction;
-import javax.swing.JCheckBoxMenuItem;
+import javax.swing.AbstractButton;
 import javax.swing.JComponent;
 
 /**
@@ -23,13 +23,14 @@ public class ActionViewGroupings extends AbstractAction{
 		super("Groups");
 		this.container=container;
 		this.component=component;
+		putValue(SELECTED_KEY, component.getParent()==container);
 	}
 
 	@Override
 	public void actionPerformed(ActionEvent e) {
 		boolean show=true;
-		if (e.getSource() instanceof JCheckBoxMenuItem) {
-			JCheckBoxMenuItem mnu = (JCheckBoxMenuItem)e.getSource();
+		if (e.getSource() instanceof AbstractButton) {
+			AbstractButton mnu = (AbstractButton)e.getSource();
 			show = mnu.isSelected();
 		}
 		if (show) {

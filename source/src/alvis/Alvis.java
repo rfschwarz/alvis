@@ -107,7 +107,7 @@ public class Alvis {
         setDataModel(new AlvisDataModel());
 //		splash.setStatusText("Waiting for you to read the splash screen...");
 //		try {
-//			Thread.sleep(2000);
+//			Thread.sleep(5000);
 //		} catch (InterruptedException ex) {}
 		
         frmMain.setVisible(true);

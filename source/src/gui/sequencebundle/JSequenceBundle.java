@@ -540,7 +540,9 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 		this.alphabet = legendRenderer.getAlphabet();
 		ttColHeader = SBToolTipFactory.createColHeaderToolTipPanel(this);
 		tt=null;
-		this.sequenceBundleToolBar = new SequenceBundleToolBar(this);
+		if (this.sequenceBundleToolBar!=null) {
+			this.sequenceBundleToolBar.update();
+		}
 		if (automaticRedraw) {
 			redraw();
 		}
@@ -558,9 +560,11 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 	 */
 	public void setSequenceGroups(Map<Sequence, Integer> sequenceGroups) {
 		this.sequenceGroups=sequenceGroups;
-		
 		if (automaticRedraw) {
 			redraw();
+		}
+		if (this.sequenceBundleToolBar!=null) {		
+			this.sequenceBundleToolBar.update();
 		}
 	}
 
@@ -569,6 +573,9 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 		setBackground(colorModel.getBackgroundColor());
 		legendRenderer.setColorModel(colorModel);
 		legendImage = legendRenderer.renderLegend(bundleRenderer.getCellHeight(), SequenceBundleRenderer.OFFSET_Y);
+		if (this.sequenceBundleToolBar!=null) {		
+			this.sequenceBundleToolBar.update();
+		}
 		if (automaticRedraw) redraw();
 	}
 	
@@ -742,7 +749,8 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 	/**
 	 * @return the sequenceBundleToolBar
 	 */
-	public SequenceBundleToolBar getSequenceBundleToolBar() {
+	public SequenceBundleToolBar createSequenceBundleToolBar() {
+		this.sequenceBundleToolBar=new SequenceBundleToolBar(this);
 		return sequenceBundleToolBar;
 	}
 	
