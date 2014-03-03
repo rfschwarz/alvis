@@ -112,6 +112,7 @@ public class MultipleAlignmentPanelExtension extends MultipleAlignmentPanel{
 				if (!e.getValueIsAdjusting()){
 					int minSel = e.getFirstIndex();
 					Rectangle bounds = lstSequences.getCellBounds(minSel, minSel);
+					bounds.width=1; // don't care about x axis
 					if (!lstSequences.getVisibleRect().contains(bounds)){
 						Point p = getAlignmentScrollPane().getViewport().getViewPosition();
 						p.y  = bounds.y;

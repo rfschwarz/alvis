@@ -9,6 +9,7 @@ package gui.sequencebundle;
 import com.general.containerModel.impl.MapDefaultValueDecorator;
 import com.general.gui.progress.DefaultProgressable;
 import com.general.gui.progress.Progressable;
+import com.general.utils.GUIutils;
 import com.general.utils.GeneralUtils;
 import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
 import de.biozentrum.bioinformatik.alignment.selection.AlignmentSelectionModel;
@@ -86,6 +87,7 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 	boolean showingSelection=true;
 	Map<Integer, Boolean> groupVisibility;
 	SequenceVisibilityModel visibilityModel;
+	SequenceBundleToolBar sequenceBundleToolBar;
 			
 	public JSequenceBundle(char gapChar, int cellWidth) {
 		this(null, null, null, gapChar, cellWidth);
@@ -276,6 +278,14 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 		if (currentMouseGridPoint.isWithinGrid()) {
 			Point pixel = gridToPixel(currentMouseGridPoint);
 			gc.drawImage(bundleRenderer.getSelectionCaret(), pixel.x , pixel.y, null);
+		}
+		
+		// draw column markers
+		int[] selectedCols = GUIutils.getSelectedIndices(gridSelectionModel.getColSelectionModel());
+		for (int i:selectedCols){
+			Point pixel = gridToPixel(new GridPoint(i,0));
+			pixel.y = pixel.y - 2 * bundleRenderer.getCellHeight();
+			gc.drawImage(bundleRenderer.getColumnMarker(), pixel.x, pixel.y, null);
 		}
 
 		gc.dispose();
@@ -530,6 +540,7 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 		this.alphabet = legendRenderer.getAlphabet();
 		ttColHeader = SBToolTipFactory.createColHeaderToolTipPanel(this);
 		tt=null;
+		this.sequenceBundleToolBar = new SequenceBundleToolBar(this);
 		if (automaticRedraw) {
 			redraw();
 		}
@@ -726,6 +737,13 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 		if (sequenceGroups.containsValue(group)){
 			repaint();
 		}
+	}
+
+	/**
+	 * @return the sequenceBundleToolBar
+	 */
+	public SequenceBundleToolBar getSequenceBundleToolBar() {
+		return sequenceBundleToolBar;
 	}
 	
 	private class SequenceTransferHandler extends TransferHandler {

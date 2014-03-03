@@ -1,5 +1,7 @@
 package alvis.algorithm;
 
+import com.general.utils.GeneralUtils;
+import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
 import java.util.Iterator;
 
 import org.biojava.bio.BioException;
@@ -21,6 +23,7 @@ import org.biojava.bio.symbol.Symbol;
 import org.biojava.bio.symbol.SymbolList;
 
 import java.util.List;
+import java.util.Map;
 import org.biojava.bio.alignment.Alignment;
 import org.jblas.DoubleMatrix;
 
@@ -364,6 +367,18 @@ public class ProfileHMMTools {
 		return count;
 	}
 	
+	public static boolean[] profileColumnMask( MultipleAlignment alignment, char gapChar, double threshold) {
+		boolean[] retval = new boolean[alignment.length()];
+		for (int i=0;i<alignment.length();i++) {
+			Map<Character, Integer> map = alignment.getSymbolCounts(i);
+			Integer gapCount = map.get(gapChar);
+			if (gapCount==null) gapCount=0;
+			double gapWeight = (double)gapCount / alignment.rows();
+			retval[i] = gapWeight < threshold;
+		}
+		return retval;
+	}
+	
 	public static boolean[] profileColumnMask( Alignment alignment, double threshold) {
 		Symbol gapSymbol = ((SymbolList)alignment.symbolListIterator().next()).getAlphabet().getGapSymbol();
 		
@@ -421,6 +436,17 @@ public class ProfileHMMTools {
 			if (pCol == 0) return i;
 		}
 		return -1;
+	}
+
+	/**
+	 * Maps profile Columns to alignment columns given a column mask. The column mask must have as many entries as the alignment has columns.
+	 * @param pCol
+	 * @param profileColumnMask
+	 * @return
+	 * @throws Exception 
+	 */
+	public static int getAlignmentColumnFromProfileColumn(int pCol, boolean[] profileColumnMask) throws Exception {
+		return GeneralUtils.whichTrue(profileColumnMask)[pCol];
 	}
 	
 	private static boolean isSymbol(SymbolList s, int col1) {

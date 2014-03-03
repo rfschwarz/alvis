@@ -8,6 +8,7 @@ package gui.actions;
 
 import alvis.Alvis;
 import alvis.AlvisDataModel;
+import alvis.algorithm.ProfileHMMTools;
 import alvis.algorithm.matrix.FisherScoresMatrix;
 import com.general.gui.dialog.DialogFactory;
 import de.biozentrum.bioinformatik.sequence.Sequence;
@@ -55,7 +56,10 @@ public class ActionFileExportFisherScores extends AbstractAction implements Prop
 				header.append(",");
 				header.append(tokenization.tokenizeSymbol(dataMatrix.getSymbolForColumn(j)));
 				header.append("_");
-				header.append(j / alphabet.size());
+				int profileColumn = j / alphabet.size();
+				boolean[] mask = ProfileHMMTools.profileColumnMask(dataModel.getAlignment(), AlvisDataModel.GAP_CHAR, 0.51);
+				int alignmentColumn = ProfileHMMTools.getAlignmentColumnFromProfileColumn(profileColumn, mask);
+				header.append(alignmentColumn);
 			}
 			//header.append(tokenization.tokenizeSymbol(index.symbolForIndex((dataMatrix.columns()-1) % symbolCount)));
 			header.append("\n");

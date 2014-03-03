@@ -6,7 +6,7 @@
 
 package gui.sequencebundle.event;
 
-import java.util.Iterator;
+import javax.swing.ListSelectionModel;
 
 /**
  *
@@ -32,5 +32,7 @@ public interface GridSelectionModel {
 	public void removeColSelectionInterval(int from, int to);
 	public boolean isSelectionEmpty();
 	public Iterable<GridPoint> getSelectedGridPoints();
+	public ListSelectionModel getRowSelectionModel();
+	public ListSelectionModel getColSelectionModel();
 	
 }

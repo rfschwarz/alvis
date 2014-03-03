@@ -68,7 +68,7 @@ public class EnumScroller extends NumberScroller
 		String myString = numToString.get(curInt);
 		if (myString == null)
 		{
-			System.err.println("Null string from EnumScroller!");
+//			System.err.println("Null string from EnumScroller!");
 			return "Nothing";
 		}
 		return myString;

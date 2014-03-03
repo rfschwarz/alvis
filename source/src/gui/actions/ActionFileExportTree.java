@@ -1,4 +1,4 @@
-/*
+ /*
  * To change this license header, choose License Headers in Project Properties.
  * To change this template file, choose Tools | Templates
  * and open the template in the editor.
@@ -27,7 +27,7 @@ public class ActionFileExportTree extends AbstractAction implements PropertyChan
 	public ActionFileExportTree(AlvisDataModel dataModel) {
 		super("Export tree...");
 		this.dataModel = dataModel;
-		this.dataModel.addPropertyChangeListener(this);
+		this.dataModel.addPropertyChangeListener(AlvisDataModel.PROPERTY_TREE, this);
 		setEnabled(this.dataModel.getTree()!=null);
 	}
 

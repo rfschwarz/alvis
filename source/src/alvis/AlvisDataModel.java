@@ -325,4 +325,18 @@ public final class AlvisDataModel implements Serializable {
 	public DoubleMatrix getKernelMatrix(Nameable id){
 		return kernelMatrices.get(id);
 	}
+	
+	public String groupsToString() {
+		if (alignment==null) {
+			return "";
+		}
+		StringBuilder sb = new StringBuilder();
+		for (Sequence s:alignment) {
+			sb.append(s.getName());
+			sb.append(",");
+			sb.append(sequenceGroups.get(s)+1);
+			sb.append("\n");
+		}
+		return sb.toString().trim();
+	}
 }

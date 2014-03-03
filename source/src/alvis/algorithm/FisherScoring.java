@@ -1,22 +1,19 @@
 package alvis.algorithm;
 
 import alvis.algorithm.matrix.FisherScoresMatrix;
+import cama.BioJavaHelper;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Set;
-
 import org.biojava.bio.dp.ProfileHMM;
 import org.biojava.bio.symbol.AlphabetIndex;
+import org.biojava.bio.symbol.AlphabetManager;
 import org.biojava.bio.symbol.FiniteAlphabet;
 import org.biojava.bio.symbol.IllegalSymbolException;
 import org.biojava.bio.symbol.Symbol;
 import org.biojava.bio.symbol.SymbolList;
-
-import cama.BioJavaHelper;
-import java.io.Serializable;
-import java.util.ArrayList;
-import java.util.List;
-import org.biojava.bio.symbol.AlphabetManager;
 import org.jblas.DoubleFunction;
 import org.jblas.DoubleMatrix;
 
@@ -26,7 +23,7 @@ public class FisherScoring {
 		public double exp(double val);
 	}
 	
-	public interface FisherScoringParameters {
+	public interface FisherScoringParameters { 
 		public LogStrategy getLogStrategy();
 	}
 	

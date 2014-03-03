@@ -17,6 +17,7 @@ import java.awt.Font;
 import java.awt.Graphics2D;
 import java.awt.GraphicsConfiguration;
 import java.awt.GraphicsEnvironment;
+import java.awt.Polygon;
 import java.awt.Stroke;
 import java.awt.Transparency;
 import java.awt.font.TextLayout;
@@ -53,7 +54,7 @@ public class SequenceBundleRenderer {
 	// CONSTANTS
 	private static final int TEXT_SIZE_COL_NUMBERS=11;
     static final int OFFSET_X=10; // space between left edge of drawing area and the legend
-    static final int OFFSET_Y = 20; // space between top edge of drawing area and the plot
+    static final int OFFSET_Y = 40; // space between top edge of drawing area and the plot
 	public static final Color LINE_COLOR = new Color(0,0,80,25);
 	public static final Color TEXT_COLOR = new Color(0,0,80,255);
 	private static final int COLUMNS_PER_TILE = 5;
@@ -69,7 +70,8 @@ public class SequenceBundleRenderer {
 	private DiskMemImage[] sequenceImage;
 	private DiskMemImage selectedSequenceImage;
 	private BufferedImage selectionCaret;
-	BufferedImage selectionMarker;	
+	private BufferedImage selectionMarker;	
+	private BufferedImage columnMarker;	
 	private int[][] yPositions;
 	private BufferedImage backgroundImageLegend;
 	private BufferedImage backgroundImageHorizontalLines;
@@ -125,6 +127,7 @@ public class SequenceBundleRenderer {
 			determineAlpha();
 			prerenderSelectionMarker();
 			prerenderSelectionCaret();
+			prerenderColumnMarker();
 			prerenderBackgroundHorizontalLines();
 			prerenderBackgroundVerticalLines();
 			renderAllSequences();
@@ -308,6 +311,22 @@ public class SequenceBundleRenderer {
 		GUIutils.setQualityRenderingHints(g2);
 		g2.setColor(view.colorModel.getSelectionMarkerColor());
 		g2.fillRect(0, 0, cellWidth, cellHeight);
+		g2.dispose();
+	}
+	
+	private void prerenderColumnMarker() {
+		this.columnMarker = createBufferedImage(cellWidth, cellHeight);
+		int offset = 3;
+		Graphics2D g2 = columnMarker.createGraphics();
+		GUIutils.setQualityRenderingHints(g2);
+		g2.setColor(view.colorModel.getSelectionMarkerColor());
+		Polygon p = new Polygon();
+		p.addPoint(0+offset, 0+offset);
+		p.addPoint(cellWidth-offset, 0+offset);
+		p.addPoint(cellWidth/2, cellHeight-offset);
+		g2.fillPolygon(p);
+		g2.setColor(view.colorModel.getSelectionCaretColor());
+		g2.drawPolygon(p);
 		g2.dispose();
 	}
 	
@@ -746,6 +765,20 @@ public class SequenceBundleRenderer {
 	 */
 	public boolean isInitialised() {
 		return initialised;
+	}
+
+	/**
+	 * @return the columnMarker
+	 */
+	public BufferedImage getColumnMarker() {
+		return columnMarker;
+	}
+
+	/**
+	 * @param columnMarker the columnMarker to set
+	 */
+	public void setColumnMarker(BufferedImage columnMarker) {
+		this.columnMarker = columnMarker;
 	}
 
 

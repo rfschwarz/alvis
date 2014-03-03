@@ -9,6 +9,7 @@ package gui.sequencebundle.event;
 import java.util.Collection;
 import java.util.TreeSet;
 import javax.swing.DefaultListSelectionModel;
+import javax.swing.ListSelectionModel;
 import javax.swing.event.EventListenerList;
 
 /**
@@ -46,19 +47,25 @@ public class DefaultGridSelectionModel implements GridSelectionModel{
 			return;
 		}
 		
-		GridPoint[] all = new GridPoint[cellModel.size()];
-		cellModel.toArray(all);
-		GridPoint.GridRectangle rect = GridPoint.enclosingRectangle(all);
-
-		if (this.valueIsAdjusting){
-			addToModifiedArea(rect.p1);
-			addToModifiedArea(rect.p2);
+		if (!cellModel.isEmpty()) {
+			GridPoint[] all = new GridPoint[cellModel.size()];
+			cellModel.toArray(all);
+			GridPoint.GridRectangle rect = GridPoint.enclosingRectangle(all);
+			if (this.valueIsAdjusting){
+				addToModifiedArea(rect.p1);
+				addToModifiedArea(rect.p2);
+			}
+			cellModel.clear();
+			fireValueChanged(new GridSelectionEvent(this, GridSelectionEvent.Type.CELL, rect.p1, rect.p2, false));
 		}
 		
-		rowModel.clearSelection();
-		colModel.clearSelection();
-		cellModel.clear();
-		fireValueChanged(new GridSelectionEvent(this, GridSelectionEvent.Type.CELL, rect.p1, rect.p2, false));
+		if (!rowModel.isSelectionEmpty()) {
+			rowModel.clearSelection();			
+		}
+		
+		if (!colModel.isSelectionEmpty()) {
+			colModel.clearSelection();
+		}
 	}
 	
 	@Override
@@ -158,6 +165,16 @@ public class DefaultGridSelectionModel implements GridSelectionModel{
 				modifiedArea=null;
 			}
 		}		
+	}
+
+	@Override
+	public ListSelectionModel getRowSelectionModel() {
+		return rowModel;
+	}
+
+	@Override
+	public ListSelectionModel getColSelectionModel() {
+		return colModel;
 	}
 
 	@Override

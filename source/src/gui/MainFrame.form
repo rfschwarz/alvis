@@ -56,6 +56,11 @@
                 <Property name="text" type="java.lang.String" value="Export Fisher scores..."/>
               </Properties>
             </MenuItem>
+            <MenuItem class="javax.swing.JMenuItem" name="mnuFileExportGroups">
+              <Properties>
+                <Property name="text" type="java.lang.String" value="Export groups"/>
+              </Properties>
+            </MenuItem>
             <MenuItem class="javax.swing.JPopupMenu$Separator" name="jSeparator2">
             </MenuItem>
             <MenuItem class="javax.swing.JMenuItem" name="mnuFileExit">

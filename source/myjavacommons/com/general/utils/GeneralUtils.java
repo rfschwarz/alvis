@@ -9,11 +9,8 @@ import java.io.File;
 import java.io.IOException;
 import java.lang.reflect.Field;
 import java.util.Arrays;
-import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
-import javax.swing.JList;
-import javax.swing.ListSelectionModel;
 
 /**
  *
@@ -130,22 +127,6 @@ public class GeneralUtils {
 	}
 
 	public static void addLibraryPath(String s) throws IOException, IllegalAccessException, NoSuchFieldException {
-			// This enables the java.library.path to be modified at runtime
-		// From a Sun engineer at http://forums.sun.com/thread.jspa?threadID=707176
-		// 
-
-//		Field field = ClassLoader.class.getDeclaredField("usr_paths");
-//		field.setAccessible(true);
-//		String[] paths = (String[]) field.get(null);
-//		for (int i = 0; i < paths.length; i++) {
-//			if (s.equals(paths[i])) {
-//				return;
-//			}
-//		}
-//		String[] tmp = new String[paths.length + 1];
-//		System.arraycopy(paths, 0, tmp, 0, paths.length);
-//		tmp[paths.length] = s;
-//		field.set(null, tmp);
 		System.setProperty("java.library.path", System.getProperty("java.library.path") + File.pathSeparator + s);
 		Field fieldSysPath = ClassLoader.class.getDeclaredField( "sys_paths" );
 		fieldSysPath.setAccessible( true );

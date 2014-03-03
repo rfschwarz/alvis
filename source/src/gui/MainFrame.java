@@ -26,9 +26,10 @@ import gui.actions.ActionBundleRedraw;
 import gui.actions.ActionBundleShowConsensus;
 import gui.actions.ActionBundleShowGroup;
 import gui.actions.ActionBundleShowSelection;
-import gui.actions.ActionSequencesSelect;
 import gui.actions.ActionFileExit;
 import gui.actions.ActionFileExportFisherScores;
+import gui.actions.ActionFileExportGroups;
+import gui.actions.ActionFileExportTree;
 import gui.actions.ActionFileImportTree;
 import gui.actions.ActionFileNew;
 import gui.actions.ActionFileOpen;
@@ -37,48 +38,40 @@ import gui.actions.ActionFileSave;
 import gui.actions.ActionFileSaveAs;
 import gui.actions.ActionImportAlignment;
 import gui.actions.ActionOptionsColors;
-import gui.actions.ActionSequencesAlign;
-import gui.actions.ActionSequencesAutoAssign;
-import gui.actions.ActionToolsBuildTree;
-import gui.actions.ActionToolsRetrainHMM;
-import gui.actions.ActionSequencesSort;
-import gui.actions.ActionFileExportTree;
 import gui.actions.ActionOptionsSettings;
+import gui.actions.ActionSequencesAlign;
 import gui.actions.ActionSequencesAssignGroup;
+import gui.actions.ActionSequencesAutoAssign;
 import gui.actions.ActionSequencesComputeAlignmentKernel;
 import gui.actions.ActionSequencesComputeFisherKernel;
 import gui.actions.ActionSequencesHideSelected;
 import gui.actions.ActionSequencesInvertSelection;
+import gui.actions.ActionSequencesSelect;
 import gui.actions.ActionSequencesSelectByGroup;
 import gui.actions.ActionSequencesShowAll;
 import gui.actions.ActionSequencesShowSelected;
+import gui.actions.ActionSequencesSort;
+import gui.actions.ActionToolsBuildTree;
+import gui.actions.ActionToolsRetrainHMM;
 import gui.actions.ActionViewGroupings;
 import gui.actions.ActionViewTree;
 import gui.sequencebundle.JSequenceBundle;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
-import java.awt.Image;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.util.Map;
-import javax.swing.BorderFactory;
 import javax.swing.Icon;
-import javax.swing.ImageIcon;
-import javax.swing.JCheckBoxMenuItem;
 import javax.swing.JMenuItem;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JSplitPane;
-import javax.swing.border.Border;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
 import javax.swing.event.MenuEvent;
 import javax.swing.event.MenuListener;
-import javax.swing.plaf.basic.BasicComboBoxUI;
 import org.phylowidget.PhyloTree;
 import org.phylowidget.alvis.PhyloWidgetManager;
 import org.phylowidget.alvis.PhyloWidgetWrapper;
@@ -101,10 +94,10 @@ public final class MainFrame extends javax.swing.JFrame {
 	AlignmentPropertyHandler alignmentPropertyHandler;
 	SequenceGroupsPropertyHandler sequenceGroupsPropertyHandler;
 	GroupColorsPropertyHandler groupColorsPropertyHandler;
+	TreePropertyHandler treePropertyHandler;	
 	private final JMenuItem[] mnuFileOpenHistory = new JMenuItem[8];
-	private Alvis alvis;
+	private final Alvis alvis;
 	private PhyloWidgetWrapper phyloWidget;
-	private TreePropertyHandler treePropertyHandler;
 	
     /**
      * Creates new form MainFrame
@@ -112,6 +105,7 @@ public final class MainFrame extends javax.swing.JFrame {
     public MainFrame(Alvis alvis) {
 		this.alvis = alvis;
 		DialogFactory.setDefaultComponent(this);
+        initComponents(); // generated code		
 		init();
 	}
 
@@ -127,7 +121,6 @@ public final class MainFrame extends javax.swing.JFrame {
 		});
 		
 		this.getContentPane().removeAll();
-        initComponents(); // generated code
         myInitComponents(); // my custom code
 		if (isVisible()) {
 			setSize(size);
@@ -186,13 +179,13 @@ public final class MainFrame extends javax.swing.JFrame {
 		mnuSequencesAssignToGroup.addMenuListener(new MenuListener() {
 			@Override
 			public void menuSelected(MenuEvent e) {
+				mnuSequencesAssignToGroup.removeAll();
 				for (int i=0;i<SequenceGroupsPanel.MAX_GROUPS;i++) {
 					mnuSequencesAssignToGroup.add(new ActionSequencesAssignGroup(alvis.getDataModel().getSequenceGroups(), alignmentPanel.getNameList(), i, alvis.getDataModel().getColorModel().get(i)));
 				}
 			}
 			@Override
 			public void menuDeselected(MenuEvent e) {
-				mnuSequencesAssignToGroup.removeAll();
 			}
 			@Override
 			public void menuCanceled(MenuEvent e) {
@@ -202,13 +195,13 @@ public final class MainFrame extends javax.swing.JFrame {
 		mnuSequencesSelectByGroup.addMenuListener(new MenuListener() {
 			@Override
 			public void menuSelected(MenuEvent e) {
+				mnuSequencesSelectByGroup.removeAll();				
 				for (int i=0;i<SequenceGroupsPanel.MAX_GROUPS;i++) {
 					mnuSequencesSelectByGroup.add(new ActionSequencesSelectByGroup(alvis.getDataModel().getAlignment(), alvis.getDataModel().getSequenceGroups(), alignmentPanel.getNameList(), i, alvis.getDataModel().getColorModel().get(i)));
 				}
 			}
 			@Override
 			public void menuDeselected(MenuEvent e) {
-				mnuSequencesSelectByGroup.removeAll();
 			}
 			@Override
 			public void menuCanceled(MenuEvent e) {
@@ -218,6 +211,7 @@ public final class MainFrame extends javax.swing.JFrame {
 		mnuBundleShowGroup.addMenuListener(new MenuListener() {
 			@Override
 			public void menuSelected(MenuEvent e) {
+				mnuBundleShowGroup.removeAll();				
 				for (int i=0;i<SequenceGroupsPanel.MAX_GROUPS;i++) {
 					StayOpenCheckBoxMenuItem item = new StayOpenCheckBoxMenuItem();
 					item.setAction(new ActionBundleShowGroup(bundlesView, i, alvis.getDataModel().getColorModel().get(i)));
@@ -226,7 +220,6 @@ public final class MainFrame extends javax.swing.JFrame {
 			}
 			@Override
 			public void menuDeselected(MenuEvent e) {
-				mnuBundleShowGroup.removeAll();
 			}
 			@Override
 			public void menuCanceled(MenuEvent e) {
@@ -319,6 +312,7 @@ public final class MainFrame extends javax.swing.JFrame {
 		mnuFileSave.setAction(new ActionFileSave(alvis));
 		mnuFileNew.setAction(new ActionFileNew(alvis));
 		mnuOptionsColors.setAction(new ActionOptionsColors(alvis.getDataModel()));
+		mnuFileHistory.removeAll();
 		for (int i=0;i<mnuFileOpenHistory.length;i++) {
 			mnuFileOpenHistory[i]=new JMenuItem(new ActionFileOpenHistory(alvis, i));
 			mnuFileHistory.add(mnuFileOpenHistory[i]);
@@ -327,6 +321,7 @@ public final class MainFrame extends javax.swing.JFrame {
 		mnuFileExportFisherScores.setAction(new ActionFileExportFisherScores(alvis.getDataModel()));
 		mnuFileImportTree.setAction(new ActionFileImportTree(alvis.getDataModel()));
 		mnuFileExportTree.setAction(new ActionFileExportTree(alvis.getDataModel()));
+		mnuFileExportGroups.setAction(new ActionFileExportGroups(alvis.getDataModel()));
 		mnuViewTree.setAction(new ActionViewTree(alvis.getDataModel(), phyloWidget));
 		mnuBundleExport.setAction(new ActionBundleExport(alvis.getDataModel(), bundlesView));
 		mnuBundleRedraw.setAction(new ActionBundleRedraw(alvis.getDataModel(), bundlesView));
@@ -364,6 +359,7 @@ public final class MainFrame extends javax.swing.JFrame {
 			phyloWidget.setSequences(msa);
 
 			panMain.add(splitMain, BorderLayout.CENTER);
+			panMain.add(bundlesView.getSequenceBundleToolBar(), BorderLayout.NORTH);
 //			panMain.validate();
 		}
 		
@@ -400,6 +396,7 @@ public final class MainFrame extends javax.swing.JFrame {
         mnuFileImportTree = new javax.swing.JMenuItem();
         mnuFileExportTree = new javax.swing.JMenuItem();
         mnuFileExportFisherScores = new javax.swing.JMenuItem();
+        mnuFileExportGroups = new javax.swing.JMenuItem();
         jSeparator2 = new javax.swing.JPopupMenu.Separator();
         mnuFileExit = new javax.swing.JMenuItem();
         mnuSequences = new javax.swing.JMenu();
@@ -472,6 +469,9 @@ public final class MainFrame extends javax.swing.JFrame {
 
         mnuFileExportFisherScores.setText("Export Fisher scores...");
         mnuFile.add(mnuFileExportFisherScores);
+
+        mnuFileExportGroups.setText("Export groups");
+        mnuFile.add(mnuFileExportGroups);
         mnuFile.add(jSeparator2);
 
         mnuFileExit.setText("Exit");
@@ -618,6 +618,7 @@ public final class MainFrame extends javax.swing.JFrame {
     private javax.swing.JMenu mnuFile;
     private javax.swing.JMenuItem mnuFileExit;
     private javax.swing.JMenuItem mnuFileExportFisherScores;
+    private javax.swing.JMenuItem mnuFileExportGroups;
     private javax.swing.JMenuItem mnuFileExportTree;
     private javax.swing.JMenu mnuFileHistory;
     private javax.swing.JMenuItem mnuFileImportTree;
