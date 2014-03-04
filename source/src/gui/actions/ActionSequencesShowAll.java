@@ -9,8 +9,6 @@ package gui.actions;
 import gui.MultipleAlignmentPanelExtension;
 import java.awt.event.ActionEvent;
 import javax.swing.AbstractAction;
-import javax.swing.event.ListSelectionEvent;
-import javax.swing.event.ListSelectionListener;
 
 /**
  *

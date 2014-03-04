@@ -53,6 +53,7 @@ public class SplashScreen extends JWindow {
 		if (b) {
 			pack();
 			setLocationRelativeTo(null);
+			setAlwaysOnTop(true);
 		}
 		super.setVisible(b);
 	}

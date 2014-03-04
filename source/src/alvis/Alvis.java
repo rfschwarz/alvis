@@ -103,7 +103,8 @@ public class Alvis {
 		SubstitutionMatrixRepository.init();
 		
 		splash.setStatusText("Creating UI...");
-        frmMain = new MainFrame(this);           		
+        frmMain = new MainFrame(this);  
+		frmMain.setLocationRelativeTo(null);
         setDataModel(new AlvisDataModel());
 //		splash.setStatusText("Waiting for you to read the splash screen...");
 //		try {
@@ -152,7 +153,8 @@ public class Alvis {
 	private void saveSettings() {
 		// save properties
 		String home = System.getProperty("user.home");
-		Properties globalSettings = FileHistory.getInstance().toProperties();
+		Properties globalSettings = new Properties();
+		FileHistory.getInstance().toProperties(globalSettings);
 		this.settings.toProperties(globalSettings);
 		try {
 			globalSettings.store(new FileOutputStream(home+"/"+ALVIS_CONFIG_FILE), "Alvis settings");

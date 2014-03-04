@@ -26,8 +26,12 @@ public class ActionBundleShowAllGroups extends AbstractAction{
 	@Override
 	public void actionPerformed(ActionEvent e) {
 		Set<Integer> groups = new HashSet<>(bundle.getSequenceGroups().values());
+		boolean allvisible=true;
+		for (int group:groups) {
+			allvisible &= bundle.isShowingGroup(group);
+		}
 		for (int group:groups){
-			bundle.setShowingGroup(group, true);
+			bundle.setShowingGroup(group, !allvisible);
 		}
 	}
 	
