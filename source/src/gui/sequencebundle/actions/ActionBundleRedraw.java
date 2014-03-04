@@ -4,10 +4,8 @@
  * and open the template in the editor.
  */
 
-package gui.actions;
+package gui.sequencebundle.actions;
 
-import alvis.Alvis;
-import alvis.AlvisDataModel;
 import gui.sequencebundle.JSequenceBundle;
 import java.awt.event.ActionEvent;
 import java.awt.event.InputEvent;
@@ -24,14 +22,12 @@ import javax.swing.KeyStroke;
  */
 public class ActionBundleRedraw extends AbstractAction implements PropertyChangeListener{
 	JSequenceBundle bundle;
-	private final AlvisDataModel dataModel;
-	public ActionBundleRedraw(AlvisDataModel dataModel, JSequenceBundle bundle) {
+	public ActionBundleRedraw(JSequenceBundle bundle) {
 		super("Redraw");
 		this.bundle=bundle;
-		this.dataModel = dataModel;
 		putValue(ACCELERATOR_KEY, KeyStroke.getKeyStroke(KeyEvent.VK_R, InputEvent.CTRL_DOWN_MASK));	
-		dataModel.addPropertyChangeListener(AlvisDataModel.PROPERTY_ALIGNMENT, this);
-		setEnabled(dataModel.getAlignment()!=null);
+		this.bundle.addPropertyChangeListener(JSequenceBundle.PROP_ALIGNMENT, this);
+		setEnabled(this.bundle.getAlignment()!=null);
 	}
 
 	@Override
@@ -41,7 +37,7 @@ public class ActionBundleRedraw extends AbstractAction implements PropertyChange
 
 	@Override
 	public void propertyChange(PropertyChangeEvent evt) {
-		setEnabled(dataModel.getAlignment()!=null);
+		setEnabled(this.bundle.getAlignment()!=null);
 	}
 	
 	

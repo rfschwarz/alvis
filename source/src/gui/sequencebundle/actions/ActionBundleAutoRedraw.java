@@ -4,10 +4,8 @@
  * and open the template in the editor.
  */
 
-package gui.actions;
+package gui.sequencebundle.actions;
 
-import alvis.Alvis;
-import alvis.AlvisDataModel;
 import gui.sequencebundle.JSequenceBundle;
 import java.awt.event.ActionEvent;
 import java.beans.PropertyChangeEvent;
@@ -21,14 +19,10 @@ import javax.swing.JCheckBoxMenuItem;
  */
 public class ActionBundleAutoRedraw extends AbstractAction implements PropertyChangeListener{
 	JSequenceBundle bundle;
-	private AlvisDataModel dataModel;
 	
-	public ActionBundleAutoRedraw(AlvisDataModel dataModel, JSequenceBundle bundle) {
+	public ActionBundleAutoRedraw(JSequenceBundle bundle) {
 		super("Auto redraw");
 		this.bundle=bundle;
-		this.dataModel = dataModel;
-		dataModel.addPropertyChangeListener(AlvisDataModel.PROPERTY_ALIGNMENT, this);
-		setEnabled(dataModel.getAlignment()!=null);
 	}
 
 	@Override
@@ -39,7 +33,6 @@ public class ActionBundleAutoRedraw extends AbstractAction implements PropertyCh
 
 	@Override
 	public void propertyChange(PropertyChangeEvent evt) {
-		setEnabled(dataModel.getAlignment()!=null);
 	}
 	
 }

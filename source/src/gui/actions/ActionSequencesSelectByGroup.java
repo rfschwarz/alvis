@@ -6,6 +6,7 @@
 
 package gui.actions;
 
+import com.general.resources.MyJavaResources;
 import de.biozentrum.bioinformatik.sequence.Sequence;
 import gui.AlvisResources;
 import java.awt.Color;
@@ -30,7 +31,7 @@ public class ActionSequencesSelectByGroup extends AbstractAction {
 		this.group=group;
 		this.list=list;
 		putValue(NAME, String.valueOf(group+1));
-		putValue(SMALL_ICON, AlvisResources.createColoredSquare(12, color));	
+		putValue(SMALL_ICON, MyJavaResources.createColoredSquare(12, color));	
 		setEnabled(this.allSequences!=null);
 	}
 	

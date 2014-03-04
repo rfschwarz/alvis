@@ -4,9 +4,8 @@
  * and open the template in the editor.
  */
 
-package gui.actions;
+package gui.sequencebundle.actions;
 
-import alvis.AlvisDataModel;
 import com.general.gui.dialog.DialogFactory;
 import gui.GUIConstants;
 import gui.sequencebundle.JSequenceBundle;
@@ -25,18 +24,12 @@ import javax.swing.filechooser.FileFilter;
  */
 public class ActionBundleExport extends AbstractAction implements PropertyChangeListener{
 	JSequenceBundle sequenceBundle;
-	private AlvisDataModel dataModel;
 	
-	public ActionBundleExport(AlvisDataModel dataModel) {
-		this(dataModel, null);
-	}
-	
-	public ActionBundleExport(AlvisDataModel dataModel, JSequenceBundle jsb) {
+	public ActionBundleExport(JSequenceBundle jsb) {
 		super("Export as PNG...");
 		this.sequenceBundle=jsb;
-		this.dataModel = dataModel;
-		this.dataModel.addPropertyChangeListener(AlvisDataModel.PROPERTY_ALIGNMENT, this);
-		setEnabled(this.dataModel.getAlignment()!=null);
+		this.sequenceBundle.addPropertyChangeListener(JSequenceBundle.PROP_ALIGNMENT, this);
+		setEnabled(this.sequenceBundle.getAlignment()!=null);
 	}
 
 	@Override
@@ -68,7 +61,7 @@ public class ActionBundleExport extends AbstractAction implements PropertyChange
 
 	@Override
 	public void propertyChange(PropertyChangeEvent evt) {
-		setEnabled(dataModel.getAlignment()!=null);
+		setEnabled(sequenceBundle.getAlignment()!=null);
 	}
 	
 }

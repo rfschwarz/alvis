@@ -7,6 +7,7 @@
 package gui.actions;
 
 import com.general.containerModel.impl.MapListenerDecorator;
+import com.general.resources.MyJavaResources;
 import de.biozentrum.bioinformatik.sequence.Sequence;
 import gui.AlvisResources;
 import java.awt.Color;
@@ -34,7 +35,7 @@ public class ActionSequencesAssignGroup extends AbstractAction implements ListSe
 		this.list.getSelectionModel().addListSelectionListener(this);
 		setEnabled(!this.list.getSelectionModel().isSelectionEmpty());
 		putValue(NAME, String.valueOf(group+1));
-		putValue(SMALL_ICON, AlvisResources.createColoredSquare(12, color));	
+		putValue(SMALL_ICON, MyJavaResources.createColoredSquare(12, color));	
 	}
 	
 	@Override

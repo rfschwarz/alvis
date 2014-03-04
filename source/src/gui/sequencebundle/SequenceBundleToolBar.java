@@ -7,10 +7,10 @@
 package gui.sequencebundle;
 
 import com.general.gui.controls.NumericTextField;
-import com.general.gui.controls.StayOpenCheckBoxMenuItem;
 import com.general.gui.noia.NoiaIconRepository;
-import gui.actions.ActionBundleShowGroup;
-import gui.actions.ActionBundleShowSelection;
+import gui.sequencebundle.actions.ActionBundleShowAllGroups;
+import gui.sequencebundle.actions.ActionBundleShowGroup;
+import gui.sequencebundle.actions.ActionBundleShowSelection;
 import gui.sequencebundle.event.GridPoint;
 import java.awt.Point;
 import java.awt.Rectangle;
@@ -20,7 +20,6 @@ import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 import javax.swing.Action;
 import javax.swing.JButton;
-import javax.swing.JCheckBoxMenuItem;
 import javax.swing.JLabel;
 import javax.swing.JMenu;
 import javax.swing.JToggleButton;
@@ -37,8 +36,8 @@ public class SequenceBundleToolBar extends JToolBar{
 	private JButton cmdRight;
 	private JButton cmdGoto;
 	private NumericTextField txtGoto;
-	private JSequenceBundle bundle;
-	private JMenu mnuShowGroup;
+	private final JSequenceBundle bundle;
+	private JToggleButton[] cmdShowGroups;
 	public SequenceBundleToolBar(JSequenceBundle bundle) {
 		this.bundle=bundle;
 		init();
@@ -138,13 +137,18 @@ public class SequenceBundleToolBar extends JToolBar{
 		this.add(cmdGoto);
 		this.add(txtGoto);
 		this.add(new Separator());
+		
+		this.cmdShowGroups = new JToggleButton[bundle.bundleRenderer.groupIDs.size()];
 		this.add(new JLabel("Show groups: "));
+		JButton cmdShowAll = new JButton(new ActionBundleShowAllGroups(bundle));
+		cmdShowAll.setFocusable(false);
+		this.add(cmdShowAll);
 		for (int group:bundle.bundleRenderer.groupIDs) {
-//			StayOpenCheckBoxMenuItem item = new StayOpenCheckBoxMenuItem();
-			Action item = new ActionBundleShowGroup(bundle, group, bundle.getSequenceBundleColorModel().get(group));
-			JToggleButton tb = new JToggleButton(item);
-			tb.setFocusable(false);
-			this.add(tb);
+			int groupidx = bundle.bundleRenderer.groupIDs.entryIndex(group);
+			Action item = new ActionBundleShowGroup(bundle, group);
+			cmdShowGroups[groupidx] = new JToggleButton(item);
+			cmdShowGroups[groupidx].setFocusable(false);
+			this.add(cmdShowGroups[groupidx]);
 		}
 		this.add(new Separator());
 		JToggleButton tb = new JToggleButton(new ActionBundleShowSelection(bundle));

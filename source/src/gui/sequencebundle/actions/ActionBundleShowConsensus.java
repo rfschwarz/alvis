@@ -4,7 +4,7 @@
  * and open the template in the editor.
  */
 
-package gui.actions;
+package gui.sequencebundle.actions;
 
 import gui.sequencebundle.JSequenceBundle;
 import java.awt.event.ActionEvent;

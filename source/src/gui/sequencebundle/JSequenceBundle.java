@@ -45,8 +45,10 @@ import java.awt.image.ColorModel;
 import java.awt.image.RenderedImage;
 import java.awt.image.SampleModel;
 import java.awt.image.WritableRenderedImage;
+import java.beans.PropertyChangeSupport;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Map.Entry;
 import javax.swing.DefaultListSelectionModel;
 import javax.swing.JComponent;
 import javax.swing.JToolTip;
@@ -62,6 +64,21 @@ import prefuse.util.ui.JCustomTooltip;
  * @author Roland Schwarz (rfs32@cam.ac.uk)
  */
 public class JSequenceBundle extends JComponent implements AlignmentVisibilityListener{
+	public static final String PROP_ALIGNMENT="alignment";
+	public static final String PROP_ALIGNMENT_SELECTION_MODEL="alignmentSelectionModel";	
+	public static final String PROP_AUTO_REDRAW="autoRedraw";
+	public static final String PROP_BUNDLE_INDENT="bundleIndent";
+	public static final String PROP_GAP_CHAR="gapChar";
+	public static final String PROP_GRID_SELECTION_MODEL="gridSelectionModel";
+	public static final String PROP_SELECTION_ENABLED="selectionEnabled";
+	public static final String PROP_SEQUENCE_BUNDLE_COLOR_MODEL="sequenceBundleColorModel";
+	public static final String PROP_SEQUENCE_GROUPS="sequenceGroups";
+	public static final String PROP_SEQUENCE_SELECTION_MODEL="sequenceSelectionModel";
+	public static final String PROP_SHOWING_CONSENSUS="showingConsensus";
+	public static final String PROP_SHOWING_GROUP="showingGroup";
+	public static final String PROP_SHOWING_SELECTION="showingSelection";
+	public static final String PROP_VISIBILITY_MODEL="visibilityModel";
+	
 	char gapChar;
 	Map<Sequence, Integer> sequenceGroups;
 	MultipleAlignment alignment;
@@ -475,11 +492,13 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 	/**
 	 * @param isSelectionEnabled the isSelectionEnabled to set
 	 */
-	public void setIsSelectionEnabled(boolean isSelectionEnabled) {
+	public void setSelectionEnabled(boolean isSelectionEnabled) {
+		boolean oldval =this.selectionEnabled;
 		if (!isSelectionEnabled && this.selectionEnabled) {
 			clearSelection();
 		}
 		this.selectionEnabled = isSelectionEnabled;
+		firePropertyChange(PROP_SELECTION_ENABLED, oldval, this.selectionEnabled);
 	}
 
 	/**
@@ -493,8 +512,10 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 	 * @param lsm
 	 */
 	public void setSequenceSelectionModel(ListSelectionModel lsm) {
+		ListSelectionModel oldval = this.sequenceSelectionModel;
 		this.sequenceSelectionModel = lsm;
 		sequenceSelectionModel.addListSelectionListener(eventManager.sequenceSelectionListener);
+		firePropertyChange(PROP_SEQUENCE_SELECTION_MODEL, oldval, this.sequenceSelectionModel);
 	}
 
 	/**
@@ -508,13 +529,18 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 	 * @param gridSelectionModel the gridSelectionModel to set
 	 */
 	public void setGridSelectionModel(GridSelectionModel gridSelectionModel) {
+		GridSelectionModel oldval = this.gridSelectionModel;
 		this.gridSelectionModel = gridSelectionModel;
 		gridSelectionModel.addGridSelectionListener(eventManager.gridSelectionListener);
+		firePropertyChange(PROP_GRID_SELECTION_MODEL, oldval, this.gridSelectionModel);
 	}
 
 	public void setAlignmentSelectionModel(AlignmentSelectionModel asm) {
+		AlignmentSelectionModel oldval = this.alignmentSelectionModel;
+		oldval.removeAlignmentSelectionListener(eventManager.alignmentSelectionListener);
 		this.alignmentSelectionModel = asm;
 		this.alignmentSelectionModel.addAlignmentSelectionListener(eventManager.alignmentSelectionListener);
+		firePropertyChange(PROP_ALIGNMENT_SELECTION_MODEL, oldval, this.alignmentSelectionModel);
 	}
 	
 	/**
@@ -529,6 +555,7 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 	 */
 	public void setAlignment(MultipleAlignment alignment) {
 		this.clearSelection();
+		MultipleAlignment oldval = this.alignment;
 		this.alignment = alignment;
 		if (alignment!=null) {
 			legendRenderer = AbstractLegendRenderer.createDefaultLegendRenderer(this.alignment.getAlphabet(), this.colorModel);
@@ -546,6 +573,7 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 		if (automaticRedraw) {
 			redraw();
 		}
+		firePropertyChange(PROP_ALIGNMENT, oldval, this.alignment);
 	}
 
 	/**
@@ -559,6 +587,7 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 	 * @param sequenceGroups the sequenceGroups to set
 	 */
 	public void setSequenceGroups(Map<Sequence, Integer> sequenceGroups) {
+		Map<Sequence, Integer> oldval = this.sequenceGroups;
 		this.sequenceGroups=sequenceGroups;
 		if (automaticRedraw) {
 			redraw();
@@ -566,9 +595,11 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 		if (this.sequenceBundleToolBar!=null) {		
 			this.sequenceBundleToolBar.update();
 		}
+		firePropertyChange(PROP_SEQUENCE_GROUPS, oldval, this.sequenceGroups);
 	}
 
 	public void setSequenceBundleColorModel(SequenceBundleColorModel cm) {
+		SequenceBundleColorModel oldval = this.colorModel;
 		this.colorModel=cm;
 		setBackground(colorModel.getBackgroundColor());
 		legendRenderer.setColorModel(colorModel);
@@ -576,6 +607,7 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 		if (this.sequenceBundleToolBar!=null) {		
 			this.sequenceBundleToolBar.update();
 		}
+		firePropertyChange(PROP_SEQUENCE_BUNDLE_COLOR_MODEL, oldval, this.colorModel);
 		if (automaticRedraw) redraw();
 	}
 	
@@ -640,7 +672,9 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 	 * @param gapChar the gapChar to set
 	 */
 	public void setGapChar(char gapChar) {
+		char oldval = this.gapChar;
 		this.gapChar = gapChar;
+		firePropertyChange(PROP_GAP_CHAR, oldval, this.gapChar);
 	}
 
 	/**
@@ -654,7 +688,9 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 	 * @param bundleIndent the bundleIndent to set
 	 */
 	public void setBundleIndent(int bundleIndent) {
+		int oldval = this.bundleIndent;
 		this.bundleIndent = bundleIndent + bundleRenderer.getCellWidth()/2;
+		firePropertyChange(PROP_BUNDLE_INDENT, oldval, this.bundleIndent);
 		repaint();
 	}
 
@@ -676,7 +712,9 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 	 * @param automaticRedraw the automaticRedraw to set
 	 */
 	public void setAutomaticRedraw(boolean automaticRedraw) {
+		boolean oldval = this.automaticRedraw;
 		this.automaticRedraw = automaticRedraw;
+		firePropertyChange(PROP_AUTO_REDRAW, oldval, this.automaticRedraw);
 	}
 
 	/**
@@ -690,8 +728,10 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 	 * @param showConsensus the showConsensus to set
 	 */
 	public void setShowingConsensus(boolean showConsensus) {
+		boolean oldval = this.showingConsensus;
 		if (this.showingConsensus!=showConsensus){
 			this.showingConsensus = showConsensus;
+			firePropertyChange(PROP_SHOWING_CONSENSUS, oldval, this.showingConsensus);
 			repaint(); // redraw not necessary, just repaint
 		}
 	}
@@ -707,8 +747,10 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 	 * @param showingSelection the showingSelection to set
 	 */
 	public void setShowingSelection(boolean showingSelection) {
+		boolean oldval = this.showingSelection;
 		if (this.showingSelection!=showingSelection){
 			this.showingSelection = showingSelection;
+			firePropertyChange(PROP_SHOWING_SELECTION, oldval, this.showingSelection);
 			repaint(); // redraw not necessary, just repaint
 		}
 	}
@@ -724,8 +766,10 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 	 * @param sequenceVisibilityModel the sequenceVisibilityModel to set
 	 */
 	public void setVisibilityModel(SequenceVisibilityModel sequenceVisibilityModel) {
+		SequenceVisibilityModel oldval = this.visibilityModel;
 		this.visibilityModel = sequenceVisibilityModel;
-		sequenceVisibilityModel.addVisibilityListener(this);		
+		sequenceVisibilityModel.addVisibilityListener(this);
+		firePropertyChange(PROP_VISIBILITY_MODEL, oldval, this.visibilityModel);
 	}
 
 	@Override
@@ -740,8 +784,10 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 	}
 	
 	public void setShowingGroup(int group, boolean value){
+		Boolean oldval = groupVisibility.get(group);
 		groupVisibility.put(group, value);
 		if (sequenceGroups.containsValue(group)){
+			firePropertyChange(PROP_SHOWING_GROUP, oldval, (Boolean)value);
 			repaint();
 		}
 	}
@@ -753,6 +799,7 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 		this.sequenceBundleToolBar=new SequenceBundleToolBar(this);
 		return sequenceBundleToolBar;
 	}
+	
 	
 	private class SequenceTransferHandler extends TransferHandler {
 		int seqCount=0;

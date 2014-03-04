@@ -4,34 +4,34 @@
  * and open the template in the editor.
  */
 
-package gui.actions;
+package gui.sequencebundle.actions;
 
+import com.general.resources.MyJavaResources;
 import gui.sequencebundle.JSequenceBundle;
+import java.awt.Color;
 import java.awt.event.ActionEvent;
+import java.util.HashSet;
+import java.util.Set;
 import javax.swing.AbstractAction;
 import javax.swing.AbstractButton;
+import static javax.swing.Action.SMALL_ICON;
 
 /**
  *
  * @author Roland Schwarz (rfs32@cam.ac.uk)
  */
-public class ActionBundleShowSelection extends AbstractAction{
+public class ActionBundleShowAllGroups extends AbstractAction{
 	private final JSequenceBundle bundle;
-	public ActionBundleShowSelection(JSequenceBundle bundle){
-		super("Show selection");
+	public ActionBundleShowAllGroups(JSequenceBundle bundle){
+		super("All");
 		this.bundle=bundle;
-		putValue(SELECTED_KEY, bundle.isShowingSelection());
 	}
 			
 	@Override
 	public void actionPerformed(ActionEvent e) {
-		boolean show=true;
-		if (e.getSource() instanceof AbstractButton) {
-			AbstractButton mnu = (AbstractButton)e.getSource();
-			show = mnu.isSelected();
-		}
-		if (bundle!=null){
-			bundle.setShowingSelection(show);
+		Set<Integer> groups = new HashSet<>(bundle.getSequenceGroups().values());
+		for (int group:groups){
+			bundle.setShowingGroup(group, true);
 		}
 	}
 	

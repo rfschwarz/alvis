@@ -4,30 +4,23 @@
  * and open the template in the editor.
  */
 
-package gui.actions;
+package gui.sequencebundle.actions;
 
-import gui.AlvisResources;
 import gui.sequencebundle.JSequenceBundle;
-import java.awt.Color;
 import java.awt.event.ActionEvent;
 import javax.swing.AbstractAction;
 import javax.swing.AbstractButton;
-import static javax.swing.Action.SMALL_ICON;
-import javax.swing.JCheckBoxMenuItem;
 
 /**
  *
  * @author Roland Schwarz (rfs32@cam.ac.uk)
  */
-public class ActionBundleShowGroup extends AbstractAction{
+public class ActionBundleShowSelection extends AbstractAction{
 	private final JSequenceBundle bundle;
-	private final int group;
-	public ActionBundleShowGroup(JSequenceBundle bundle, int group, Color color){
-		super(String.valueOf(group+1));
+	public ActionBundleShowSelection(JSequenceBundle bundle){
+		super("Show selection");
 		this.bundle=bundle;
-		this.group = group;
-		putValue(SMALL_ICON, AlvisResources.createColoredSquare(12, color));
-		putValue(SELECTED_KEY, bundle.isShowingGroup(group));
+		putValue(SELECTED_KEY, bundle.isShowingSelection());
 	}
 			
 	@Override
@@ -38,7 +31,7 @@ public class ActionBundleShowGroup extends AbstractAction{
 			show = mnu.isSelected();
 		}
 		if (bundle!=null){
-			bundle.setShowingGroup(group, show);
+			bundle.setShowingSelection(show);
 		}
 	}
 	
