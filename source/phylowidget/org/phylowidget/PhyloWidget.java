@@ -19,6 +19,7 @@
 package org.phylowidget;
 
 import java.awt.event.KeyEvent;
+import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -126,8 +127,16 @@ public class PhyloWidget extends PWPublicMethods
 				clearQueues();
 			}
 		};
-		//		setup.run();
-		pwc.createThread(setup).start();
+
+        try {
+            SwingUtilities.invokeAndWait(setup);
+        } catch (InterruptedException e) {
+            e.printStackTrace();
+        } catch (InvocationTargetException e) {
+            e.printStackTrace();
+        }
+
+        // pwc.createThread(setup).start();
 	}
 
 	DoubleBuffer dbr;
