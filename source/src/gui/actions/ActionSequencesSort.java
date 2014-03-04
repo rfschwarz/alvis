@@ -65,7 +65,7 @@ public class ActionSequencesSort extends AbstractAction implements PropertyChang
 		try {
 			task.get();
 		} catch (InterruptedException | ExecutionException ex) {
-			DialogFactory.showErrorMessage(ex.getMessage(), "Error:");
+			DialogFactory.showErrorMessage(ex.toString(), "Error:");
 		}
 	}
 	

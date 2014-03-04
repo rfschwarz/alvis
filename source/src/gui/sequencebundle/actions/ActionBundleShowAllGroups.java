@@ -6,15 +6,11 @@
 
 package gui.sequencebundle.actions;
 
-import com.general.resources.MyJavaResources;
 import gui.sequencebundle.JSequenceBundle;
-import java.awt.Color;
 import java.awt.event.ActionEvent;
 import java.util.HashSet;
 import java.util.Set;
 import javax.swing.AbstractAction;
-import javax.swing.AbstractButton;
-import static javax.swing.Action.SMALL_ICON;
 
 /**
  *

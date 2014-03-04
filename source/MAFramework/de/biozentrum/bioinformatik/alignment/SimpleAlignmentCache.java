@@ -22,14 +22,12 @@ public class SimpleAlignmentCache implements IAlignmentCachingStrategy, Alignmen
     private transient char[][] columnCache;
     private static final long serialVersionUID=1L;
 	
-    public SimpleAlignmentCache() {}
-    
-    public SimpleAlignmentCache(MultipleAlignment alignment) {
-        register(alignment);
+    public SimpleAlignmentCache() {
     }
 
 	private void readObject(ObjectInputStream in) throws IOException, ClassNotFoundException {
         in.defaultReadObject();
+		alignment.addAlignmentListener(this);
 		rebuildCache();
     }
 	
@@ -46,7 +44,7 @@ public class SimpleAlignmentCache implements IAlignmentCachingStrategy, Alignmen
         rebuildCache();
     }
     
-    protected void rebuildCache() {
+    private void rebuildCache() {
         this.columnCache = new char[alignment.getLength()][alignment.getSequenceCount()];
         
         for (int i=0;i<alignment.getSequenceCount();i++) {
