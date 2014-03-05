@@ -13,7 +13,10 @@ import java.util.EventListener;
  * @author Roland Schwarz (rfs32@cam.ac.uk)
  */
 public interface SequenceBundlesMouseListener extends EventListener{
-	public void sequenceBundleGridClicked(SequenceBundlesMouseEvent e);
-	public void sequenceBundleGridCellEntered(SequenceBundlesMouseEvent e);
-	public void sequenceBundleGridCellLeft(SequenceBundlesMouseEvent e);
+	public void sequenceBundleGridClicked(SequenceBundleMouseEvent e);
+	public void sequenceBundleGridCellEntered(SequenceBundleMouseEvent e);
+	public void sequenceBundleGridCellLeft(SequenceBundleMouseEvent e);
+	public void sequenceBundleGridPressed(SequenceBundleMouseEvent e);
+	public void sequenceBundleGridReleased(SequenceBundleMouseEvent e);
+	public void sequenceBundleGridDragged(SequenceBundleMouseEvent e);
 }

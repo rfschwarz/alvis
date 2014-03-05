@@ -1,8 +1,11 @@
 package com.general.gui;
 
-import javax.swing.*;
-import java.awt.*;
-import com.general.utils.GUIutils;
+import java.awt.BorderLayout;
+import java.awt.Color;
+import javax.swing.BorderFactory;
+import javax.swing.ImageIcon;
+import javax.swing.JLabel;
+import javax.swing.JWindow;
 
 /**
  * <p>

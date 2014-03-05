@@ -14,11 +14,11 @@ import java.util.EventObject;
  *
  * @author Roland Schwarz (rfs32@cam.ac.uk)
  */
-public class SequenceBundlesMouseEvent extends EventObject{
+public class SequenceBundleMouseEvent extends EventObject{
 	private final GridPoint gridPoint;
 	private final MouseEvent sourceEvent;
 	
-	public SequenceBundlesMouseEvent(MouseEvent mouseEvent, GridPoint gridPoint) {
+	public SequenceBundleMouseEvent(MouseEvent mouseEvent, GridPoint gridPoint) {
 		super(mouseEvent.getSource());
 		this.gridPoint = gridPoint;
 		this.sourceEvent=mouseEvent;

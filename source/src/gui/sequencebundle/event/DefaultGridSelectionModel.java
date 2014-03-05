@@ -77,11 +77,19 @@ public class DefaultGridSelectionModel implements GridSelectionModel{
 
 	@Override
 	public void addSelectionArea(GridPoint from, GridPoint to) {
-		for (GridPoint p:GridPoint.gridPointRaster(from, to)) {
-			if (cellModel.add(p)) {
-				fireValueChanged(new GridSelectionEvent(this, GridSelectionEvent.Type.CELL, p,p, true));
-				if (this.valueIsAdjusting) {
-					addToModifiedArea(p);
+		for (GridPoint p:GridPoint.enclosingRectangle(from, to)) {
+			if (p.isColHeader()){
+				colModel.addSelectionInterval(p.x, p.x);
+				if (valueIsAdjusting) addToModifiedArea(p);
+			} else if (p.isRowHeader()){
+				rowModel.addSelectionInterval(p.y, p.y);
+				if (valueIsAdjusting) addToModifiedArea(p);
+			} else {
+				if (cellModel.add(p)) {
+					fireValueChanged(new GridSelectionEvent(this, GridSelectionEvent.Type.CELL, p,p, true));
+					if (this.valueIsAdjusting) {
+						addToModifiedArea(p);
+					}
 				}
 			}
 		}
@@ -127,7 +135,7 @@ public class DefaultGridSelectionModel implements GridSelectionModel{
 
 	@Override
 	public void removeSelectionArea(GridPoint from, GridPoint to) {
-		for (GridPoint p : GridPoint.gridPointRaster(from, to)) {
+		for (GridPoint p : GridPoint.enclosingRectangle(from, to)) {
 			if (cellModel.remove(p)) {
 				fireValueChanged(new GridSelectionEvent(this, GridSelectionEvent.Type.CELL, p, p, true));
 				if (this.valueIsAdjusting) {

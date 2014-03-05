@@ -24,10 +24,11 @@ import gui.TransferableSequences;
 import gui.sequencebundle.event.DefaultGridSelectionModel;
 import gui.sequencebundle.event.GridPoint;
 import gui.sequencebundle.event.GridSelectionModel;
-import gui.sequencebundle.event.SequenceBundlesMouseEvent;
+import gui.sequencebundle.event.SequenceBundleMouseEvent;
 import gui.sequencebundle.event.SequenceBundlesMouseListener;
 import gui.sequencebundle.tooltip.SBToolTipFactory;
 import gui.sequencebundle.tooltip.SBToolTipPanel;
+import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics;
@@ -38,6 +39,7 @@ import java.awt.Rectangle;
 import java.awt.datatransfer.Transferable;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.awt.event.MouseListener;
 import java.awt.event.MouseMotionAdapter;
 import java.awt.geom.AffineTransform;
 import java.awt.image.BufferedImage;
@@ -86,6 +88,7 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 	private AbstractLegendRenderer legendRenderer;
 	GridPoint lastMouseGridPoint=GridPoint.invalidGridPoint();
 	GridPoint currentMouseGridPoint=GridPoint.invalidGridPoint();
+	GridPoint.GridRectangle currentDragRectangle=null;
 	GridSelectionModel gridSelectionModel = new DefaultGridSelectionModel();
 	ListSelectionModel sequenceSelectionModel = new DefaultListSelectionModel();
 	AlignmentSelectionModel alignmentSelectionModel;
@@ -147,17 +150,17 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 		ToolTipManager.sharedInstance().setDismissDelay(5000);
 		ToolTipManager.sharedInstance().setReshowDelay(0);
 		this.setBackground(Color.WHITE);
-		this.addMouseListener(new MouseAdapter() {
+		this.addMouseListener(new MouseListener() {
 			@Override
 			public void mouseClicked(MouseEvent e) {
 				GridPoint p = pixelToGrid(e.getPoint());	
-				fireSequenceBundlesGridClickedEvent(new SequenceBundlesMouseEvent(e, p));
+				fireSequenceBundlesGridClickedEvent(new SequenceBundleMouseEvent(e, p));
 			}
 			
 			@Override
 			public void mouseExited(MouseEvent e) {
 				if (lastMouseGridPoint.isValidGridPoint()) {
-					fireSequenceBundlesGridCellLeft(new SequenceBundlesMouseEvent(e, lastMouseGridPoint));
+					fireSequenceBundlesGridCellLeftEvent(new SequenceBundleMouseEvent(e, lastMouseGridPoint));
 				}
 				currentMouseGridPoint=GridPoint.invalidGridPoint();
 //				System.out.println("exited, current: " + currentMouseGridPoint + ", last: " + lastMouseGridPoint);
@@ -168,6 +171,18 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 				lastMouseGridPoint=currentMouseGridPoint;
 				currentMouseGridPoint=pixelToGrid(e.getPoint());
 //				System.out.println("entered, current: " + currentMouseGridPoint + ", last: " + lastMouseGridPoint);
+			}
+
+			@Override
+			public void mousePressed(MouseEvent e) {
+				GridPoint p = pixelToGrid(e.getPoint());	
+				fireSequenceBundlesGridPressedEvent(new SequenceBundleMouseEvent(e, p));
+			}
+
+			@Override
+			public void mouseReleased(MouseEvent e) {
+				GridPoint p = pixelToGrid(e.getPoint());	
+				fireSequenceBundlesGridReleasedEvent(new SequenceBundleMouseEvent(e, p));
 			}
 			
 			
@@ -180,11 +195,11 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 				GridPoint p = pixelToGrid(e.getPoint());
 				if (!p.equals(lastMouseGridPoint)) { // 
 					if (lastMouseGridPoint.isValidGridPoint()) {
-						fireSequenceBundlesGridCellLeft(new SequenceBundlesMouseEvent(e, lastMouseGridPoint));
+						fireSequenceBundlesGridCellLeftEvent(new SequenceBundleMouseEvent(e, lastMouseGridPoint));
 //						System.out.println("cell left, current: " + currentMouseGridPoint + ", last: " + lastMouseGridPoint);
 					}
 					if (p.isValidGridPoint()) { // grid position valid and has changed
-						fireSequenceBundlesGridCellEntered(new SequenceBundlesMouseEvent(e, p));
+						fireSequenceBundlesGridCellEnteredEvent(new SequenceBundleMouseEvent(e, p));
 //						System.out.println("cell entered, current: " + currentMouseGridPoint + ", last: " + lastMouseGridPoint);
 					}
 				}
@@ -193,7 +208,10 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 
 			@Override
 			public void mouseDragged(MouseEvent e) {
-				if (currentMouseGridPoint.isWithinGrid()) {
+				GridPoint p = pixelToGrid(e.getPoint());	
+				fireSequenceBundlesGridDraggedEvent(new SequenceBundleMouseEvent(e, p));
+				if (currentMouseGridPoint.isWithinGrid() && !e.isControlDown() && !e.isShiftDown()) {
+					currentDragRectangle=null;
 					JComponent c = (JComponent)e.getSource();
 					TransferHandler h = c.getTransferHandler();
 					h.exportAsDrag(c, e, TransferHandler.COPY);
@@ -292,9 +310,20 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 		}
 		
 		// draw selection caret
-		if (currentMouseGridPoint.isWithinGrid()) {
-			Point pixel = gridToPixel(currentMouseGridPoint);
-			gc.drawImage(bundleRenderer.getSelectionCaret(), pixel.x , pixel.y, null);
+		GridPoint.GridRectangle markers;
+		if (currentDragRectangle==null){			
+			markers = GridPoint.enclosingRectangle(currentMouseGridPoint, currentMouseGridPoint);
+		} else {
+			markers = GridPoint.enclosingRectangle(currentDragRectangle);
+		}
+		if (markers.p1.isValidGridPoint()){
+			markers.p2.x+=1;
+			markers.p2.y+=1;
+			Point p1 = gridToPixel(markers.p1);
+			Point p2 = gridToPixel(markers.p2);
+			gc.setColor(colorModel.selectionCaretColor);
+			gc.setStroke(new BasicStroke(2));
+			gc.drawRect(p1.x+1, p1.y+1, p2.x-p1.x-1, p2.y-p1.y-1);
 		}
 		
 		// draw column markers
@@ -448,7 +477,7 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 	  listenerList.remove(SequenceBundlesMouseListener.class, listener);
 	}
   
-	void fireSequenceBundlesGridClickedEvent(SequenceBundlesMouseEvent evt) {
+	void fireSequenceBundlesGridClickedEvent(SequenceBundleMouseEvent evt) {
 		Object[] listeners = listenerList.getListenerList();
 		for (int i = 0; i < listeners.length; i = i+2) {
 			if (listeners[i] == SequenceBundlesMouseListener.class) {
@@ -457,7 +486,7 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 		}
 	}	
 
-	void fireSequenceBundlesGridCellEntered(SequenceBundlesMouseEvent evt) {
+	void fireSequenceBundlesGridCellEnteredEvent(SequenceBundleMouseEvent evt) {
 		Object[] listeners = listenerList.getListenerList();
 		for (int i = 0; i < listeners.length; i = i+2) {
 			if (listeners[i] == SequenceBundlesMouseListener.class) {
@@ -466,7 +495,7 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 		}
 	}	
 
-	void fireSequenceBundlesGridCellLeft(SequenceBundlesMouseEvent evt) {
+	void fireSequenceBundlesGridCellLeftEvent(SequenceBundleMouseEvent evt) {
 		Object[] listeners = listenerList.getListenerList();
 		for (int i = 0; i < listeners.length; i = i+2) {
 			if (listeners[i] == SequenceBundlesMouseListener.class) {
@@ -475,6 +504,31 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 		}
 	}	
 
+	void fireSequenceBundlesGridPressedEvent(SequenceBundleMouseEvent evt) {
+		Object[] listeners = listenerList.getListenerList();
+		for (int i = 0; i < listeners.length; i = i+2) {
+			if (listeners[i] == SequenceBundlesMouseListener.class) {
+				((SequenceBundlesMouseListener) listeners[i+1]).sequenceBundleGridPressed(evt);
+			}
+		}
+	}	
+	void fireSequenceBundlesGridReleasedEvent(SequenceBundleMouseEvent evt) {
+		Object[] listeners = listenerList.getListenerList();
+		for (int i = 0; i < listeners.length; i = i+2) {
+			if (listeners[i] == SequenceBundlesMouseListener.class) {
+				((SequenceBundlesMouseListener) listeners[i+1]).sequenceBundleGridReleased(evt);
+			}
+		}
+	}	
+	void fireSequenceBundlesGridDraggedEvent(SequenceBundleMouseEvent evt) {
+		Object[] listeners = listenerList.getListenerList();
+		for (int i = 0; i < listeners.length; i = i+2) {
+			if (listeners[i] == SequenceBundlesMouseListener.class) {
+				((SequenceBundlesMouseListener) listeners[i+1]).sequenceBundleGridDragged(evt);
+			}
+		}
+	}	
+	
 	public void clearSelection() {
 		alignmentSelectionModel.deselectAll();
 		gridSelectionModel.clearSelection();
@@ -811,7 +865,8 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 		
 		@Override
 		public Transferable createTransferable(JComponent c) {
-			int[] selectedIndices = gridPointToSequenceIndices(getCurrentMouseGridPoint());
+//			int[] selectedIndices = gridPointToSequenceIndices(getCurrentMouseGridPoint());
+			int[] selectedIndices = GUIutils.getSelectedIndices(sequenceSelectionModel);
 			seqCount=selectedIndices.length;
 			Sequence[] selectedSequences = new Sequence[selectedIndices.length];
 			for (int i=0;i<selectedIndices.length;i++){

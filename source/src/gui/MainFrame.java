@@ -59,16 +59,19 @@ import gui.sequencebundle.JSequenceBundle;
 import gui.sequencebundle.actions.ActionBundleShowAllGroups;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
+import java.awt.Toolkit;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.util.Map;
+import java.util.Properties;
 import javax.swing.Icon;
 import javax.swing.JMenuItem;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JSplitPane;
+import javax.swing.SwingUtilities;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
 import javax.swing.event.MenuEvent;
@@ -82,6 +85,10 @@ import org.phylowidget.alvis.PhyloWidgetWrapper;
  * @author Roland Schwarz (rfs32@cam.ac.uk)
  */
 public final class MainFrame extends javax.swing.JFrame {
+	private static final String PROP_WIDTH = "mainFrame.width";
+	private static final String PROP_HEIGHT = "mainFrame.height";
+	private static final String PROP_X = "mainFrame.x";
+	private static final String PROP_Y = "mainFrame.y";
     MultipleAlignmentPanelExtension alignmentPanel;
 	SequenceGroupsPanel groupsPanel;
 	
@@ -123,11 +130,11 @@ public final class MainFrame extends javax.swing.JFrame {
 		
 		this.getContentPane().removeAll();
         myInitComponents(); // my custom code
-		if (isVisible()) {
-			setSize(size);
-		} else {
-			setSize(GUIConstants.DEFAULT_WINDOW_SIZE);
-		}
+//		if (isVisible()) {
+//			setSize(size);
+//		} else {
+//			setSize(GUIConstants.DEFAULT_WINDOW_SIZE);
+//		}
 	}
 	
     private void myInitComponents() {
@@ -163,6 +170,7 @@ public final class MainFrame extends javax.swing.JFrame {
 		bundlesView = new JSequenceBundle(AlvisDataModel.GAP_CHAR, alignmentPanel.getAlignmentView().getCharBoxSize()+2);
 		scrBundles = new JScrollPane(bundlesView, JScrollPane.VERTICAL_SCROLLBAR_ALWAYS, JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
 		scrBundles.getHorizontalScrollBar().setModel(alignmentPanel.getAlignmentScrollPane().getHorizontalScrollBar().getModel());
+		scrBundles.setBorder(null);
 		splitMain.setTopComponent(scrBundles);
 		mnuBundleAutoRedraw.setAction(new ActionBundleAutoRedraw(bundlesView));
 		mnuBundleShowConsensus.setAction(new ActionBundleShowConsensus(bundlesView));
@@ -277,7 +285,7 @@ public final class MainFrame extends javax.swing.JFrame {
 //		});
 
 		adjustBundleIndent();
-		pack();		
+//		pack();		
     }
     
 	private void adjustBundleIndent() {
@@ -379,6 +387,44 @@ public final class MainFrame extends javax.swing.JFrame {
 		
 	}
     
+	public void toProperties(Properties p) {
+		p.setProperty(PROP_WIDTH, String.valueOf(getWidth()));
+		p.setProperty(PROP_HEIGHT, String.valueOf(getHeight()));
+		p.setProperty(PROP_X, String.valueOf(getX()));
+		p.setProperty(PROP_Y, String.valueOf(getY()));
+	}
+	
+	public void fromProperties(Properties p){
+		int width,height,x,y;
+		try {
+			width = Integer.parseInt(p.getProperty(PROP_WIDTH));
+		} catch (NumberFormatException ex) {
+			width = GUIConstants.DEFAULT_WINDOW_SIZE.width;
+		}
+		try {
+			height = Integer.parseInt(p.getProperty(PROP_HEIGHT));
+		} catch (NumberFormatException ex) {
+			height = GUIConstants.DEFAULT_WINDOW_SIZE.height;
+		}
+		try {
+			x = Integer.parseInt(p.getProperty(PROP_X));
+		} catch (NumberFormatException ex) {
+			x = 0;
+		}
+		try {
+			y = Integer.parseInt(p.getProperty(PROP_Y));
+		} catch (NumberFormatException ex){
+			y = 0;
+		}
+		
+		Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
+		setSize(width, height);		
+		if (x<screenSize.width-50 && y<screenSize.height-50) {
+			setLocation(x, y);			
+		} else {
+			setLocationRelativeTo(null);
+		}
+	}
     /**
      * This method is called from within the constructor to initialise the form.
      * WARNING: Do NOT modify this code. The content of this method is always

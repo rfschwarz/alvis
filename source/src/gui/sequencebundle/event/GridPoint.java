@@ -8,14 +8,16 @@ package gui.sequencebundle.event;
 
 import java.awt.Point;
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
+import java.util.NoSuchElementException;
 
 /**
  *
  * @author Roland Schwarz (rfs32@cam.ac.uk)
  */
 public class GridPoint extends Point implements Comparable{
-	public static class GridRectangle { // rectangle defined by two points
+	public static class GridRectangle implements Iterable<GridPoint>{ // rectangle defined by two points
 		public GridRectangle(GridPoint p1, GridPoint p2) {
 			this.p1=p1;
 			this.p2=p2;
@@ -30,6 +32,57 @@ public class GridPoint extends Point implements Comparable{
 		public String toString() {
 			return "Rectangle: [" + this.p1.toString() + "; " + this.p2.toString() + "]";
 		}
+
+		@Override
+		public Iterator<GridPoint> iterator() {
+			return new GridPointIterator(this);
+		}
+		
+		
+	}
+
+	private static class GridPointIterator implements Iterator<GridPoint> {
+		private final GridPoint from;
+		private final GridPoint to;
+		private int curRow;
+		private int curCol;
+		GridPointIterator(GridPoint from, GridPoint to){
+			GridRectangle gr = GridPoint.enclosingRectangle(new GridPoint[] {from, to});
+			this.from = gr.p1;
+			this.to = gr.p2;
+			curRow = this.from.y;
+			curCol = this.from.x;
+		}
+		GridPointIterator(GridRectangle rect){
+			this(rect.p1, rect.p2);
+		}
+		
+		@Override
+		public boolean hasNext() {
+			return (curRow<=to.y && curCol<=to.x);
+		}
+
+		@Override
+		public GridPoint next() {
+			GridPoint  gp = new GridPoint(curCol, curRow);
+			if (hasNext()){
+				if (curCol<to.x) {
+					curCol+=1;
+				} else {
+					curCol=from.x;
+					curRow+=1;
+				}
+			} else {
+				throw new NoSuchElementException();
+			}
+			return gp;
+		}
+
+		@Override
+		public void remove() {
+			throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+		}
+		
 	}
 	public static final int HEADER=-1;
 	public static final int OUT_OF_RANGE=-5;
@@ -94,8 +147,8 @@ public class GridPoint extends Point implements Comparable{
 	 */
 	public static GridRectangle enclosingRectangle(GridPoint[] gridPoints) {
 		if (gridPoints.length<1) throw new IllegalArgumentException("Need at least one point for Rectangle");
-		int xMax=0;
-		int yMax=0;
+		int xMax=Integer.MIN_VALUE;
+		int yMax=Integer.MIN_VALUE;
 		int yMin=Integer.MAX_VALUE;
 		int xMin=Integer.MAX_VALUE;
 		for (GridPoint g: gridPoints) {
@@ -106,33 +159,12 @@ public class GridPoint extends Point implements Comparable{
 		}
 		return new GridRectangle(new GridPoint(xMin, yMin), new GridPoint(xMax, yMax));
 	}
-	public static List<GridPoint> gridPointRaster(int rowFrom, int colFrom, int rowTo, int colTo) {
-		List<GridPoint> retval = new ArrayList<>((rowTo-rowFrom+1) * (colTo-colFrom+1));
-		for (int i=rowFrom;i<=rowTo;i++) {
-			for (int j = colFrom;j<=colTo; j++) {
-				retval.add(new GridPoint(i,j));
-			}
-		}
-		return retval;
+	public static GridRectangle enclosingRectangle(GridPoint from, GridPoint to){
+		return enclosingRectangle(new GridPoint[] {from, to});
 	}
-
-	public static List<GridPoint> gridPointRaster(GridPoint from, GridPoint to) {
-		// column iterates first, then row
-		if (from==null || to==null) {
-			return new ArrayList<>();
-		}
-		GridRectangle r = enclosingRectangle(new GridPoint[] {from, to});
-		
-		int size = r.area();
-		List<GridPoint> retval = new ArrayList<>(size);
-		for (int i=r.p1.y;i<=r.p2.y;i++) {
-			for (int j = r.p1.x;j<=r.p2.x; j++) {
-				retval.add(new GridPoint(j,i));
-			}
-		}
-		return retval;
+	public static GridRectangle enclosingRectangle(GridRectangle gr){
+		return enclosingRectangle(gr.p1, gr.p2);
 	}
-
 	@Override
 	public int compareTo(Object o) {
 		// x before y

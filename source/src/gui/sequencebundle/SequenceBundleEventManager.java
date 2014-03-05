@@ -13,7 +13,7 @@ import de.biozentrum.bioinformatik.alignment.events.AlignmentSelectionListener;
 import gui.sequencebundle.event.GridPoint;
 import gui.sequencebundle.event.GridSelectionEvent;
 import gui.sequencebundle.event.GridSelectionListener;
-import gui.sequencebundle.event.SequenceBundlesMouseEvent;
+import gui.sequencebundle.event.SequenceBundleMouseEvent;
 import gui.sequencebundle.event.SequenceBundlesMouseListener;
 import java.awt.Point;
 import java.awt.Rectangle;
@@ -91,15 +91,59 @@ public class SequenceBundleEventManager {
 	
 	// SB MOUSE EVENT LISTENER
 	private class MouseEventManager implements SequenceBundlesMouseListener {
+		private GridPoint lastPressedPoint=null;
 		// deal with mouse events, translate them to selection events
 		@Override
-		public void sequenceBundleGridClicked(SequenceBundlesMouseEvent e) {
+		public void sequenceBundleGridClicked(SequenceBundleMouseEvent e) {
+		}
+		@Override
+		public void sequenceBundleGridCellEntered(SequenceBundleMouseEvent e) {
+			view.currentMouseGridPoint = e.getGridPoint();
+			view.repaint();
+			//System.out.println("Entered x="+e.getGridPoint().x + ", y="+e.getGridPoint().y);
+		}
+
+		@Override
+		public void sequenceBundleGridCellLeft(SequenceBundleMouseEvent e) {
+			view.currentMouseGridPoint=GridPoint.invalidGridPoint();
+			view.repaint();
+			//System.out.println("Left x="+e.getGridPoint().x + ", y="+e.getGridPoint().y);
+		}
+		// end mouse events
+
+		@Override
+		public void sequenceBundleGridPressed(SequenceBundleMouseEvent e) {
 			if (view.selectionEnabled) {
+				lastPressedPoint = e.getGridPoint();
 				updateGridSelection(e);
 				updateSequenceSelection(e.getGridPoint());
 				updateAlignmentSelection(e.getGridPoint());
 			}
 		}
+
+		@Override
+		public void sequenceBundleGridReleased(SequenceBundleMouseEvent e) {
+			if (view.currentDragRectangle!=null){
+				view.gridSelectionModel.addSelectionArea(view.currentDragRectangle.p1, view.currentDragRectangle.p2);
+				view.sequenceSelectionModel.setValueIsAdjusting(true);
+				for (GridPoint p:view.currentDragRectangle){
+					updateSequenceSelection(p);
+					updateAlignmentSelection(p);
+				}
+				view.sequenceSelectionModel.setValueIsAdjusting(false);
+			}
+			lastPressedPoint=null;
+			view.currentDragRectangle=null;
+		}
+
+		@Override
+		public void sequenceBundleGridDragged(SequenceBundleMouseEvent e) {
+			if (lastPressedPoint==null) lastPressedPoint=e.getGridPoint(); // shouldn't happen
+			GridPoint currentPoint = e.getGridPoint();
+			view.currentDragRectangle = new GridPoint.GridRectangle(lastPressedPoint, currentPoint);
+			view.repaint();
+		}
+		
 
 		/**
 		* Updates the grid selection at the point given by the SequencesBundles
@@ -108,9 +152,9 @@ public class SequenceBundleEventManager {
 		 * 
 		 * @param e The SequenceBundlesMouseEvent generated from SequenceBundlesView
 		 */
-		private void updateGridSelection(SequenceBundlesMouseEvent e) {
+		private void updateGridSelection(SequenceBundleMouseEvent e) {
 			GridPoint p = e.getGridPoint();
-			if (!p.isWithinGrid()){
+			if (!p.isValidGridPoint()){
 				view.clearSelection();
 			} else {
 				boolean remove;
@@ -145,7 +189,8 @@ public class SequenceBundleEventManager {
 		 */
 		private void updateSequenceSelection(GridPoint p) {
 			if (!p.isWithinGrid()) return;
-			
+		
+			boolean prevVal = view.sequenceSelectionModel.getValueIsAdjusting();
 			view.sequenceSelectionModel.setValueIsAdjusting(true);		
 			boolean remove = !view.gridSelectionModel.isSelectedCell(p);
 			int[] seqIdx = gridPointToSequenceIndices(p);
@@ -156,7 +201,7 @@ public class SequenceBundleEventManager {
 					view.sequenceSelectionModel.addSelectionInterval(seqIdx[i], seqIdx[i]);
 				}
 			}
-			view.sequenceSelectionModel.setValueIsAdjusting(false);		
+			view.sequenceSelectionModel.setValueIsAdjusting(prevVal);		
 		}
 
 		/**
@@ -185,20 +230,6 @@ public class SequenceBundleEventManager {
 			noAlignmentSelectionEvents=false;
 		}
 		
-		@Override
-		public void sequenceBundleGridCellEntered(SequenceBundlesMouseEvent e) {
-			view.currentMouseGridPoint = e.getGridPoint();
-			view.repaint();
-			//System.out.println("Entered x="+e.getGridPoint().x + ", y="+e.getGridPoint().y);
-		}
-
-		@Override
-		public void sequenceBundleGridCellLeft(SequenceBundlesMouseEvent e) {
-			view.currentMouseGridPoint=GridPoint.invalidGridPoint();
-			view.repaint();
-			//System.out.println("Left x="+e.getGridPoint().x + ", y="+e.getGridPoint().y);
-		}
-		// end mouse events
 	}
 	
 	// ALIGNMENT SELECTION LISTENER

@@ -14,7 +14,7 @@ import java.util.Properties;
  */
 public final class AlvisSettings {
 	public static final String PROP_PATH_JRI="pathToJRI";
-	String pathToJRI;
+	String pathToJRI="";
 
 	public AlvisSettings() {
 	}
@@ -24,7 +24,7 @@ public final class AlvisSettings {
 	}
 	
 	public Properties toProperties(Properties p){
-		p.put(PROP_PATH_JRI, pathToJRI);
+		p.setProperty(PROP_PATH_JRI, pathToJRI);
 		return p;
 	}
 	public Properties toProperties(){
@@ -33,7 +33,7 @@ public final class AlvisSettings {
 	}
 	
 	public void fromProperties(Properties p){
-		setPathToJRI(p.getProperty(PROP_PATH_JRI));
+		setPathToJRI(p.getProperty(PROP_PATH_JRI, ""));
 	}
 	
 	public void setAll(AlvisSettings settings){

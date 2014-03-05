@@ -38,9 +38,11 @@ public class Alvis {
 	AlvisSettings settings;
 	Rengine rengine;
 	AlvisRCallback callback;
+	private Properties globalProperties;
 
 	private Alvis() {
 		this.settings = new AlvisSettings();
+		this.globalProperties = new Properties();
 	}
 	/**
 	 * @return the settings
@@ -104,7 +106,7 @@ public class Alvis {
 		
 		splash.setStatusText("Creating UI...");
         frmMain = new MainFrame(this);  
-		frmMain.setLocationRelativeTo(null);
+		frmMain.fromProperties(globalProperties);
         setDataModel(new AlvisDataModel());
 //		splash.setStatusText("Waiting for you to read the splash screen...");
 //		try {
@@ -142,22 +144,22 @@ public class Alvis {
 	private void loadSettings() {
 		// load properties
 		String home = System.getProperty("user.home");
-		Properties globalSettings = new Properties();
 		try {
-			globalSettings.load(new FileInputStream(home+"/"+ALVIS_CONFIG_FILE));
-			FileHistory.getInstance().fromProperties(globalSettings);
-			this.settings.fromProperties(globalSettings);
+			globalProperties.load(new FileInputStream(home+"/"+ALVIS_CONFIG_FILE));
+			FileHistory.getInstance().fromProperties(globalProperties);
+			this.settings.fromProperties(globalProperties);
+			// don't set mainframe settings here, set at the end of run
 		} catch (IOException ex) {}
 	}
 	
 	private void saveSettings() {
 		// save properties
 		String home = System.getProperty("user.home");
-		Properties globalSettings = new Properties();
-		FileHistory.getInstance().toProperties(globalSettings);
-		this.settings.toProperties(globalSettings);
+		FileHistory.getInstance().toProperties(globalProperties);
+		this.settings.toProperties(globalProperties);
+		this.frmMain.toProperties(globalProperties);
 		try {
-			globalSettings.store(new FileOutputStream(home+"/"+ALVIS_CONFIG_FILE), "Alvis settings");
+			globalProperties.store(new FileOutputStream(home+"/"+ALVIS_CONFIG_FILE), "Alvis settings");
 		} catch (IOException ex) {}
 	}
 	
