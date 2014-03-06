@@ -47,6 +47,22 @@ public class GeneralUtils {
 		return retval;
 	}
 
+	public static double max(double[] in) {
+		double retval = Integer.MIN_VALUE;
+		for (double i : in) {
+			if (i>retval) retval=i;
+		}
+		return retval;
+	}
+
+	public static double min(double[] in) {
+		double retval = Integer.MAX_VALUE;
+		for (double i : in) {
+			if (i<retval) retval=i;
+		}
+		return retval;
+	}
+	
 	public static int sum(int[] in) {
 		int retval = 0;
 		for (int i : in) {
@@ -121,6 +137,22 @@ public class GeneralUtils {
 				Integer i1 = (Integer) o1;
 				Integer i2 = (Integer) o2;
 				return comparator.compare(list.get(i1), list.get(i2));
+			}
+		});
+		return integerArrayToInt(indices);
+	}
+
+	public static int[] order(final double[] values) {
+		Integer[] indices = new Integer[values.length];
+		for (int i = 0; i < values.length; i++) {
+			indices[i] = i;
+		}
+		Arrays.sort(indices, new Comparator() {
+			@Override
+			public int compare(Object o1, Object o2) {
+				Integer i1 = (Integer) o1;
+				Integer i2 = (Integer) o2;
+				return Double.compare(values[i1], values[i2]);
 			}
 		});
 		return integerArrayToInt(indices);

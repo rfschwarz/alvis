@@ -441,11 +441,12 @@ public class SequenceGroupsPanel extends JPanel implements CollectionListener<Se
 		@Override
 		public JToolTip createToolTip() {
 			JPanel panel = new JPanel(new BorderLayout());
-			panel.setOpaque(false);
-
+			panel.setOpaque(true);
+			panel.setBackground(GUIConstants.BACKGROUND_COLOR);
+		
 			JTextArea label = new JTextArea(getToolTipText(null));
 			label.setEditable(false);
-			label.setBackground(GUIConstants.BACKGROUND_COLOR);
+			label.setBackground(new Color(0,0,0,0));
 			label.setBorder(GUIConstants.DEFAULT_BORDER);
 			
 			panel.add(label, BorderLayout.CENTER);

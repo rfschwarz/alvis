@@ -36,6 +36,6 @@ public class GUIConstants {
 	public static final FileNameExtensionFilter CLUSTAL_FILE_FILTER = new FileNameExtensionFilter("Clustal format", "aln", "clustal");	
 	public static final FileNameExtensionFilter DLL_FILE_FILTER = new FileNameExtensionFilter("DLLs", "dll", "so");
 
-	static final Border DEFAULT_BORDER = BorderFactory.createCompoundBorder(BorderFactory.createLineBorder(GUIConstants.BORDER_COLOR), BorderFactory.createEmptyBorder(2, 2, 2, 2));
-	static final Dimension DEFAULT_WINDOW_SIZE = new Dimension(1024, 768);
+	public static final Border DEFAULT_BORDER = BorderFactory.createCompoundBorder(BorderFactory.createLineBorder(GUIConstants.BORDER_COLOR), BorderFactory.createEmptyBorder(2, 2, 2, 2));
+	public static final Dimension DEFAULT_WINDOW_SIZE = new Dimension(1024, 768);
 }

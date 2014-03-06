@@ -74,7 +74,6 @@ public class ProgressView extends JInternalFrame implements IView, ProgressListe
 
 	int anchorPosition;
 	int index;
-	private boolean progressOpaque=true;
 
 	public ProgressView(RootPaneContainer container) {
 		this(container, null, 0);
@@ -106,19 +105,23 @@ public class ProgressView extends JInternalFrame implements IView, ProgressListe
 		container.getLayeredPane().add(this);
 	}
 
+	@Override
 	public Component getComponent() {
 		return this;
 	}
 
+	@Override
 	public void closing() {
 		for (Progressable p : models) {
 			p.removeProgressListener(this);
 		}
 	}
 
+	@Override
 	public void save() {
 	}
 
+	@Override
 	public boolean verify() {
 		return false;
 	}
@@ -129,7 +132,6 @@ public class ProgressView extends JInternalFrame implements IView, ProgressListe
 		model.addProgressListener(this);
 		JProgressBar progressBar = createProgressBar();
 		progressBar.setModel(model);
-		progressBar.setOpaque(progressOpaque);
 		progressBarForModel.put(model, progressBar);
 		visibilityMap.put(model, false);
 		JButton cmdCancel = createCancelButton();
@@ -156,7 +158,7 @@ public class ProgressView extends JInternalFrame implements IView, ProgressListe
 		visibilityMap.remove(p);
 	}
 
-	public JProgressBar createProgressBar() {
+	private JProgressBar createProgressBar() {
 		JProgressBar bar = new JProgressBar(){
 			@Override
 			public JToolTip createToolTip() {
@@ -190,14 +192,6 @@ public class ProgressView extends JInternalFrame implements IView, ProgressListe
 	@Override
 	public void setBackground(Color color) {
 		this.getContentPane().setBackground(color);
-	}
-
-	public void setProgressOpaque(boolean opaque) {
-		this.progressOpaque=opaque;
-		for (Progressable p : models) {
-			JProgressBar bar = progressBarForModel.get(p);
-			bar.setOpaque(opaque);
-		}
 	}
 
 	private void updateProgress(ProgressEvent e) {

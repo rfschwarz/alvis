@@ -12,6 +12,7 @@ import alvis.algorithm.comparison.SequenceComparatorByGroup;
 import alvis.algorithm.comparison.SequenceComparatorByIndex;
 import alvis.algorithm.comparison.SequenceComparatorByName;
 import com.general.gui.dialog.DialogFactory;
+import com.general.gui.progress.ProgressView;
 import java.awt.event.ActionEvent;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
@@ -29,9 +30,11 @@ import org.phylowidget.alvis.AlvisPhyloWidgetAPI;
 public class ActionSequencesSort extends AbstractAction implements PropertyChangeListener{
 	private final AlvisDataModel dataModel;
 	private AlvisPhyloWidgetAPI phyloWidget;
-	public ActionSequencesSort(AlvisDataModel dataModel, AlvisPhyloWidgetAPI phyloWidget) {
+	private ProgressView progressView;
+	public ActionSequencesSort(AlvisDataModel dataModel, ProgressView progressView, AlvisPhyloWidgetAPI phyloWidget) {
 		super("Sort...");
 		this.phyloWidget = phyloWidget;
+		this.progressView = progressView;
 		this.dataModel = dataModel;
 		this.dataModel.addPropertyChangeListener(AlvisDataModel.PROPERTY_ALIGNMENT, this);
 		setEnabled(this.dataModel.getAlignment()!=null);
@@ -50,6 +53,7 @@ public class ActionSequencesSort extends AbstractAction implements PropertyChang
 		Comparator chosenComparator = (Comparator) DialogFactory.showInputDialog("Select sequence ordering:", "Order sequences", comparators.toArray(), comparators.get(0));
 		if (chosenComparator!=null) {
 			final SortSequencesTask task = new SortSequencesTask(dataModel, chosenComparator);
+			progressView.addModel(task.getProgressable());
 			task.addPropertyChangeListener(new PropertyChangeListener() {
 				@Override
 				public void propertyChange(PropertyChangeEvent evt) {
@@ -57,7 +61,6 @@ public class ActionSequencesSort extends AbstractAction implements PropertyChang
 				}
 			});
 			task.execute();
-//			task.doit();
 		}
 	}
 
@@ -67,6 +70,7 @@ public class ActionSequencesSort extends AbstractAction implements PropertyChang
 		} catch (InterruptedException | ExecutionException ex) {
 			DialogFactory.showErrorMessage(ex.toString(), "Error:");
 		}
+		progressView.removeModel(task.getProgressable());
 	}
 	
 	@Override

@@ -6,6 +6,7 @@
 
 package alvis.algorithm.rengine;
 
+import com.general.gui.dialog.DialogFactory;
 import gui.MainFrame;
 import org.rosuda.JRI.RMainLoopCallbacks;
 import org.rosuda.JRI.Rengine;
@@ -22,6 +23,7 @@ public class AlvisRCallback implements RMainLoopCallbacks{
 
 	@Override
 	public void rWriteConsole(Rengine rngn, String string, int i) {
+		System.out.println(string);
 	}
 
 	@Override
@@ -35,6 +37,7 @@ public class AlvisRCallback implements RMainLoopCallbacks{
 
 	@Override
 	public void rShowMessage(Rengine rngn, String string) {
+		DialogFactory.showErrorMessage(string, "Error in REngine:");
 	}
 
 	@Override

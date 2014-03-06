@@ -213,6 +213,11 @@
                 <Property name="text" type="java.lang.String" value="Retrain HMM..."/>
               </Properties>
             </MenuItem>
+            <MenuItem class="javax.swing.JMenuItem" name="mnuToolsIdentifySitesForGrouping">
+              <Properties>
+                <Property name="text" type="java.lang.String" value="Identify sites"/>
+              </Properties>
+            </MenuItem>
           </SubComponents>
         </Menu>
         <Menu class="javax.swing.JMenu" name="mnuView">

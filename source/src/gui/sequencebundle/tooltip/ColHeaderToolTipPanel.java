@@ -31,16 +31,21 @@ import javax.swing.JLabel;
 public class ColHeaderToolTipPanel extends SBToolTipPanel{
 	List<Map<Character, Integer>> datasets=null;
 	JLabel lblImage = new JLabel();
-	JLabel lblText = new JLabel();
+	JLabel lblHeader = new JLabel();
+	JLabel lblFooter = new JLabel();
 	public ColHeaderToolTipPanel(JSequenceBundle view) {
 		super(view);
 		this.setBorder(BorderFactory.createLineBorder(GUIConstants.BORDER_COLOR));
 		lblImage.setBorder(null);
 		this.add(lblImage);
-		lblText.setOpaque(true);
-		lblText.setBackground(GUIConstants.BACKGROUND_COLOR);
-		lblText.setForeground(GUIConstants.BORDER_COLOR.darker());
-		this.add(lblText, BorderLayout.NORTH);
+		lblHeader.setOpaque(true);
+		lblHeader.setBackground(GUIConstants.BACKGROUND_COLOR);
+		lblHeader.setForeground(GUIConstants.TEXT_COLOR);
+		this.add(lblHeader, BorderLayout.NORTH);
+		lblFooter.setOpaque(true);
+		lblFooter.setBackground(GUIConstants.BACKGROUND_COLOR);
+		lblFooter.setForeground(GUIConstants.TEXT_COLOR);
+		this.add(lblFooter, BorderLayout.SOUTH);		
 	}
 	
 	@Override
@@ -56,9 +61,24 @@ public class ColHeaderToolTipPanel extends SBToolTipPanel{
 		}
 		
 		String text = "Column " + (pos.x+1) + " frequencies:";
-		lblText.setText(text);
+		lblHeader.setText(text);
 		BufferedImage img =	renderBarChart();
 		lblImage.setIcon(new ImageIcon(img));
+		if (view.getColumnAnnotation()!=null){
+			double val;
+			try {
+				val = view.getColumnAnnotation().getColumnValues()[pos.x];
+			} catch (ArrayIndexOutOfBoundsException ex){
+				val = Double.NaN;
+			}
+			if (!Double.isNaN(val)) {
+				lblFooter.setText("Value: " + new DecimalFormat("##.####").format(val));
+			} else {
+				lblFooter.setText("Value: NaN");
+			}
+		} else {
+			lblFooter.setText(null);
+		}
 	}
 
 	private void fillDatasets() {
@@ -76,10 +96,10 @@ public class ColHeaderToolTipPanel extends SBToolTipPanel{
 		int barWidth=8;
 		int cellWidth=barWidth+2;
 		int maxBarHeight=100;
-		int plotWidth = 2*xMargin + yLegendWidth + view.getAlphabet().size() * cellWidth;
+		int plotWidth = 2*xMargin + yLegendWidth + (view.getAlphabet().size()+1) * cellWidth;
 		int plotHeight = 2*yMargin + maxBarHeight + xLegendHeight;
-		FontMetrics metrics = lblText.getFontMetrics(lblText.getFont());
-		int imgWidth= Math.max(plotWidth, metrics.stringWidth(lblText.getText()));
+		FontMetrics metrics = lblHeader.getFontMetrics(lblHeader.getFont());
+		int imgWidth= Math.max(plotWidth, metrics.stringWidth(lblHeader.getText()));
 		int imgHeight = plotHeight;
 		plotWidth=imgWidth;
 		BufferedImage img = new BufferedImage(imgWidth, imgHeight, BufferedImage.TYPE_INT_ARGB);
@@ -105,8 +125,13 @@ public class ColHeaderToolTipPanel extends SBToolTipPanel{
 			g.drawLine(xMargin + yLegendWidth, ypos, plotWidth-xMargin, ypos);
 		}
 		Map<Character, Integer> data = datasets.get(view.getCurrentMouseGridPoint().x);
-		for (int i=0;i<view.getAlphabet().size();i++){
-			Character c = view.getAlphabet().characterAt(i);
+		for (int i=0;i<=view.getAlphabet().size();i++){
+			Character c;
+			if (i==view.getAlphabet().size()) {
+				c=view.getGapChar();
+			} else {
+				c = view.getAlphabet().characterAt(i);
+			}
 			Integer counts = data.get(c);
 			if (counts==null) counts=0;
 			int barHeight = maxBarHeight * counts / view.getAlignment().getSequenceCount();

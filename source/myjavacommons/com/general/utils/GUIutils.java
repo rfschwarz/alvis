@@ -3,6 +3,7 @@ package com.general.utils;
 import com.general.mvc.view.IDisplayable;
 import java.awt.*;
 import java.awt.event.*;
+import java.util.Arrays;
 import javax.swing.*;
 
 
@@ -134,5 +135,49 @@ public class GUIutils {
 		g.setRenderingHint(RenderingHints.KEY_RENDERING,RenderingHints.VALUE_RENDER_QUALITY);		
 //		g.setRenderingHint(RenderingHints.KEY_RENDERING,RenderingHints.VALUE_RENDER_SPEED);		
 		g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+	}
+	
+	public static Color[] createColorGradient(Color from, Color to, double[] values, int ncolors){
+		return createColorGradient(from, to, values, ncolors, Color.WHITE);
+	}
+	public static Color[] createColorGradient(Color from, Color to, double[] values, int ncolors, Color nanColor){
+		Color[] retval=new Color[values.length];
+
+		double maxval = GeneralUtils.max(values);
+		double minval = GeneralUtils.min(values);
+		double span = maxval - minval;
+		double box = span / ncolors;
+		Color[] theColors = interpolateColors(from, to, ncolors);
+		for (int i=0;i<values.length;i++){
+			double value = values[i];
+			if (!Double.isNaN(value)) {
+				int index = (int)Math.floor((value-minval)/box);
+				if (index>=ncolors) {
+					index=ncolors-1;
+				}
+				retval[i]=theColors[index];
+			} else {
+				retval[i]=nanColor;
+			}
+		}
+		
+		return retval;
+	}
+	
+	private static Color[] interpolateColors(Color from, Color to, int ncolors){
+		if (ncolors<2) return null;
+		Color[] retval = new Color[ncolors];
+		double pc = 1.0 / ncolors;
+		for (int i=0;i<ncolors;i++){
+			double mix = 1-(pc*(i+1));
+			int red = (int)Math.round(from.getRed()*mix + to.getRed()*(1-mix));
+			int green =(int)Math.round(from.getGreen()*mix + to.getGreen()*(1-mix));
+			int blue = (int)Math.round(from.getBlue()*mix + to.getBlue()*(1-mix));
+			int alpha = (int)Math.round(from.getAlpha()*mix + to.getAlpha()*(1-mix));
+			Color c = new Color(red, green, blue, alpha);
+			retval[i]=c;
+		}
+		
+		return retval;
 	}
 }

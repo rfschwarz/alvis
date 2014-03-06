@@ -37,7 +37,6 @@ import java.awt.Image;
 import java.awt.Point;
 import java.awt.Rectangle;
 import java.awt.datatransfer.Transferable;
-import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
 import java.awt.event.MouseMotionAdapter;
@@ -47,10 +46,8 @@ import java.awt.image.ColorModel;
 import java.awt.image.RenderedImage;
 import java.awt.image.SampleModel;
 import java.awt.image.WritableRenderedImage;
-import java.beans.PropertyChangeSupport;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Map.Entry;
 import javax.swing.DefaultListSelectionModel;
 import javax.swing.JComponent;
 import javax.swing.JToolTip;
@@ -59,6 +56,7 @@ import javax.swing.ToolTipManager;
 import javax.swing.TransferHandler;
 import static javax.swing.TransferHandler.COPY;
 import org.jaitools.tiledimage.DiskMemImage;
+import org.jblas.DoubleMatrix;
 import prefuse.util.ui.JCustomTooltip;
 
 /**
@@ -70,6 +68,7 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 	public static final String PROP_ALIGNMENT_SELECTION_MODEL="alignmentSelectionModel";	
 	public static final String PROP_AUTO_REDRAW="autoRedraw";
 	public static final String PROP_BUNDLE_INDENT="bundleIndent";
+	public static final String PROP_COLUMN_ANNOTATION="columnAnnotation";
 	public static final String PROP_GAP_CHAR="gapChar";
 	public static final String PROP_GRID_SELECTION_MODEL="gridSelectionModel";
 	public static final String PROP_SELECTION_ENABLED="selectionEnabled";
@@ -108,6 +107,7 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 	Map<Integer, Boolean> groupVisibility;
 	SequenceVisibilityModel visibilityModel;
 	SequenceBundleToolBar sequenceBundleToolBar;
+	ColumnAnnotation columnAnnotation;
 			
 	public JSequenceBundle(char gapChar, int cellWidth) {
 		this(null, null, null, gapChar, cellWidth);
@@ -196,11 +196,9 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 				if (!p.equals(lastMouseGridPoint)) { // 
 					if (lastMouseGridPoint.isValidGridPoint()) {
 						fireSequenceBundlesGridCellLeftEvent(new SequenceBundleMouseEvent(e, lastMouseGridPoint));
-//						System.out.println("cell left, current: " + currentMouseGridPoint + ", last: " + lastMouseGridPoint);
 					}
 					if (p.isValidGridPoint()) { // grid position valid and has changed
 						fireSequenceBundlesGridCellEnteredEvent(new SequenceBundleMouseEvent(e, p));
-//						System.out.println("cell entered, current: " + currentMouseGridPoint + ", last: " + lastMouseGridPoint);
 					}
 				}
 				lastMouseGridPoint=p;
@@ -224,6 +222,7 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 		this.gridSelectionModel.addGridSelectionListener(eventManager.gridSelectionListener);
 		this.addSequenceBundlesMouseListener(eventManager.mouseEventListener); // fires selection events
 		this.setTransferHandler(new SequenceTransferHandler());
+		
 	}	
 
 	@Override
@@ -264,7 +263,6 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 
 		fillToRight(gc, bundleRenderer.getBackgroundImageHorizontalLines(), width, SequenceBundleRenderer.OFFSET_X+getVisibleRect().x,0);
 		gc.drawImage(legendImage, getVisibleRect().x,0,null);		
-		gc.drawImage(visibleSubImage(bundleRenderer.getBackgroundImageColumnHeader()), bundleIndent+getVisibleRect().x,0, null);
 		fillToRight(gc, bundleRenderer.getBackgroundImageVerticalLines(), getVisibleRect().width+getVisibleRect().x, bundleIndent, bundleIndent+getVisibleRect().x-bundleRenderer.getCellWidth()/2);				
 
 		// from here on extend clipping area to precent drawing onto legend
@@ -333,13 +331,38 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 			pixel.y = pixel.y - 2 * bundleRenderer.getCellHeight();
 			gc.drawImage(bundleRenderer.getColumnMarker(), pixel.x, pixel.y, null);
 		}
-
+		
+		// draw column values
+		if (columnAnnotation!=null && columnAnnotation.getColumnValues()!=null){
+			GridPoint colLeft = new GridPoint(visRect.p1.x, GridPoint.HEADER);
+			GridPoint colRight = new GridPoint(visRect.p2.x, GridPoint.HEADER);
+			GridPoint.GridRectangle visHeader = GridPoint.enclosingRectangle(colLeft, colRight);
+			double[] values = columnAnnotation.getColumnValues();
+			Color[] colors = GUIutils.createColorGradient(Color.WHITE, Color.GREEN, values, 10);
+			for (GridPoint gp:visHeader){
+				Point pixel = gridToPixel(gp);
+				gc.setStroke(new BasicStroke(1));
+				gc.setColor(colors[gp.x]);
+				gc.fillRect(pixel.x, pixel.y, bundleRenderer.getCellWidth(), bundleRenderer.getCellHeight());
+			}
+		}
+		gc.drawImage(visibleSubImage(bundleRenderer.getBackgroundImageColumnHeader()), bundleIndent+getVisibleRect().x,0, null);
+		
 		gc.dispose();
 	}
 	
 	public void redraw() {
 		bundleRenderer.init();
 		repaint();
+	}
+	
+	public void scrollColumnToCenter(int column) {
+		Rectangle visRect = getVisibleRect();
+		int bundleWidth = visRect.width-bundleIndent;
+		int offsetX = bundleIndent + bundleWidth/2;
+		Point pixel = gridToPixel(new GridPoint(column+1, GridPoint.HEADER));
+		Rectangle target1 = new Rectangle(pixel.x-offsetX, 0, visRect.width, 1);
+		scrollRectToVisible(target1);
 	}
 	
 	public RenderedImage getSequenceBundleImage() {
@@ -852,6 +875,23 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 	public SequenceBundleToolBar createSequenceBundleToolBar() {
 		this.sequenceBundleToolBar=new SequenceBundleToolBar(this);
 		return sequenceBundleToolBar;
+	}
+
+	/**
+	 * @return the columnAnnotation
+	 */
+	public ColumnAnnotation getColumnAnnotation() {
+		return columnAnnotation;
+	}
+
+	/**
+	 * @param columnAnnotation the columnAnnotation to set
+	 */
+	public void setColumnAnnotation(ColumnAnnotation columnAnnotation) {
+		ColumnAnnotation oldval = this.columnAnnotation;
+		this.columnAnnotation = columnAnnotation;
+		firePropertyChange(PROP_COLUMN_ANNOTATION, oldval, this.columnAnnotation);
+		repaint();
 	}
 	
 	

@@ -51,13 +51,13 @@ public class ActionFileExportFisherScores extends AbstractAction implements Prop
 			SymbolTokenization tokenization = alphabet.getTokenization("token");
 
 			StringBuilder header=new StringBuilder();
-
+			
+			boolean[] mask = ProfileHMMTools.profileColumnMask(dataModel.getAlignment(), AlvisDataModel.GAP_CHAR, AlvisDataModel.MATCH_CUTOFF);
 			for (int j=0;j<dataMatrix.columns;j++) {
 				header.append(",");
 				header.append(tokenization.tokenizeSymbol(dataMatrix.getSymbolForColumn(j)));
 				header.append("_");
 				int profileColumn = j / alphabet.size();
-				boolean[] mask = ProfileHMMTools.profileColumnMask(dataModel.getAlignment(), AlvisDataModel.GAP_CHAR, 0.51);
 				int alignmentColumn = ProfileHMMTools.getAlignmentColumnFromProfileColumn(profileColumn, mask);
 				header.append(alignmentColumn);
 			}

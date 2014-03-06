@@ -15,17 +15,12 @@ import com.general.containerModel.impl.MapListenerDecorator;
 import com.general.gui.controls.JStatusBar;
 import com.general.gui.controls.StayOpenCheckBoxMenuItem;
 import com.general.gui.dialog.DialogFactory;
+import com.general.gui.fileHistory.FileHistory;
 import com.general.gui.progress.ProgressView;
 import com.general.gui.progress.Progressable;
 import com.general.resources.MyJavaResources;
 import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
 import de.biozentrum.bioinformatik.sequence.Sequence;
-import gui.sequencebundle.actions.ActionBundleAutoRedraw;
-import gui.sequencebundle.actions.ActionBundleExport;
-import gui.sequencebundle.actions.ActionBundleRedraw;
-import gui.sequencebundle.actions.ActionBundleShowConsensus;
-import gui.sequencebundle.actions.ActionBundleShowGroup;
-import gui.sequencebundle.actions.ActionBundleShowSelection;
 import gui.actions.ActionFileExit;
 import gui.actions.ActionFileExportFisherScores;
 import gui.actions.ActionFileExportGroups;
@@ -52,11 +47,18 @@ import gui.actions.ActionSequencesShowAll;
 import gui.actions.ActionSequencesShowSelected;
 import gui.actions.ActionSequencesSort;
 import gui.actions.ActionToolsBuildTree;
+import gui.actions.ActionToolsIdentifySitesForGrouping;
 import gui.actions.ActionToolsRetrainHMM;
 import gui.actions.ActionViewGroupings;
 import gui.actions.ActionViewTree;
 import gui.sequencebundle.JSequenceBundle;
+import gui.sequencebundle.actions.ActionBundleAutoRedraw;
+import gui.sequencebundle.actions.ActionBundleExport;
+import gui.sequencebundle.actions.ActionBundleRedraw;
 import gui.sequencebundle.actions.ActionBundleShowAllGroups;
+import gui.sequencebundle.actions.ActionBundleShowConsensus;
+import gui.sequencebundle.actions.ActionBundleShowGroup;
+import gui.sequencebundle.actions.ActionBundleShowSelection;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.Toolkit;
@@ -71,7 +73,6 @@ import javax.swing.JMenuItem;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JSplitPane;
-import javax.swing.SwingUtilities;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
 import javax.swing.event.MenuEvent;
@@ -92,7 +93,7 @@ public final class MainFrame extends javax.swing.JFrame {
     MultipleAlignmentPanelExtension alignmentPanel;
 	SequenceGroupsPanel groupsPanel;
 	
-    JSequenceBundle bundlesView;
+    JSequenceBundle bundleView;
 	JScrollPane scrBundles;
     JSplitPane splitMain;
     JPanel panMain;
@@ -167,18 +168,18 @@ public final class MainFrame extends javax.swing.JFrame {
 		});
 		
 		splitMain.setBottomComponent(alignmentPanel);
-		bundlesView = new JSequenceBundle(AlvisDataModel.GAP_CHAR, alignmentPanel.getAlignmentView().getCharBoxSize()+2);
-		scrBundles = new JScrollPane(bundlesView, JScrollPane.VERTICAL_SCROLLBAR_ALWAYS, JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
+		bundleView = new JSequenceBundle(AlvisDataModel.GAP_CHAR, alignmentPanel.getAlignmentView().getCharBoxSize()+2);
+		scrBundles = new JScrollPane(bundleView, JScrollPane.VERTICAL_SCROLLBAR_ALWAYS, JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
 		scrBundles.getHorizontalScrollBar().setModel(alignmentPanel.getAlignmentScrollPane().getHorizontalScrollBar().getModel());
 		scrBundles.setBorder(null);
 		splitMain.setTopComponent(scrBundles);
-		mnuBundleAutoRedraw.setAction(new ActionBundleAutoRedraw(bundlesView));
-		mnuBundleShowConsensus.setAction(new ActionBundleShowConsensus(bundlesView));
-		mnuBundleShowSelection.setAction(new ActionBundleShowSelection(bundlesView));
-		mnuBundleExport.setAction(new ActionBundleExport(bundlesView));
-		mnuBundleRedraw.setAction(new ActionBundleRedraw(bundlesView));
+		mnuBundleAutoRedraw.setAction(new ActionBundleAutoRedraw(bundleView));
+		mnuBundleShowConsensus.setAction(new ActionBundleShowConsensus(bundleView));
+		mnuBundleShowSelection.setAction(new ActionBundleShowSelection(bundleView));
+		mnuBundleExport.setAction(new ActionBundleExport(bundleView));
+		mnuBundleRedraw.setAction(new ActionBundleRedraw(bundleView));
 
-		progressView.addModel(bundlesView.getProgressModel());		
+		progressView.addModel(bundleView.getProgressModel());		
 		
 		phyloWidget = PhyloWidgetManager.createPhyloWidgetWrapper();
 		phyloWidget.setLocationRelativeTo(null);
@@ -224,11 +225,11 @@ public final class MainFrame extends javax.swing.JFrame {
 			public void menuSelected(MenuEvent e) {
 				mnuBundleShowGroup.removeAll();	
 				StayOpenCheckBoxMenuItem item = new StayOpenCheckBoxMenuItem();
-				item.setAction(new ActionBundleShowAllGroups(bundlesView));
+				item.setAction(new ActionBundleShowAllGroups(bundleView));
 				mnuBundleShowGroup.add(item);
 				for (int i=0;i<SequenceGroupsPanel.MAX_GROUPS;i++) {
 					item = new StayOpenCheckBoxMenuItem();
-					item.setAction(new ActionBundleShowGroup(bundlesView, i));
+					item.setAction(new ActionBundleShowGroup(bundleView, i));
 					mnuBundleShowGroup.add(item);
 				}
 			}
@@ -291,7 +292,7 @@ public final class MainFrame extends javax.swing.JFrame {
 	private void adjustBundleIndent() {
 		JSplitPane split = alignmentPanel.getSplitPane();
 		int offsetX = split.getDividerLocation() + split.getDividerSize()/2;        
-		bundlesView.setBundleIndent(offsetX);
+		bundleView.setBundleIndent(offsetX);
 	}
 	
 	public void addProgressable(Progressable model) {
@@ -327,7 +328,7 @@ public final class MainFrame extends javax.swing.JFrame {
 		mnuFileNew.setAction(new ActionFileNew(alvis));
 		mnuOptionsColors.setAction(new ActionOptionsColors(alvis.getDataModel()));
 		mnuFileHistory.removeAll();
-		for (int i=0;i<mnuFileOpenHistory.length;i++) {
+		for (int i=0;i<FileHistory.getInstance().size();i++) {
 			mnuFileOpenHistory[i]=new JMenuItem(new ActionFileOpenHistory(alvis, i));
 			mnuFileHistory.add(mnuFileOpenHistory[i]);
 		}
@@ -341,7 +342,8 @@ public final class MainFrame extends javax.swing.JFrame {
 		mnuToolsBuildTree.setAction(new ActionToolsBuildTree(alvis.getDataModel()));
 		mnuSequencesAlign.setAction(new ActionSequencesAlign(alvis.getDataModel(), this));
 		mnuToolsRetrainHMM.setAction(new ActionToolsRetrainHMM(alvis.getDataModel(), this));
-		mnuSequencesSort.setAction(new ActionSequencesSort(alvis.getDataModel(), phyloWidget));
+		mnuToolsIdentifySitesForGrouping.setAction(new ActionToolsIdentifySitesForGrouping(alvis.getDataModel(), progressView, bundleView));
+		mnuSequencesSort.setAction(new ActionSequencesSort(alvis.getDataModel(), progressView, phyloWidget));
 		mnuSequencesComputeFisherKernel.setAction(new ActionSequencesComputeFisherKernel(alvis.getDataModel(), this));
 		mnuSequencesComputeAlignmentKernel.setAction(new ActionSequencesComputeAlignmentKernel(alvis.getDataModel(), this));
 		groupsPanel.setSequenceGroups(alvis.getDataModel().getSequenceGroups());		
@@ -357,21 +359,21 @@ public final class MainFrame extends javax.swing.JFrame {
 			
 			alignmentPanel.setAlignment(msa);
 			
-			bundlesView.setAutomaticRedraw(false);
-			bundlesView.setAlignment(msa);
-			bundlesView.setSequenceGroups(alvis.getDataModel().getSequenceGroups());
-			bundlesView.setSequenceBundleColorModel(alvis.getDataModel().getColorModel());
-			bundlesView.setSequenceSelectionModel(alignmentPanel.getNameList().getSelectionModel()); 
-			bundlesView.setAlignmentSelectionModel(alignmentPanel.getAlignmentView().getSelectionModel());
-			bundlesView.setVisibilityModel(alignmentPanel.getVisibilityModel());
-			bundlesView.setAutomaticRedraw(true);
-			bundlesView.redraw();
+			bundleView.setAutomaticRedraw(false);
+			bundleView.setAlignment(msa);
+			bundleView.setSequenceGroups(alvis.getDataModel().getSequenceGroups());
+			bundleView.setSequenceBundleColorModel(alvis.getDataModel().getColorModel());
+			bundleView.setSequenceSelectionModel(alignmentPanel.getNameList().getSelectionModel()); 
+			bundleView.setAlignmentSelectionModel(alignmentPanel.getAlignmentView().getSelectionModel());
+			bundleView.setVisibilityModel(alignmentPanel.getVisibilityModel());
+			bundleView.setAutomaticRedraw(true);
+			bundleView.redraw();
 	
 			groupsPanel.setSequences(msa);
 			phyloWidget.setSequences(msa);
 
 			panMain.add(splitMain, BorderLayout.CENTER);
-			panMain.add(bundlesView.createSequenceBundleToolBar(), BorderLayout.NORTH);
+			panMain.add(bundleView.createSequenceBundleToolBar(), BorderLayout.NORTH);
 //			panMain.validate();
 		}
 		
@@ -480,6 +482,7 @@ public final class MainFrame extends javax.swing.JFrame {
         mnuTools = new javax.swing.JMenu();
         mnuToolsBuildTree = new javax.swing.JMenuItem();
         mnuToolsRetrainHMM = new javax.swing.JMenuItem();
+        mnuToolsIdentifySitesForGrouping = new javax.swing.JMenuItem();
         mnuView = new javax.swing.JMenu();
         mnuViewGroupings = new javax.swing.JCheckBoxMenuItem();
         mnuViewTree = new javax.swing.JCheckBoxMenuItem();
@@ -616,6 +619,9 @@ public final class MainFrame extends javax.swing.JFrame {
         mnuToolsRetrainHMM.setText("Retrain HMM...");
         mnuTools.add(mnuToolsRetrainHMM);
 
+        mnuToolsIdentifySitesForGrouping.setText("Identify sites");
+        mnuTools.add(mnuToolsIdentifySitesForGrouping);
+
         mnuMain.add(mnuTools);
 
         mnuView.setText("View");
@@ -697,6 +703,7 @@ public final class MainFrame extends javax.swing.JFrame {
     private javax.swing.JMenuItem mnuSequencesSort;
     private javax.swing.JMenu mnuTools;
     private javax.swing.JMenuItem mnuToolsBuildTree;
+    private javax.swing.JMenuItem mnuToolsIdentifySitesForGrouping;
     private javax.swing.JMenuItem mnuToolsRetrainHMM;
     private javax.swing.JMenu mnuView;
     private javax.swing.JCheckBoxMenuItem mnuViewGroupings;
@@ -711,7 +718,7 @@ public final class MainFrame extends javax.swing.JFrame {
 		
 		@Override
 		public void propertyChange(PropertyChangeEvent evt) {
-			bundlesView.setSequenceBundleColorModel(alvis.getDataModel().getColorModel());
+			bundleView.setSequenceBundleColorModel(alvis.getDataModel().getColorModel());
 			groupsPanel.setSequenceBundleColorModel(alvis.getDataModel().getColorModel());
 			alignmentPanel.setColorModel(alvis.getDataModel().getColorModel());
 			phyloWidget.setColorModel(alvis.getDataModel().getColorModel());
@@ -729,7 +736,7 @@ public final class MainFrame extends javax.swing.JFrame {
 		@Override
 		public void propertyChange(PropertyChangeEvent evt) {
 			// sequence groups can also change on their own (currently never happens)
-			bundlesView.setSequenceGroups(alvis.getDataModel().getSequenceGroups());
+			bundleView.setSequenceGroups(alvis.getDataModel().getSequenceGroups());
 			groupsPanel.setSequenceGroups(alvis.getDataModel().getSequenceGroups());
 			alignmentPanel.setSequenceGroups(alvis.getDataModel().getSequenceGroups());
 			phyloWidget.setSequenceGroups(alvis.getDataModel().getSequenceGroups());
@@ -739,7 +746,7 @@ public final class MainFrame extends javax.swing.JFrame {
 		private void processEvent(CollectionEvent e) {
 			if (!e.getValueIsAdjusting()) {
 				Map<Sequence, Integer> groups = alvis.getDataModel().getSequenceGroups();
-				bundlesView.setSequenceGroups(groups);
+				bundleView.setSequenceGroups(groups);
 				alignmentPanel.setSequenceGroups(groups);
 				phyloWidget.setSequenceGroups(groups);
 				phyloWidget.update();
@@ -779,23 +786,23 @@ public final class MainFrame extends javax.swing.JFrame {
 			MultipleAlignment newvalue = (MultipleAlignment)evt.getNewValue();								
 			if (newvalue==null) {
 			} else {
-				bundlesView.setAutomaticRedraw(false);
+				bundleView.setAutomaticRedraw(false);
 
 				alignmentPanel.setAlignment(newvalue);
 //				alignmentPanel.validate();
-				bundlesView.setAlignment(newvalue);
+				bundleView.setAlignment(newvalue);
 
 				// sync selection models
-				bundlesView.setSequenceSelectionModel(alignmentPanel.getNameList().getSelectionModel()); 
-				bundlesView.setAlignmentSelectionModel(alignmentPanel.getAlignmentView().getSelectionModel());
+				bundleView.setSequenceSelectionModel(alignmentPanel.getNameList().getSelectionModel()); 
+				bundleView.setAlignmentSelectionModel(alignmentPanel.getAlignmentView().getSelectionModel());
 				
-				bundlesView.setVisibilityModel(alignmentPanel.getVisibilityModel());
+				bundleView.setVisibilityModel(alignmentPanel.getVisibilityModel());
 				
 				panMain.add(splitMain, BorderLayout.CENTER);
-				panMain.add(bundlesView.createSequenceBundleToolBar(), BorderLayout.NORTH);				
+				panMain.add(bundleView.createSequenceBundleToolBar(), BorderLayout.NORTH);				
 				
-				bundlesView.setAutomaticRedraw(true);
-				bundlesView.redraw();
+				bundleView.setAutomaticRedraw(true);
+				bundleView.redraw();
 				
 				phyloWidget.setSequences(newvalue);
 				phyloWidget.update();

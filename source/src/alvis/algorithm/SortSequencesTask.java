@@ -9,6 +9,8 @@ package alvis.algorithm;
 import alvis.AlvisDataModel;
 import alvis.algorithm.matrix.FisherScoresMatrix;
 import com.general.containerModel.Nameable;
+import com.general.gui.progress.DefaultProgressable;
+import com.general.gui.progress.Progressable;
 import com.general.utils.GeneralUtils;
 import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
 import de.biozentrum.bioinformatik.alignment.events.AlignmentChangedEvent;
@@ -35,21 +37,16 @@ public class SortSequencesTask extends SwingWorker<Object,Integer>{
 	private FisherScoresMatrix newFisher;
 	private DoubleMatrix[] newSVD;
 	private Map<Nameable, DoubleMatrix> newKernelMatrices;
+	DefaultProgressable progress=new DefaultProgressable("Sorting sequences...", true);
 	public SortSequencesTask(AlvisDataModel dataModel, Comparator<Sequence> comparator){
 		this.dataModel = dataModel;
 		this.comparator = comparator;
 		this.newKernelMatrices = new HashMap<>();
 	}
 	
-	public void doit() {
-		try {
-			doInBackground();
-		} catch (Exception ex){
-			ex.printStackTrace();
-		}
-	}
 	@Override
 	protected Object doInBackground() throws Exception {
+		progress.setState(Progressable.STATE_RUNNING);
 		// modify alignment in place
 		final MultipleAlignment alignment = dataModel.getAlignment();
 		int[] order = GeneralUtils.order(alignment.getSequences(), comparator);
@@ -80,6 +77,7 @@ public class SortSequencesTask extends SwingWorker<Object,Integer>{
 
 	@Override
 	protected void done() {
+		progress.setState(Progressable.STATE_IDLE);
 		dataModel.getAlignment().fireAlignmentModelEvent(new AlignmentStructureChangedEvent(this, 0, dataModel.getAlignment().rows(), AlignmentStructureChangedEvent.ModifiedStructure.ROWS, MAEvent.MAEventType.UPDATE));
 		dataModel.getAlignment().fireAlignmentModelEvent(new AlignmentChangedEvent(dataModel.getAlignment(), new Rectangle(0,0,dataModel.getAlignment().length(), dataModel.getAlignment().rows()), AlignmentChangedEvent.MAEventType.UPDATE, false));
 		dataModel.setFisherScores(newFisher);
@@ -87,6 +85,13 @@ public class SortSequencesTask extends SwingWorker<Object,Integer>{
 		for (Entry<Nameable,DoubleMatrix> e:newKernelMatrices.entrySet()){
 			dataModel.addKernelMatrix(e.getKey(), e.getValue());
 		}
+	}
+
+	/**
+	 * @return the progress
+	 */
+	public DefaultProgressable getProgressable() {
+		return progress;
 	}
 	
 	

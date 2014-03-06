@@ -22,8 +22,8 @@ public class FileHistory {
   private static FileHistory _INSTANCE=null;
   private final static int HISTORY_COUNT=20;
   private final static String HISTORY_TAG="file_history";
-  private List<File> fileList=new ArrayList<File>(HISTORY_COUNT);
-  private EventListenerList listenerList=new EventListenerList();
+  private final List<File> fileList=new ArrayList<>(HISTORY_COUNT);
+  private final EventListenerList listenerList=new EventListenerList();
 
   public static FileHistory getInstance() {
     if (_INSTANCE==null)
@@ -41,6 +41,10 @@ public class FileHistory {
     fireHistoryChanged();
   }
 
+  public int size() {
+	  return fileList.size();
+  }
+  
   public File elementAt(int historyIndex) {
     File file=null;
     if (historyIndex>=0 && historyIndex<fileList.size())

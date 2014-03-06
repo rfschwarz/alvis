@@ -12,16 +12,18 @@ import gui.sequencebundle.actions.ActionBundleShowAllGroups;
 import gui.sequencebundle.actions.ActionBundleShowGroup;
 import gui.sequencebundle.actions.ActionBundleShowSelection;
 import gui.sequencebundle.event.GridPoint;
+import java.awt.Dimension;
 import java.awt.Point;
 import java.awt.Rectangle;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
+import java.beans.PropertyChangeEvent;
+import java.beans.PropertyChangeListener;
 import javax.swing.Action;
 import javax.swing.JButton;
 import javax.swing.JLabel;
-import javax.swing.JMenu;
 import javax.swing.JToggleButton;
 import javax.swing.JToolBar;
 
@@ -29,7 +31,7 @@ import javax.swing.JToolBar;
  *
  * @author Roland Schwarz <rfs32@cam.ac.uk>
  */
-public class SequenceBundleToolBar extends JToolBar{
+public class SequenceBundleToolBar extends JToolBar implements PropertyChangeListener{
 	private JButton cmdAllLeft;
 	private JButton cmdAllRight;
 	private JButton cmdLeft;
@@ -38,9 +40,16 @@ public class SequenceBundleToolBar extends JToolBar{
 	private NumericTextField txtGoto;
 	private final JSequenceBundle bundle;
 	private JToggleButton[] cmdShowGroups;
+	private JButton cmdColumnAnnotationAllLeft;
+	private JButton cmdColumnAnnotationAllRight;
+	private JButton cmdColumnAnnotationLeft;
+	private JButton cmdColumnAnnotationRight;
+	private int currentIndex=0;
+	
 	public SequenceBundleToolBar(JSequenceBundle bundle) {
 		this.bundle=bundle;
 		init();
+		this.bundle.addPropertyChangeListener(JSequenceBundle.PROP_COLUMN_ANNOTATION, this);
 	}
 
 	public void update() {
@@ -102,11 +111,7 @@ public class SequenceBundleToolBar extends JToolBar{
 			public void actionPerformed(ActionEvent e) {
 				try{
 					int column = Integer.valueOf(txtGoto.getText())-1;
-					Rectangle rect = bundle.getVisibleRect();
-					Point p = bundle.gridToPixel(new GridPoint(column,0));
-					rect.x=p.x;
-					rect.width=(rect.width-bundle.getBundleIndent())/2;
-					bundle.scrollRectToVisible(rect);
+					bundle.scrollColumnToCenter(column);
 					bundle.getGridSelectionModel().clearSelection();
 					bundle.getGridSelectionModel().addColSelectionInterval(column, column);
 				} catch (NumberFormatException ex){}
@@ -137,7 +142,7 @@ public class SequenceBundleToolBar extends JToolBar{
 		this.add(cmdGoto);
 		this.add(txtGoto);
 		this.add(new Separator());
-		
+
 		this.cmdShowGroups = new JToggleButton[bundle.bundleRenderer.groupIDs.size()];
 		this.add(new JLabel("Show groups: "));
 		JButton cmdShowAll = new JButton(new ActionBundleShowAllGroups(bundle));
@@ -155,6 +160,102 @@ public class SequenceBundleToolBar extends JToolBar{
 		tb.setFocusable(false);
 		this.add(tb);
 		this.add(new Separator());
+		
+		// column annotation navigation controls
+		cmdColumnAnnotationAllLeft = new JButton(NoiaIconRepository.createImageIcon(NoiaIconRepository.Images.IMG_16X16_ACTIONS_2LEFTARROW_PNG));
+		cmdColumnAnnotationAllLeft.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				currentIndex = 0;
+				selectAndShowColumnByCurrentIndex();
+			}
+		});
+		cmdColumnAnnotationAllLeft.setToolTipText("Go to lowest value");
+		cmdColumnAnnotationAllLeft.setFocusable(false);
+		
+		cmdColumnAnnotationAllRight = new JButton(NoiaIconRepository.createImageIcon(NoiaIconRepository.Images.IMG_16X16_ACTIONS_2RIGHTARROW_PNG));
+		cmdColumnAnnotationAllRight.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				currentIndex = bundle.columnAnnotation.getRanks().length;
+				double value;
+				do {
+					currentIndex-=1;
+					int column = bundle.columnAnnotation.getRanks()[currentIndex];
+					value = bundle.columnAnnotation.getColumnValues()[column];
+				} while(currentIndex>=0 && Double.isNaN(value));
+				selectAndShowColumnByCurrentIndex();			
+			}
+		});
+		cmdColumnAnnotationAllRight.setToolTipText("Go to highest value");
+		cmdColumnAnnotationAllRight.setFocusable(false);
+		
+		cmdColumnAnnotationLeft = new JButton(NoiaIconRepository.createImageIcon(NoiaIconRepository.Images.IMG_16X16_ACTIONS_1LEFTARROW_PNG));
+		cmdColumnAnnotationLeft.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				if (currentIndex>0) {
+					currentIndex-=1;
+				}
+				selectAndShowColumnByCurrentIndex();
+			}
+		});
+		cmdColumnAnnotationLeft.setToolTipText("Next lower value");
+		cmdColumnAnnotationLeft.setFocusable(false);
+		
+		cmdColumnAnnotationRight = new JButton(NoiaIconRepository.createImageIcon(NoiaIconRepository.Images.IMG_16X16_ACTIONS_1RIGHTARROW_PNG));
+		cmdColumnAnnotationRight.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				if (currentIndex<(bundle.columnAnnotation.getRanks().length-1)) {
+					int lookaheadColumn = bundle.columnAnnotation.getRanks()[currentIndex+1];
+					double lookaheadValue = bundle.columnAnnotation.getColumnValues()[lookaheadColumn];
+					if (!Double.isNaN(lookaheadValue)) {
+						currentIndex+=1;
+					}
+				}
+				selectAndShowColumnByCurrentIndex();
+			}
+		});
+		cmdColumnAnnotationRight.setToolTipText("Next higher value");
+		cmdColumnAnnotationRight.setFocusable(false);
+
+		cmdColumnAnnotationAllLeft.setVisible(bundle.columnAnnotation!=null);
+		cmdColumnAnnotationAllRight.setVisible(bundle.columnAnnotation!=null);
+		cmdColumnAnnotationLeft.setVisible(bundle.columnAnnotation!=null);
+		cmdColumnAnnotationRight.setVisible(bundle.columnAnnotation!=null);
+
+		this.add(cmdColumnAnnotationAllLeft);
+		this.add(cmdColumnAnnotationLeft);
+		this.add(cmdColumnAnnotationRight);
+		this.add(cmdColumnAnnotationAllRight);
+		this.add(new Separator());
+		
+	}
+
+	private void selectAndShowColumnByCurrentIndex() {
+		bundle.gridSelectionModel.getColSelectionModel().clearSelection();		
+		int column = bundle.columnAnnotation.getRanks()[currentIndex];
+		bundle.gridSelectionModel.addColSelectionInterval(column, column);
+		bundle.scrollColumnToCenter(column);
+	}
+	
+	
+	@Override
+	public void propertyChange(PropertyChangeEvent evt) {
+		if (evt.getNewValue()==null) {
+			cmdColumnAnnotationAllLeft.setVisible(false);
+			cmdColumnAnnotationAllRight.setVisible(false);
+			cmdColumnAnnotationLeft.setVisible(false);
+			cmdColumnAnnotationRight.setVisible(false);
+		} else {
+			if (evt.getOldValue()==null) {
+				cmdColumnAnnotationAllLeft.setVisible(true);
+				cmdColumnAnnotationAllRight.setVisible(true);
+				cmdColumnAnnotationLeft.setVisible(true);
+				cmdColumnAnnotationRight.setVisible(true);
+			}
+		}
 	}
 	
 }

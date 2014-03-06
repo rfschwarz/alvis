@@ -58,6 +58,7 @@ public final class AlvisDataModel implements Serializable {
 	public static String PROPERTY_TREE="tree";
 	public static String PROPERTY_TREE_STRING="treeString";
     public static final char GAP_CHAR = '-';
+	public static final double MATCH_CUTOFF = 0.51;
 	
 //	private transient Alignment bjAlignment;
     private MultipleAlignment alignment;

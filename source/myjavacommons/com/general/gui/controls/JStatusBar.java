@@ -244,7 +244,8 @@ public class JStatusBar
 		@Override
 		public JToolTip createToolTip() {
 			JPanel panel = new JPanel(new BorderLayout());
-			panel.setOpaque(false);
+			panel.setOpaque(true);
+			panel.setBackground(new Color(0,0,0,0));
 
 			JTextArea label = new JTextArea(getToolTipText(null));
 			label.setEditable(false);
