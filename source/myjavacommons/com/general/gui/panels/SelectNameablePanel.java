@@ -4,7 +4,7 @@
  * and open the template in the editor.
  */
 
-package gui;
+package com.general.gui.panels;
 
 import com.general.containerModel.Nameable;
 import com.general.containerModel.NameableComparator;
@@ -18,22 +18,23 @@ import javax.swing.ListModel;
 /**
  *
  * @author Roland Schwarz <rfs32@cam.ac.uk>
+ * @param <T>
  */
-public class SelectNameablePanel extends javax.swing.JPanel implements IView{
-	private final Collection<? extends Nameable> data;
-	private ListModel<Nameable> listModel;
+public class SelectNameablePanel<T extends Nameable> extends javax.swing.JPanel implements IView{
+	private final Collection<T> data;
+	private ListModel<T> listModel;
 	private String title;
 	
-	public SelectNameablePanel(Collection<? extends Nameable> data) {
+	public SelectNameablePanel(Collection<T> data) {
 		this.data=data;
-		this.listModel = new IndexedTreeSetListModel<>(new NameableComparator(), data);
+		this.listModel = new IndexedTreeSetListModel<>(new NameableComparator(), this.data);
 		initComponents();
 		if (lstNames.getModel().getSize()>0){
 			lstNames.setSelectedIndex(0);
 		}
 	}
 
-	public SelectNameablePanel(Collection<? extends Nameable> data, Nameable initialSelection, String title) {
+	public SelectNameablePanel(Collection<T> data, Nameable initialSelection, String title) {
 		this.data=data;
 		this.title=title;
 		this.listModel = new IndexedTreeSetListModel<>(new NameableComparator(), data);
@@ -41,7 +42,7 @@ public class SelectNameablePanel extends javax.swing.JPanel implements IView{
 		lstNames.setSelectedValue(initialSelection, true);
 	}
 
-	public SelectNameablePanel(Collection<? extends Nameable> data, String title) {
+	public SelectNameablePanel(Collection<T> data, String title) {
 		this.data=data;
 		this.title=title;
 		this.listModel = new IndexedTreeSetListModel<>(new NameableComparator(), data);
@@ -59,7 +60,7 @@ public class SelectNameablePanel extends javax.swing.JPanel implements IView{
 		initComponents();
 	}
 
-	public Nameable getSelectedObject() {
+	public T getSelectedObject() {
 		return lstNames.getSelectedValue();
 	}
 	
@@ -72,7 +73,7 @@ public class SelectNameablePanel extends javax.swing.JPanel implements IView{
         java.awt.GridBagConstraints gridBagConstraints;
 
         jScrollPane1 = new javax.swing.JScrollPane();
-        lstNames = new javax.swing.JList<Nameable>();
+        lstNames = new javax.swing.JList<T>();
         jScrollPane2 = new javax.swing.JScrollPane();
         txtDescription = new javax.swing.JTextArea();
 
@@ -117,7 +118,7 @@ public class SelectNameablePanel extends javax.swing.JPanel implements IView{
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JScrollPane jScrollPane2;
-    private javax.swing.JList<Nameable> lstNames;
+    private javax.swing.JList<T> lstNames;
     private javax.swing.JTextArea txtDescription;
     // End of variables declaration//GEN-END:variables
 

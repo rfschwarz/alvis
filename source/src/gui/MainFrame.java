@@ -56,6 +56,8 @@ import gui.actions.ActionViewTree;
 import gui.sequencebundle.JSequenceBundle;
 import gui.sequencebundle.actions.ActionBundleAutoRedraw;
 import gui.sequencebundle.actions.ActionBundleExport;
+import gui.sequencebundle.actions.ActionBundleLegendAAIndex;
+import gui.sequencebundle.actions.ActionBundleLegendDefault;
 import gui.sequencebundle.actions.ActionBundleRedraw;
 import gui.sequencebundle.actions.ActionBundleShowAllGroups;
 import gui.sequencebundle.actions.ActionBundleShowConsensus;
@@ -180,6 +182,8 @@ public final class MainFrame extends javax.swing.JFrame {
 		mnuBundleShowSelection.setAction(new ActionBundleShowSelection(bundleView));
 		mnuBundleExport.setAction(new ActionBundleExport(bundleView));
 		mnuBundleRedraw.setAction(new ActionBundleRedraw(bundleView));
+		mnuBundleLegendDefault.setAction(new ActionBundleLegendDefault(bundleView));
+		mnuBundleLegendAAIndex.setAction(new ActionBundleLegendAAIndex(bundleView));
 		mnuFileColumnAnnotations.setAction(new ActionFileImportColumnAnnotations(bundleView));
 
 		progressView.addModel(bundleView.getProgressModel());		
@@ -479,6 +483,10 @@ public final class MainFrame extends javax.swing.JFrame {
         mnuBundleShowGroup = new javax.swing.JMenu();
         mnuBundleShowConsensus = new javax.swing.JCheckBoxMenuItem();
         mnuBundleShowSelection = new javax.swing.JCheckBoxMenuItem();
+        mnuBundleLegend = new javax.swing.JPopupMenu.Separator();
+        jMenu1 = new javax.swing.JMenu();
+        mnuBundleLegendDefault = new javax.swing.JMenuItem();
+        mnuBundleLegendAAIndex = new javax.swing.JMenuItem();
         jSeparator9 = new javax.swing.JPopupMenu.Separator();
         mnuBundleAutoRedraw = new javax.swing.JCheckBoxMenuItem();
         mnuBundleRedraw = new javax.swing.JMenuItem();
@@ -604,6 +612,17 @@ public final class MainFrame extends javax.swing.JFrame {
         mnuBundleShowSelection.setSelected(true);
         mnuBundleShowSelection.setText("Show selection");
         mnuBundle.add(mnuBundleShowSelection);
+        mnuBundle.add(mnuBundleLegend);
+
+        jMenu1.setText("Legend");
+
+        mnuBundleLegendDefault.setText("Default");
+        jMenu1.add(mnuBundleLegendDefault);
+
+        mnuBundleLegendAAIndex.setText("From AAIndex...");
+        jMenu1.add(mnuBundleLegendAAIndex);
+
+        mnuBundle.add(jMenu1);
         mnuBundle.add(jSeparator9);
 
         mnuBundleAutoRedraw.setSelected(true);
@@ -663,6 +682,7 @@ public final class MainFrame extends javax.swing.JFrame {
     }//GEN-LAST:event_mnuSequencesSortActionPerformed
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JMenu jMenu1;
     private javax.swing.JPopupMenu.Separator jSeparator1;
     private javax.swing.JPopupMenu.Separator jSeparator2;
     private javax.swing.JPopupMenu.Separator jSeparator3;
@@ -675,6 +695,9 @@ public final class MainFrame extends javax.swing.JFrame {
     private javax.swing.JMenu mnuBundle;
     private javax.swing.JCheckBoxMenuItem mnuBundleAutoRedraw;
     private javax.swing.JMenuItem mnuBundleExport;
+    private javax.swing.JPopupMenu.Separator mnuBundleLegend;
+    private javax.swing.JMenuItem mnuBundleLegendAAIndex;
+    private javax.swing.JMenuItem mnuBundleLegendDefault;
     private javax.swing.JMenuItem mnuBundleRedraw;
     private javax.swing.JCheckBoxMenuItem mnuBundleShowConsensus;
     private javax.swing.JMenu mnuBundleShowGroup;

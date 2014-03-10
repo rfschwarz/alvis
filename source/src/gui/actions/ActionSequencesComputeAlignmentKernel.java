@@ -12,7 +12,7 @@ import alvis.algorithm.matrix.NameableSubstitutionMatrix;
 import alvis.resources.SubstitutionMatrixRepository;
 import com.general.gui.dialog.DialogFactory;
 import gui.MainFrame;
-import gui.SelectNameablePanel;
+import com.general.gui.panels.SelectNameablePanel;
 import java.awt.event.ActionEvent;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;

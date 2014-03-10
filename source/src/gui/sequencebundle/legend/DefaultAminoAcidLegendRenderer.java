@@ -7,6 +7,7 @@
 package gui.sequencebundle.legend;
 
 import com.general.utils.GUIutils;
+import com.general.utils.GeneralUtils;
 import com.general.utils.StringUtils;
 import de.biozentrum.bioinformatik.sequence.SequenceAlphabet;
 import gui.sequencebundle.SequenceBundleColorModel;
@@ -77,6 +78,10 @@ public class DefaultAminoAcidLegendRenderer extends AbstractLegendRenderer{
 		aaMap.put('V', Category.HYDROPHOBIC);
 		aaMap.put('P', Category.HYDROPHOBIC);
 		aaMap.put('G', Category.HYDROPHOBIC);
+	}
+	
+	public DefaultAminoAcidLegendRenderer() {
+		this(new SequenceAlphabet(), new SequenceBundleColorModel());
 	}
 	
 	public DefaultAminoAcidLegendRenderer(SequenceAlphabet alphabet) {
@@ -166,7 +171,7 @@ public class DefaultAminoAcidLegendRenderer extends AbstractLegendRenderer{
 		return img;        		
 	}	
 	
-	private int getTextPositionForCentering(Graphics2D g, String text, char charFrom, char charTo, int offsetY, int cellHeight) {
+	protected int getTextPositionForCentering(Graphics2D g, String text, char charFrom, char charTo, int offsetY, int cellHeight) {
 			TextLayout tl = new TextLayout(text, g.getFont(), g.getFontRenderContext());
 			int from = offsetY + alphabet.indexOf(charFrom) * cellHeight;
 			int to = offsetY + alphabet.indexOf(charTo) * cellHeight;
@@ -174,7 +179,7 @@ public class DefaultAminoAcidLegendRenderer extends AbstractLegendRenderer{
 			return textpos;
 	}
 	
-	public int[] requestedAlphabetOrder(SequenceAlphabet alphabet) {
+	protected int[] requestedAlphabetOrder(SequenceAlphabet alphabet) {
 		int[] retval = new int[alphabet.size()];
 		ArrayList<Character> newOrder = new ArrayList<>(aaMap.keySet());		
 		assert(alphabet.size()>=newOrder.size());		
@@ -186,6 +191,7 @@ public class DefaultAminoAcidLegendRenderer extends AbstractLegendRenderer{
 			}
 			retval[i] = index;
 		}
+		retval = GeneralUtils.order(retval);
 		return retval;
 	}
 }

@@ -71,6 +71,7 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 	public static final String PROP_COLUMN_ANNOTATION="columnAnnotation";
 	public static final String PROP_GAP_CHAR="gapChar";
 	public static final String PROP_GRID_SELECTION_MODEL="gridSelectionModel";
+	public static final String PROP_LEGEND_RENDERER="legendRenderer";
 	public static final String PROP_SELECTION_ENABLED="selectionEnabled";
 	public static final String PROP_SEQUENCE_BUNDLE_COLOR_MODEL="sequenceBundleColorModel";
 	public static final String PROP_SEQUENCE_GROUPS="sequenceGroups";
@@ -893,6 +894,26 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 		this.columnAnnotation = columnAnnotation;
 		firePropertyChange(PROP_COLUMN_ANNOTATION, oldval, this.columnAnnotation);
 		repaint();
+	}
+
+	/**
+	 * @return the legendRenderer
+	 */
+	public AbstractLegendRenderer getLegendRenderer() {
+		return legendRenderer;
+	}
+
+	/**
+	 * @param legendRenderer the legendRenderer to set
+	 */
+	public void setLegendRenderer(AbstractLegendRenderer legendRenderer) {
+		AbstractLegendRenderer oldval = this.legendRenderer;
+		this.legendRenderer = legendRenderer;
+		legendImage = legendRenderer.renderLegend(bundleRenderer.getCellHeight(), SequenceBundleRenderer.OFFSET_Y);		
+		firePropertyChange(PROP_LEGEND_RENDERER, oldval, this.legendRenderer);
+		if (automaticRedraw) {
+			redraw();
+		}
 	}
 	
 	

@@ -10,6 +10,7 @@ import de.biozentrum.bioinformatik.sequence.SequenceAlphabet;
 import gui.sequencebundle.SequenceBundleColorModel;
 import gui.sequencebundle.aaindex.AAIndexEntry;
 import java.awt.image.BufferedImage;
+import javax.management.ImmutableDescriptor;
 
 /**
  *
@@ -44,8 +45,8 @@ public abstract class AbstractLegendRenderer {
 		}
 	}
 	
-	public static AbstractLegendRenderer createAAIndexLegendRenderer(AAIndexEntry aaindex){
-		return null;
+	public static AbstractLegendRenderer createAAIndexLegendRenderer(SequenceAlphabet alpha, SequenceBundleColorModel colorModel, AAIndexEntry aaindex){
+		return new AAIndexAminoAcidLegendRenderer(alpha, aaindex, colorModel);
 	}
 	
 	/**

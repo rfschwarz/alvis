@@ -126,6 +126,14 @@ public class GeneralUtils {
 		}
 		return retval;
 	}
+	
+	public static double[] doubleArrayToDouble(Double[] in) {
+		double[] retval = new double[in.length];
+		for (int i = 0; i < in.length; i++) {
+			retval[i] = in[i];
+		}
+		return retval;
+	}
 
 	public static int[] order(final List list, final Comparator comparator) {
 		Integer[] indices = new Integer[list.size()];
@@ -179,6 +187,22 @@ public class GeneralUtils {
 		return integerArrayToInt(indices);
 	}
 
+	public static int[] order(final int[] values) {
+		Integer[] indices = new Integer[values.length];
+		for (int i = 0; i < values.length; i++) {
+			indices[i] = i;
+		}
+		Arrays.sort(indices, new Comparator() {
+			@Override
+			public int compare(Object o1, Object o2) {
+				Integer i1 = (Integer) o1;
+				Integer i2 = (Integer) o2;
+				return Integer.compare(values[i1], values[i2]);
+			}
+		});
+		return integerArrayToInt(indices);
+	}
+	
 	public static void addLibraryPath(String s) throws IOException, IllegalAccessException, NoSuchFieldException {
 		System.setProperty("java.library.path", System.getProperty("java.library.path") + File.pathSeparator + s);
 		Field fieldSysPath = ClassLoader.class.getDeclaredField( "sys_paths" );

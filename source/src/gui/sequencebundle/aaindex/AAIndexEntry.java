@@ -44,9 +44,9 @@ public class AAIndexEntry implements Nameable, Comparable{
 	private String articleTitle;
 	private String journalReference;
 	private String relatedEntries;
-	private final IndexedNavigableMap<String, Double> aminoAcidIndices;
+	private final IndexedNavigableMap<Character, Double> aminoAcidIndices;
 
-	public AAIndexEntry(String accessionNumber, String dataDescription, String litdbEntryNumber, String author, String articleTitle, String journalReference, String relatedEntries, Map<String, Double> aminoAcidIndices) {
+	public AAIndexEntry(String accessionNumber, String dataDescription, String litdbEntryNumber, String author, String articleTitle, String journalReference, String relatedEntries, Map<Character, Double> aminoAcidIndices) {
 		this.accessionNumber = accessionNumber;
 		this.dataDescription = dataDescription;
 		this.litdbEntryNumber = litdbEntryNumber;
@@ -181,7 +181,7 @@ public class AAIndexEntry implements Nameable, Comparable{
 	/**
 	 * @return the aminoAcidIndices
 	 */
-	public IndexedNavigableMap<String, Double> getAminoAcidIndices() {
+	public IndexedNavigableMap<Character, Double> getAminoAcidIndices() {
 		return aminoAcidIndices;
 	}
 

@@ -23,7 +23,7 @@ import java.util.Map;
  */
 public class AAIndexRepository {
 	private static final String DATABASE_FILE = "/res/aaindex1/aaindex1";
-	private static final String[] AA_ORDER = new String[] {"A", "R", "N", "D", "C", "Q", "E", "G", "H", "I", "L", "K", "M", "F", "P", "S", "T", "W", "Y", "V"};
+	private static final Character[] AA_ORDER = new Character[] {'A', 'R', 'N', 'D', 'C', 'Q', 'E', 'G', 'H', 'I', 'L', 'K', 'M', 'F', 'P', 'S', 'T', 'W', 'Y', 'V'};
 	public static final IndexedTreeSet<AAIndexEntry> AAIndices = new IndexedTreeSet<>();
 	
 	private AAIndexRepository() {}
@@ -100,7 +100,7 @@ public class AAIndexRepository {
 			previousSection=section;
 		}
 		
-		Map<String, Double> aaindices = parseAAindices(aminoAcidIndices.toString());
+		Map<Character, Double> aaindices = parseAAindices(aminoAcidIndices.toString());
 		AAIndexEntry entry = new AAIndexEntry(accessionNumber.toString());
 		entry.setArticleTitle(articleTitle.toString());
 		entry.setAuthor(author.toString());
@@ -112,9 +112,9 @@ public class AAIndexRepository {
 		return entry;
 	}
 
-	private static Map<String, Double> parseAAindices(String aminoAcidIndices) {
+	private static Map<Character, Double> parseAAindices(String aminoAcidIndices) {
 		String[] values = aminoAcidIndices.trim().split("\\s+");
-		Map<String, Double> aaindices = new HashMap<>();
+		Map<Character, Double> aaindices = new HashMap<>();
 		int count=0;
 		for (String value:values){
 			Double dblval;

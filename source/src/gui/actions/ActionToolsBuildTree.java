@@ -10,7 +10,7 @@ import alvis.AlvisDataModel;
 import alvis.algorithm.BuildTreeTask;
 import alvis.algorithm.BuildTreeTask.BuildTreeResults;
 import com.general.gui.dialog.DialogFactory;
-import gui.SelectNameablePanel;
+import com.general.gui.panels.SelectNameablePanel;
 import java.awt.event.ActionEvent;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;

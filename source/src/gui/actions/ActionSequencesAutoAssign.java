@@ -20,7 +20,7 @@ import com.stromberglabs.cluster.Cluster;
 import com.stromberglabs.cluster.Clusterable;
 import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
 import de.biozentrum.bioinformatik.sequence.Sequence;
-import gui.SelectNameablePanel;
+import com.general.gui.panels.SelectNameablePanel;
 import gui.SequenceGroupsPanel;
 import java.awt.event.ActionEvent;
 import java.beans.PropertyChangeEvent;

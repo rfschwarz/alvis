@@ -26,19 +26,26 @@ public class ReorderedImmutableSequenceAlphabet extends SequenceAlphabet{
 
 	@Override
 	public Character characterAt(int index) {
-		int translatedIndex=-1;
-		for (int i=0;i<order.length;i++) {
-			if (order[i]==index) {
-				translatedIndex=i;
-			}
-		}
-		return originalAlphabet.characterAt(translatedIndex); //To change body of generated methods, choose Tools | Templates.
+//		int translatedIndex=-1;
+//		for (int i=0;i<order.length;i++) {
+//			if (order[i]==index) {
+//				translatedIndex=i;
+//			}
+//		}
+//		return originalAlphabet.characterAt(translatedIndex); //To change body of generated methods, choose Tools | Templates.
+		return originalAlphabet.characterAt(order[index]);
 	}
 
 	@Override
 	public int indexOf(Character o) {
 		int originalIndex = originalAlphabet.indexOf(o); //To change body of generated methods, choose Tools | Templates.
-		return order[originalIndex];
+		int index=-1;
+		for (int i=0;i<order.length;i++) {
+			if (order[i]==originalIndex) {
+				index = i;
+			}
+		}
+		return index;
 	}
 
 	@Override
@@ -99,7 +106,7 @@ public class ReorderedImmutableSequenceAlphabet extends SequenceAlphabet{
 
 	@Override
 	public boolean equals(Object other) {
-		throw new UnsupportedOperationException("niy");
+		return originalAlphabet.equals(other);
 	}
 
 	@Override

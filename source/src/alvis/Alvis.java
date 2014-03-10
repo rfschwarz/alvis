@@ -90,7 +90,7 @@ public class Alvis {
     
     public void run() {
 		SplashScreen splash = new SplashScreen(AlvisResources.ALVIS_SPLASH);
-//		splash.setVisible(true);
+		splash.setVisible(true);
 		splash.setStatusText("Setting look and feel...");
 		setLookAndFeel();		
 		splash.setStatusText("Loading settings...");
