@@ -10,13 +10,16 @@ import alvis.AlvisDataModel;
 import alvis.AlvisDataTools;
 import alvis.algorithm.matrix.FisherScoresMatrix;
 import alvis.algorithm.rengine.REngineNotFoundException;
+import cama.BioJavaHelper;
 import com.general.gui.progress.DefaultProgressable;
 import com.general.gui.progress.Progressable;
 import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
 import de.biozentrum.bioinformatik.sequence.Sequence;
+import de.biozentrum.bioinformatik.sequence.SequenceAlphabet;
 import java.util.List;
 import java.util.Map;
 import javax.swing.SwingWorker;
+import org.biojava.bio.symbol.FiniteAlphabet;
 import org.jblas.DoubleMatrix;
 import org.rosuda.JRI.REXP;
 import org.rosuda.JRI.Rengine;
@@ -31,6 +34,7 @@ public class SitewiseAnovaTask extends SwingWorker<double[], Object>{
 	private final MultipleAlignment alignment;
 	private final static String[] MODULE_NAMES = new String[] {"sitewise_anova.R", "bumPlots.R", "bumStatistics.R"};
 	DefaultProgressable progressable = new DefaultProgressable(this, "Searching for sites...", true);
+	private static final double FDR=0.05;
 	
 	public SitewiseAnovaTask(FisherScoresMatrix fisherScores, Map<Sequence, Integer> sequenceGroups, MultipleAlignment alignment) {
 		this.fisherScores=fisherScores;
@@ -58,8 +62,9 @@ public class SitewiseAnovaTask extends SwingWorker<double[], Object>{
 		}
 		boolean[] mask = ProfileHMMTools.profileColumnMask(alignment, AlvisDataModel.GAP_CHAR, AlvisDataModel.MATCH_CUTOFF);
 		int[] alignmentColumns = new int[fisherScores.columns];
+		FiniteAlphabet bjalpha = BioJavaHelper.convertAlphabet(alignment.getAlphabet());
 		for (int j=0;j<fisherScores.columns;j++) {
-			int profileColumn = j / alignment.getAlphabet().size();
+			int profileColumn = j / bjalpha.size();
 			alignmentColumns[j] = ProfileHMMTools.getAlignmentColumnFromProfileColumn(profileColumn, mask);
 		}
 
@@ -72,7 +77,7 @@ public class SitewiseAnovaTask extends SwingWorker<double[], Object>{
 
 		R.eval("save.image()");		
 		// run analysis
-		REXP rexp = R.eval("sitewise_anova(fisherScores, groups, alignmentColumns, 0.001)");
+		REXP rexp = R.eval("sitewise_anova(fisherScores, groups, alignmentColumns, "+FDR+")");
 		double[] anovaResult = rexp.asDoubleArray();
 		
 		double[] finalResult = new double[alignment.length()];

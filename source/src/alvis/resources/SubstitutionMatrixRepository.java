@@ -3,9 +3,10 @@
  * To change this template file, choose Tools | Templates
  * and open the template in the editor.
  */
-package alvis.algorithm.matrix;
+package alvis.resources;
 
 import alvis.AlvisDataModel;
+import alvis.algorithm.matrix.NameableSubstitutionMatrix;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -23,7 +24,6 @@ import org.biojava.bio.symbol.FiniteAlphabet;
  * @author Roland Schwarz <rfs32@cam.ac.uk>
  */
 public class SubstitutionMatrixRepository {
-
 	private static final String PREFIX = "/res/subsmat/";
 	private static final String NAME_LIST = "matrix_ids";
 	private static final List<NameableSubstitutionMatrix> matrices = new ArrayList<>();

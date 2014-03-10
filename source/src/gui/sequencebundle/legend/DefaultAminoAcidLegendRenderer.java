@@ -4,14 +4,14 @@
  * and open the template in the editor.
  */
 
-package gui.sequencebundle;
+package gui.sequencebundle.legend;
 
 import com.general.utils.GUIutils;
 import com.general.utils.StringUtils;
 import de.biozentrum.bioinformatik.sequence.SequenceAlphabet;
-import gui.GUIConstants;
-import static gui.sequencebundle.AbstractLegendRenderer.DEFAULT_OFFSET_X;
-import static gui.sequencebundle.AbstractLegendRenderer.DEFAULT_TEXT_SIZE_ALPHABET;
+import gui.sequencebundle.SequenceBundleColorModel;
+import static gui.sequencebundle.legend.AbstractLegendRenderer.DEFAULT_OFFSET_X;
+import static gui.sequencebundle.legend.AbstractLegendRenderer.DEFAULT_TEXT_SIZE_ALPHABET;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.Graphics2D;
@@ -32,28 +32,28 @@ import org.biojava.bio.symbol.Symbol;
  * @author Roland Schwarz (rfs32@cam.ac.uk)
  */
 public class DefaultAminoAcidLegendRenderer extends AbstractLegendRenderer{
-	public static final int CATEGORY_TEXT_SIZE=18;
+	static final int CATEGORY_TEXT_SIZE=18;
 	
-	public static final Color COLOR_CHARGED = new Color(166,206,227);
-	public static final Color COLOR_POLAR = new Color(31,120,180);
-	public static final Color COLOR_HYDROPHOBIC = new Color(178,223,138);
-	public static final Color COLOR_ELSE = Color.GRAY;
-	private static enum Category {CHARGED, POLAR, HYDROPHOBIC};
-	public static final Map<Category, Color> colorMap = new HashMap<>();
+	static final Color COLOR_CHARGED = new Color(166,206,227);
+	static final Color COLOR_POLAR = new Color(31,120,180);
+	static final Color COLOR_HYDROPHOBIC = new Color(178,223,138);
+	static final Color COLOR_ELSE = Color.GRAY;
+	static enum Category {CHARGED, POLAR, HYDROPHOBIC};
+	static final Map<Category, Color> colorMap = new HashMap<>();
 	static{
 		colorMap.put(Category.CHARGED, COLOR_CHARGED);
 		colorMap.put(Category.HYDROPHOBIC, COLOR_HYDROPHOBIC);
 		colorMap.put(Category.POLAR, COLOR_POLAR);
 	}
 	
-	public static final Map<Category, String> legendMap = new HashMap<>();
+	static final Map<Category, String> legendMap = new HashMap<>();
 	static{
 		legendMap.put(Category.CHARGED, "charged");
 		legendMap.put(Category.HYDROPHOBIC, "hydrophobic");
 		legendMap.put(Category.POLAR, "polar");
 	}
 	
-	public static final Map<Character, Category> aaMap = new LinkedHashMap<>();
+	static final Map<Character, Category> aaMap = new LinkedHashMap<>();
 	static{
 		aaMap.put('R', Category.CHARGED);
 		aaMap.put('K', Category.CHARGED);
@@ -174,7 +174,7 @@ public class DefaultAminoAcidLegendRenderer extends AbstractLegendRenderer{
 			return textpos;
 	}
 	
-	public static int[] requestedAlphabetOrder(SequenceAlphabet alphabet) {
+	public int[] requestedAlphabetOrder(SequenceAlphabet alphabet) {
 		int[] retval = new int[alphabet.size()];
 		ArrayList<Character> newOrder = new ArrayList<>(aaMap.keySet());		
 		assert(alphabet.size()>=newOrder.size());		

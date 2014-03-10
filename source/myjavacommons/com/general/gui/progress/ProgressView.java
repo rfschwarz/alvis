@@ -153,8 +153,14 @@ public class ProgressView extends JInternalFrame implements IView, ProgressListe
 	public void removeModel(Progressable p) {
 		p.removeProgressListener(this);
 		models.remove(p);
-		progressBarForModel.remove(p);
-		buttonForModel.remove(p);
+		JProgressBar bar = progressBarForModel.remove(p);
+		if (bar!=null){
+			this.getContentPane().remove(bar);
+		}
+		JButton button = buttonForModel.remove(p);
+		if (button!=null){
+			this.getContentPane().remove(button);
+		}
 		visibilityMap.remove(p);
 	}
 

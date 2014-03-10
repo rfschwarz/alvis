@@ -41,12 +41,15 @@ EIGprime$values
 
 
 ########
-fisher.joerg = read.table("../test/joerg.fisher", sep=",", header=TRUE, row.names=1)
-fisher.joerg=as.matrix(fisher.joerg)
-fisher.joerg=apply(fisher.joerg,2,function(x){x-mean(x)})
-groups.joerg = read.table("../test/joerg.groups", sep=",", row.names=1)
-groups = as.factor(groups.joerg[,1])
-names(groups)=rownames(groups.joerg)
+load(".RData")
+test = sitewise_anova(fisherScores, groups, alignmentColumns, 0.05)
+order(test)
 
-#alignmentPositions=as.numeric(sapply(strsplit(names(scores), "_"), function(x){x[[2]]}))
+X = fisherScores
+aovs=apply(X, 2, function(x) {
+  AOV = aov(x~groups)
+  pval = summary(AOV)[[1]][1,"Pr(>F)"]
+  return(pval)
+})
+
 

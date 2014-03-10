@@ -53,7 +53,7 @@ public class ActionSequencesAutoAssign extends AbstractAction implements Propert
 
 	@Override
 	public void actionPerformed(ActionEvent e) {
-		SelectNameablePanel panel = new SelectNameablePanel(dataModel.getKernelMatrices().keySet());
+		SelectNameablePanel panel = new SelectNameablePanel(dataModel.getKernelMatrices().keySet(), "Choose Kernel:");
 		if (!DialogFactory.showModalOKCancelDialog(panel)) { // cancelled
 			return; 
 		}

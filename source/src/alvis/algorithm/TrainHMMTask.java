@@ -37,9 +37,9 @@ import org.biojava.bio.symbol.FiniteAlphabet;
 		protected ProfileHMM doInBackground() throws Exception {
 			int nSequences = alignment.getSequenceCount();
 			if (nSequences==0) return null;
-			FiniteAlphabet alphabet = BioJavaHelper.convertAlphabet(alignment.getAlphabet());
+//			FiniteAlphabet alphabet = BioJavaHelper.convertAlphabet(alignment.getAlphabet());
 			Alignment bjAlignment = BioJavaHelper.convertAlignment(alignment);
-			ProfileHMM pHMM = ProfileHMMTools.createProfile(bjAlignment, 0.51, 1);
+			ProfileHMM pHMM = ProfileHMMTools.createProfile(bjAlignment, AlvisDataModel.MATCH_CUTOFF, 1);
 			return pHMM;
 		}
 

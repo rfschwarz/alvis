@@ -36,7 +36,7 @@ public class SortSequencesTask extends SwingWorker<Object,Integer>{
 	private final Comparator<Sequence> comparator;
 	private FisherScoresMatrix newFisher;
 	private DoubleMatrix[] newSVD;
-	private Map<Nameable, DoubleMatrix> newKernelMatrices;
+	private final Map<Nameable, DoubleMatrix> newKernelMatrices;
 	DefaultProgressable progress=new DefaultProgressable("Sorting sequences...", true);
 	public SortSequencesTask(AlvisDataModel dataModel, Comparator<Sequence> comparator){
 		this.dataModel = dataModel;

@@ -6,6 +6,7 @@
 
 package gui;
 
+import alvis.resources.AlvisResources;
 import alvis.algorithm.comparison.SequenceComparatorByName;
 import com.general.containerModel.CollectionEvent;
 import com.general.containerModel.CollectionListener;

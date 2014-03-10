@@ -5,6 +5,7 @@
  */
 package com.general.utils;
 
+import com.dictiography.collections.IndexedNavigableMap;
 import java.io.File;
 import java.io.IOException;
 import java.lang.reflect.Field;
@@ -137,6 +138,26 @@ public class GeneralUtils {
 				Integer i1 = (Integer) o1;
 				Integer i2 = (Integer) o2;
 				return comparator.compare(list.get(i1), list.get(i2));
+			}
+		});
+		return integerArrayToInt(indices);
+	}
+
+	public static int[] order(final IndexedNavigableMap list, final Comparator comparator, final boolean byValue) {
+		Integer[] indices = new Integer[list.size()];
+		for (int i = 0; i < list.size(); i++) {
+			indices[i] = i;
+		}
+		Arrays.sort(indices, new Comparator() {
+			@Override
+			public int compare(Object o1, Object o2) {
+				Integer i1 = (Integer) o1;
+				Integer i2 = (Integer) o2;
+				if (byValue) {
+					return comparator.compare(list.exactEntry(i1).getValue(), list.exactEntry(i2).getValue());
+				} else {
+					return comparator.compare(list.exactKey(i1), list.exactKey(i2));
+				}
 			}
 		});
 		return integerArrayToInt(indices);

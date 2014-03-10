@@ -6,6 +6,7 @@
 
 package gui;
 
+import alvis.resources.AlvisResources;
 import alvis.aql.ParseException;
 import alvis.aql.TokenMgrError;
 import com.general.Range;

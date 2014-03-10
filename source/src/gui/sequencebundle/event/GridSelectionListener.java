@@ -7,7 +7,6 @@
 package gui.sequencebundle.event;
 
 import java.util.EventListener;
-import javax.swing.event.ListSelectionListener;
 
 /**
  *

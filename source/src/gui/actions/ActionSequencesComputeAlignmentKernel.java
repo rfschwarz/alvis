@@ -9,7 +9,7 @@ package gui.actions;
 import alvis.AlvisDataModel;
 import alvis.algorithm.ComputeAlignmentKernelTask;
 import alvis.algorithm.matrix.NameableSubstitutionMatrix;
-import alvis.algorithm.matrix.SubstitutionMatrixRepository;
+import alvis.resources.SubstitutionMatrixRepository;
 import com.general.gui.dialog.DialogFactory;
 import gui.MainFrame;
 import gui.SelectNameablePanel;

@@ -6,6 +6,7 @@
 
 package gui;
 
+import alvis.resources.AlvisResources;
 import alvis.Alvis;
 import alvis.AlvisDataModel;
 import com.general.containerModel.CollectionEvent;
@@ -366,6 +367,7 @@ public final class MainFrame extends javax.swing.JFrame {
 			bundleView.setSequenceSelectionModel(alignmentPanel.getNameList().getSelectionModel()); 
 			bundleView.setAlignmentSelectionModel(alignmentPanel.getAlignmentView().getSelectionModel());
 			bundleView.setVisibilityModel(alignmentPanel.getVisibilityModel());
+			bundleView.setColumnAnnotation(null);
 			bundleView.setAutomaticRedraw(true);
 			bundleView.redraw();
 	
@@ -795,7 +797,7 @@ public final class MainFrame extends javax.swing.JFrame {
 				// sync selection models
 				bundleView.setSequenceSelectionModel(alignmentPanel.getNameList().getSelectionModel()); 
 				bundleView.setAlignmentSelectionModel(alignmentPanel.getAlignmentView().getSelectionModel());
-				
+				bundleView.setColumnAnnotation(null);
 				bundleView.setVisibilityModel(alignmentPanel.getVisibilityModel());
 				
 				panMain.add(splitMain, BorderLayout.CENTER);
@@ -903,7 +905,7 @@ public final class MainFrame extends javax.swing.JFrame {
 					stbStatus.setPaneIcon(FIELD_TREE, MyJavaResources.OK_16x16);
 				} else {
 					stbStatus.setPaneText(FIELD_TREE, "no tree");
-					stbStatus.setToolTipText("Once you have computed a kernel matrix you can build a tree using the 'Tools' menu!");
+					stbStatus.setPaneToolTipText(FIELD_TREE, "Once you have computed a kernel matrix you can build a tree using the 'Tools' menu!");
 					stbStatus.setPaneIcon(FIELD_TREE, MyJavaResources.NOTOK_16x16);
 				}
 			}			

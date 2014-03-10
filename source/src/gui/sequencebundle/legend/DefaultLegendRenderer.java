@@ -4,11 +4,11 @@
  * and open the template in the editor.
  */
 
-package gui.sequencebundle;
+package gui.sequencebundle.legend;
 
 import com.general.utils.GUIutils;
 import de.biozentrum.bioinformatik.sequence.SequenceAlphabet;
-import gui.GUIConstants;
+import gui.sequencebundle.SequenceBundleColorModel;
 import java.awt.Font;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;

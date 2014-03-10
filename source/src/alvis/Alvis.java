@@ -6,13 +6,14 @@
 
 package alvis;
 
-import alvis.algorithm.matrix.SubstitutionMatrixRepository;
+import alvis.resources.SubstitutionMatrixRepository;
 import alvis.algorithm.rengine.AlvisRCallback;
+import gui.sequencebundle.aaindex.AAIndexRepository;
 import com.general.gui.SplashScreen;
 import com.general.gui.fileHistory.FileHistory;
 import com.general.resources.MyJavaResources;
 import com.general.utils.GeneralUtils;
-import gui.AlvisResources;
+import alvis.resources.AlvisResources;
 import gui.MainFrame;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
@@ -89,7 +90,7 @@ public class Alvis {
     
     public void run() {
 		SplashScreen splash = new SplashScreen(AlvisResources.ALVIS_SPLASH);
-		splash.setVisible(true);
+//		splash.setVisible(true);
 		splash.setStatusText("Setting look and feel...");
 		setLookAndFeel();		
 		splash.setStatusText("Loading settings...");
@@ -103,6 +104,7 @@ public class Alvis {
 		AlvisResources.init();
 		MyJavaResources.init();
 		SubstitutionMatrixRepository.init();
+		AAIndexRepository.init();
 		
 		splash.setStatusText("Creating UI...");
         frmMain = new MainFrame(this);  

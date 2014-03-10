@@ -28,6 +28,9 @@ public class SelectNameablePanel extends javax.swing.JPanel implements IView{
 		this.data=data;
 		this.listModel = new IndexedTreeSetListModel<>(new NameableComparator(), data);
 		initComponents();
+		if (lstNames.getModel().getSize()>0){
+			lstNames.setSelectedIndex(0);
+		}
 	}
 
 	public SelectNameablePanel(Collection<? extends Nameable> data, Nameable initialSelection, String title) {
@@ -43,6 +46,9 @@ public class SelectNameablePanel extends javax.swing.JPanel implements IView{
 		this.title=title;
 		this.listModel = new IndexedTreeSetListModel<>(new NameableComparator(), data);
 		initComponents();
+		if (lstNames.getModel().getSize()>0){
+			lstNames.setSelectedIndex(0);
+		}
 	}
 	
 	/**

@@ -6,6 +6,8 @@
 
 package gui.sequencebundle;
 
+import gui.sequencebundle.legend.AbstractLegendRenderer;
+import alvis.resources.AlvisResources;
 import com.general.containerModel.impl.MapDefaultValueDecorator;
 import com.general.gui.progress.DefaultProgressable;
 import com.general.gui.progress.Progressable;
@@ -19,7 +21,6 @@ import de.biozentrum.bioinformatik.alignment.visibility.AlignmentVisibilityListe
 import de.biozentrum.bioinformatik.alignment.visibility.SequenceVisibilityModel;
 import de.biozentrum.bioinformatik.sequence.Sequence;
 import de.biozentrum.bioinformatik.sequence.SequenceAlphabet;
-import gui.AlvisResources;
 import gui.TransferableSequences;
 import gui.sequencebundle.event.DefaultGridSelectionModel;
 import gui.sequencebundle.event.GridPoint;
@@ -56,7 +57,6 @@ import javax.swing.ToolTipManager;
 import javax.swing.TransferHandler;
 import static javax.swing.TransferHandler.COPY;
 import org.jaitools.tiledimage.DiskMemImage;
-import org.jblas.DoubleMatrix;
 import prefuse.util.ui.JCustomTooltip;
 
 /**
@@ -141,7 +141,7 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 		bundleRenderer =  new SequenceBundleRenderer(this);						
 		bundleRenderer.setCellWidth(cellWidth);
 		legendRenderer = AbstractLegendRenderer.createDefaultLegendRenderer(this.alphabet, this.colorModel);
-		this.alphabet = legendRenderer.alphabet; // might have changed
+		this.alphabet = legendRenderer.getAlphabet(); // might have changed
 		bundleRenderer.init();
 		legendImage = legendRenderer.renderLegend(bundleRenderer.getCellHeight(), SequenceBundleRenderer.OFFSET_Y);
 		
@@ -306,6 +306,22 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 			Point p = gridToPixel(gp);
 			gc.drawImage(bundleRenderer.getSelectionMarker(), p.x, p.y, null);
 		}
+
+		// draw column values
+		if (columnAnnotation!=null && columnAnnotation.getColumnValues()!=null){
+			GridPoint colLeft = new GridPoint(visRect.p1.x, GridPoint.HEADER);
+			GridPoint colRight = new GridPoint(visRect.p2.x, GridPoint.HEADER);
+			GridPoint.GridRectangle visHeader = GridPoint.enclosingRectangle(colLeft, colRight);
+			double[] values = columnAnnotation.getColumnValues();
+			Color[] colors = GUIutils.createColorGradient(Color.WHITE, Color.GREEN, values, 10);
+			for (GridPoint gp:visHeader){
+				Point pixel = gridToPixel(gp);
+				gc.setStroke(new BasicStroke(1));
+				gc.setColor(colors[gp.x]);
+				gc.fillRect(pixel.x, pixel.y, bundleRenderer.getCellWidth(), bundleRenderer.getCellHeight());
+			}
+		}
+		gc.drawImage(visibleSubImage(bundleRenderer.getBackgroundImageColumnHeader()), bundleIndent+getVisibleRect().x,0, null);
 		
 		// draw selection caret
 		GridPoint.GridRectangle markers;
@@ -332,21 +348,6 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 			gc.drawImage(bundleRenderer.getColumnMarker(), pixel.x, pixel.y, null);
 		}
 		
-		// draw column values
-		if (columnAnnotation!=null && columnAnnotation.getColumnValues()!=null){
-			GridPoint colLeft = new GridPoint(visRect.p1.x, GridPoint.HEADER);
-			GridPoint colRight = new GridPoint(visRect.p2.x, GridPoint.HEADER);
-			GridPoint.GridRectangle visHeader = GridPoint.enclosingRectangle(colLeft, colRight);
-			double[] values = columnAnnotation.getColumnValues();
-			Color[] colors = GUIutils.createColorGradient(Color.WHITE, Color.GREEN, values, 10);
-			for (GridPoint gp:visHeader){
-				Point pixel = gridToPixel(gp);
-				gc.setStroke(new BasicStroke(1));
-				gc.setColor(colors[gp.x]);
-				gc.fillRect(pixel.x, pixel.y, bundleRenderer.getCellWidth(), bundleRenderer.getCellHeight());
-			}
-		}
-		gc.drawImage(visibleSubImage(bundleRenderer.getBackgroundImageColumnHeader()), bundleIndent+getVisibleRect().x,0, null);
 		
 		gc.dispose();
 	}

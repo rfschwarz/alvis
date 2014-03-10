@@ -9,7 +9,7 @@ package gui.actions;
 import com.general.containerModel.impl.MapListenerDecorator;
 import com.general.resources.MyJavaResources;
 import de.biozentrum.bioinformatik.sequence.Sequence;
-import gui.AlvisResources;
+import alvis.resources.AlvisResources;
 import java.awt.Color;
 import java.awt.event.ActionEvent;
 import java.util.Map;

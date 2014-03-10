@@ -1,4 +1,4 @@
-package gui;
+package alvis.resources;
 
 /*
  * To change this license header, choose License Headers in Project Properties.
@@ -9,6 +9,7 @@ package gui;
 
 
 import com.general.utils.GUIutils;
+import gui.GUIConstants;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Font;

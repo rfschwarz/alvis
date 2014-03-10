@@ -4,11 +4,11 @@
  * and open the template in the editor.
  */
 
-package gui.sequencebundle;
+package gui.sequencebundle.legend;
 
-import gui.sequencebundle.DefaultLegendRenderer;
-import gui.sequencebundle.DefaultAminoAcidLegendRenderer;
 import de.biozentrum.bioinformatik.sequence.SequenceAlphabet;
+import gui.sequencebundle.SequenceBundleColorModel;
+import gui.sequencebundle.aaindex.AAIndexEntry;
 import java.awt.image.BufferedImage;
 
 /**
@@ -42,6 +42,10 @@ public abstract class AbstractLegendRenderer {
 		} else {
 			return new DefaultLegendRenderer(alpha, colorModel);
 		}
+	}
+	
+	public static AbstractLegendRenderer createAAIndexLegendRenderer(AAIndexEntry aaindex){
+		return null;
 	}
 	
 	/**
