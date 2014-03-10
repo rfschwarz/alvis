@@ -26,6 +26,7 @@ import gui.actions.ActionFileExit;
 import gui.actions.ActionFileExportFisherScores;
 import gui.actions.ActionFileExportGroups;
 import gui.actions.ActionFileExportTree;
+import gui.actions.ActionFileImportColumnAnnotations;
 import gui.actions.ActionFileImportTree;
 import gui.actions.ActionFileNew;
 import gui.actions.ActionFileOpen;
@@ -179,6 +180,7 @@ public final class MainFrame extends javax.swing.JFrame {
 		mnuBundleShowSelection.setAction(new ActionBundleShowSelection(bundleView));
 		mnuBundleExport.setAction(new ActionBundleExport(bundleView));
 		mnuBundleRedraw.setAction(new ActionBundleRedraw(bundleView));
+		mnuFileColumnAnnotations.setAction(new ActionFileImportColumnAnnotations(bundleView));
 
 		progressView.addModel(bundleView.getProgressModel());		
 		
@@ -448,6 +450,7 @@ public final class MainFrame extends javax.swing.JFrame {
         jSeparator1 = new javax.swing.JPopupMenu.Separator();
         mnuImportAlignment = new javax.swing.JMenuItem();
         mnuFileImportTree = new javax.swing.JMenuItem();
+        mnuFileColumnAnnotations = new javax.swing.JMenuItem();
         mnuFileExportTree = new javax.swing.JMenuItem();
         mnuFileExportFisherScores = new javax.swing.JMenuItem();
         mnuFileExportGroups = new javax.swing.JMenuItem();
@@ -518,6 +521,9 @@ public final class MainFrame extends javax.swing.JFrame {
 
         mnuFileImportTree.setText("Import Tree...");
         mnuFile.add(mnuFileImportTree);
+
+        mnuFileColumnAnnotations.setText("Import column annotations...");
+        mnuFile.add(mnuFileColumnAnnotations);
 
         mnuFileExportTree.setText("Export tree...");
         mnuFile.add(mnuFileExportTree);
@@ -674,6 +680,7 @@ public final class MainFrame extends javax.swing.JFrame {
     private javax.swing.JMenu mnuBundleShowGroup;
     private javax.swing.JCheckBoxMenuItem mnuBundleShowSelection;
     private javax.swing.JMenu mnuFile;
+    private javax.swing.JMenuItem mnuFileColumnAnnotations;
     private javax.swing.JMenuItem mnuFileExit;
     private javax.swing.JMenuItem mnuFileExportFisherScores;
     private javax.swing.JMenuItem mnuFileExportGroups;

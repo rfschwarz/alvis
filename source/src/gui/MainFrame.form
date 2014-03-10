@@ -46,6 +46,11 @@
                 <Property name="text" type="java.lang.String" value="Import Tree..."/>
               </Properties>
             </MenuItem>
+            <MenuItem class="javax.swing.JMenuItem" name="mnuFileColumnAnnotations">
+              <Properties>
+                <Property name="text" type="java.lang.String" value="Import column annotations..."/>
+              </Properties>
+            </MenuItem>
             <MenuItem class="javax.swing.JMenuItem" name="mnuFileExportTree">
               <Properties>
                 <Property name="text" type="java.lang.String" value="Export tree..."/>
