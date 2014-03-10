@@ -91,6 +91,7 @@ public class PhyloWidgetExtension extends PhyloWidget implements AlvisPhyloWidge
                     n.setAnnotation("alvisgrpcol", rgb); // alvis sequence colour
                     if (listSelectionModel.isSelectedIndex(offset)) {
                         n.setAnnotation("ncol", getHighlightColorRGB()); // selected node colour
+                        n.setAnnotation("lcol", rgb);
                         n.setAnnotation("nsh", "triangle"); // selected node shape
                     } else {
                         n.setAnnotation("ncol", rgb);
