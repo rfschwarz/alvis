@@ -1,15 +1,19 @@
+library(kernlab)
 
 sitewise_anova = function(X, groups, alignmentColumns, fdr) {
-  pvals=apply(X, 2, function(x) {
-    AOV = aov(x~groups)
-    pval = summary(AOV)[[1]][1,"Pr(>F)"]
-    return(pval)
+  weights = table(groups)
+  vals=sapply(unique(alignmentColumns), function(x) {
+    dat = apply(X[,alignmentColumns==x],1,sum)
+    SVM = ksvm(dat, groups, C=0.5, class.weights=weights, kernel="vanilladot")
+    val = error(SVM)
+    return(val)
   })
-  BUM=fitBumModel(pvals,plot=FALSE)
-  scores = scoreFunction(BUM, fdr)
-  agg=aggregate(scores, list(pos=alignmentColumns), sum)
-  finalScores=agg$x
-  names(finalScores)=agg$pos
+  scores=vals
+  #BUM=fitBumModel(vals,plot=FALSE)
+  #scores = scoreFunction(BUM, fdr)
+  finalScores = scores
+  names(finalScores)=unique(alignmentColumns)
+  
   return(finalScores)
 }
 

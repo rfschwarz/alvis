@@ -141,17 +141,19 @@ public class GUIutils {
 		return createColorGradient(from, to, values, ncolors, Color.WHITE);
 	}
 	public static Color[] createColorGradient(Color from, Color to, double[] values, int ncolors, Color nanColor){
-		Color[] retval=new Color[values.length];
-
 		double maxval = GeneralUtils.max(values);
 		double minval = GeneralUtils.min(values);
-		double span = maxval - minval;
+		return createColorGradient(from, to, values, minval, maxval, ncolors, nanColor);
+	}
+	public static Color[] createColorGradient(Color from, Color to, double[] values, double minval, double maxval, int ncolors, Color nanColor){
+		Color[] retval=new Color[values.length];
+		double span = Math.abs(maxval - minval);
 		double box = span / ncolors;
 		Color[] theColors = interpolateColors(from, to, ncolors);
 		for (int i=0;i<values.length;i++){
 			double value = values[i];
 			if (!Double.isNaN(value)) {
-				int index = (int)Math.floor((value-minval)/box);
+				int index = (int)Math.floor((Math.abs(value-minval))/box);
 				if (index>=ncolors) {
 					index=ncolors-1;
 				}

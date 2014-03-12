@@ -7,6 +7,7 @@
 package gui.sequencebundle;
 
 import com.general.utils.GeneralUtils;
+import org.apache.commons.lang3.ArrayUtils;
 
 /**
  *
@@ -15,9 +16,17 @@ import com.general.utils.GeneralUtils;
 public class DefaultColumnAnnotation implements ColumnAnnotation{
 	private final double[] columnValues;
 	private final int[] ranks;
+	
 	public DefaultColumnAnnotation(double[] values) {
 		this.columnValues = values;
 		this.ranks = GeneralUtils.order(this.columnValues);
+	}
+	public DefaultColumnAnnotation(double[] values, boolean reverseRanks) {
+		this.columnValues = values;
+		this.ranks = GeneralUtils.order(this.columnValues);
+		if (reverseRanks){
+			ArrayUtils.reverse(this.ranks);
+		}
 	}
 	
 	@Override

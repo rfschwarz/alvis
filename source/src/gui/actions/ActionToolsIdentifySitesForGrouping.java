@@ -7,7 +7,6 @@
 package gui.actions;
 
 import alvis.AlvisDataModel;
-import alvis.algorithm.BuildTreeTask;
 import alvis.algorithm.SitewiseAnovaTask;
 import com.general.gui.dialog.DialogFactory;
 import com.general.gui.progress.ProgressView;
@@ -28,7 +27,7 @@ import javax.swing.SwingWorker;
 public class ActionToolsIdentifySitesForGrouping extends AbstractAction implements PropertyChangeListener{
 	private final AlvisDataModel dataModel;
 	private final ProgressView progressView;
-	private JSequenceBundle bundle;
+	private final JSequenceBundle bundle;
 	public ActionToolsIdentifySitesForGrouping(AlvisDataModel dataModel, ProgressView progressView, JSequenceBundle bundle) {
 		super("Identify sites for grouping");
 		this.dataModel=dataModel;
@@ -62,7 +61,7 @@ public class ActionToolsIdentifySitesForGrouping extends AbstractAction implemen
 	private void processResult(SitewiseAnovaTask task) {
 		try {
 			double[] anovaResult = task.get();
-			ColumnAnnotation ca = new DefaultColumnAnnotation(anovaResult);
+			ColumnAnnotation ca = new DefaultColumnAnnotation(anovaResult, true);
 			bundle.setColumnAnnotation(ca);
 		} catch (InterruptedException|ExecutionException ex){
 			DialogFactory.showErrorMessage(ex.toString(), "Error building tree:");

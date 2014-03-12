@@ -51,7 +51,7 @@ public class GeneralUtils {
 	public static double max(double[] in) {
 		double retval = Integer.MIN_VALUE;
 		for (double i : in) {
-			if (i>retval) retval=i;
+			if (!Double.isNaN(i) && i>retval) retval=i;
 		}
 		return retval;
 	}

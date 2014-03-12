@@ -24,6 +24,7 @@ import javax.swing.AbstractAction;
  */
 public class ActionBundleLegendAAIndex extends AbstractAction implements PropertyChangeListener{
 	JSequenceBundle bundle;
+	AAIndexEntry lastChoice;
 	public ActionBundleLegendAAIndex(JSequenceBundle bundle) {
 		super("From AAIndex");
 		this.bundle=bundle;
@@ -33,10 +34,16 @@ public class ActionBundleLegendAAIndex extends AbstractAction implements Propert
 
 	@Override
 	public void actionPerformed(ActionEvent e) {
-		SelectNameablePanel<AAIndexEntry> panel = new SelectNameablePanel<>(AAIndexRepository.AAIndices, "Choose AAIndex:");
+		SelectNameablePanel<AAIndexEntry> panel;
+		if (lastChoice==null) {
+			panel = new SelectNameablePanel<>(AAIndexRepository.AAIndices, "Choose AAIndex:");
+		} else {
+			panel = new SelectNameablePanel<>(AAIndexRepository.AAIndices, lastChoice, "Choose AAIndex:");
+		}
 		if (DialogFactory.showModalOKCancelDialog(panel)) { // cancelled
 			AAIndexEntry entry = panel.getSelectedObject();
 			bundle.setLegendRenderer(AbstractLegendRenderer.createAAIndexLegendRenderer(bundle.getAlphabet(), bundle.getSequenceBundleColorModel(), entry));
+			lastChoice = entry;
 		}
 	}
 

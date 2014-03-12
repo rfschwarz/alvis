@@ -55,6 +55,7 @@ import gui.actions.ActionViewGroupings;
 import gui.actions.ActionViewTree;
 import gui.sequencebundle.JSequenceBundle;
 import gui.sequencebundle.actions.ActionBundleAutoRedraw;
+import gui.sequencebundle.actions.ActionBundleClearColumnAnnotations;
 import gui.sequencebundle.actions.ActionBundleExport;
 import gui.sequencebundle.actions.ActionBundleLegendAAIndex;
 import gui.sequencebundle.actions.ActionBundleLegendDefault;
@@ -72,6 +73,7 @@ import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.util.Map;
 import java.util.Properties;
+import javax.swing.BorderFactory;
 import javax.swing.Icon;
 import javax.swing.JMenuItem;
 import javax.swing.JPanel;
@@ -145,7 +147,7 @@ public final class MainFrame extends javax.swing.JFrame {
     private void myInitComponents() {
 		progressView=new ProgressView(this);
 		progressView.getContentPane().setBackground(GUIConstants.BACKGROUND_COLOR);
-		progressView.setBorder(GUIConstants.DEFAULT_BORDER);
+		progressView.setBorder(BorderFactory.createLineBorder(GUIConstants.BORDER_COLOR));
 		panMain = new JPanel(new BorderLayout());
 		groupsPanel = new SequenceGroupsPanel();
 		JPanel southPanel = new JPanel(new BorderLayout());
@@ -184,6 +186,7 @@ public final class MainFrame extends javax.swing.JFrame {
 		mnuBundleRedraw.setAction(new ActionBundleRedraw(bundleView));
 		mnuBundleLegendDefault.setAction(new ActionBundleLegendDefault(bundleView));
 		mnuBundleLegendAAIndex.setAction(new ActionBundleLegendAAIndex(bundleView));
+		mnuBundleClearColumnAnnotations.setAction(new ActionBundleClearColumnAnnotations(bundleView));
 		mnuFileColumnAnnotations.setAction(new ActionFileImportColumnAnnotations(bundleView));
 
 		progressView.addModel(bundleView.getProgressModel());		
@@ -484,6 +487,8 @@ public final class MainFrame extends javax.swing.JFrame {
         mnuBundleShowConsensus = new javax.swing.JCheckBoxMenuItem();
         mnuBundleShowSelection = new javax.swing.JCheckBoxMenuItem();
         mnuBundleLegend = new javax.swing.JPopupMenu.Separator();
+        mnuBundleClearColumnAnnotations = new javax.swing.JMenuItem();
+        jSeparator10 = new javax.swing.JPopupMenu.Separator();
         jMenu1 = new javax.swing.JMenu();
         mnuBundleLegendDefault = new javax.swing.JMenuItem();
         mnuBundleLegendAAIndex = new javax.swing.JMenuItem();
@@ -614,6 +619,10 @@ public final class MainFrame extends javax.swing.JFrame {
         mnuBundle.add(mnuBundleShowSelection);
         mnuBundle.add(mnuBundleLegend);
 
+        mnuBundleClearColumnAnnotations.setText("Clear column annotations");
+        mnuBundle.add(mnuBundleClearColumnAnnotations);
+        mnuBundle.add(jSeparator10);
+
         jMenu1.setText("Legend");
 
         mnuBundleLegendDefault.setText("Default");
@@ -684,6 +693,7 @@ public final class MainFrame extends javax.swing.JFrame {
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JMenu jMenu1;
     private javax.swing.JPopupMenu.Separator jSeparator1;
+    private javax.swing.JPopupMenu.Separator jSeparator10;
     private javax.swing.JPopupMenu.Separator jSeparator2;
     private javax.swing.JPopupMenu.Separator jSeparator3;
     private javax.swing.JPopupMenu.Separator jSeparator4;
@@ -694,6 +704,7 @@ public final class MainFrame extends javax.swing.JFrame {
     private javax.swing.JPopupMenu.Separator jSeparator9;
     private javax.swing.JMenu mnuBundle;
     private javax.swing.JCheckBoxMenuItem mnuBundleAutoRedraw;
+    private javax.swing.JMenuItem mnuBundleClearColumnAnnotations;
     private javax.swing.JMenuItem mnuBundleExport;
     private javax.swing.JPopupMenu.Separator mnuBundleLegend;
     private javax.swing.JMenuItem mnuBundleLegendAAIndex;

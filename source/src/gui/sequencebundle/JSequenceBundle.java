@@ -56,6 +56,7 @@ import javax.swing.ListSelectionModel;
 import javax.swing.ToolTipManager;
 import javax.swing.TransferHandler;
 import static javax.swing.TransferHandler.COPY;
+import org.apache.commons.lang3.ArrayUtils;
 import org.jaitools.tiledimage.DiskMemImage;
 import prefuse.util.ui.JCustomTooltip;
 
@@ -109,6 +110,7 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 	SequenceVisibilityModel visibilityModel;
 	SequenceBundleToolBar sequenceBundleToolBar;
 	ColumnAnnotation columnAnnotation;
+	private Color[] columnAnnotationColorGradient;
 			
 	public JSequenceBundle(char gapChar, int cellWidth) {
 		this(null, null, null, gapChar, cellWidth);
@@ -313,12 +315,11 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 			GridPoint colLeft = new GridPoint(visRect.p1.x, GridPoint.HEADER);
 			GridPoint colRight = new GridPoint(visRect.p2.x, GridPoint.HEADER);
 			GridPoint.GridRectangle visHeader = GridPoint.enclosingRectangle(colLeft, colRight);
-			double[] values = columnAnnotation.getColumnValues();
-			Color[] colors = GUIutils.createColorGradient(Color.WHITE, Color.GREEN, values, 10);
+
 			for (GridPoint gp:visHeader){
 				Point pixel = gridToPixel(gp);
 				gc.setStroke(new BasicStroke(1));
-				gc.setColor(colors[gp.x]);
+				gc.setColor(this.columnAnnotationColorGradient[gp.x]);
 				gc.fillRect(pixel.x, pixel.y, bundleRenderer.getCellWidth(), bundleRenderer.getCellHeight());
 			}
 		}
@@ -893,6 +894,7 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 		ColumnAnnotation oldval = this.columnAnnotation;
 		this.columnAnnotation = columnAnnotation;
 		firePropertyChange(PROP_COLUMN_ANNOTATION, oldval, this.columnAnnotation);
+		createColumnAnnotationColorGradient();
 		repaint();
 	}
 
@@ -909,11 +911,41 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 	public void setLegendRenderer(AbstractLegendRenderer legendRenderer) {
 		AbstractLegendRenderer oldval = this.legendRenderer;
 		this.legendRenderer = legendRenderer;
+		if (this.legendRenderer!=null) {
+			this.alphabet = this.legendRenderer.getAlphabet();
+		}
 		legendImage = legendRenderer.renderLegend(bundleRenderer.getCellHeight(), SequenceBundleRenderer.OFFSET_Y);		
 		firePropertyChange(PROP_LEGEND_RENDERER, oldval, this.legendRenderer);
 		if (automaticRedraw) {
 			redraw();
 		}
+	}
+
+	private void createColumnAnnotationColorGradient() {
+		if (columnAnnotation==null || columnAnnotation.getColumnValues()==null || columnAnnotation.getRanks()==null){
+			columnAnnotationColorGradient=null;
+			return;
+		}
+		
+		double[] values = columnAnnotation.getColumnValues();
+		int[] ranks = columnAnnotation.getRanks();
+		int firstNonNan=0;
+		int lastNonNan=ranks.length-1;
+		for (int i=0;i<ranks.length;i++){
+			if (Double.isNaN(values[ranks[i]])){
+				firstNonNan++;
+			} else {
+				break;
+			}
+		}
+		for (int i=ranks.length-1;i>=0;i--){
+			if (Double.isNaN(values[ranks[i]])){
+				lastNonNan--;
+			} else {
+				break;
+			}
+		}
+		columnAnnotationColorGradient = GUIutils.createColorGradient(Color.WHITE, Color.GREEN, values, values[ranks[firstNonNan]], values[ranks[lastNonNan]], 10, Color.WHITE);
 	}
 	
 	

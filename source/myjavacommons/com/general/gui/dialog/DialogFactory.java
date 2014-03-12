@@ -2,29 +2,24 @@ package com.general.gui.dialog;
 
 import com.general.gui.noia.NoiaIconRepository;
 import com.general.gui.panels.MultiLineTextPanel;
-import com.general.mvc.view.IView;
 import com.general.mvc.view.IDisplayable;
+import com.general.mvc.view.IView;
 import com.general.utils.GUIutils;
 import java.awt.Component;
 import java.awt.Dialog;
-import java.awt.Frame;
-import java.awt.Window;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
-import java.awt.event.WindowListener;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.io.File;
 import java.util.List;
-
-import javax.swing.filechooser.FileFilter;
-
 import javax.swing.Icon;
 import javax.swing.JDialog;
 import javax.swing.JFileChooser;
 import javax.swing.JFrame;
 import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
+import javax.swing.filechooser.FileFilter;
 
 /**
  * <p>�berschrift: Ridom MLST2</p>
@@ -237,8 +232,9 @@ public class DialogFactory {
       dlg.setModal(true);
 
       dlg.addWindowListener(new WindowAdapter() {
+		@Override
         public void windowClosing(WindowEvent e) {
-          pane.setValue(JOptionPane.UNINITIALIZED_VALUE);
+          pane.setValue(JOptionPane.CANCEL_OPTION);
         }
       });
 	  

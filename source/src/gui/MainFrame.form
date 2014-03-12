@@ -183,6 +183,13 @@
             </MenuItem>
             <MenuItem class="javax.swing.JPopupMenu$Separator" name="mnuBundleLegend">
             </MenuItem>
+            <MenuItem class="javax.swing.JMenuItem" name="mnuBundleClearColumnAnnotations">
+              <Properties>
+                <Property name="text" type="java.lang.String" value="Clear column annotations"/>
+              </Properties>
+            </MenuItem>
+            <MenuItem class="javax.swing.JPopupMenu$Separator" name="jSeparator10">
+            </MenuItem>
             <Menu class="javax.swing.JMenu" name="jMenu1">
               <Properties>
                 <Property name="text" type="java.lang.String" value="Legend"/>

@@ -42,6 +42,7 @@ EIGprime$values
 
 ########
 load(".RData")
+source("Rmodules/sitewise_anova.R")
 test = sitewise_anova(fisherScores, groups, alignmentColumns, 0.05)
 order(test)
 

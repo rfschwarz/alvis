@@ -34,6 +34,8 @@ import javax.swing.JTextArea;
 import javax.swing.JToolTip;
 import javax.swing.RootPaneContainer;
 import javax.swing.SwingWorker;
+import javax.swing.border.Border;
+import javax.swing.border.EtchedBorder;
 import javax.swing.plaf.basic.BasicInternalFrameUI;
 import javax.swing.plaf.basic.BasicRootPaneUI;
 import prefuse.util.ui.JCustomTooltip;
@@ -74,6 +76,8 @@ public class ProgressView extends JInternalFrame implements IView, ProgressListe
 
 	int anchorPosition;
 	int index;
+	private Color tooltipBackground;
+	private Border tooltipBorder;
 
 	public ProgressView(RootPaneContainer container) {
 		this(container, null, 0);
@@ -83,6 +87,7 @@ public class ProgressView extends JInternalFrame implements IView, ProgressListe
 		super(null, false, false, false, false);
 		models = new ArrayList<>();
 		progressBarForModel = new HashMap<>();
+		tooltipBorder = BorderFactory.createEtchedBorder(EtchedBorder.LOWERED);
 		buttonForModel = new HashMap<>();
 		visibilityMap = new MapDefaultValueDecorator<>(new HashMap<Progressable, Boolean>(), false);
 		this.anchor = anchor;
@@ -173,8 +178,8 @@ public class ProgressView extends JInternalFrame implements IView, ProgressListe
 
 				JTextArea label = new JTextArea(getToolTipText(null));
 				label.setEditable(false);
-				label.setBackground(ProgressView.this.getBackground());
-				label.setBorder(ProgressView.this.getBorder());
+				label.setBackground(tooltipBackground);
+				label.setBorder(tooltipBorder);
 
 				panel.add(label, BorderLayout.CENTER);
 				JCustomTooltip tt = new JCustomTooltip(this, panel, false);
@@ -200,6 +205,17 @@ public class ProgressView extends JInternalFrame implements IView, ProgressListe
 		this.getContentPane().setBackground(color);
 	}
 
+	public void setTooltipBackground(Color color) {
+		if (color==null) {
+			color = new Color(0,0,0,0);
+		}
+		this.tooltipBackground=color;
+	}
+	
+	public void setTooltipBorder(Border border){
+		this.tooltipBorder = border;
+	}
+	
 	private void updateProgress(ProgressEvent e) {
 		if (e != null) {
 			Progressable model = e.getSource();

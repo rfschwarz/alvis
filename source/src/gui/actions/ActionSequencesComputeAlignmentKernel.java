@@ -17,6 +17,7 @@ import java.awt.event.ActionEvent;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.util.List;
+import java.util.concurrent.CancellationException;
 import java.util.concurrent.ExecutionException;
 import javax.swing.AbstractAction;
 import javax.swing.SwingWorker;
@@ -58,7 +59,7 @@ public class ActionSequencesComputeAlignmentKernel extends AbstractAction implem
 						dataModel.addKernelMatrix(task.getKernelDescription(), result);
 					} catch (ExecutionException | InterruptedException ex) {
 						DialogFactory.showErrorMessage(ex.toString(), "Error");
-				 	}
+				 	} catch (CancellationException ex) {}
 				}
 			}
 		});

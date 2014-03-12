@@ -15,12 +15,9 @@ import com.general.gui.progress.DefaultProgressable;
 import com.general.gui.progress.Progressable;
 import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
 import de.biozentrum.bioinformatik.sequence.Sequence;
-import de.biozentrum.bioinformatik.sequence.SequenceAlphabet;
-import java.util.List;
 import java.util.Map;
 import javax.swing.SwingWorker;
 import org.biojava.bio.symbol.FiniteAlphabet;
-import org.jblas.DoubleMatrix;
 import org.rosuda.JRI.REXP;
 import org.rosuda.JRI.Rengine;
 

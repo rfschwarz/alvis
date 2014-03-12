@@ -47,10 +47,12 @@ public class ComputeAlignmentKernelTask extends SwingWorker<DoubleMatrix, Intege
 	@Override
 	protected DoubleMatrix doInBackground() throws Exception{
 		progress.setMaximum(alignment.rows()*(alignment.rows()-1)/2);
+		progress.setState(Progressable.STATE_RUNNING);
 		DoubleMatrix K = new DoubleMatrix(alignment.rows(), alignment.rows());
+		int count=0;
 		for (int i = 0; i < alignment.rows(); i++) {
 			for (int j = 0; j <= i; j++) {
-				publish(j*i+j);
+				publish(count++);
 				int score = alignmentScore(i, j);
 				K.put(i, j, score);
 				K.put(j, i, score);

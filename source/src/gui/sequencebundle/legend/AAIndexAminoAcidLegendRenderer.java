@@ -7,7 +7,6 @@
 package gui.sequencebundle.legend;
 
 import com.dictiography.collections.IndexedNavigableMap;
-import com.general.containerModel.impl.MapDefaultValueDecorator;
 import com.general.utils.GUIutils;
 import com.general.utils.GeneralUtils;
 import com.general.utils.StringUtils;
@@ -17,14 +16,6 @@ import gui.sequencebundle.aaindex.AAIndexEntry;
 import static gui.sequencebundle.legend.AbstractLegendRenderer.DEFAULT_GAP_CHAR;
 import static gui.sequencebundle.legend.AbstractLegendRenderer.DEFAULT_OFFSET_X;
 import static gui.sequencebundle.legend.AbstractLegendRenderer.DEFAULT_TEXT_SIZE_ALPHABET;
-import static gui.sequencebundle.legend.DefaultAminoAcidLegendRenderer.CATEGORY_TEXT_SIZE;
-import static gui.sequencebundle.legend.DefaultAminoAcidLegendRenderer.COLOR_CHARGED;
-import static gui.sequencebundle.legend.DefaultAminoAcidLegendRenderer.COLOR_HYDROPHOBIC;
-import static gui.sequencebundle.legend.DefaultAminoAcidLegendRenderer.COLOR_POLAR;
-import gui.sequencebundle.legend.DefaultAminoAcidLegendRenderer.Category;
-import static gui.sequencebundle.legend.DefaultAminoAcidLegendRenderer.aaMap;
-import static gui.sequencebundle.legend.DefaultAminoAcidLegendRenderer.colorMap;
-import static gui.sequencebundle.legend.DefaultAminoAcidLegendRenderer.legendMap;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.Graphics2D;
@@ -33,13 +24,9 @@ import java.awt.geom.AffineTransform;
 import java.awt.image.BufferedImage;
 import java.text.DecimalFormat;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Iterator;
 import java.util.Map;
-import java.util.Set;
 import org.biojava.bio.BioException;
 import org.biojava.bio.seq.ProteinTools;
 import org.biojava.bio.symbol.AtomicSymbol;
@@ -87,7 +74,13 @@ public class AAIndexAminoAcidLegendRenderer extends AbstractLegendRenderer{
 		AffineTransform trans = g.getTransform();		
 		g.setColor(colorModel.getFontColor());				
 		String text = aaindex.getDataDescription();
-		g.translate(DEFAULT_OFFSET_X + 145, getTextPositionForCentering(g, text, alphabet.characterAt(0), alphabet.characterAt(alphabet.size()-1), offsetY, cellHeight));
+
+		TextLayout tl = new TextLayout(text, g.getFont(), g.getFontRenderContext());
+		int from = offsetY;
+		int to = offsetY + (alphabet.size()+1) * cellHeight;
+		int textpos = (to+from)/2 + (int)tl.getBounds().getWidth()/2;
+		
+		g.translate(DEFAULT_OFFSET_X + 145, textpos);
 		g.rotate((float) Math.toRadians(-90));		
 		g.drawString(text, 0, 0);
 		g.setTransform(trans);
@@ -121,50 +114,23 @@ public class AAIndexAminoAcidLegendRenderer extends AbstractLegendRenderer{
 				g.drawString(threeLetter, DEFAULT_OFFSET_X + 30, pos);
 
 				Double value = aaindex.getAminoAcidIndices().get(letter);
-				if (value!=null) {
+				if (value!=null && !value.isNaN()) {
 					f = new Font(g.getFont().getName(), g.getFont().getStyle(), DEFAULT_TEXT_SIZE_ALPHABET-4);
 					g.setFont(f);
-					
 					g.drawString(new DecimalFormat("##.##").format(value), DEFAULT_OFFSET_X + 80 + cellHeight, offsetY + (i+1)*cellHeight - 5);
 				}
 				g.setColor(chemPropColor);
 				g.fillRect(DEFAULT_OFFSET_X + 70, offsetY + i*cellHeight, cellHeight, cellHeight);
 				
             } else {
+				Font f = new Font(g.getFont().getName(), g.getFont().getStyle(), DEFAULT_TEXT_SIZE_ALPHABET);
+				g.setFont(f);
 				g.setColor(colorModel.getFontColor());
                 g.drawString(Character.toString(DEFAULT_GAP_CHAR), DEFAULT_OFFSET_X, pos);
 				g.drawString("Gap", DEFAULT_OFFSET_X + 30, pos);				
             }
         }
 		
-//		AffineTransform trans = g.getTransform();
-//		f = new Font(g.getFont().getName(), g.getFont().getStyle(), CATEGORY_TEXT_SIZE);
-//		g.setFont(f);
-//		
-//		// draw legend for charged
-//		g.setColor(COLOR_CHARGED);
-//		String text = legendMap.get(Category.CHARGED);
-//		g.translate(DEFAULT_OFFSET_X + 125, 20);
-//		g.rotate((float) Math.toRadians(-90));		
-//		g.drawString(text, 0,0);
-//		g.setTransform(trans);
-//
-//		// draw legend for polar
-//		g.setColor(COLOR_POLAR);
-//		text = legendMap.get(Category.POLAR);
-//		g.translate(DEFAULT_OFFSET_X + 125, 40);
-//		g.rotate((float) Math.toRadians(-90));		
-//		g.drawString(text, 0,0);
-//		g.setTransform(trans);
-//
-//		// draw legend for hydrophobic
-//		g.setColor(COLOR_HYDROPHOBIC);
-//		text = legendMap.get(Category.HYDROPHOBIC);
-//		g.translate(DEFAULT_OFFSET_X + 125, 60);
-//		g.rotate((float) Math.toRadians(-90));		
-//		g.drawString(text, 0,0);
-//		g.setTransform(trans);
-
         // end draw legend
 		g.dispose();
 		return img;       
@@ -172,12 +138,6 @@ public class AAIndexAminoAcidLegendRenderer extends AbstractLegendRenderer{
 	
 	protected int[] requestedAlphabetOrder(SequenceAlphabet alphabet) {
 		IndexedNavigableMap<Character, Double> map = aaindex.getAminoAcidIndices();
-//		int[] orderIndex = GeneralUtils.order(map, new Comparator<Double>(){
-//			@Override
-//			public int compare(Double o1, Double o2) {
-//				return Double.compare(o1, o2);
-//			}
-//		}, true);
 		
 		int[] orderIndex = GeneralUtils.order(new ArrayList<>(alphabet), new Comparator<Character>() {
 			@Override
@@ -206,7 +166,7 @@ public class AAIndexAminoAcidLegendRenderer extends AbstractLegendRenderer{
 	protected int getTextPositionForCentering(Graphics2D g, String text, char charFrom, char charTo, int offsetY, int cellHeight) {
 			TextLayout tl = new TextLayout(text, g.getFont(), g.getFontRenderContext());
 			int from = offsetY + alphabet.indexOf(charFrom) * cellHeight;
-			int to = offsetY + alphabet.indexOf(charTo) * cellHeight;
+			int to = offsetY + (alphabet.indexOf(charTo)+1) * cellHeight;
 			int textpos = (to+from)/2 + (int)tl.getBounds().getWidth()/2;
 			return textpos;
 	}
