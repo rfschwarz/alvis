@@ -282,17 +282,13 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 		}
 		
 		GridPoint.GridRectangle visRect = getVisibleGridRectangle();
+		// draw consensus
 		if (showingConsensus) {
 			BufferedImage consensus = bundleRenderer.renderConsensusSequence(Math.max(0, visRect.p1.x-1), visRect.p2.x);
-			// Ok this is pretty tricky to place the consensus such that it looks homogenous on the bundle, that's because of the stupid half a
-			// cell space at the beginning. A lot of this was try and error.
 			int consensusOffset;
 			if (getVisibleRect().x >= (1.5*bundleRenderer.getCellWidth())) {
-				consensusOffset = (getVisibleRect().x + bundleRenderer.getCellWidth()/2 + 1) % (bundleRenderer.getCellWidth());
-				consensusOffset = consensusOffset  + (int)(1.5*bundleRenderer.getCellWidth());
-				if ((getVisibleRect().x+1) >= (2.5*bundleRenderer.getCellWidth())) {
-					consensusOffset = consensusOffset - (int)(0.5*bundleRenderer.getCellWidth());
-				}
+				consensusOffset = (getVisibleRect().x ) % (bundleRenderer.getCellWidth());
+				consensusOffset = consensusOffset  + (int)(bundleRenderer.getCellWidth());
 			} else {
 				consensusOffset = (getVisibleRect().x) % (int)(1.5 * bundleRenderer.getCellWidth());
 			}

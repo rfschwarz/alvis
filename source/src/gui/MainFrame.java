@@ -142,6 +142,7 @@ public final class MainFrame extends javax.swing.JFrame {
 //		} else {
 //			setSize(GUIConstants.DEFAULT_WINDOW_SIZE);
 //		}
+		repaint();
 	}
 	
     private void myInitComponents() {
