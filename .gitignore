@@ -6,6 +6,14 @@ Thumbs.db
 .Rhistory
 .RData
 .Rdata
+*.aux
+*.bbl
+*.bib.bak
+*.blg
+*.log
+*.nlo
+*.out
+auto
 
 
 

@@ -1,6 +1,7 @@
 #!/bin/python
+import sys
 
-with open('ADKlid_1809sequences.txt','r') as fd:
+with open(sys.argv[1],'r') as fd:
     content = fd.readlines()
 
 i=1
