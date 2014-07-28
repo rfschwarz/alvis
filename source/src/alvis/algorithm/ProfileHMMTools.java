@@ -311,7 +311,13 @@ public class ProfileHMMTools {
 	public static ProfileHMM createProfile(Alignment alignment, double matchThreshold, int pseudoCounts) throws Exception {
 		boolean[] columnMask = profileColumnMask(alignment, matchThreshold);
 		
-		ProfileHMM profileHMM = new ProfileHMM(((SymbolList)alignment.symbolListIterator().next()).getAlphabet(), countProfileColumns(columnMask), DistributionFactory.DEFAULT, DistributionFactory.DEFAULT, null);
+		int nProfileColumns = countProfileColumns(columnMask);
+		
+		if (nProfileColumns==0) {
+			throw new AlvisAlgorithmException("Warning! The alignment only contains gap columns. No ProfileHMM was trained.");
+		}
+		
+		ProfileHMM profileHMM = new ProfileHMM(((SymbolList)alignment.symbolListIterator().next()).getAlphabet(), nProfileColumns, DistributionFactory.DEFAULT, DistributionFactory.DEFAULT, null);
 		
 		configureProfile(profileHMM, alignment, columnMask, pseudoCounts);
 		
