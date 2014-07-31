@@ -42,7 +42,7 @@ public class ActionBundleLegendAAIndex extends AbstractAction implements Propert
 		}
 		if (DialogFactory.showModalOKCancelDialog(panel)) { // cancelled
 			AAIndexEntry entry = panel.getSelectedObject();
-			bundle.setLegendRenderer(AbstractLegendRenderer.createAAIndexLegendRenderer(bundle.getAlphabet(), bundle.getSequenceBundleColorModel(), entry));
+			bundle.setLegendRenderer(AbstractLegendRenderer.createAAIndexLegendRenderer(bundle.getAlphabet(), bundle.getBundleConfig().getColorModel(), entry));
 			lastChoice = entry;
 		}
 	}

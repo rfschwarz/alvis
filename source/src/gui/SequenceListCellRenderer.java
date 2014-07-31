@@ -44,6 +44,7 @@ class SequenceListCellRenderer extends JLabel implements ListCellRenderer<Sequen
 	@Override
 	public Component getListCellRendererComponent(JList<? extends Sequence> list, Sequence value, int index, boolean isSelected, boolean cellHasFocus) {
 		//Font font = getFont();
+		setFont(list.getFont());
 		setText(value.getName());
 		Color background;
 		Color foreground;

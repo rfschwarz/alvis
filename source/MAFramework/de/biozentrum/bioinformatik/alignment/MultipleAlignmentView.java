@@ -57,6 +57,7 @@ import de.biozentrum.bioinformatik.color.ColorChangedEvent;
 import de.biozentrum.bioinformatik.color.ColorModelListener;
 import de.biozentrum.bioinformatik.sequence.SequenceAlphabet;
 import de.biozentrum.bioinformatik.sequence.SequenceColorModel;
+import java.beans.PropertyChangeSupport;
 
 /**
  * @author binf024
@@ -65,15 +66,17 @@ import de.biozentrum.bioinformatik.sequence.SequenceColorModel;
  * Window - Preferences - Java - Code Style - Code Templates
  */
 public class MultipleAlignmentView extends JPanel implements AlignmentEditor, KeyListener, MouseListener, MouseMotionListener, AlignmentSelectionListener, AlignmentListener, AlignmentVisibilityListener, ColorModelListener {
+	public static final String PROP_CHARBOXSIZE = "PROP_CHARBOXSIZE";
+
 	private int logoHeight = 50;
-        private boolean needsRedraw = true;
+    private boolean needsRedraw = true;
 	private boolean bufferedRedrawX;
 	private boolean bufferedRedrawY;
 	
 	private EditorMode editMode;
 	private boolean editable = true;
 	
-	private int charBoxSize;
+	int charBoxSize;
 	
 	private Rectangle2D currentViewRect;
 	
@@ -116,6 +119,8 @@ public class MultipleAlignmentView extends JPanel implements AlignmentEditor, Ke
 	private Rectangle alignmentScreenRect;
 	private boolean mouseWasDragged;
 	
+	//private final transient PropertyChangeSupport propertyChangeSupport = new PropertyChangeSupport(this);
+	
 	public MultipleAlignmentView() {
 		currentX = 0;
 		currentY = 0;
@@ -125,7 +130,7 @@ public class MultipleAlignmentView extends JPanel implements AlignmentEditor, Ke
 		setEditorMode( EditorMode.SELECT );
 		setEditable( true );
 		Font font = new Font("Curier",Font.BOLD,12);
-                setFont(font);
+        setFont(font);
 		charBoxSize = RenderUtils.pixelSizeForFont( font ) + 2;
                 
 		ToolTipManager.sharedInstance().registerComponent(this);
@@ -148,6 +153,7 @@ public class MultipleAlignmentView extends JPanel implements AlignmentEditor, Ke
 		this.logoView = new LogoView();
 	}
 	
+	@Override
 	public void setFont( Font font ) {
 		double centerX = 0;
 		double centerY = 0;
@@ -159,9 +165,9 @@ public class MultipleAlignmentView extends JPanel implements AlignmentEditor, Ke
 		}
 		
 		super.setFont( font );
-                if (getCharBoxSize() < RenderUtils.pixelSizeForFont( font ) + 2) {
+                //if (getCharBoxSize() < RenderUtils.pixelSizeForFont( font ) + 2) {
                     setCharBoxSize(RenderUtils.pixelSizeForFont( font ) + 2);
-                }
+                //}
 		if (renderer != null) {
 			renderer.setFont( font );
                 }
@@ -950,12 +956,11 @@ public class MultipleAlignmentView extends JPanel implements AlignmentEditor, Ke
         return charBoxSize;
     }
 
-    /**
-     * @param charBoxSize the charBoxSize to set
-     */
-    public void setCharBoxSize(int charBoxSize) {
-        this.charBoxSize = charBoxSize;
-    }
+	public void setCharBoxSize(int charBoxSize) {
+		int oldCharBoxSize = this.charBoxSize;
+		this.charBoxSize = charBoxSize;
+		firePropertyChange(PROP_CHARBOXSIZE, oldCharBoxSize, charBoxSize);
+	}
 
     /**
      * @return the logoHeight

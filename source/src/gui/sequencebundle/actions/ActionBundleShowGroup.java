@@ -8,6 +8,7 @@ package gui.sequencebundle.actions;
 
 import com.general.resources.MyJavaResources;
 import gui.sequencebundle.JSequenceBundle;
+import gui.sequencebundle.SequenceBundleConfig;
 import java.awt.event.ActionEvent;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
@@ -26,9 +27,9 @@ public class ActionBundleShowGroup extends AbstractAction implements PropertyCha
 		super(String.valueOf(group+1));
 		this.bundle=bundle;
 		this.group = group;
-		putValue(SMALL_ICON, MyJavaResources.createColoredSquare(12, bundle.getSequenceBundleColorModel().get(this.group)));
-		this.bundle.addPropertyChangeListener(JSequenceBundle.PROP_SHOWING_GROUP, this);
-		putValue(SELECTED_KEY, bundle.isShowingGroup(group));
+		putValue(SMALL_ICON, MyJavaResources.createColoredSquare(12, bundle.getBundleConfig().getColorModel().get(this.group)));
+		this.bundle.getBundleConfig().addPropertyChangeListener(SequenceBundleConfig.PROP_GROUPVISIBILITY, this);
+		putValue(SELECTED_KEY, bundle.getBundleConfig().isShowingGroup(group));
 	}
 			
 	@Override
@@ -39,13 +40,13 @@ public class ActionBundleShowGroup extends AbstractAction implements PropertyCha
 			show = mnu.isSelected();
 		}
 		if (bundle!=null){
-			bundle.setShowingGroup(group, show);
+			bundle.getBundleConfig().setShowingGroup(group, show);
 		}
 	}
 
 	@Override
 	public void propertyChange(PropertyChangeEvent evt) {
-		putValue(SELECTED_KEY, bundle.isShowingGroup(group));
+		putValue(SELECTED_KEY, bundle.getBundleConfig().isShowingGroup(group));
 	}
 	
 }

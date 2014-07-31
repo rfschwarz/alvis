@@ -6,7 +6,6 @@
 
 package gui.sequencebundle;
 
-import gui.sequencebundle.legend.AbstractLegendRenderer;
 import alvis.resources.AlvisResources;
 import com.general.containerModel.impl.MapDefaultValueDecorator;
 import com.general.gui.progress.DefaultProgressable;
@@ -27,6 +26,7 @@ import gui.sequencebundle.event.GridPoint;
 import gui.sequencebundle.event.GridSelectionModel;
 import gui.sequencebundle.event.SequenceBundleMouseEvent;
 import gui.sequencebundle.event.SequenceBundlesMouseListener;
+import gui.sequencebundle.legend.AbstractLegendRenderer;
 import gui.sequencebundle.tooltip.SBToolTipFactory;
 import gui.sequencebundle.tooltip.SBToolTipPanel;
 import java.awt.BasicStroke;
@@ -47,6 +47,8 @@ import java.awt.image.ColorModel;
 import java.awt.image.RenderedImage;
 import java.awt.image.SampleModel;
 import java.awt.image.WritableRenderedImage;
+import java.beans.PropertyChangeEvent;
+import java.beans.PropertyChangeListener;
 import java.util.HashMap;
 import java.util.Map;
 import javax.swing.DefaultListSelectionModel;
@@ -56,7 +58,6 @@ import javax.swing.ListSelectionModel;
 import javax.swing.ToolTipManager;
 import javax.swing.TransferHandler;
 import static javax.swing.TransferHandler.COPY;
-import org.apache.commons.lang3.ArrayUtils;
 import org.jaitools.tiledimage.DiskMemImage;
 import prefuse.util.ui.JCustomTooltip;
 
@@ -67,22 +68,13 @@ import prefuse.util.ui.JCustomTooltip;
 public class JSequenceBundle extends JComponent implements AlignmentVisibilityListener{
 	public static final String PROP_ALIGNMENT="alignment";
 	public static final String PROP_ALIGNMENT_SELECTION_MODEL="alignmentSelectionModel";	
-	public static final String PROP_AUTO_REDRAW="autoRedraw";
-	public static final String PROP_BUNDLE_INDENT="bundleIndent";
 	public static final String PROP_COLUMN_ANNOTATION="columnAnnotation";
-	public static final String PROP_GAP_CHAR="gapChar";
 	public static final String PROP_GRID_SELECTION_MODEL="gridSelectionModel";
 	public static final String PROP_LEGEND_RENDERER="legendRenderer";
-	public static final String PROP_SELECTION_ENABLED="selectionEnabled";
-	public static final String PROP_SEQUENCE_BUNDLE_COLOR_MODEL="sequenceBundleColorModel";
 	public static final String PROP_SEQUENCE_GROUPS="sequenceGroups";
 	public static final String PROP_SEQUENCE_SELECTION_MODEL="sequenceSelectionModel";
-	public static final String PROP_SHOWING_CONSENSUS="showingConsensus";
-	public static final String PROP_SHOWING_GROUP="showingGroup";
-	public static final String PROP_SHOWING_SELECTION="showingSelection";
-	public static final String PROP_VISIBILITY_MODEL="visibilityModel";
 	
-	char gapChar;
+	SequenceBundleConfig bundleConfig;
 	Map<Sequence, Integer> sequenceGroups;
 	MultipleAlignment alignment;
 	final SequenceBundleRenderer bundleRenderer;
@@ -93,41 +85,30 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 	GridSelectionModel gridSelectionModel = new DefaultGridSelectionModel();
 	ListSelectionModel sequenceSelectionModel = new DefaultListSelectionModel();
 	AlignmentSelectionModel alignmentSelectionModel;
-	boolean selectionEnabled=true;
 	SequenceAlphabet alphabet;
 	SequenceBundleEventManager eventManager;
 	private SBToolTipPanel ttColHeader = SBToolTipFactory.createColHeaderToolTipPanel(this);
 	private final SBToolTipPanel ttGridCell = SBToolTipFactory.createGridCellToolTipPanel(this);
 	private SBToolTipPanel tt;
 	private BufferedImage legendImage;
-	int bundleIndent = 150;
 	DefaultProgressable progressModel = new DefaultProgressable();
-	SequenceBundleColorModel colorModel;
-	boolean automaticRedraw=true;
-	boolean showingConsensus=false;
-	boolean showingSelection=true;
-	Map<Integer, Boolean> groupVisibility;
-	SequenceVisibilityModel visibilityModel;
 	SequenceBundleToolBar sequenceBundleToolBar;
 	ColumnAnnotation columnAnnotation;
 	private Color[] columnAnnotationColorGradient;
 			
-	public JSequenceBundle(char gapChar, int cellWidth) {
-		this(null, null, null, gapChar, cellWidth);
+	public JSequenceBundle() {
+		this(null, null, new SequenceBundleConfig());
 	}
 	
-	public JSequenceBundle(MultipleAlignment alignment, Map<Sequence,Integer> sequenceGroups, SequenceBundleColorModel colorModel, char gapChar, int cellWidth) {
-		this.gapChar = gapChar;
+	public JSequenceBundle(MultipleAlignment alignment, Map<Sequence,Integer> sequenceGroups, SequenceBundleConfig bundleConfig) {
+		setBundleConfig(bundleConfig);
+		
 		// setup groups
 		if (sequenceGroups==null) {
 			sequenceGroups = new MapDefaultValueDecorator<>(new HashMap<Sequence, Integer>(), 0);
 		} 
 		this.sequenceGroups = sequenceGroups;
 		// and colors
-		if (colorModel==null) {
-			colorModel = new SequenceBundleColorModel();
-		} 
-		this.colorModel = colorModel;
 		
 		if (alignment!=null) {
 			this.alignment = alignment;
@@ -137,16 +118,15 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 			this.alphabet = new SequenceAlphabet();
 		}
 		alignmentSelectionModel = new DefaultAlignmentSelectionModel(this.alignment);
-		visibilityModel = new SequenceVisibilityModel();
-		visibilityModel.addVisibilityListener(this);
-		this.groupVisibility = new MapDefaultValueDecorator<>(new HashMap<Integer, Boolean>(), true);
+
+		bundleConfig.sequenceVisibilityModel.addVisibilityListener(this);
 		
 		bundleRenderer =  new SequenceBundleRenderer(this);						
-		bundleRenderer.setCellWidth(cellWidth);
-		legendRenderer = AbstractLegendRenderer.createDefaultLegendRenderer(this.alphabet, this.colorModel);
+
+		legendRenderer = AbstractLegendRenderer.createDefaultLegendRenderer(this.alphabet, bundleConfig.colorModel);
 		this.alphabet = legendRenderer.getAlphabet(); // might have changed
 		bundleRenderer.init();
-		legendImage = legendRenderer.renderLegend(bundleRenderer.getCellHeight(), SequenceBundleRenderer.OFFSET_Y);
+		legendImage = legendRenderer.renderLegend(bundleConfig.cellHeight, SequenceBundleRenderer.OFFSET_Y);
 		
 		ToolTipManager.sharedInstance().registerComponent(this);
 		ToolTipManager.sharedInstance().setInitialDelay(100);
@@ -231,7 +211,7 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 	@Override
 	public Dimension getPreferredSize() {
 		if (bundleRenderer.isInitialised()) {
-			return new Dimension(bundleRenderer.getDrawingAreaWidth()+bundleIndent, bundleRenderer.getDrawingAreaHeight());
+			return new Dimension(bundleRenderer.getDrawingAreaWidth()+bundleConfig.bundleIndent, bundleRenderer.getDrawingAreaHeight());
 		} else {
 			return super.getPreferredSize();
 		}
@@ -261,42 +241,42 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 		
 		Graphics2D gc = (Graphics2D)g;
 		gc.setClip(getVisibleRect());
-		gc.setColor(colorModel.getBackgroundColor());
+		gc.setColor(bundleConfig.colorModel.getBackgroundColor());
 		gc.fillRect(0, 0, getWidth(), getHeight());
 
 		fillToRight(gc, bundleRenderer.getBackgroundImageHorizontalLines(), width, SequenceBundleRenderer.OFFSET_X+getVisibleRect().x,0);
 		gc.drawImage(legendImage, getVisibleRect().x,0,null);		
-		fillToRight(gc, bundleRenderer.getBackgroundImageVerticalLines(), getVisibleRect().width+getVisibleRect().x, bundleIndent, bundleIndent+getVisibleRect().x-bundleRenderer.getCellWidth()/2);				
+		fillToRight(gc, bundleRenderer.getBackgroundImageVerticalLines(), getVisibleRect().width+getVisibleRect().x, bundleConfig.bundleIndent, bundleConfig.bundleIndent + getVisibleRect().x - bundleConfig.cellWidth / 2);				
 
 		// from here on extend clipping area to precent drawing onto legend
 		Rectangle r = getVisibleRect();
-		r.x+=bundleIndent;
-		r.width-=bundleIndent;
+		r.x+=bundleConfig.bundleIndent;
+		r.width-=bundleConfig.bundleIndent;
 		gc.setClip(r);
 		AffineTransform at = new AffineTransform();
-		at.setToTranslation(bundleIndent, 0);
+		at.setToTranslation(bundleConfig.bundleIndent, 0);
 		for (int group:bundleRenderer.groupIDs) {
-			if (groupVisibility.get(group)){
+			if (bundleConfig.groupVisibility.get(group)){
 				gc.drawRenderedImage(bundleRenderer.getSequenceImage(group), at);
 			}
 		}
 		
 		GridPoint.GridRectangle visRect = getVisibleGridRectangle();
 		// draw consensus
-		if (showingConsensus) {
+		if (bundleConfig.showConsensus) {
 			BufferedImage consensus = bundleRenderer.renderConsensusSequence(Math.max(0, visRect.p1.x-1), visRect.p2.x);
 			int consensusOffset;
-			if (getVisibleRect().x >= (1.5*bundleRenderer.getCellWidth())) {
-				consensusOffset = (getVisibleRect().x ) % (bundleRenderer.getCellWidth());
-				consensusOffset = consensusOffset  + (int)(bundleRenderer.getCellWidth());
+			if (getVisibleRect().x >= (1.5*bundleConfig.cellWidth)) {
+				consensusOffset = (getVisibleRect().x ) % (bundleConfig.cellWidth);
+				consensusOffset = consensusOffset  + (int)(bundleConfig.cellWidth);
 			} else {
-				consensusOffset = (getVisibleRect().x) % (int)(1.5 * bundleRenderer.getCellWidth());
+				consensusOffset = (getVisibleRect().x) % (int)(1.5 * bundleConfig.cellWidth);
 			}
 			consensus = consensus.getSubimage(consensusOffset, 0, consensus.getWidth()-consensusOffset, consensus.getHeight());
-			gc.drawImage(consensus, bundleIndent + getVisibleRect().x, 0, null);
+			gc.drawImage(consensus, bundleConfig.bundleIndent + getVisibleRect().x, 0, null);
 		}
 		
-		if (showingSelection) {
+		if (bundleConfig.showSelection) {
 			gc.drawRenderedImage(bundleRenderer.getSelectedSequenceImage(), at);
 		}
 		
@@ -316,10 +296,10 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 				Point pixel = gridToPixel(gp);
 				gc.setStroke(new BasicStroke(1));
 				gc.setColor(this.columnAnnotationColorGradient[gp.x]);
-				gc.fillRect(pixel.x, pixel.y, bundleRenderer.getCellWidth(), bundleRenderer.getCellHeight());
+				gc.fillRect(pixel.x, pixel.y, bundleConfig.cellWidth, bundleConfig.cellHeight);
 			}
 		}
-		gc.drawImage(visibleSubImage(bundleRenderer.getBackgroundImageColumnHeader()), bundleIndent+getVisibleRect().x,0, null);
+		gc.drawImage(visibleSubImage(bundleRenderer.getBackgroundImageColumnHeader()), bundleConfig.bundleIndent+getVisibleRect().x,0, null);
 		
 		// draw selection caret
 		GridPoint.GridRectangle markers;
@@ -333,7 +313,7 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 			markers.p2.y+=1;
 			Point p1 = gridToPixel(markers.p1);
 			Point p2 = gridToPixel(markers.p2);
-			gc.setColor(colorModel.selectionCaretColor);
+			gc.setColor(bundleConfig.colorModel.selectionCaretColor);
 			gc.setStroke(new BasicStroke(2));
 			gc.drawRect(p1.x+1, p1.y+1, p2.x-p1.x-1, p2.y-p1.y-1);
 		}
@@ -342,7 +322,7 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 		int[] selectedCols = GUIutils.getSelectedIndices(gridSelectionModel.getColSelectionModel());
 		for (int i:selectedCols){
 			Point pixel = gridToPixel(new GridPoint(i,0));
-			pixel.y = pixel.y - 2 * bundleRenderer.getCellHeight();
+			pixel.y = pixel.y - 2 * bundleConfig.cellHeight;
 			gc.drawImage(bundleRenderer.getColumnMarker(), pixel.x, pixel.y, null);
 		}
 		
@@ -357,8 +337,8 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 	
 	public void scrollColumnToCenter(int column) {
 		Rectangle visRect = getVisibleRect();
-		int bundleWidth = visRect.width-bundleIndent;
-		int offsetX = bundleIndent + bundleWidth/2;
+		int bundleWidth = visRect.width-bundleConfig.bundleIndent;
+		int offsetX = bundleConfig.bundleIndent + bundleWidth/2;
 		Point pixel = gridToPixel(new GridPoint(column+1, GridPoint.HEADER));
 		Rectangle target1 = new Rectangle(pixel.x-offsetX, 0, visRect.width, 1);
 		scrollRectToVisible(target1);
@@ -408,27 +388,27 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 	 * @return 
 	 */
 	GridPoint pixelToGrid(Point p) {
-		int xTranslated = p.x - bundleIndent;
+		int xTranslated = p.x - bundleConfig.bundleIndent;
 		int yTranslated = p.y - bundleRenderer.OFFSET_Y;
 		int column;
 		int row;
 		
-//		if (xTranslated<(bundleRenderer.getCellWidth()/2) || (p.x-getVisibleRect().x < bundleIndent)) {
-		if ((p.x-getVisibleRect().x < bundleIndent)) {			
+//		if (xTranslated<(bundleConfig.cellWidth/2) || (p.x-getVisibleRect().x < bundleIndent)) {
+		if ((p.x-getVisibleRect().x < bundleConfig.bundleIndent)) {			
 			column=GridPoint.HEADER;
 		} else if (xTranslated>=bundleRenderer.columnToXRight(alignment.getLength()-1)) {
 			column=GridPoint.OUT_OF_RANGE;
 		} else {
-//			int tmp = xTranslated - ((bundleRenderer.getCellWidth()-2) / 2);
-			column = (int) Math.floor(xTranslated / bundleRenderer.getCellWidth());
+//			int tmp = xTranslated - ((bundleConfig.cellWidth-2) / 2);
+			column = (int) Math.floor(xTranslated / bundleConfig.cellWidth);
 		}
 		
 		if (yTranslated<0) {
 			row = GridPoint.HEADER;
-		} else if (yTranslated>=(alphabet.size()+1)*bundleRenderer.getCellHeight()) {
+		} else if (yTranslated>=(alphabet.size()+1)*bundleConfig.cellHeight) {
 			row = GridPoint.OUT_OF_RANGE;
 		} else {
-			row = (int)Math.floor((yTranslated)/bundleRenderer.getCellHeight());
+			row = (int)Math.floor((yTranslated)/bundleConfig.cellHeight);
 		}
 		return new GridPoint(column, row);
 	}
@@ -440,7 +420,7 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 	 * @return 
 	 */
 	Point gridToPixel(GridPoint p) {
-		Point retval = new Point(bundleRenderer.columnToXLeft(p.x)+bundleIndent, bundleRenderer.rowToYTop(p.y));
+		Point retval = new Point(bundleRenderer.columnToXLeft(p.x)+bundleConfig.bundleIndent, bundleRenderer.rowToYTop(p.y));
 		return retval;
 	}
 	
@@ -453,12 +433,12 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 	GridPoint.GridRectangle getVisibleGridRectangle() {
 		Rectangle visRect = getVisibleRect();
 		Point origin = visRect.getLocation();
-		origin.x+=bundleIndent;
+		origin.x += bundleConfig.bundleIndent;
 		
 		GridPoint topLeft = pixelToGrid(origin);
 		GridPoint bottomRight = pixelToGrid(new GridPoint(
-				(int)(origin.getX()+visRect.getWidth()-bundleIndent), 
-				(int)(origin.getY()+visRect.getHeight())
+				(int)(origin.getX() + visRect.getWidth() - bundleConfig.bundleIndent), 
+				(int)(origin.getY() + visRect.getHeight())
 		));
 		if (topLeft.x==GridPoint.HEADER) topLeft.x=0;
 		if (topLeft.y==GridPoint.HEADER) topLeft.y=0;
@@ -477,7 +457,7 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 		char[] col = alignment.getColumn(p.x);		
 		char testChar;
 		if (p.y==alphabet.size()) { // gap char
-			testChar=gapChar;
+			testChar=bundleConfig.gapChar;
 		} else {
 			testChar=alphabet.characterAt(p.y);
 		}
@@ -559,25 +539,6 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 
 
 	/**
-	 * @return the isSelectionEnabled
-	 */
-	public boolean isSelectionEnabled() {
-		return selectionEnabled;
-	}
-
-	/**
-	 * @param isSelectionEnabled the isSelectionEnabled to set
-	 */
-	public void setSelectionEnabled(boolean isSelectionEnabled) {
-		boolean oldval =this.selectionEnabled;
-		if (!isSelectionEnabled && this.selectionEnabled) {
-			clearSelection();
-		}
-		this.selectionEnabled = isSelectionEnabled;
-		firePropertyChange(PROP_SELECTION_ENABLED, oldval, this.selectionEnabled);
-	}
-
-	/**
 	 * @return the sequenceSelectionModel
 	 */
 	public ListSelectionModel getSequenceSelectionModel() {
@@ -634,11 +595,11 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 		MultipleAlignment oldval = this.alignment;
 		this.alignment = alignment;
 		if (alignment!=null) {
-			legendRenderer = AbstractLegendRenderer.createDefaultLegendRenderer(this.alignment.getAlphabet(), this.colorModel);
+			legendRenderer = AbstractLegendRenderer.createDefaultLegendRenderer(this.alignment.getAlphabet(), bundleConfig.colorModel);
 		} else {
-			legendRenderer = AbstractLegendRenderer.createDefaultLegendRenderer(new SequenceAlphabet(), this.colorModel);
+			legendRenderer = AbstractLegendRenderer.createDefaultLegendRenderer(new SequenceAlphabet(), bundleConfig.colorModel);
 		}
-		legendImage = legendRenderer.renderLegend(bundleRenderer.getCellHeight(), SequenceBundleRenderer.OFFSET_Y);		
+		legendImage = legendRenderer.renderLegend(bundleConfig.cellHeight, SequenceBundleRenderer.OFFSET_Y);		
 		// renderer can modify the alphabet, therefore
 		this.alphabet = legendRenderer.getAlphabet();
 		ttColHeader = SBToolTipFactory.createColHeaderToolTipPanel(this);
@@ -646,7 +607,7 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 		if (this.sequenceBundleToolBar!=null) {
 			this.sequenceBundleToolBar.update();
 		}
-		if (automaticRedraw) {
+		if (bundleConfig.automaticRedraw) {
 			redraw();
 		}
 		firePropertyChange(PROP_ALIGNMENT, oldval, this.alignment);
@@ -665,7 +626,7 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 	public void setSequenceGroups(Map<Sequence, Integer> sequenceGroups) {
 		Map<Sequence, Integer> oldval = this.sequenceGroups;
 		this.sequenceGroups=sequenceGroups;
-		if (automaticRedraw) {
+		if (bundleConfig.automaticRedraw) {
 			redraw();
 		}
 		if (this.sequenceBundleToolBar!=null) {		
@@ -674,23 +635,6 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 		firePropertyChange(PROP_SEQUENCE_GROUPS, oldval, this.sequenceGroups);
 	}
 
-	public void setSequenceBundleColorModel(SequenceBundleColorModel cm) {
-		SequenceBundleColorModel oldval = this.colorModel;
-		this.colorModel=cm;
-		setBackground(colorModel.getBackgroundColor());
-		legendRenderer.setColorModel(colorModel);
-		legendImage = legendRenderer.renderLegend(bundleRenderer.getCellHeight(), SequenceBundleRenderer.OFFSET_Y);
-		if (this.sequenceBundleToolBar!=null) {		
-			this.sequenceBundleToolBar.update();
-		}
-		firePropertyChange(PROP_SEQUENCE_BUNDLE_COLOR_MODEL, oldval, this.colorModel);
-		if (automaticRedraw) redraw();
-	}
-	
-	public SequenceBundleColorModel getSequenceBundleColorModel() {
-		return this.colorModel;
-	}
-	
 	@Override
 	public JToolTip createToolTip() {
 		if (lastMouseGridPoint!=currentMouseGridPoint || tt==null) { // cell changed
@@ -738,136 +682,102 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 	}
 
 	/**
-	 * @return the gapChar
-	 */
-	public char getGapChar() {
-		return gapChar;
-	}
-
-	/**
-	 * @param gapChar the gapChar to set
-	 */
-	public void setGapChar(char gapChar) {
-		char oldval = this.gapChar;
-		this.gapChar = gapChar;
-		firePropertyChange(PROP_GAP_CHAR, oldval, this.gapChar);
-	}
-
-	/**
-	 * @return the bundleIndent
-	 */
-	public int getBundleIndent() {
-		return bundleIndent;
-	}
-
-	/**
-	 * @param bundleIndent the bundleIndent to set
-	 */
-	public void setBundleIndent(int bundleIndent) {
-		int oldval = this.bundleIndent;
-		this.bundleIndent = bundleIndent + bundleRenderer.getCellWidth()/2;
-		firePropertyChange(PROP_BUNDLE_INDENT, oldval, this.bundleIndent);
-		repaint();
-	}
-
-	/**
 	 * @return the progressModel
 	 */
 	public Progressable getProgressModel() {
 		return progressModel;
 	}
 
-	/**
-	 * @return the automaticRedraw
-	 */
-	public boolean getAutomaticRedraw() {
-		return automaticRedraw;
-	}
-
-	/**
-	 * @param automaticRedraw the automaticRedraw to set
-	 */
-	public void setAutomaticRedraw(boolean automaticRedraw) {
-		boolean oldval = this.automaticRedraw;
-		this.automaticRedraw = automaticRedraw;
-		firePropertyChange(PROP_AUTO_REDRAW, oldval, this.automaticRedraw);
-	}
-
-	/**
-	 * @return the showConsensus
-	 */
-	public boolean isShowingConsensus() {
-		return showingConsensus;
-	}
-
-	/**
-	 * @param showConsensus the showConsensus to set
-	 */
-	public void setShowingConsensus(boolean showConsensus) {
-		boolean oldval = this.showingConsensus;
-		if (this.showingConsensus!=showConsensus){
-			this.showingConsensus = showConsensus;
-			firePropertyChange(PROP_SHOWING_CONSENSUS, oldval, this.showingConsensus);
-			repaint(); // redraw not necessary, just repaint
-		}
-	}
-
-	/**
-	 * @return the showingSelection
-	 */
-	public boolean isShowingSelection() {
-		return showingSelection;
-	}
-
-	/**
-	 * @param showingSelection the showingSelection to set
-	 */
-	public void setShowingSelection(boolean showingSelection) {
-		boolean oldval = this.showingSelection;
-		if (this.showingSelection!=showingSelection){
-			this.showingSelection = showingSelection;
-			firePropertyChange(PROP_SHOWING_SELECTION, oldval, this.showingSelection);
-			repaint(); // redraw not necessary, just repaint
-		}
-	}
-
-	/**
-	 * @return the sequenceVisibilityModel
-	 */
-	public SequenceVisibilityModel getVisibilityModel() {
-		return visibilityModel;
-	}
-
-	/**
-	 * @param sequenceVisibilityModel the sequenceVisibilityModel to set
-	 */
-	public void setVisibilityModel(SequenceVisibilityModel sequenceVisibilityModel) {
-		SequenceVisibilityModel oldval = this.visibilityModel;
-		this.visibilityModel = sequenceVisibilityModel;
-		sequenceVisibilityModel.addVisibilityListener(this);
-		firePropertyChange(PROP_VISIBILITY_MODEL, oldval, this.visibilityModel);
-	}
-
 	@Override
 	public void visibilityChanged(AlignmentVisibilityChangedEvent e) {
-		if (automaticRedraw && !e.getValueIsAdjusting()) {
+		if (bundleConfig.automaticRedraw && !e.getValueIsAdjusting()) {
 			redraw();
 		}
 	}
+	
+	private void setupConfigListeners() {
+		// selectionEnabled
+		bundleConfig.addPropertyChangeListener(SequenceBundleConfig.PROP_SELECTIONENABLED, new PropertyChangeListener() {
+			@Override
+			public void propertyChange(PropertyChangeEvent evt) {
+				JSequenceBundle.this.clearSelection();
+			}
+		});
+		
+		// colorModel
+		bundleConfig.addPropertyChangeListener(SequenceBundleConfig.PROP_COLORMODEL, new PropertyChangeListener() {
+			@Override
+			public void propertyChange(PropertyChangeEvent evt) {
+				JSequenceBundle.this.setBackground(bundleConfig.colorModel.getBackgroundColor());				
+				legendRenderer.setColorModel(bundleConfig.colorModel);
+				legendImage = legendRenderer.renderLegend(bundleConfig.cellHeight, SequenceBundleRenderer.OFFSET_Y);
+				if (sequenceBundleToolBar!=null) {		
+					sequenceBundleToolBar.update();
+				}
+			}
+		});
+		
+		// gapChar
+		bundleConfig.addPropertyChangeListener(SequenceBundleConfig.PROP_GAPCHAR, new PropertyChangeListener() {
+			@Override
+			public void propertyChange(PropertyChangeEvent evt) {
+				legendImage = legendRenderer.renderLegend(bundleConfig.cellHeight, SequenceBundleRenderer.OFFSET_Y);
+			}
+		});
+		
+		// bundleIndent
+		bundleConfig.addPropertyChangeListener(SequenceBundleConfig.PROP_BUNDLEINDENT, new PropertyChangeListener() {
+			@Override
+			public void propertyChange(PropertyChangeEvent evt) {
+				repaint();
+			}
+		});
 
-	public boolean isShowingGroup(int group){
-		return groupVisibility.get(group);
+		// cellWidth
+		bundleConfig.addPropertyChangeListener(SequenceBundleConfig.PROP_CELLWIDTH, new PropertyChangeListener() {
+			@Override
+			public void propertyChange(PropertyChangeEvent evt) {
+				redraw();
+			}
+		});
+		
+		// showConsensus
+		bundleConfig.addPropertyChangeListener(SequenceBundleConfig.PROP_SHOWCONSENSUS, new PropertyChangeListener() {
+			@Override
+			public void propertyChange(PropertyChangeEvent evt) {
+				repaint();
+			}
+		});
+
+		// showSelection
+		bundleConfig.addPropertyChangeListener(SequenceBundleConfig.PROP_SHOWSELECTION, new PropertyChangeListener() {
+			@Override
+			public void propertyChange(PropertyChangeEvent evt) {
+				repaint();
+			}
+		});
+
+		// sequenceVisibilityModel
+		bundleConfig.addPropertyChangeListener(SequenceBundleConfig.PROP_SEQUENCEVISIBILITYMODEL, new PropertyChangeListener() {
+			@Override
+			public void propertyChange(PropertyChangeEvent evt) {
+				((SequenceVisibilityModel)evt.getOldValue()).removeVisibilityListener(JSequenceBundle.this);
+				if (evt.getNewValue()!=null) {
+					bundleConfig.sequenceVisibilityModel.addVisibilityListener(JSequenceBundle.this);
+				}
+			}
+		});
+
+		// groupVisibility
+		bundleConfig.addPropertyChangeListener(SequenceBundleConfig.PROP_GROUPVISIBILITY, new PropertyChangeListener() {
+			@Override
+			public void propertyChange(PropertyChangeEvent evt) {
+				repaint();
+			}
+		});
+		
 	}
 	
-	public void setShowingGroup(int group, boolean value){
-		Boolean oldval = groupVisibility.get(group);
-		groupVisibility.put(group, value);
-		if (sequenceGroups.containsValue(group)){
-			firePropertyChange(PROP_SHOWING_GROUP, oldval, (Boolean)value);
-			repaint();
-		}
-	}
-
 	/**
 	 * @return the sequenceBundleToolBar
 	 */
@@ -910,9 +820,9 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 		if (this.legendRenderer!=null) {
 			this.alphabet = this.legendRenderer.getAlphabet();
 		}
-		legendImage = legendRenderer.renderLegend(bundleRenderer.getCellHeight(), SequenceBundleRenderer.OFFSET_Y);		
+		legendImage = legendRenderer.renderLegend(bundleConfig.cellHeight, SequenceBundleRenderer.OFFSET_Y);		
 		firePropertyChange(PROP_LEGEND_RENDERER, oldval, this.legendRenderer);
-		if (automaticRedraw) {
+		if (bundleConfig.automaticRedraw) {
 			redraw();
 		}
 	}
@@ -942,6 +852,15 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 			}
 		}
 		columnAnnotationColorGradient = GUIutils.createColorGradient(Color.WHITE, Color.GREEN, values, values[ranks[firstNonNan]], values[ranks[lastNonNan]], 10, Color.WHITE);
+	}
+
+	public SequenceBundleConfig getBundleConfig() {
+		return bundleConfig;
+	}
+
+	public void setBundleConfig(SequenceBundleConfig bundleConfig) {
+		this.bundleConfig = bundleConfig;
+		setupConfigListeners();
 	}
 	
 	

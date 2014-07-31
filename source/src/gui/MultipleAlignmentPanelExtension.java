@@ -6,11 +6,12 @@
 
 package gui;
 
-import alvis.resources.AlvisResources;
 import alvis.aql.ParseException;
 import alvis.aql.TokenMgrError;
+import alvis.resources.AlvisResources;
 import com.general.Range;
 import com.general.gui.layers.ValidationLayerUI;
+import de.biozentrum.bioinformatik.alignment.FontSizeChooser;
 import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
 import de.biozentrum.bioinformatik.alignment.MultipleAlignmentPanel;
 import de.biozentrum.bioinformatik.alignment.MultipleAlignmentView;
@@ -22,8 +23,8 @@ import de.biozentrum.bioinformatik.sequence.Sequence;
 import de.biozentrum.bioinformatik.sequence.SequenceColorModel;
 import gui.actions.ActionSequencesAssignGroup;
 import gui.search.AQLSequenceSearcher;
-import gui.search.SequenceSearcher;
 import gui.search.RegexpSequenceSearcher;
+import gui.search.SequenceSearcher;
 import gui.sequencebundle.SequenceBundleColorModel;
 import gui.sequencebundle.event.GridPoint;
 import java.awt.BorderLayout;
@@ -78,6 +79,7 @@ public class MultipleAlignmentPanelExtension extends MultipleAlignmentPanel{
 	private SequenceBundleColorModel colorModel;
 	JPopupMenu listPopup;
 	JMenu mnuAssignGroup;
+	FontSizeChooser fontSizeChooser;
 	
     public MultipleAlignmentPanelExtension() {
         super();
@@ -128,6 +130,7 @@ public class MultipleAlignmentPanelExtension extends MultipleAlignmentPanel{
 		this.setBackground(Color.WHITE);
 		this.setBorder(null);
 		getAlignmentView().getLogoView().setFont(new Font("Arial", Font.BOLD, 15));
+		this.fontSizeChooser = new FontSizeChooser(this);
     }
     
 	
@@ -200,6 +203,14 @@ public class MultipleAlignmentPanelExtension extends MultipleAlignmentPanel{
         });
     }
 
+	@Override
+	public void setFont(Font font) {
+		super.setFont(font);
+		if (this.lstSequences!=null) {
+			this.lstSequences.setFixedCellHeight(getAlignmentView().getCharBoxSize()+3);
+		}
+	}
+	
 	@Override
 	public void setAlignment(MultipleAlignment alignment) {
 		super.setAlignment(alignment); 

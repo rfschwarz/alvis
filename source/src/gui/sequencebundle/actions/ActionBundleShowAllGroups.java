@@ -28,10 +28,10 @@ public class ActionBundleShowAllGroups extends AbstractAction{
 		Set<Integer> groups = new HashSet<>(bundle.getSequenceGroups().values());
 		boolean allvisible=true;
 		for (int group:groups) {
-			allvisible &= bundle.isShowingGroup(group);
+			allvisible &= bundle.getBundleConfig().isShowingGroup(group);
 		}
 		for (int group:groups){
-			bundle.setShowingGroup(group, !allvisible);
+			bundle.getBundleConfig().setShowingGroup(group, !allvisible);
 		}
 	}
 	

@@ -20,7 +20,7 @@ public class ActionBundleShowSelection extends AbstractAction{
 	public ActionBundleShowSelection(JSequenceBundle bundle){
 		super("Show selection");
 		this.bundle=bundle;
-		putValue(SELECTED_KEY, bundle.isShowingSelection());
+		putValue(SELECTED_KEY, bundle.getBundleConfig().isShowSelection());
 	}
 			
 	@Override
@@ -31,7 +31,7 @@ public class ActionBundleShowSelection extends AbstractAction{
 			show = mnu.isSelected();
 		}
 		if (bundle!=null){
-			bundle.setShowingSelection(show);
+			bundle.getBundleConfig().setShowSelection(show);
 		}
 	}
 	

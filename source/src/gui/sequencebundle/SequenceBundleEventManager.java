@@ -56,7 +56,7 @@ public class SequenceBundleEventManager {
 		char[] col = view.alignment.getColumn(p.x);		
 		char testChar;
 		if (p.y==view.alphabet.size()) { // gap char
-			testChar=view.gapChar;
+			testChar=view.bundleConfig.gapChar;
 		} else {
 			testChar=view.alphabet.characterAt(p.y);
 		}
@@ -81,7 +81,7 @@ public class SequenceBundleEventManager {
 		int column = p.x;
 		char letter = view.alignment.characterAt(sequenceIndex, column);
 		int alphabetIndex;
-		if (letter == view.gapChar) {
+		if (letter == view.bundleConfig.gapChar) {
 			alphabetIndex = view.alphabet.size();
 		} else {
 			alphabetIndex = view.alphabet.indexOf(letter);
@@ -113,7 +113,7 @@ public class SequenceBundleEventManager {
 
 		@Override
 		public void sequenceBundleGridPressed(SequenceBundleMouseEvent e) {
-			if (view.selectionEnabled) {
+			if (view.bundleConfig.selectionEnabled) {
 				lastPressedPoint = e.getGridPoint();
 				updateGridSelection(e);
 				updateSequenceSelection(e.getGridPoint());

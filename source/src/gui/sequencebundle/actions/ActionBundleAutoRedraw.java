@@ -28,7 +28,7 @@ public class ActionBundleAutoRedraw extends AbstractAction implements PropertyCh
 	@Override
 	public void actionPerformed(ActionEvent e) {
 		JCheckBoxMenuItem mnu = (JCheckBoxMenuItem) e.getSource();
-		bundle.setAutomaticRedraw(mnu.isSelected());
+		bundle.getBundleConfig().setAutomaticRedraw(mnu.isSelected());
 	}
 
 	@Override

@@ -27,6 +27,8 @@ import java.awt.image.ColorModel;
 import java.awt.image.Raster;
 import java.awt.image.RenderedImage;
 import java.awt.image.SampleModel;
+import java.beans.PropertyChangeEvent;
+import java.beans.PropertyChangeListener;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -83,19 +85,15 @@ public class SequenceBundleRenderer {
     //int baseX = 25; // step size in X direction (effectively X-axis zoom)
     int baseY = 20;//45; // step size in the Y direction (effectively Y-axis zoom)
 
-    final int maxBundleWidth = 15;
-
     private int drawingAreaHeight = 300;
     private int drawingAreaWidth = 1000;
     
     private int[][] cumulativeOffset;
-	private int cellHeight;
 
-	private int cellWidth=15;
 	private int alpha[];
 	private int numberOfGroups;
     private CubicCurve2D[][] curves;
-	int tileWidth = cellWidth * COLUMNS_PER_TILE;
+	int tileWidth;
 	private int findAlphaIterationCount;
 	private int[] sequenceIndexToGroupIndex;
 	private int[][] groupIndexToSequenceIndices;
@@ -134,6 +132,14 @@ public class SequenceBundleRenderer {
 			renderColumnHeaders();
 			initialised=true;
 		}
+
+		// change tileWidth depending on the configured cellWidth
+		view.bundleConfig.addPropertyChangeListener(SequenceBundleConfig.PROP_CELLWIDTH, new PropertyChangeListener() {
+			@Override
+			public void propertyChange(PropertyChangeEvent evt) {
+				tileWidth = view.bundleConfig.cellWidth * COLUMNS_PER_TILE;
+			}
+		});
 	}
 	
 	private BufferedImage createBufferedImage(int width, int height){
@@ -159,7 +165,7 @@ public class SequenceBundleRenderer {
 				} catch (NoSuchElementException ex) {}
 			}
 			if (maxSequencesPerCell[j]>0) {
-				int c = (int)Math.ceil(maxSequencesPerCell[j]/(float)maxBundleWidth);
+				int c = (int)Math.ceil(maxSequencesPerCell[j]/(float) view.bundleConfig.maxBundleWidth);
 				double newalpha;
 				try {
 					newalpha = findalpha(0.0, 1.0, 0.9, c);
@@ -201,9 +207,9 @@ public class SequenceBundleRenderer {
 	
 	
 	private void calculateSize() {
-		cellHeight = maxBundleWidth + 4;
-		baseY = maxBundleWidth + 1;
-		drawingAreaHeight = 2 * OFFSET_Y + (view.alphabet.size()+1) * cellHeight;
+		tileWidth = view.bundleConfig.cellWidth * COLUMNS_PER_TILE;
+		baseY = view.bundleConfig.maxBundleWidth + 1;
+		drawingAreaHeight = 2 * OFFSET_Y + (view.alphabet.size()+1) * view.bundleConfig.cellHeight;
 		drawingAreaWidth = columnToXRight(view.alignment.length()-1)+1;
     }
 
@@ -251,7 +257,7 @@ public class SequenceBundleRenderer {
 			int groupIndex=sequenceIndexToGroupIndex[z];
 			
             for (int ii=0; ii<view.alignment.getLength(); ii++) {
-				char position=view.gapChar;
+				char position=view.bundleConfig.gapChar;
 				if (z<view.alignment.getSequenceCount()) {
 					position = view.alignment.getColumn(ii)[z];
 				} else { // consensus
@@ -265,7 +271,7 @@ public class SequenceBundleRenderer {
 					}
 				}
                 int alphabetIndex;
-                if (position == view.gapChar) {
+                if (position == view.bundleConfig.gapChar) {
                     alphabetIndex = view.alphabet.size();
                 } else {
                     alphabetIndex = view.alphabet.indexOf(position);
@@ -298,43 +304,53 @@ public class SequenceBundleRenderer {
 	}
 	
     private int calculateYPosition(int colIndex, int alphabetIndex, int groupIndex) {
-		int groupBundleWidth = maxBundleWidth/numberOfGroups;
+		int groupBundleWidth = view.bundleConfig.maxBundleWidth / numberOfGroups;
+		int cellHeight = view.bundleConfig.cellHeight;
         cumulativeOffset[colIndex][alphabetIndex] ++;
-		int y = OFFSET_Y + (cellHeight-maxBundleWidth)/2 + 1 + alphabetIndex * cellHeight  + groupIndex * groupBundleWidth + cumulativeOffset[colIndex][alphabetIndex] % groupBundleWidth;        
+		int y = OFFSET_Y + (cellHeight - view.bundleConfig.maxBundleWidth)/2 + 1 + alphabetIndex * cellHeight  + groupIndex * groupBundleWidth + cumulativeOffset[colIndex][alphabetIndex] % groupBundleWidth;        
 	
         return y;
     }
 
 	private void prerenderSelectionMarker() {
+		int cellWidth = view.bundleConfig.cellWidth;
+		int cellHeight = view.bundleConfig.cellHeight;
+		
 		this.selectionMarker = createBufferedImage(cellWidth, cellHeight);
 		Graphics2D g2 = selectionMarker.createGraphics();
 		GUIutils.setQualityRenderingHints(g2);
-		g2.setColor(view.colorModel.getSelectionMarkerColor());
+		g2.setColor(view.bundleConfig.colorModel.getSelectionMarkerColor());
 		g2.fillRect(0, 0, cellWidth, cellHeight);
 		g2.dispose();
 	}
 	
 	private void prerenderColumnMarker() {
+		int cellWidth = view.bundleConfig.cellWidth;
+		int cellHeight = view.bundleConfig.cellHeight;
+		
 		this.columnMarker = createBufferedImage(cellWidth, cellHeight);
 		int offset = 3;
 		Graphics2D g2 = columnMarker.createGraphics();
 		GUIutils.setQualityRenderingHints(g2);
-		g2.setColor(view.colorModel.getSelectionMarkerColor());
+		g2.setColor(view.bundleConfig.colorModel.getSelectionMarkerColor());
 		Polygon p = new Polygon();
 		p.addPoint(0+offset, 0+offset);
 		p.addPoint(cellWidth-offset, 0+offset);
 		p.addPoint(cellWidth/2, cellHeight-offset);
 		g2.fillPolygon(p);
-		g2.setColor(view.colorModel.getSelectionCaretColor());
+		g2.setColor(view.bundleConfig.colorModel.getSelectionCaretColor());
 		g2.drawPolygon(p);
 		g2.dispose();
 	}
 	
 	private void prerenderSelectionCaret() {
+		int cellWidth = view.bundleConfig.cellWidth;
+		int cellHeight = view.bundleConfig.cellHeight;
+		
 		this.selectionCaret = createBufferedImage(cellWidth, cellHeight);
 		Graphics2D g2 = selectionCaret.createGraphics();
 		GUIutils.setQualityRenderingHints(g2);
-		g2.setColor(view.colorModel.getSelectionCaretColor());
+		g2.setColor(view.bundleConfig.colorModel.getSelectionCaretColor());
 		g2.setStroke(new BasicStroke(3));
 		g2.drawRect(0, 0, cellWidth-1, cellHeight-1);
 		g2.dispose();
@@ -344,7 +360,7 @@ public class SequenceBundleRenderer {
 		BufferedImage img = createBufferedImage(columnToXRight(columnTo)-columnToXLeft(columnFrom), getDrawingAreaHeight());		
 		Graphics2D g = img.createGraphics();
 		int[] consensusIndex = new int[] {view.alignment.getSequenceCount()}; // consensus is first additional
-		Color[] consensusColor = new Color[]{view.colorModel.getConsensusColor()};
+		Color[] consensusColor = new Color[]{view.bundleConfig.colorModel.getConsensusColor()};
 		int[] segmentIndices = GeneralUtils.range(columnFrom, columnTo);
 		Stroke s = g.getStroke();
 		g.setStroke(new BasicStroke(2));
@@ -365,7 +381,7 @@ public class SequenceBundleRenderer {
 		for (int i=0;i<numberOfGroups;i++){
 			sequenceImage[i]=new DiskMemImage(getDrawingAreaWidth(), getDrawingAreaHeight(), sm, cm);
 			int groupID = groupIDs.exact(i);
-			groupColors[i] = view.colorModel.get(groupID);
+			groupColors[i] = view.bundleConfig.colorModel.get(groupID);
 		}
 		drawSequencesInBackground(sequenceImage, groupIndexToSequenceIndices, groupColors, true);		
 	}
@@ -380,7 +396,7 @@ public class SequenceBundleRenderer {
 			String text = Integer.toString(i+1);
 			Font f = g.getFont();
 			TextLayout layout = new TextLayout(text, f, g.getFontRenderContext());							
-			while (layout.getBounds().getWidth()>=(cellWidth-4)) {
+			while (layout.getBounds().getWidth()>=(view.bundleConfig.cellWidth-4)) {
 				f = new Font(f.getName(), f.getStyle(), f.getSize()-1);
 				layout = new TextLayout(text, f, g.getFontRenderContext());	
 				g.setFont(f);
@@ -396,7 +412,7 @@ public class SequenceBundleRenderer {
 		ColorModel cm = ColorModel.getRGBdefault();
 		SampleModel sm = cm.createCompatibleSampleModel(tileWidth, getDrawingAreaHeight());
 		selectedSequenceImage = new DiskMemImage(getDrawingAreaWidth(), getDrawingAreaHeight(), sm, cm);
-		drawSequencesInBackground(selectedSequenceImage,selectionIndices, new Color[]{view.colorModel.getSelectionColor()}, false);
+		drawSequencesInBackground(selectedSequenceImage,selectionIndices, new Color[]{view.bundleConfig.colorModel.getSelectionColor()}, false);
 	}
 	
 	private void prerenderBackgroundHorizontalLines() {
@@ -419,7 +435,7 @@ public class SequenceBundleRenderer {
 	}
 	
 	private void prerenderBackgroundVerticalLines() {
-		BufferedImage img = createBufferedImage(getCellWidth(), getDrawingAreaHeight());
+		BufferedImage img = createBufferedImage(view.bundleConfig.cellWidth, getDrawingAreaHeight());
 		Graphics2D g = img.createGraphics();
 		GUIutils.setQualityRenderingHints(g);
 
@@ -447,6 +463,7 @@ public class SequenceBundleRenderer {
 					threadPool.submit(new Runnable() {
 						@Override
 						public void run() {
+							int cellWidth = view.bundleConfig.cellWidth;							
 							final int[] columnIndices = GeneralUtils.range(j*COLUMNS_PER_TILE, Math.min((j+1)*COLUMNS_PER_TILE, view.alignment.getLength()-1));					
 							int width;
 							if (j==0 || j==(numberOfTiles-1)) { // first and last tiles are larger
@@ -524,6 +541,7 @@ public class SequenceBundleRenderer {
 					threadPool.submit(new Runnable() {
 						@Override
 						public void run() {
+							int cellWidth = view.bundleConfig.cellWidth;											
 							final int[] columnIndices = GeneralUtils.range(j*COLUMNS_PER_TILE, Math.min((j+1)*COLUMNS_PER_TILE, view.alignment.getLength()-1));					
 							int width;
 							if (j==0 || j==(numberOfTiles-1)) { // first and last tiles are larger
@@ -589,7 +607,7 @@ public class SequenceBundleRenderer {
 			for (int i=0;i<sequenceIndices.length;i++) {
 				int z=sequenceIndices[i];
 				if (honorVisibilityModel){
-					if (!(view.visibilityModel.isVisible(z, y) && view.visibilityModel.isVisible(z, y+1))) {
+					if (!(view.bundleConfig.sequenceVisibilityModel.isVisible(z, y) && view.bundleConfig.sequenceVisibilityModel.isVisible(z, y+1))) {
 						continue;
 					}
 				}
@@ -606,7 +624,7 @@ public class SequenceBundleRenderer {
     }
 	
 	public int rowToYTop(int row) {
-		return OFFSET_Y + row*cellHeight;
+		return OFFSET_Y + row * view.bundleConfig.cellHeight;
 	} 
 	
     protected int columnToXCenter(int column) {
@@ -617,7 +635,7 @@ public class SequenceBundleRenderer {
     
     protected int columnToXLeft(int column) {
         int x;
-		x = column * cellWidth;
+		x = column * view.bundleConfig.cellWidth;
         return x;
     }
     
@@ -718,39 +736,10 @@ public class SequenceBundleRenderer {
 	}
 
 	/**
-	 * @return the cellWidth
-	 */
-	public int getCellWidth() {
-		return cellWidth;
-	}
-
-	/**
-	 * @param cellWidth the cellWidth to set
-	 */
-	public void setCellWidth(int cellWidth) {
-		this.cellWidth = cellWidth;
-		this.tileWidth = cellWidth * COLUMNS_PER_TILE;
-	}
-
-	/**
 	 * @return the backgroundImageColumnHeader
 	 */
 	public BufferedImage getBackgroundImageColumnHeader() {
 		return backgroundImageColumnHeader;
-	}
-
-	/**
-	 * @return the cellHeight
-	 */
-	public int getCellHeight() {
-		return cellHeight;
-	}
-
-	/**
-	 * @param cellHeight the cellHeight to set
-	 */
-	public void setCellHeight(int cellHeight) {
-		this.cellHeight = cellHeight;
 	}
 
 	/**

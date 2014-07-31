@@ -60,7 +60,7 @@ public class GridCellToolTipPanel extends SBToolTipPanel{
 		Character currentLetter;
 		String threeLetter="";
 		if (gridPosition.y == view.getAlphabet().size()) {
-			currentLetter = view.getGapChar();
+			currentLetter = view.getBundleConfig().getGapChar();
 			threeLetter = "<GAP>";
 		} else {
 			currentLetter = view.getAlphabet().characterAt(gridPosition.y);

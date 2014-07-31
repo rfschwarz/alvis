@@ -6,9 +6,9 @@
 
 package gui;
 
-import alvis.resources.AlvisResources;
 import alvis.Alvis;
 import alvis.AlvisDataModel;
+import alvis.resources.AlvisResources;
 import com.general.containerModel.CollectionEvent;
 import com.general.containerModel.CollectionListener;
 import com.general.containerModel.Nameable;
@@ -21,6 +21,7 @@ import com.general.gui.progress.ProgressView;
 import com.general.gui.progress.Progressable;
 import com.general.resources.MyJavaResources;
 import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
+import de.biozentrum.bioinformatik.alignment.MultipleAlignmentView;
 import de.biozentrum.bioinformatik.sequence.Sequence;
 import gui.actions.ActionFileExit;
 import gui.actions.ActionFileExportFisherScores;
@@ -54,6 +55,7 @@ import gui.actions.ActionToolsRetrainHMM;
 import gui.actions.ActionViewGroupings;
 import gui.actions.ActionViewTree;
 import gui.sequencebundle.JSequenceBundle;
+import gui.sequencebundle.SequenceBundleConfig;
 import gui.sequencebundle.actions.ActionBundleAutoRedraw;
 import gui.sequencebundle.actions.ActionBundleClearColumnAnnotations;
 import gui.sequencebundle.actions.ActionBundleExport;
@@ -174,8 +176,15 @@ public final class MainFrame extends javax.swing.JFrame {
 			}
 		});
 		
+		alignmentPanel.getAlignmentView().addPropertyChangeListener(MultipleAlignmentView.PROP_CHARBOXSIZE, new PropertyChangeListener() {
+			@Override
+			public void propertyChange(PropertyChangeEvent evt) {
+				bundleView.getBundleConfig().setCellWidth(((Integer)evt.getNewValue()) + 2);
+			}
+		});
+
 		splitMain.setBottomComponent(alignmentPanel);
-		bundleView = new JSequenceBundle(AlvisDataModel.GAP_CHAR, alignmentPanel.getAlignmentView().getCharBoxSize()+2);
+		bundleView = new JSequenceBundle();
 		scrBundles = new JScrollPane(bundleView, JScrollPane.VERTICAL_SCROLLBAR_ALWAYS, JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
 		scrBundles.getHorizontalScrollBar().setModel(alignmentPanel.getAlignmentScrollPane().getHorizontalScrollBar().getModel());
 		scrBundles.setBorder(null);
@@ -257,53 +266,16 @@ public final class MainFrame extends javax.swing.JFrame {
 		mnuSequencesShowSelected.setAction(new ActionSequencesShowSelected(alignmentPanel));
 		mnuSequencesShowAll.setAction(new ActionSequencesShowAll(alignmentPanel));
 		mnuSequencesInvertSelection.setAction(new ActionSequencesInvertSelection(alignmentPanel.getNameList()));
-//		mnuFile.add(newAbstractAction(){
-//			@Override
-//			public void actionPerformed(ActionEvent e) {
-//				final DefaultProgressable prog = new DefaultProgressable();
-//				SwingWorker<Object,Integer> test = new SwingWorker<Object,Integer>() {
-//					
-//					@Override
-//					protected Object doInBackground() throws Exception {
-//						for (int i=0;i<=100;i++){
-//							Thread.sleep(500);
-//							publish(i);							
-//						}
-//						return null;
-//					}
-//
-//					@Override
-//					protected void process(List<Integer> chunks) {
-//						prog.setValue(chunks.get(0));
-//					}
-//
-//					
-//					@Override
-//					protected void done() {
-//						prog.setState(Progressable.STATE_IDLE);
-//						removeProgressable(prog);
-//					}
-//				};
-//				prog.setTask(test);
-//				prog.setIndeterminate(false);
-//				prog.setStatusText("test");
-//				prog.setMinimum(0);
-//				prog.setMaximum(100);
-//				addProgressable(prog);
-//				prog.setState(Progressable.STATE_RUNNING);								
-//				test.execute();
-//			}
-//			
-//		});
 
 		adjustBundleIndent();
+		bundleView.getBundleConfig().setCellWidth(alignmentPanel.getAlignmentView().getCharBoxSize() + 2);
 //		pack();		
     }
     
 	private void adjustBundleIndent() {
 		JSplitPane split = alignmentPanel.getSplitPane();
 		int offsetX = split.getDividerLocation() + split.getDividerSize()/2;        
-		bundleView.setBundleIndent(offsetX);
+		bundleView.getBundleConfig().setBundleIndent(offsetX);
 	}
 	
 	public void addProgressable(Progressable model) {
@@ -369,16 +341,17 @@ public final class MainFrame extends javax.swing.JFrame {
 		if (msa!=null) {
 			
 			alignmentPanel.setAlignment(msa);
+			SequenceBundleConfig bundleConfig = bundleView.getBundleConfig();
 			
-			bundleView.setAutomaticRedraw(false);
+			bundleConfig.setAutomaticRedraw(false);
 			bundleView.setAlignment(msa);
 			bundleView.setSequenceGroups(alvis.getDataModel().getSequenceGroups());
-			bundleView.setSequenceBundleColorModel(alvis.getDataModel().getColorModel());
+			bundleConfig.setColorModel(alvis.getDataModel().getColorModel());
 			bundleView.setSequenceSelectionModel(alignmentPanel.getNameList().getSelectionModel()); 
 			bundleView.setAlignmentSelectionModel(alignmentPanel.getAlignmentView().getSelectionModel());
-			bundleView.setVisibilityModel(alignmentPanel.getVisibilityModel());
+			bundleConfig.setSequenceVisibilityModel(alignmentPanel.getVisibilityModel());
 			bundleView.setColumnAnnotation(null);
-			bundleView.setAutomaticRedraw(true);
+			bundleConfig.setAutomaticRedraw(true);
 			bundleView.redraw();
 	
 			groupsPanel.setSequences(msa);
@@ -762,7 +735,7 @@ public final class MainFrame extends javax.swing.JFrame {
 		
 		@Override
 		public void propertyChange(PropertyChangeEvent evt) {
-			bundleView.setSequenceBundleColorModel(alvis.getDataModel().getColorModel());
+			bundleView.getBundleConfig().setColorModel(alvis.getDataModel().getColorModel());
 			groupsPanel.setSequenceBundleColorModel(alvis.getDataModel().getColorModel());
 			alignmentPanel.setColorModel(alvis.getDataModel().getColorModel());
 			phyloWidget.setColorModel(alvis.getDataModel().getColorModel());
@@ -830,22 +803,22 @@ public final class MainFrame extends javax.swing.JFrame {
 			MultipleAlignment newvalue = (MultipleAlignment)evt.getNewValue();								
 			if (newvalue==null) {
 			} else {
-				bundleView.setAutomaticRedraw(false);
+				SequenceBundleConfig bundleConfig = bundleView.getBundleConfig();
+				bundleConfig.setAutomaticRedraw(false);
 
 				alignmentPanel.setAlignment(newvalue);
-//				alignmentPanel.validate();
 				bundleView.setAlignment(newvalue);
 
 				// sync selection models
 				bundleView.setSequenceSelectionModel(alignmentPanel.getNameList().getSelectionModel()); 
 				bundleView.setAlignmentSelectionModel(alignmentPanel.getAlignmentView().getSelectionModel());
 				bundleView.setColumnAnnotation(null);
-				bundleView.setVisibilityModel(alignmentPanel.getVisibilityModel());
+				bundleConfig.setSequenceVisibilityModel(alignmentPanel.getVisibilityModel());
 				
 				panMain.add(splitMain, BorderLayout.CENTER);
 				panMain.add(bundleView.createSequenceBundleToolBar(), BorderLayout.NORTH);				
 				
-				bundleView.setAutomaticRedraw(true);
+				bundleConfig.setAutomaticRedraw(true);
 				bundleView.redraw();
 				
 				phyloWidget.setSequences(newvalue);
