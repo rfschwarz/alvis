@@ -70,7 +70,8 @@ public class SequenceBundleConfig {
 
 	public void setBundleIndent(int bundleIndent) {
 		int oldBundleIndent = this.bundleIndent;
-		this.bundleIndent = bundleIndent + cellWidth/2;
+//		this.bundleIndent = bundleIndent + cellWidth/2;
+		this.bundleIndent = bundleIndent;
 		propertyChangeSupport.firePropertyChange(PROP_BUNDLEINDENT, oldBundleIndent, bundleIndent);
 	}
 

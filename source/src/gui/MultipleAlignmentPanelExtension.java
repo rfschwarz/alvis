@@ -44,6 +44,7 @@ import java.awt.event.KeyListener;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseWheelEvent;
+import java.awt.event.MouseWheelListener;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -130,7 +131,18 @@ public class MultipleAlignmentPanelExtension extends MultipleAlignmentPanel{
 		this.setBackground(Color.WHITE);
 		this.setBorder(null);
 		getAlignmentView().getLogoView().setFont(new Font("Arial", Font.BOLD, 15));
-		this.fontSizeChooser = new FontSizeChooser(this);
+
+		this.addMouseWheelListener(new MouseWheelListener() {
+			@Override
+			public void mouseWheelMoved(MouseWheelEvent e) {
+				if (e.isControlDown()) {
+					int scrolled = e.getWheelRotation();
+					setCharBoxSize(getCharBoxSize() + scrolled);
+				} else {
+					e.getComponent().getParent().dispatchEvent(e);
+				}
+			}
+		});
     }
     
 	
@@ -213,6 +225,9 @@ public class MultipleAlignmentPanelExtension extends MultipleAlignmentPanel{
 		}
 	}
 	
+	public int getCharBoxSize() {
+		return getAlignmentView().getCharBoxSize();
+	}
 	
 	@Override
 	public void setFont(Font font) {

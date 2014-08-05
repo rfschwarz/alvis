@@ -280,7 +280,7 @@ public final class MainFrame extends javax.swing.JFrame {
     
 	private void adjustBundleIndent() {
 		JSplitPane split = alignmentPanel.getSplitPane();
-		int offsetX = split.getDividerLocation() + split.getDividerSize()/2;        
+		int offsetX = split.getDividerLocation() + split.getDividerSize();        
 		bundleView.getBundleConfig().setBundleIndent(offsetX);
 	}
 	

@@ -343,16 +343,16 @@ public class MultipleAlignmentView extends JPanel implements AlignmentEditor, Ke
 			AffineTransform old = g2.getTransform();
 			int state = MACharacterRenderer.MIDDLE;
 			AffineTransform right = new AffineTransform();
-			if ( i == 0) {
-				state = MACharacterRenderer.START;
-				right.translate( ( getCharBoxSize() * 1.5 ) + 2, 0 );
-			}
-			else if ( i == (alignment.getLength() - 1) ) {
-				state = MACharacterRenderer.END;		
-			}
-			else {
+//			if ( i == 0) {
+//				state = MACharacterRenderer.START;
+//				right.translate( ( getCharBoxSize() * 1.5 ) + 2, 0 );
+//			}
+//			else if ( i == (alignment.getLength() - 1) ) {
+//				state = MACharacterRenderer.END;		
+//			}
+//			else {
 				right.translate( getCharBoxSize() + 2, 0 );
-			}
+//			}
 							
 			for ( int j = seqFrom; j <= seqTo; j++ ) {		
 				Character character = alignment.characterAt( j, i );
@@ -370,6 +370,7 @@ public class MultipleAlignmentView extends JPanel implements AlignmentEditor, Ke
 		}
 	}
 	
+	@Override
 	public boolean isFocusable() {
 		return true;
 	}
@@ -392,6 +393,7 @@ public class MultipleAlignmentView extends JPanel implements AlignmentEditor, Ke
 		drawAlignment( g2, seqFrom, seqTo, colFrom, colTo, true );
 	}
 
+	@Override
 	public void paintComponent( Graphics g ) {
 		Rectangle2D visibleRect = this.getVisibleRect();
 		((Graphics2D)g).setRenderingHint( RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON );
@@ -539,7 +541,8 @@ public class MultipleAlignmentView extends JPanel implements AlignmentEditor, Ke
 	public double columnToX( int column ) {
 		if ( column == 0 )
 			return 0;
-		return column * (getCharBoxSize() + 2) + getCharBoxSize()/2;
+//		return column * (getCharBoxSize() + 2) + getCharBoxSize()/2;
+		return column * (getCharBoxSize() + 2);
 	}
 	
 	public double sequenceToY( int sequence ) {
@@ -547,7 +550,8 @@ public class MultipleAlignmentView extends JPanel implements AlignmentEditor, Ke
 	}
 	
 	public int xToColumn( double x ) {
-		double tmp = x - (getCharBoxSize() / 2);
+		//double tmp = x - (getCharBoxSize() / 2);
+		double tmp = x;
 		if ( tmp > 0 ) {
 			return (int) (tmp / (getCharBoxSize() + 2));
 		}
@@ -802,7 +806,8 @@ public class MultipleAlignmentView extends JPanel implements AlignmentEditor, Ke
 		alignment.pack();
 		
 		int height = alignment.getSequenceCount() * (getCharBoxSize() + 3);
-		int width = (int) ((alignment.getLength() - 2) * (getCharBoxSize() + 2) + 2 + 2 * ((1.5 *getCharBoxSize()) + 2));
+		//int width = (int) ((alignment.getLength() - 2) * (getCharBoxSize() + 2) + 2 + 2 * ((1.5 *getCharBoxSize()) + 2));
+		int width = alignment.getLength() * (getCharBoxSize() + 2);
 		this.setPreferredSize( new Dimension( width, height ) );
 		this.setMaximumSize( new Dimension( width, height ) );
 		this.alignmentScreenRect = new Rectangle( 0,0,width,height-3 );
@@ -961,6 +966,9 @@ public class MultipleAlignmentView extends JPanel implements AlignmentEditor, Ke
 	public void setCharBoxSize(int charBoxSize) {
 		int oldCharBoxSize = this.charBoxSize;
 		this.charBoxSize = charBoxSize;
+		if (renderer!=null) {
+			renderer.setSize(charBoxSize);
+		}
 		firePropertyChange(PROP_CHARBOXSIZE, oldCharBoxSize, charBoxSize);
 	}
 
@@ -1150,8 +1158,8 @@ public class MultipleAlignmentView extends JPanel implements AlignmentEditor, Ke
 				if( showLogo && font.getSize() > 8) {
 				
 				g2.setFont( font);
-				if ( colFrom == 0 )
-					g2.translate( getCharBoxSize() / 2, 0 );
+//				if ( colFrom == 0 )
+//					g2.translate( getCharBoxSize() / 2, 0 );
 				
 				for ( int i = colFrom; i <= colTo; i++ ) {
 					drawLogo( g2, i);
@@ -1159,8 +1167,8 @@ public class MultipleAlignmentView extends JPanel implements AlignmentEditor, Ke
 				}
 				}
 				else{
-					if ( colFrom == 0 )
-						g2.translate( getCharBoxSize() / 2 -1, 0 );
+//					if ( colFrom == 0 )
+//						g2.translate( getCharBoxSize() / 2 -1, 0 );
 					
 					for ( int i = colFrom; i <= colTo; i++ ) {
 						
@@ -1447,8 +1455,8 @@ public class MultipleAlignmentView extends JPanel implements AlignmentEditor, Ke
 		}
 		
 		public void draw( Graphics2D g2, int colFrom, int colTo ) {
-			if ( colFrom == 0 )
-				g2.translate( getCharBoxSize() / 2, 0 );
+//			if ( colFrom == 0 )
+//				g2.translate( getCharBoxSize() / 2, 0 );
 			
 			for ( int i = colFrom; i <= colTo; i++ ) {
 				

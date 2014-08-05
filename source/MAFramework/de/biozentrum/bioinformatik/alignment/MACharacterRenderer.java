@@ -40,14 +40,24 @@ public class MACharacterRenderer {
 	
 	double offsetX;
 	double offsetY;
+	private int chosenFontSize;
 	
 	public MACharacterRenderer() {
 		setFont( new Font("Curier",Font.BOLD, 12) );
 	}
 	
-	private void setSize( int s ) {
+	void setSize( int s ) {
 		size = s;
-		cache = new HashMap<Color,BufferedImage>();
+	
+		// if enough space, set back to chosen font size (this is in case we shrunk the font earlier)
+		Font testfont = new Font(font.getName(), font.getStyle(), chosenFontSize);
+		// shrink font if necessary
+		while (RenderUtils.pixelSizeForFont(testfont) + 2 > size) {
+			testfont = new Font(font.getName(), font.getStyle(), testfont.getSize()-1);
+		}
+		font = testfont;
+		
+		cache = new HashMap<>();
 		
 		shapes = new Shape[ 3 ];
 		
@@ -60,22 +70,24 @@ public class MACharacterRenderer {
 		Area end = new Area( new RoundRectangle2D.Double( -s/2, 0, 2*s, s, s, s  ) );
 		end.subtract( new Area( new Rectangle2D.Double( -s/2, 0, s/2, s ) ) );
 		
-		
 		shapes[ END ] = end;
+		
+		recalculateOffsets();
+	}
+	
+	private void recalculateOffsets() {
+		BufferedImage img = new BufferedImage( 10,10, BufferedImage.TYPE_INT_ARGB );		
+		FontRenderContext frc = ((Graphics2D)img.getGraphics()).getFontRenderContext();		
+		TextLayout layout = new TextLayout( new Character('U').toString(), font, frc);
+		Rectangle2D bounds = layout.getBounds();
+		offsetX = (size - bounds.getWidth()) / 2;
+		offsetY = (size - bounds.getHeight()) / 2;
 	}
 	
 	public void setFont( Font font ) {
 		this.font = font;
+		this.chosenFontSize = font.getSize();
 		setSize( RenderUtils.pixelSizeForFont( font ) + 2 );
-		cache = new HashMap<Color,BufferedImage>();
-		BufferedImage img = new BufferedImage( 10,10, BufferedImage.TYPE_INT_ARGB );
-		FontRenderContext frc = ((Graphics2D)img.getGraphics()).getFontRenderContext();
-		
-		TextLayout layout = new TextLayout( new Character('U').toString(), font, frc);
-		Rectangle2D bounds = layout.getBounds();
-		
-		offsetX = (size - bounds.getWidth()) / 2;
-		offsetY = (size - bounds.getHeight()) / 2;
 	}
 	
 	public void renderSymbol( Graphics2D g, 
@@ -136,12 +148,12 @@ public class MACharacterRenderer {
 			
 			g.setFont( font );
 			
-			if ( state == START )
-				g.drawString( character.toString(),(int)(offsetX+size/2), (int)(size-offsetY) );
-			else {
+//			if ( state == START )
+//				g.drawString( character.toString(),(int)(offsetX+size/2), (int)(size-offsetY) );
+//			else {
 				
-				g.drawString( character.toString(),(int)offsetX, (int)(size-offsetY) );
-			}
+			g.drawString( character.toString(),(int)offsetX, (int)(size-offsetY) );
+//			}
 		}
 	}
 }

@@ -591,28 +591,6 @@ public class SequenceBundleRenderer {
 		return columnToXLeft(column+1);
 	}
 
-	public static byte[] imageToByteArray(RenderedImage img) {
-		ByteArrayOutputStream bos = new ByteArrayOutputStream();
-		try {
-			ImageIO.write(img, "png", bos);
-		} catch (IOException ex) {
-			Logger.getLogger(SequenceBundleRenderer.class.getName()).log(Level.SEVERE, null, ex);
-		}
-		return bos.toByteArray();
-	}
-	
-	public static BufferedImage byteArrayToImage(byte[] buf) {
-		ByteArrayInputStream bis = new ByteArrayInputStream(buf);
-		BufferedImage img=null;
-		
-		try {
-			img = ImageIO.read(bis);
-		} catch (IOException ex) {
-			Logger.getLogger(SequenceBundleRenderer.class.getName()).log(Level.SEVERE, null, ex);
-		}
-		return img;
-	}
-	
     public void setDrawingAreaHeight(int height) {
         this.drawingAreaHeight = height;
     }
