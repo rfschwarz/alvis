@@ -21,8 +21,13 @@ import java.beans.PropertyChangeListener;
 import javax.swing.Action;
 import javax.swing.JButton;
 import javax.swing.JLabel;
+import javax.swing.JPopupMenu;
+import javax.swing.JSpinner;
 import javax.swing.JToggleButton;
 import javax.swing.JToolBar;
+import javax.swing.SpinnerNumberModel;
+import javax.swing.event.ChangeEvent;
+import javax.swing.event.ChangeListener;
 
 /**
  *
@@ -42,11 +47,15 @@ public class SequenceBundleToolBar extends JToolBar implements PropertyChangeLis
 	private JButton cmdColumnAnnotationLeft;
 	private JButton cmdColumnAnnotationRight;
 	private int currentIndex=0;
+	private final PropertyChangeListener bundleConfigListener = new ConfigChangeListener();
+	JSpinner spinCellWidth;
+	SpinnerNumberModel spinModelCellWidth;
 	
 	public SequenceBundleToolBar(JSequenceBundle bundle) {
 		this.bundle=bundle;
 		init();
-		this.bundle.addPropertyChangeListener(JSequenceBundle.PROP_COLUMN_ANNOTATION, this);
+		this.bundle.addPropertyChangeListener(this);
+		this.bundle.getBundleConfig().addPropertyChangeListener(bundleConfigListener);		
 	}
 
 	public void update() {
@@ -158,6 +167,22 @@ public class SequenceBundleToolBar extends JToolBar implements PropertyChangeLis
 		this.add(tb);
 		this.add(new Separator());
 		
+		// zoom options
+		JLabel lblCellWidth = new JLabel("CellWidth:");
+		this.add(lblCellWidth);
+		spinModelCellWidth = new SpinnerNumberModel(bundle.getBundleConfig().getCellWidth(), 1, 100, 1);
+		spinCellWidth = new JSpinner(spinModelCellWidth);
+		spinCellWidth.setFocusable(false);
+		spinCellWidth.addChangeListener(new ChangeListener() {
+			@Override
+			public void stateChanged(ChangeEvent e) {
+				bundle.getBundleConfig().setCellWidth(spinModelCellWidth.getNumber().intValue());
+			}
+		});
+		this.add(spinCellWidth);
+		// end zoom options
+		
+		this.add(new Separator());
 		// column annotation navigation controls
 		cmdColumnAnnotationAllLeft = new JButton(NoiaIconRepository.createImageIcon(NoiaIconRepository.Images.IMG_16X16_ACTIONS_2LEFTARROW_PNG));
 		cmdColumnAnnotationAllLeft.addActionListener(new ActionListener() {
@@ -240,19 +265,42 @@ public class SequenceBundleToolBar extends JToolBar implements PropertyChangeLis
 	
 	@Override
 	public void propertyChange(PropertyChangeEvent evt) {
-		if (evt.getNewValue()==null) {
-			cmdColumnAnnotationAllLeft.setVisible(false);
-			cmdColumnAnnotationAllRight.setVisible(false);
-			cmdColumnAnnotationLeft.setVisible(false);
-			cmdColumnAnnotationRight.setVisible(false);
-		} else {
-			if (evt.getOldValue()==null) {
-				cmdColumnAnnotationAllLeft.setVisible(true);
-				cmdColumnAnnotationAllRight.setVisible(true);
-				cmdColumnAnnotationLeft.setVisible(true);
-				cmdColumnAnnotationRight.setVisible(true);
+		if (evt.getPropertyName().equals(JSequenceBundle.PROP_COLUMN_ANNOTATION)) {
+			if (evt.getNewValue()==null) {
+				cmdColumnAnnotationAllLeft.setVisible(false);
+				cmdColumnAnnotationAllRight.setVisible(false);
+				cmdColumnAnnotationLeft.setVisible(false);
+				cmdColumnAnnotationRight.setVisible(false);
+			} else {
+				if (evt.getOldValue()==null) {
+					cmdColumnAnnotationAllLeft.setVisible(true);
+					cmdColumnAnnotationAllRight.setVisible(true);
+					cmdColumnAnnotationLeft.setVisible(true);
+					cmdColumnAnnotationRight.setVisible(true);
+				}
 			}
+		} else if (evt.getPropertyName().equals(JSequenceBundle.PROP_BUNDLECONFIG)) {
+			if (evt.getOldValue()!=null) {
+				((SequenceBundleConfig)evt.getOldValue()).removePropertyChangeListener(bundleConfigListener);
+			}
+			((SequenceBundleConfig)evt.getNewValue()).addPropertyChangeListener(bundleConfigListener);
 		}
 	}
+
+	public JSpinner getSpinCellWidth() {
+		return spinCellWidth;
+	}
+
+	public SpinnerNumberModel getSpinModelCellWidth() {
+		return spinModelCellWidth;
+	}
 	
+	private class ConfigChangeListener implements PropertyChangeListener {
+		@Override
+		public void propertyChange(PropertyChangeEvent evt) {
+			 if (evt.getPropertyName().equals(SequenceBundleConfig.PROP_CELLWIDTH)) {
+				 spinCellWidth.setValue(bundle.getBundleConfig().getCellWidth());
+			 }
+		}
+	}
 }

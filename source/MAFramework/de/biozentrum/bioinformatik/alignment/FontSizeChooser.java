@@ -13,14 +13,16 @@ public class FontSizeChooser implements MouseWheelListener {
 	JTextField sizeField;
 	int minSize;
 	int maxSize;
+	int stepSize;
 	
 	public FontSizeChooser( JComponent editor ) {
-		this(editor, 2, 24);
+		this(editor, 2, 24, 1);
 	}
 	
-	public FontSizeChooser(JComponent editor, int minSize, int maxSize) {
+	public FontSizeChooser(JComponent editor, int minSize, int maxSize, int stepSize) {
 		this.minSize = minSize;
 		this.maxSize = maxSize;
+		this.stepSize = stepSize;
 		
 		sizeField = new JTextField();
 		sizeField.setEditable(false);
@@ -35,7 +37,7 @@ public class FontSizeChooser implements MouseWheelListener {
 	private void increaseFont( int steps ) {
 		Font f = editor.getFont();
 		int size = f.getSize();
-		size = Math.min( this.maxSize, size + (2 * steps) );
+		size = Math.min( this.maxSize, size + steps );
 		editor.setFont( new Font( f.getFontName(), f.getStyle(), size ));
 		sizeField.setText( String.valueOf( size ));
 	} 
@@ -43,7 +45,7 @@ public class FontSizeChooser implements MouseWheelListener {
 	private void decreaseFont( int steps ) {
 		Font f = editor.getFont();
 		int size = f.getSize();
-		size = Math.max( this.minSize, size - (2 * steps) );
+		size = Math.max( this.minSize, size - steps );
 		editor.setFont( new Font( f.getFontName(), f.getStyle(), size ));
 		sizeField.setText( String.valueOf( size ));
 	}
@@ -52,11 +54,11 @@ public class FontSizeChooser implements MouseWheelListener {
 	public void mouseWheelMoved(MouseWheelEvent e) {
 		if (e.isControlDown()) {
 			int scrolled = e.getWheelRotation();
-
+			
 			if ( scrolled > 0 )
-				increaseFont( scrolled );
+				increaseFont( scrolled * stepSize);
 			else 
-				decreaseFont( Math.abs( scrolled ) );
+				decreaseFont( Math.abs( scrolled * stepSize) );
 		} else {
 			e.getComponent().getParent().dispatchEvent(e);
 		}

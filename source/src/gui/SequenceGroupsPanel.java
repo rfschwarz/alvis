@@ -365,9 +365,11 @@ public class SequenceGroupsPanel extends JPanel implements CollectionListener<Se
 		for (IndexedTreeSetListModel lm : listModels) {
 			lm.clear();
 		}
-		for (Sequence seq: sequences) {
-			int group = sequenceGroups.get(seq);
-			listModels.get(group).addElement(seq);
+		if (sequences != null) {
+			for (Sequence seq: sequences) {
+				int group = sequenceGroups.get(seq);
+				listModels.get(group).addElement(seq);
+			}
 		}
 	}
 

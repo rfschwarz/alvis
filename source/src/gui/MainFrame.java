@@ -56,6 +56,7 @@ import gui.actions.ActionViewGroupings;
 import gui.actions.ActionViewTree;
 import gui.sequencebundle.JSequenceBundle;
 import gui.sequencebundle.SequenceBundleConfig;
+import gui.sequencebundle.SequenceBundleToolBar;
 import gui.sequencebundle.actions.ActionBundleAutoRedraw;
 import gui.sequencebundle.actions.ActionBundleClearColumnAnnotations;
 import gui.sequencebundle.actions.ActionBundleExport;
@@ -81,6 +82,8 @@ import javax.swing.JMenuItem;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JSplitPane;
+import javax.swing.event.ChangeEvent;
+import javax.swing.event.ChangeListener;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
 import javax.swing.event.MenuEvent;
@@ -179,12 +182,16 @@ public final class MainFrame extends javax.swing.JFrame {
 		alignmentPanel.getAlignmentView().addPropertyChangeListener(MultipleAlignmentView.PROP_CHARBOXSIZE, new PropertyChangeListener() {
 			@Override
 			public void propertyChange(PropertyChangeEvent evt) {
-				bundleView.getBundleConfig().setCellWidth(((Integer)evt.getNewValue()) + 2);
+				Integer newval = ((Integer)evt.getNewValue());
+				if (bundleView.getBundleConfig().getCellWidth()-2 != newval) {
+					bundleView.getBundleConfig().setCellWidth(newval + 2);
+				}
 			}
 		});
 
 		splitMain.setBottomComponent(alignmentPanel);
 		bundleView = new JSequenceBundle();
+
 		scrBundles = new JScrollPane(bundleView, JScrollPane.VERTICAL_SCROLLBAR_ALWAYS, JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
 		scrBundles.getHorizontalScrollBar().setModel(alignmentPanel.getAlignmentScrollPane().getHorizontalScrollBar().getModel());
 		scrBundles.setBorder(null);
@@ -269,7 +276,6 @@ public final class MainFrame extends javax.swing.JFrame {
 
 		adjustBundleIndent();
 		bundleView.getBundleConfig().setCellWidth(alignmentPanel.getAlignmentView().getCharBoxSize() + 2);
-//		pack();		
     }
     
 	private void adjustBundleIndent() {
@@ -336,30 +342,12 @@ public final class MainFrame extends javax.swing.JFrame {
 		phyloWidget.setSequenceGroups(alvis.getDataModel().getSequenceGroups());
 		phyloWidget.setColorModel(alvis.getDataModel().getColorModel());
 		phyloWidget.setListSelectionModel(alignmentPanel.getNameList().getSelectionModel());
+		bundleView.setSequenceGroups(alvis.getDataModel().getSequenceGroups());
+		bundleView.getBundleConfig().setColorModel(alvis.getDataModel().getColorModel());
 		
-		MultipleAlignment msa = alvis.getDataModel().getAlignment();
-		if (msa!=null) {
-			
-			alignmentPanel.setAlignment(msa);
-			SequenceBundleConfig bundleConfig = bundleView.getBundleConfig();
-			
-			bundleConfig.setAutomaticRedraw(false);
-			bundleView.setAlignment(msa);
-			bundleView.setSequenceGroups(alvis.getDataModel().getSequenceGroups());
-			bundleConfig.setColorModel(alvis.getDataModel().getColorModel());
-			bundleView.setSequenceSelectionModel(alignmentPanel.getNameList().getSelectionModel()); 
-			bundleView.setAlignmentSelectionModel(alignmentPanel.getAlignmentView().getSelectionModel());
-			bundleConfig.setSequenceVisibilityModel(alignmentPanel.getVisibilityModel());
-			bundleView.setColumnAnnotation(null);
-			bundleConfig.setAutomaticRedraw(true);
-			bundleView.redraw();
-	
-			groupsPanel.setSequences(msa);
-			phyloWidget.setSequences(msa);
-
+		alignmentPropertyHandler.propertyChange(null); // invoke changes specific to a changing alignment
+		if (alvis.getDataModel().getAlignment()!=null) {
 			panMain.add(splitMain, BorderLayout.CENTER);
-			panMain.add(bundleView.createSequenceBundleToolBar(), BorderLayout.NORTH);
-//			panMain.validate();
 		}
 		
 		if (alvis.getDataModel().getTree()!=null) {
@@ -369,9 +357,6 @@ public final class MainFrame extends javax.swing.JFrame {
 				phyloWidget.getUI().zoomToFull();
 			}
 		} 
-		
-	
-		
 	}
     
 	public void toProperties(Properties p) {
@@ -800,13 +785,13 @@ public final class MainFrame extends javax.swing.JFrame {
 				
 		@Override
 		public void propertyChange(PropertyChangeEvent evt) {
-			MultipleAlignment newvalue = (MultipleAlignment)evt.getNewValue();								
+			MultipleAlignment newvalue = alvis.getDataModel().getAlignment();
 			if (newvalue==null) {
 			} else {
-				SequenceBundleConfig bundleConfig = bundleView.getBundleConfig();
-				bundleConfig.setAutomaticRedraw(false);
-
 				alignmentPanel.setAlignment(newvalue);
+				SequenceBundleConfig bundleConfig = bundleView.getBundleConfig();
+				
+				bundleConfig.setAutomaticRedraw(false);
 				bundleView.setAlignment(newvalue);
 
 				// sync selection models
@@ -816,7 +801,15 @@ public final class MainFrame extends javax.swing.JFrame {
 				bundleConfig.setSequenceVisibilityModel(alignmentPanel.getVisibilityModel());
 				
 				panMain.add(splitMain, BorderLayout.CENTER);
-				panMain.add(bundleView.createSequenceBundleToolBar(), BorderLayout.NORTH);				
+				final SequenceBundleToolBar sbtb = bundleView.createSequenceBundleToolBar();
+				sbtb.getSpinModelCellWidth().addChangeListener(new ChangeListener() {
+					@Override
+					public void stateChanged(ChangeEvent e) {
+						int newval = sbtb.getSpinModelCellWidth().getNumber().intValue();
+						alignmentPanel.setCharBoxSize(newval - 2);
+					}
+				});
+				panMain.add(sbtb, BorderLayout.NORTH);
 				
 				bundleConfig.setAutomaticRedraw(true);
 				bundleView.redraw();

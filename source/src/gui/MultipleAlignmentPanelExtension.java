@@ -203,6 +203,17 @@ public class MultipleAlignmentPanelExtension extends MultipleAlignmentPanel{
         });
     }
 
+	public void setCharBoxSize(int size) {
+		getAlignmentView().setCharBoxSize(size);
+		if (getAlignmentView().getAlignment()!=null) {
+			getAlignmentView().sizeToFit();
+		}
+		if (this.lstSequences!=null) {
+			this.lstSequences.setFixedCellHeight(size + 3);
+		}
+	}
+	
+	
 	@Override
 	public void setFont(Font font) {
 		super.setFont(font);

@@ -73,6 +73,7 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 	public static final String PROP_LEGEND_RENDERER="legendRenderer";
 	public static final String PROP_SEQUENCE_GROUPS="sequenceGroups";
 	public static final String PROP_SEQUENCE_SELECTION_MODEL="sequenceSelectionModel";
+	public static final String PROP_BUNDLECONFIG = "bundleConfig";
 	
 	SequenceBundleConfig bundleConfig;
 	Map<Sequence, Integer> sequenceGroups;
@@ -859,8 +860,10 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 	}
 
 	public void setBundleConfig(SequenceBundleConfig bundleConfig) {
+		SequenceBundleConfig oldconfig = this.bundleConfig;
 		this.bundleConfig = bundleConfig;
 		setupConfigListeners();
+		firePropertyChange(PROP_BUNDLECONFIG, oldconfig, bundleConfig);
 	}
 	
 	

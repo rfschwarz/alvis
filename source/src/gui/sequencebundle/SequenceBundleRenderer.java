@@ -98,7 +98,7 @@ public class SequenceBundleRenderer {
 	private int[] sequenceIndexToGroupIndex;
 	private int[][] groupIndexToSequenceIndices;
 	private final GraphicsConfiguration graphicsConfig;
-
+	private RenderWorker worker;
 			
     public SequenceBundleRenderer(JSequenceBundle view) {
 		this.view=view;
@@ -412,7 +412,13 @@ public class SequenceBundleRenderer {
 		ColorModel cm = ColorModel.getRGBdefault();
 		SampleModel sm = cm.createCompatibleSampleModel(tileWidth, getDrawingAreaHeight());
 		selectedSequenceImage = new DiskMemImage(getDrawingAreaWidth(), getDrawingAreaHeight(), sm, cm);
-		drawSequencesInBackground(selectedSequenceImage,selectionIndices, new Color[]{view.bundleConfig.colorModel.getSelectionColor()}, false);
+
+		if (selectionIndices.length>0) {
+			DiskMemImage[] tmpimgs = new DiskMemImage[]{selectedSequenceImage};
+			int[][] tmpidx = new int[][]{selectionIndices};
+			Color[] tmpcol = new Color[]{view.bundleConfig.colorModel.getSelectionColor()};
+			drawSequencesInBackground(tmpimgs, tmpidx, tmpcol, false);
+		}
 	}
 	
 	private void prerenderBackgroundHorizontalLines() {
@@ -450,76 +456,76 @@ public class SequenceBundleRenderer {
 		this.backgroundImageVerticalLines=img;
 	}
 	
-	void drawSequencesInBackground(final DiskMemImage img, final int[] sequenceIndices, final Color[] colors, final boolean adjustAlpha) {	
-		final int numberOfTiles = (int)Math.ceil(((double)view.alignment.getLength()-1)/COLUMNS_PER_TILE);							
-		if (numberOfTiles==0 || sequenceIndices.length==0) return;
-		SwingWorker<Object, Integer> worker = new SwingWorker<Object, Integer>() {
-			long time;
-			@Override
-			public Object doInBackground() throws Exception{
-				time = System.currentTimeMillis();					
-				for (int i=0;i<numberOfTiles;i++) {
-					final int j = i;
-					threadPool.submit(new Runnable() {
-						@Override
-						public void run() {
-							int cellWidth = view.bundleConfig.cellWidth;							
-							final int[] columnIndices = GeneralUtils.range(j*COLUMNS_PER_TILE, Math.min((j+1)*COLUMNS_PER_TILE, view.alignment.getLength()-1));					
-							int width;
-							if (j==0 || j==(numberOfTiles-1)) { // first and last tiles are larger
-								width = COLUMNS_PER_TILE * cellWidth + cellWidth/2;
-							} else {
-								width = COLUMNS_PER_TILE * cellWidth;
-							}
-							BufferedImage bimg = createBufferedImage(width, getDrawingAreaHeight());					
-							Graphics2D g = bimg.createGraphics();					
-							GUIutils.setQualityRenderingHints(g);
-							int translate=0;
-							if (j!=0) {
-								translate = -j*COLUMNS_PER_TILE*cellWidth -cellWidth/2;
-							}
-							g.translate(translate, 0);											
-							drawBundleSegments(g, sequenceIndices, columnIndices, colors, adjustAlpha, true);
-							g.dispose();
-							Raster data = bimg.getData().createTranslatedChild(-translate, 0);
-							img.setData(data);
-							publish(j);
-						}
-					});
-				}
-				return null;
-			}
-
-			@Override
-			protected void process(List<Integer> chunks) {
-				if (!chunks.isEmpty()){
-					view.progressModel.setValue(chunks.get(chunks.size()-1));
-				}
-				view.repaint();
-			}
-
-			@Override
-			protected void done() {
-				try{
-					get();
-				} catch (InterruptedException | ExecutionException ex){
-					ex.printStackTrace();
-				}
-				time = System.currentTimeMillis()-time;
-				System.out.println("Rendering time: " + new DecimalFormat("##.####").format(time/1000.0));
-				view.repaint();
-				view.progressModel.setState(Progressable.STATE_IDLE);
-			}
-		 };
-		view.progressModel.setTask(worker);
-		view.progressModel.setState(Progressable.STATE_RUNNING);
-		view.progressModel.setMinimum(0);
-		view.progressModel.setMaximum(numberOfTiles-1);
-		view.progressModel.setValue(0);
-		view.progressModel.setIndeterminate(false);
-		view.progressModel.setStatusText("Rendering...");
-		worker.execute();
-    }
+//	void drawSequencesInBackground(final DiskMemImage img, final int[] sequenceIndices, final Color[] colors, final boolean adjustAlpha) {	
+//		final int numberOfTiles = (int)Math.ceil(((double)view.alignment.getLength()-1)/COLUMNS_PER_TILE);							
+//		if (numberOfTiles==0 || sequenceIndices.length==0) return;
+//		SwingWorker<Object, Integer> worker = new SwingWorker<Object, Integer>() {
+//			long time;
+//			@Override
+//			public Object doInBackground() throws Exception{
+//				time = System.currentTimeMillis();					
+//				for (int i=0;i<numberOfTiles;i++) {
+//					final int j = i;
+//					threadPool.submit(new Runnable() {
+//						@Override
+//						public void run() {
+//							int cellWidth = view.bundleConfig.cellWidth;							
+//							final int[] columnIndices = GeneralUtils.range(j*COLUMNS_PER_TILE, Math.min((j+1)*COLUMNS_PER_TILE, view.alignment.getLength()-1));					
+//							int width;
+//							if (j==0 || j==(numberOfTiles-1)) { // first and last tiles are larger
+//								width = COLUMNS_PER_TILE * cellWidth + cellWidth/2;
+//							} else {
+//								width = COLUMNS_PER_TILE * cellWidth;
+//							}
+//							BufferedImage bimg = createBufferedImage(width, getDrawingAreaHeight());					
+//							Graphics2D g = bimg.createGraphics();					
+//							GUIutils.setQualityRenderingHints(g);
+//							int translate=0;
+//							if (j!=0) {
+//								translate = -j*COLUMNS_PER_TILE*cellWidth -cellWidth/2;
+//							}
+//							g.translate(translate, 0);											
+//							drawBundleSegments(g, sequenceIndices, columnIndices, colors, adjustAlpha, true);
+//							g.dispose();
+//							Raster data = bimg.getData().createTranslatedChild(-translate, 0);
+//							img.setData(data);
+//							publish(j);
+//						}
+//					});
+//				}
+//				return null;
+//			}
+//
+//			@Override
+//			protected void process(List<Integer> chunks) {
+//				if (!chunks.isEmpty()){
+//					view.progressModel.setValue(chunks.get(chunks.size()-1));
+//				}
+//				view.repaint();
+//			}
+//
+//			@Override
+//			protected void done() {
+//				try{
+//					get();
+//				} catch (InterruptedException | ExecutionException ex){
+//					ex.printStackTrace();
+//				}
+//				time = System.currentTimeMillis()-time;
+//				System.out.println("Rendering time: " + new DecimalFormat("##.####").format(time/1000.0));
+//				view.repaint();
+//				view.progressModel.setState(Progressable.STATE_IDLE);
+//			}
+//		 };
+//		view.progressModel.setTask(worker);
+//		view.progressModel.setState(Progressable.STATE_RUNNING);
+//		view.progressModel.setMinimum(0);
+//		view.progressModel.setMaximum(numberOfTiles-1);
+//		view.progressModel.setValue(0);
+//		view.progressModel.setIndeterminate(false);
+//		view.progressModel.setStatusText("Rendering...");
+//		worker.execute();
+//    }
 
 	/**
 	 * Draws the given sequence indices on a worker thread;
@@ -528,78 +534,20 @@ public class SequenceBundleRenderer {
 	 * @param colors One color object per image
 	 * @param adjustAlpha whether to adjust the alpha
 	 */
-	void drawSequencesInBackground(final DiskMemImage[] img, final int[][] sequenceIndices, final Color[] colors, final boolean adjustAlpha) {	
-		final int numberOfTiles = (int)Math.ceil(((double)view.alignment.getLength()-1)/COLUMNS_PER_TILE);							
-		if (numberOfTiles==0 || sequenceIndices.length==0) return;
-		SwingWorker<Object, Integer> worker = new SwingWorker<Object, Integer>() {
-			long time;
-			@Override
-			public Object doInBackground() throws Exception{
-				time = System.currentTimeMillis();					
-				for (int i=0;i<numberOfTiles;i++) {
-					final int j = i;
-					threadPool.submit(new Runnable() {
-						@Override
-						public void run() {
-							int cellWidth = view.bundleConfig.cellWidth;											
-							final int[] columnIndices = GeneralUtils.range(j*COLUMNS_PER_TILE, Math.min((j+1)*COLUMNS_PER_TILE, view.alignment.getLength()-1));					
-							int width;
-							if (j==0 || j==(numberOfTiles-1)) { // first and last tiles are larger
-								width = COLUMNS_PER_TILE * cellWidth + cellWidth/2;
-							} else {
-								width = COLUMNS_PER_TILE * cellWidth;
-							}
-							int n = sequenceIndices.length;
-							for (int k=0;k<n;k++){
-								BufferedImage bimg = createBufferedImage(width, getDrawingAreaHeight());					
-								Graphics2D g = bimg.createGraphics();					
-								GUIutils.setQualityRenderingHints(g);
-								int translate=0;
-								if (j!=0) {
-									translate = -j*COLUMNS_PER_TILE*cellWidth -cellWidth/2;
-								}
-								g.translate(translate, 0);											
-								drawBundleSegments(g, sequenceIndices[k], columnIndices, new Color[] {colors[k]}, adjustAlpha, true);
-								g.dispose();
-								Raster data = bimg.getData().createTranslatedChild(-translate, 0);
-								img[k].setData(data);
-							}
-							publish(j);
-						}
-					});
-				}
-				return null;
-			}
-
-			@Override
-			protected void process(List<Integer> chunks) {
-				if (!chunks.isEmpty()){
-					view.progressModel.setValue(chunks.get(chunks.size()-1));
-				}
-				view.repaint();
-			}
-
-			@Override
-			protected void done() {
-				try{
-					get();
-				} catch (InterruptedException | ExecutionException ex){
-					ex.printStackTrace();
-				}
-				time = System.currentTimeMillis()-time;
-				System.out.println("Rendering time: " + new DecimalFormat("##.####").format(time/1000.0));
-				view.repaint();
-				view.progressModel.setState(Progressable.STATE_IDLE);
-			}
-		 };
-		view.progressModel.setTask(worker);
-		view.progressModel.setState(Progressable.STATE_RUNNING);
-		view.progressModel.setMinimum(0);
-		view.progressModel.setMaximum(numberOfTiles-1);
-		view.progressModel.setValue(0);
-		view.progressModel.setIndeterminate(false);
-		view.progressModel.setStatusText("Rendering...");
-		worker.execute();
+	private synchronized void drawSequencesInBackground(DiskMemImage[] img, int[][] sequenceIndices, Color[] colors, boolean adjustAlpha) {	
+		if (view.alignment.getLength()==0 || sequenceIndices.length==0) return;
+		if (worker==null || !worker.isRunning()) {
+			worker = new RenderWorker(img, sequenceIndices, colors, adjustAlpha);
+		
+			view.progressModel.setTask(worker);
+			view.progressModel.setState(Progressable.STATE_RUNNING);
+			view.progressModel.setMinimum(0);
+			view.progressModel.setMaximum(worker.getNumberOfTiles()-1);
+			view.progressModel.setValue(0);
+			view.progressModel.setIndeterminate(false);
+			view.progressModel.setStatusText("Rendering...");
+			worker.execute();
+		}
     }
 	
 	void drawBundleSegments(Graphics2D g, int[] sequenceIndices, int[] segmentIndices, Color[] colors, boolean adjustAlpha, boolean honorVisibilityModel) {	
@@ -776,4 +724,92 @@ public class SequenceBundleRenderer {
 			super(msg);
 		}
 	}
+	
+	private class RenderWorker extends SwingWorker<Object, Integer> {
+		private long time;
+		private boolean running=false;
+		private final int numberOfTiles;
+		private final DiskMemImage[] img;
+		private final int[][] sequenceIndices;
+		private final Color[] colors;
+		private final boolean adjustAlpha;
+			
+		public RenderWorker(DiskMemImage[] img, int[][] sequenceIndices, Color[] colors, boolean adjustAlpha) {
+			numberOfTiles = (int)Math.ceil(((double)view.alignment.getLength()-1)/COLUMNS_PER_TILE);
+			this.img = img;
+			this.sequenceIndices = sequenceIndices;
+			this.colors = colors;
+			this.adjustAlpha = adjustAlpha;
+		}
+
+		public boolean isRunning() {
+			return running;
+		}
+			
+		public int getNumberOfTiles() {
+			return numberOfTiles;
+		}
+		
+		@Override
+		public Object doInBackground() throws Exception{
+			running = true;
+			time = System.currentTimeMillis();
+			System.out.println("Worker start");
+			for (int i=0;i<numberOfTiles;i++) {
+				final int j = i;
+				threadPool.submit(new Runnable() {
+					@Override
+					public void run() {
+						int cellWidth = view.bundleConfig.cellWidth;											
+						final int[] columnIndices = GeneralUtils.range(j*COLUMNS_PER_TILE, Math.min((j+1)*COLUMNS_PER_TILE, view.alignment.getLength()-1));					
+						int width;
+						if (j==0 || j==(numberOfTiles-1)) { // first and last tiles are larger
+							width = COLUMNS_PER_TILE * cellWidth + cellWidth/2;
+						} else {
+							width = COLUMNS_PER_TILE * cellWidth;
+						}
+						int n = sequenceIndices.length;
+						for (int k=0;k<n;k++){ // iterate over groups
+							BufferedImage bimg = createBufferedImage(width, getDrawingAreaHeight());					
+							Graphics2D g = bimg.createGraphics();					
+							GUIutils.setQualityRenderingHints(g);
+							int translate=0;
+							if (j!=0) {
+								translate = -j*COLUMNS_PER_TILE*cellWidth -cellWidth/2;
+							}
+							g.translate(translate, 0);											
+							drawBundleSegments(g, sequenceIndices[k], columnIndices, new Color[] {colors[k]}, adjustAlpha, true);
+							g.dispose();
+							Raster data = bimg.getData().createTranslatedChild(-translate, 0);
+							img[k].setData(data);
+						}
+						publish(j);
+					}
+				});
+			}
+			return null;
+		}
+
+		@Override
+		protected void process(List<Integer> chunks) {
+			if (!chunks.isEmpty()){
+				view.progressModel.setValue(chunks.get(chunks.size()-1));
+			}
+			view.repaint();
+		}
+
+		@Override
+		protected void done() {
+			try{
+				get();
+			} catch (InterruptedException | ExecutionException ex){
+				ex.printStackTrace();
+			}
+			time = System.currentTimeMillis()-time;
+			System.out.println("Worker end. Rendering time: " + new DecimalFormat("##.####").format(time/1000.0));
+			running = false;
+			view.repaint();
+			view.progressModel.setState(Progressable.STATE_IDLE);
+		}
+	};
 }

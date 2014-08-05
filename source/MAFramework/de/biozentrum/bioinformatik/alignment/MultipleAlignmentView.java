@@ -155,66 +155,68 @@ public class MultipleAlignmentView extends JPanel implements AlignmentEditor, Ke
 	
 	@Override
 	public void setFont( Font font ) {
-		double centerX = 0;
-		double centerY = 0;
-		
-		if ( alignment != null ) {
-			Rectangle rect = convertToRectangle( translateFromScreenRect( getVisibleRect() )  );
-			centerX = rect.getCenterX();
-			centerY = rect.getCenterY();
-		}
-		
 		super.setFont( font );
-                //if (getCharBoxSize() < RenderUtils.pixelSizeForFont( font ) + 2) {
-                    setCharBoxSize(RenderUtils.pixelSizeForFont( font ) + 2);
-                //}
+		
+//		double centerX = 0;
+//		double centerY = 0;
+		
+//		if ( alignment != null ) {
+//			Rectangle rect = convertToRectangle( translateFromScreenRect( getVisibleRect() )  );
+//			centerX = rect.getCenterX();
+//			centerY = rect.getCenterY();
+//		}
+		
+
 		if (renderer != null) {
 			renderer.setFont( font );
-                }
+        }
 		
 		if (logoView != null) {
 			logoView.setFont(font);
-                }
+        }
 		
-		
+		setCharBoxSize(RenderUtils.pixelSizeForFont( font ) + 2);		
 		needsRedraw = true;
-		if ( alignment != null ) {
-			sizeToFit();
-			Rectangle rect = convertToRectangle( translateFromScreenRect( getVisibleRect() )  );
-			
-			double width =  rect.getWidth();
-			double height = rect.getHeight();
-			
-			double distX = (width / 2);
-			double distY = (height / 2);
-			
-			
-			
-			double xAdjust = (( distX + centerX ) - alignment.length()); 
-			double yAdjust = (( distY + centerY ) - alignment.getSequenceCount()); 
-			
-			if ( xAdjust > 0 )
-				width -= xAdjust;
-			if ( yAdjust > 0 )
-				height -= yAdjust;
-			
-			double minX = (centerX - distX);
-			double minY = (centerY - distY);
-			
-			if ( minX < 0 ) {
-				width += minX;
-				minX = 0;
-			}
-				
-			if ( minY < 0 ) {
-				height += minY;
-				minY = 0;
-			}
-			Rectangle newRect =  new Rectangle( (int)minX, (int)minY, (int)width, (int)height );	
-			showRect( newRect );
-		}
+//		if ( alignment != null ) {
+//			sizeToFit();
+//			Rectangle rect = convertToRectangle( translateFromScreenRect( getVisibleRect() )  );
+//			
+//			double width =  rect.getWidth();
+//			double height = rect.getHeight();
+//			
+//			double distX = (width / 2);
+//			double distY = (height / 2);
+//			
+//			
+//			
+//			double xAdjust = (( distX + centerX ) - alignment.length()); 
+//			double yAdjust = (( distY + centerY ) - alignment.getSequenceCount()); 
+//			
+//			if ( xAdjust > 0 )
+//				width -= xAdjust;
+//			if ( yAdjust > 0 )
+//				height -= yAdjust;
+//			
+//			double minX = (centerX - distX);
+//			double minY = (centerY - distY);
+//			
+//			if ( minX < 0 ) {
+//				width += minX;
+//				minX = 0;
+//			}
+//				
+//			if ( minY < 0 ) {
+//				height += minY;
+//				minY = 0;
+//			}
+//			Rectangle newRect =  new Rectangle( (int)minX, (int)minY, (int)width, (int)height );	
+//			showRect( newRect );
+//		}
 		
-		repaint();
+		if (alignment!=null) {
+			sizeToFit();
+		}
+//		repaint();
 	}
 		
 	/*public JComponent getHeader() {
