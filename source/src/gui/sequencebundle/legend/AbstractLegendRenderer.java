@@ -6,11 +6,17 @@
 
 package gui.sequencebundle.legend;
 
+import com.general.utils.GUIutils;
 import de.biozentrum.bioinformatik.sequence.SequenceAlphabet;
 import gui.sequencebundle.SequenceBundleColorModel;
+import gui.sequencebundle.SequenceBundleConfig;
 import gui.sequencebundle.aaindex.AAIndexEntry;
+import java.awt.Dimension;
+import java.awt.Graphics2D;
+import java.awt.GraphicsConfiguration;
+import java.awt.GraphicsEnvironment;
+import java.awt.Transparency;
 import java.awt.image.BufferedImage;
-import javax.management.ImmutableDescriptor;
 
 /**
  *
@@ -21,32 +27,32 @@ public abstract class AbstractLegendRenderer {
 	public final static int DEFAULT_OFFSET_X = 13;
 	public final static char DEFAULT_GAP_CHAR='-';
 	
-	SequenceAlphabet alphabet;
-	SequenceBundleColorModel colorModel;
+	protected SequenceAlphabet alphabet;
+	protected SequenceBundleConfig bundleConfig;
+	protected final GraphicsConfiguration graphicsConfig = GraphicsEnvironment.getLocalGraphicsEnvironment().getDefaultScreenDevice().getDefaultConfiguration();
 	
 	public AbstractLegendRenderer(){
-		this.alphabet=null;
-		this.colorModel = new SequenceBundleColorModel();
+		this(null, null);
 	}
 	
-	public AbstractLegendRenderer(SequenceAlphabet alphabet, SequenceBundleColorModel colorModel) {
+	public AbstractLegendRenderer(SequenceAlphabet alphabet, SequenceBundleConfig bundleConfig) {
 		this.alphabet = alphabet;
-		this.colorModel = colorModel;
+		this.bundleConfig = bundleConfig;
 	}
 
-	public abstract BufferedImage renderLegend(int cellHeight, int offsetY);
+	public abstract BufferedImage renderLegend();
 	
-	public static AbstractLegendRenderer createDefaultLegendRenderer(SequenceAlphabet alpha, SequenceBundleColorModel colorModel) {
+	public static AbstractLegendRenderer createDefaultLegendRenderer(SequenceAlphabet alpha, SequenceBundleConfig bundleConfig) {
 		if (alpha.equals(SequenceAlphabet.AMINOACIDS)) {
-			return new DefaultAminoAcidLegendRenderer(alpha, colorModel);
+			return new DefaultAminoAcidLegendRenderer(alpha, bundleConfig);
 			//return new DefaultLegendRenderer(alpha);
 		} else {
-			return new DefaultLegendRenderer(alpha, colorModel);
+			return new DefaultLegendRenderer(alpha, bundleConfig);
 		}
 	}
 	
-	public static AbstractLegendRenderer createAAIndexLegendRenderer(SequenceAlphabet alpha, SequenceBundleColorModel colorModel, AAIndexEntry aaindex){
-		return new AAIndexAminoAcidLegendRenderer(alpha, aaindex, colorModel);
+	public static AbstractLegendRenderer createAAIndexLegendRenderer(SequenceAlphabet alpha, SequenceBundleConfig bundleConfig, AAIndexEntry aaindex){
+		return new AAIndexAminoAcidLegendRenderer(alpha, aaindex, bundleConfig);
 	}
 	
 	/**
@@ -56,24 +62,38 @@ public abstract class AbstractLegendRenderer {
 		return alphabet;
 	}
 
-	/**
-	 * @return the colorModel
-	 */
-	public SequenceBundleColorModel getColorModel() {
-		return colorModel;
+	public void setBundleConfig(SequenceBundleConfig bundleConfig) {
+		this.bundleConfig = bundleConfig;
+		initSize();
+	}
+	
+	public SequenceBundleConfig getBundleConfig(){
+		return this.bundleConfig;
 	}
 
-	/**
-	 * @param colorModel the colorModel to set
-	 */
-	public void setColorModel(SequenceBundleColorModel colorModel) {
-		this.colorModel = colorModel;
-	}
-
+	protected abstract void initSize();
+	
 	/**
 	 * @param alphabet the alphabet to set
 	 */
 	public void setAlphabet(SequenceAlphabet alphabet) {
 		this.alphabet = alphabet;
 	}
+
+	public abstract Dimension getLegendSize();
+	
+	BufferedImage createBufferedImage(int width, int height){
+		int scaledWidth = (int)Math.ceil(width * bundleConfig.getDpi() / SequenceBundleConfig.DEFAULT_DPI);
+		int scaledHeight = (int)Math.ceil(height * bundleConfig.getDpi() / SequenceBundleConfig.DEFAULT_DPI);
+		return graphicsConfig.createCompatibleImage(scaledWidth, scaledHeight, Transparency.TRANSLUCENT);
+	}
+	
+	Graphics2D createBufferedImageGraphics(BufferedImage img) {
+		Graphics2D g = img.createGraphics();
+		GUIutils.setQualityRenderingHints(g);
+		g.scale(bundleConfig.getDpi() / SequenceBundleConfig.DEFAULT_DPI, bundleConfig.getDpi() / SequenceBundleConfig.DEFAULT_DPI);
+		return g;
+	}
+	
+	
 }

@@ -9,35 +9,37 @@ package gui.sequencebundle.legend;
 import com.general.utils.GUIutils;
 import de.biozentrum.bioinformatik.sequence.SequenceAlphabet;
 import gui.sequencebundle.SequenceBundleColorModel;
+import gui.sequencebundle.SequenceBundleConfig;
+import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 
 
 public class DefaultLegendRenderer extends AbstractLegendRenderer {	
+	private Dimension legendSize;
 	
 	public DefaultLegendRenderer(SequenceAlphabet alphabet) {
-		this(alphabet, new SequenceBundleColorModel());
+		this(alphabet, new SequenceBundleConfig());
+		initSize();
 	}
 	
-	public DefaultLegendRenderer(SequenceAlphabet alphabet, SequenceBundleColorModel colorModel) {
-		super(alphabet, colorModel);
-	}
-
-	DefaultLegendRenderer() {
-		throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+	public DefaultLegendRenderer(SequenceAlphabet alphabet, SequenceBundleConfig bundleConfig) {
+		super(alphabet, bundleConfig);
+		initSize();
 	}
 
 	@Override
-	public BufferedImage renderLegend(int cellHeight, int offsetY) {
-		BufferedImage img = new BufferedImage(DEFAULT_OFFSET_X + 50, offsetY + (alphabet.size()+1)*cellHeight, BufferedImage.TYPE_INT_ARGB);
-		Graphics2D g = img.createGraphics();
-		GUIutils.setQualityRenderingHints(g);
+	public BufferedImage renderLegend() {
+		int cellHeight = bundleConfig.getCellHeight();
+		int offsetY = bundleConfig.getOffsetY();
+		BufferedImage img = createBufferedImage(legendSize.width, legendSize.height);
+		Graphics2D g = createBufferedImageGraphics(img);
 		
 		// begin draw legend and horizontal lines
 		Font f = new Font(g.getFont().getName(), g.getFont().getStyle(), DEFAULT_TEXT_SIZE_ALPHABET);
 		g.setFont(f);
-		g.setColor(colorModel.getFontColor());
+		g.setColor(bundleConfig.getColorModel().getFontColor());
 
 		int fontSize = cellHeight - 2;
 
@@ -53,6 +55,15 @@ public class DefaultLegendRenderer extends AbstractLegendRenderer {
 		g.dispose();
 		return img;        		
 		
+	}
+
+	protected void initSize() {
+		legendSize = new Dimension(DEFAULT_OFFSET_X + 50, bundleConfig.getOffsetY() + (alphabet.size()+1) * bundleConfig.getCellHeight());
+	}
+
+	@Override
+	public Dimension getLegendSize() {
+		return legendSize;
 	}
 	
 }

@@ -6,14 +6,14 @@
 
 package gui.sequencebundle.legend;
 
-import com.general.utils.GUIutils;
 import com.general.utils.GeneralUtils;
 import com.general.utils.StringUtils;
 import de.biozentrum.bioinformatik.sequence.SequenceAlphabet;
-import gui.sequencebundle.SequenceBundleColorModel;
+import gui.sequencebundle.SequenceBundleConfig;
 import static gui.sequencebundle.legend.AbstractLegendRenderer.DEFAULT_OFFSET_X;
 import static gui.sequencebundle.legend.AbstractLegendRenderer.DEFAULT_TEXT_SIZE_ALPHABET;
 import java.awt.Color;
+import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.Graphics2D;
 import java.awt.font.TextLayout;
@@ -39,6 +39,7 @@ public class DefaultAminoAcidLegendRenderer extends AbstractLegendRenderer{
 	static final Color COLOR_POLAR = new Color(31,120,180);
 	static final Color COLOR_HYDROPHOBIC = new Color(178,223,138);
 	static final Color COLOR_ELSE = Color.GRAY;
+
 	static enum Category {CHARGED, POLAR, HYDROPHOBIC};
 	static final Map<Category, Color> colorMap = new HashMap<>();
 	static{
@@ -80,30 +81,41 @@ public class DefaultAminoAcidLegendRenderer extends AbstractLegendRenderer{
 		aaMap.put('G', Category.HYDROPHOBIC);
 	}
 	
+	private Dimension legendSize;
+	
 	public DefaultAminoAcidLegendRenderer() {
-		this(new SequenceAlphabet(), new SequenceBundleColorModel());
+		this(new SequenceAlphabet(), new SequenceBundleConfig());
+		initSize();
 	}
 	
 	public DefaultAminoAcidLegendRenderer(SequenceAlphabet alphabet) {
-		this(alphabet, new SequenceBundleColorModel());
+		this(alphabet, new SequenceBundleConfig());
+		initSize();
 	}
 	
-	public DefaultAminoAcidLegendRenderer(SequenceAlphabet alphabet, SequenceBundleColorModel colorModel){
+	public DefaultAminoAcidLegendRenderer(SequenceAlphabet alphabet, SequenceBundleConfig bundleConfig){
 		this.alphabet = new ReorderedImmutableSequenceAlphabet(requestedAlphabetOrder(alphabet), alphabet);
-		this.colorModel=colorModel;
+		this.bundleConfig = bundleConfig;
+		initSize();
 	}
 
+	protected void initSize() {
+		legendSize = new  Dimension(DEFAULT_OFFSET_X + 150, bundleConfig.getOffsetY() + (alphabet.size()+1)*bundleConfig.getCellHeight());
+	}
+	
+	
 	@Override
-	public BufferedImage renderLegend(int cellHeight, int offsetY) {
-		BufferedImage img = new BufferedImage(DEFAULT_OFFSET_X + 150, offsetY + (alphabet.size()+1)*cellHeight, BufferedImage.TYPE_INT_ARGB);
-		Graphics2D g = img.createGraphics();
-		GUIutils.setQualityRenderingHints(g);
+	public BufferedImage renderLegend() {
+		BufferedImage img = createBufferedImage(legendSize.width, legendSize.height);
+		Graphics2D g = createBufferedImageGraphics(img);
 
 		// begin draw legend and horizontal lines
 		Font f = new Font(g.getFont().getName(), g.getFont().getStyle(), DEFAULT_TEXT_SIZE_ALPHABET);
 		g.setFont(f);
 
-		int fontSize = cellHeight - 2;
+		int offsetY = bundleConfig.getOffsetY();
+		int cellHeight = bundleConfig.getCellHeight();
+		int fontSize = bundleConfig.getCellHeight() - 2;
         for (int i=0; i<=getAlphabet().size(); i++) {
 			int pos = offsetY + (i+1) * cellHeight - (cellHeight-(fontSize-5))/2; 
             if (i<getAlphabet().size()) {
@@ -126,13 +138,13 @@ public class DefaultAminoAcidLegendRenderer extends AbstractLegendRenderer{
 					chemPropColor=COLOR_ELSE;
 				}
 
-				g.setColor(colorModel.getFontColor());				
+				g.setColor(bundleConfig.getColorModel().getFontColor());				
 				g.drawString(Character.toString(letter), DEFAULT_OFFSET_X, pos);
 				g.drawString(threeLetter, DEFAULT_OFFSET_X + 30, pos);
 				g.setColor(chemPropColor);
 				g.fillRect(DEFAULT_OFFSET_X + 80, offsetY + i*cellHeight, cellHeight, cellHeight);
             } else {
-				g.setColor(colorModel.getFontColor());
+				g.setColor(bundleConfig.getColorModel().getFontColor());
                 g.drawString(Character.toString(DEFAULT_GAP_CHAR), DEFAULT_OFFSET_X, pos);
 				g.drawString("Gap", DEFAULT_OFFSET_X + 30, pos);				
             }
@@ -194,4 +206,10 @@ public class DefaultAminoAcidLegendRenderer extends AbstractLegendRenderer{
 		retval = GeneralUtils.order(retval);
 		return retval;
 	}
+
+	@Override
+	public Dimension getLegendSize() {
+		return legendSize;
+	}
+	
 }

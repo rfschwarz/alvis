@@ -8,6 +8,7 @@ package gui.sequencebundle;
 
 import alvis.resources.AlvisResources;
 import com.general.containerModel.impl.MapDefaultValueDecorator;
+import com.general.gui.dialog.DialogFactory;
 import com.general.gui.progress.DefaultProgressable;
 import com.general.gui.progress.Progressable;
 import com.general.utils.GUIutils;
@@ -49,12 +50,19 @@ import java.awt.image.SampleModel;
 import java.awt.image.WritableRenderedImage;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
+import java.io.File;
+import java.io.IOException;
+import java.lang.reflect.InvocationTargetException;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+import javax.imageio.ImageIO;
 import javax.swing.DefaultListSelectionModel;
 import javax.swing.JComponent;
 import javax.swing.JToolTip;
 import javax.swing.ListSelectionModel;
+import javax.swing.SwingUtilities;
 import javax.swing.ToolTipManager;
 import javax.swing.TransferHandler;
 import static javax.swing.TransferHandler.COPY;
@@ -65,7 +73,7 @@ import prefuse.util.ui.JCustomTooltip;
  *
  * @author Roland Schwarz (rfs32@cam.ac.uk)
  */
-public class JSequenceBundle extends JComponent implements AlignmentVisibilityListener{
+public class JSequenceBundle extends JComponent implements AlignmentVisibilityListener, SequenceBundleRendererListener{
 	public static final String PROP_ALIGNMENT="alignment";
 	public static final String PROP_ALIGNMENT_SELECTION_MODEL="alignmentSelectionModel";	
 	public static final String PROP_COLUMN_ANNOTATION="columnAnnotation";
@@ -122,12 +130,13 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 
 		bundleConfig.sequenceVisibilityModel.addVisibilityListener(this);
 		
-		bundleRenderer =  new SequenceBundleRenderer(this);						
+		bundleRenderer =  new SequenceBundleRenderer(this);
+		bundleRenderer.addSequenceBundleRendererListener(this);
 
-		legendRenderer = AbstractLegendRenderer.createDefaultLegendRenderer(this.alphabet, bundleConfig.colorModel);
+		legendRenderer = AbstractLegendRenderer.createDefaultLegendRenderer(this.alphabet, bundleConfig);
 		this.alphabet = legendRenderer.getAlphabet(); // might have changed
 		bundleRenderer.init();
-		legendImage = legendRenderer.renderLegend(bundleConfig.cellHeight, SequenceBundleRenderer.OFFSET_Y);
+		legendImage = legendRenderer.renderLegend();
 		
 		ToolTipManager.sharedInstance().registerComponent(this);
 		ToolTipManager.sharedInstance().setInitialDelay(100);
@@ -212,7 +221,11 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 	@Override
 	public Dimension getPreferredSize() {
 		if (bundleRenderer.isInitialised()) {
-			return new Dimension(bundleRenderer.getDrawingAreaWidth()+bundleConfig.bundleIndent, bundleRenderer.getDrawingAreaHeight());
+			int width = bundleRenderer.getDrawingAreaWidth()+bundleConfig.bundleIndent;
+			int height = bundleRenderer.getDrawingAreaHeight();
+			width *= bundleConfig.dpi / bundleConfig.DEFAULT_DPI;
+			height *= bundleConfig.dpi / bundleConfig.DEFAULT_DPI;
+			return new Dimension(width, height);
 		} else {
 			return super.getPreferredSize();
 		}
@@ -258,7 +271,9 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 		at.setToTranslation(bundleConfig.bundleIndent, 0);
 		for (int group:bundleRenderer.groupIDs) {
 			if (bundleConfig.groupVisibility.get(group)){
-				gc.drawRenderedImage(bundleRenderer.getSequenceImage(group), at);
+				DiskMemImage si = bundleRenderer.getSequenceImage(group);
+				gc.drawRenderedImage(si, at);
+				
 			}
 		}
 		
@@ -310,13 +325,14 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 			markers = GridPoint.enclosingRectangle(currentDragRectangle);
 		}
 		if (markers.p1.isValidGridPoint()){
-			markers.p2.x+=1;
-			markers.p2.y+=1;
+//			markers.p2.x+=1;
+//			markers.p2.y+=1;
 			Point p1 = gridToPixel(markers.p1);
-			Point p2 = gridToPixel(markers.p2);
-			gc.setColor(bundleConfig.colorModel.selectionCaretColor);
-			gc.setStroke(new BasicStroke(2));
-			gc.drawRect(p1.x+1, p1.y+1, p2.x-p1.x-1, p2.y-p1.y-1);
+//			Point p2 = gridToPixel(markers.p2);
+//			gc.setColor(bundleConfig.colorModel.selectionCaretColor);
+//			gc.setStroke(new BasicStroke(2));
+//			gc.drawRect(p1.x+1, p1.y+1, p2.x-p1.x-1, p2.y-p1.y-1);
+			gc.drawImage(bundleRenderer.getSelectionCaret(), p1.x, p1.y,null);
 		}
 		
 		// draw column markers
@@ -333,7 +349,7 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 	
 	public void redraw() {
 		bundleRenderer.init();
-		repaint();
+//		repaint();
 	}
 	
 	public void scrollColumnToCenter(int column) {
@@ -345,32 +361,74 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 		scrollRectToVisible(target1);
 	}
 	
-	public RenderedImage getSequenceBundleImage() {
-		int width = bundleRenderer.getDrawingAreaWidth() + legendImage.getWidth();
-		int height = bundleRenderer.getDrawingAreaHeight();
+	public void renderPNGToFile(final File file, int dpi) {
+		SequenceBundleConfig config = new SequenceBundleConfig(bundleConfig); // copy the config
+		config.setDpi(dpi);
+		final SequenceBundleRenderer imageRenderer = new SequenceBundleRenderer(this, config);
+		SequenceBundleConfig oldConfig = legendRenderer.getBundleConfig();
+		legendRenderer.setBundleConfig(config);
+		final BufferedImage legend = legendRenderer.renderLegend();
+		legendRenderer.setBundleConfig(oldConfig);
 		
-		ColorModel cm = ColorModel.getRGBdefault();
-		SampleModel sm = cm.createCompatibleSampleModel(bundleRenderer.tileWidth, bundleRenderer.getDrawingAreaHeight());
-		DiskMemImage theImage = new DiskMemImage(width, height, sm, cm);
-		Graphics2D gc = theImage.createGraphics();
-		gc.setColor(getBackground());
-		gc.fillRect(0, 0, width, height);
+		final int legendWidth = (int)legendRenderer.getLegendSize().getWidth();
+		final int width = imageRenderer.getDrawingAreaWidth() + legendWidth;
+		final int height = imageRenderer.getDrawingAreaHeight();
+		final DiskMemImage theImage = imageRenderer.createDiskMemImage(width, height);
 		
-		fillToRight(gc, bundleRenderer.getBackgroundImageHorizontalLines(), width, 0,0);
- 		gc.drawImage(legendImage, 0,0,null);		
-		gc.drawImage(bundleRenderer.getBackgroundImageColumnHeader(), legendImage.getWidth(), 0, null);
-		fillToRight(gc, bundleRenderer.getBackgroundImageVerticalLines(), width , legendImage.getWidth(),0);				
+		imageRenderer.addSequenceBundleRendererListener(new SequenceBundleRendererListener() {
+			// react to renderer events
+			@Override
+			public void renderingStarted(SequenceBundleRendererEvent e) {
+				progressModel.setState(Progressable.STATE_RUNNING);
+				progressModel.setMinimum(e.getStartValue());
+				progressModel.setMaximum(e.getEndValue());
+				progressModel.setValue(e.getCurrentValue());
+				progressModel.setIndeterminate(false);
+				progressModel.setStatusText("Exporting...");
+			}
 
-		for (int group:bundleRenderer.groupIDs) {
-			AffineTransform at = new AffineTransform();
-			at.setToTranslation(legendImage.getWidth(), 0);
-			gc.drawRenderedImage(bundleRenderer.getSequenceImage(group), at);
-		}
-		gc.dispose();
-		
-		return theImage;
+			@Override
+			public void renderingFinished(SequenceBundleRendererEvent e) {
+				Graphics2D gc = theImage.createGraphics();
+				imageRenderer.scaleGraphics(gc);
+				gc.setColor(getBackground());
+				gc.fillRect(0, 0, width, height);
+				gc.setTransform(new AffineTransform());
+
+				fillToRight(gc, imageRenderer.getBackgroundImageHorizontalLines(), theImage.getWidth(), 0,0);
+				gc.drawImage(legend, 0,0,null);		
+				gc.drawImage(imageRenderer.getBackgroundImageColumnHeader(), legend.getWidth(), 0, null);
+				fillToRight(gc, imageRenderer.getBackgroundImageVerticalLines(), theImage.getWidth(), legend.getWidth(),0);
+
+				for (int group:imageRenderer.groupIDs) {
+					AffineTransform at = new AffineTransform();
+					at.setToTranslation(legend.getWidth(), 0);
+					gc.drawRenderedImage(imageRenderer.getSequenceImage(group), at);
+				}
+				gc.dispose();
+				try {
+					ImageIO.write(theImage, "png", file);
+				} catch (IOException ex) {
+					DialogFactory.showErrorMessage(ex.getMessage(), "Error saving PNG:");
+				}
+				
+				progressModel.setState(Progressable.STATE_IDLE);		
+			}
+
+			@Override
+			public void renderingCancelled(SequenceBundleRendererEvent e) {
+				progressModel.setState(Progressable.STATE_IDLE);
+			}
+
+			@Override
+			public void renderingProgressed(SequenceBundleRendererEvent e) {
+				progressModel.setMinimum(e.getStartValue());
+				progressModel.setMaximum(e.getEndValue());
+				progressModel.setValue(e.getCurrentValue());
+			}
+		});
+		imageRenderer.init();
 	}
-
 	
 	private void fillToRight(Graphics2D g, BufferedImage img, int targetWidth, int offset, int threshold) {
 		for (int i=0;i<Math.ceil((float)targetWidth/img.getWidth());i++) {
@@ -596,11 +654,11 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 		MultipleAlignment oldval = this.alignment;
 		this.alignment = alignment;
 		if (alignment!=null) {
-			legendRenderer = AbstractLegendRenderer.createDefaultLegendRenderer(this.alignment.getAlphabet(), bundleConfig.colorModel);
+			legendRenderer = AbstractLegendRenderer.createDefaultLegendRenderer(this.alignment.getAlphabet(), bundleConfig);
 		} else {
-			legendRenderer = AbstractLegendRenderer.createDefaultLegendRenderer(new SequenceAlphabet(), bundleConfig.colorModel);
+			legendRenderer = AbstractLegendRenderer.createDefaultLegendRenderer(new SequenceAlphabet(), bundleConfig);
 		}
-		legendImage = legendRenderer.renderLegend(bundleConfig.cellHeight, SequenceBundleRenderer.OFFSET_Y);		
+		legendImage = legendRenderer.renderLegend();		
 		// renderer can modify the alphabet, therefore
 		this.alphabet = legendRenderer.getAlphabet();
 		ttColHeader = SBToolTipFactory.createColHeaderToolTipPanel(this);
@@ -710,8 +768,8 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 			@Override
 			public void propertyChange(PropertyChangeEvent evt) {
 				JSequenceBundle.this.setBackground(bundleConfig.colorModel.getBackgroundColor());				
-				legendRenderer.setColorModel(bundleConfig.colorModel);
-				legendImage = legendRenderer.renderLegend(bundleConfig.cellHeight, SequenceBundleRenderer.OFFSET_Y);
+				legendRenderer.setBundleConfig(bundleConfig);
+				legendImage = legendRenderer.renderLegend();
 				if (sequenceBundleToolBar!=null) {		
 					sequenceBundleToolBar.update();
 				}
@@ -722,7 +780,7 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 		bundleConfig.addPropertyChangeListener(SequenceBundleConfig.PROP_GAPCHAR, new PropertyChangeListener() {
 			@Override
 			public void propertyChange(PropertyChangeEvent evt) {
-				legendImage = legendRenderer.renderLegend(bundleConfig.cellHeight, SequenceBundleRenderer.OFFSET_Y);
+				legendImage = legendRenderer.renderLegend();
 			}
 		});
 		
@@ -821,7 +879,7 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 		if (this.legendRenderer!=null) {
 			this.alphabet = this.legendRenderer.getAlphabet();
 		}
-		legendImage = legendRenderer.renderLegend(bundleConfig.cellHeight, SequenceBundleRenderer.OFFSET_Y);		
+		legendImage = legendRenderer.renderLegend();		
 		firePropertyChange(PROP_LEGEND_RENDERER, oldval, this.legendRenderer);
 		if (bundleConfig.automaticRedraw) {
 			redraw();
@@ -864,6 +922,37 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 		this.bundleConfig = bundleConfig;
 		setupConfigListeners();
 		firePropertyChange(PROP_BUNDLECONFIG, oldconfig, bundleConfig);
+	}
+
+	// react to renderer events
+	@Override
+	public void renderingStarted(SequenceBundleRendererEvent e) {
+		progressModel.setState(Progressable.STATE_RUNNING);
+		progressModel.setMinimum(e.getStartValue());
+		progressModel.setMaximum(e.getEndValue());
+		progressModel.setValue(e.getCurrentValue());
+		progressModel.setIndeterminate(false);
+		progressModel.setStatusText("Rendering...");
+	}
+
+	@Override
+	public void renderingFinished(SequenceBundleRendererEvent e) {
+		progressModel.setState(Progressable.STATE_IDLE);
+		repaint();
+	}
+
+	@Override
+	public void renderingCancelled(SequenceBundleRendererEvent e) {
+		progressModel.setState(Progressable.STATE_IDLE);
+		repaint();
+	}
+	
+	@Override
+	public void renderingProgressed(SequenceBundleRendererEvent e) {
+		progressModel.setMinimum(e.getStartValue());
+		progressModel.setMaximum(e.getEndValue());
+		progressModel.setValue(e.getCurrentValue());
+		repaint();
 	}
 	
 	

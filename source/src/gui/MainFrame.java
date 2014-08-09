@@ -168,7 +168,7 @@ public final class MainFrame extends javax.swing.JFrame {
 		progressView.setAnchor(panMain, ProgressView.ANCHOR_BOTTOM | ProgressView.ANCHOR_INSIDE_X | ProgressView.ANCHOR_INSIDE_Y | ProgressView.ANCHOR_RIGHT);
 		
 		splitMain = new JSplitPane(JSplitPane.VERTICAL_SPLIT);
-		splitMain.setResizeWeight(0.75);
+		splitMain.setResizeWeight(0.5);
 		splitMain.setDividerSize(8);
 		alignmentPanel = new MultipleAlignmentPanelExtension();
 		alignmentPanel.getAlignmentView().setLogoHeight(60);  

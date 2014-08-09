@@ -12,11 +12,13 @@ import com.general.utils.GeneralUtils;
 import com.general.utils.StringUtils;
 import de.biozentrum.bioinformatik.sequence.SequenceAlphabet;
 import gui.sequencebundle.SequenceBundleColorModel;
+import gui.sequencebundle.SequenceBundleConfig;
 import gui.sequencebundle.aaindex.AAIndexEntry;
 import static gui.sequencebundle.legend.AbstractLegendRenderer.DEFAULT_GAP_CHAR;
 import static gui.sequencebundle.legend.AbstractLegendRenderer.DEFAULT_OFFSET_X;
 import static gui.sequencebundle.legend.AbstractLegendRenderer.DEFAULT_TEXT_SIZE_ALPHABET;
 import java.awt.Color;
+import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.Graphics2D;
 import java.awt.font.TextLayout;
@@ -39,21 +41,29 @@ import org.biojava.bio.symbol.Symbol;
 public class AAIndexAminoAcidLegendRenderer extends AbstractLegendRenderer{
 	private final AAIndexEntry aaindex;
 	private Map<Character, Color> aaIndexColorMap;
-
+	private Dimension legendSize; 
+	
 	public AAIndexAminoAcidLegendRenderer(SequenceAlphabet alphabet, AAIndexEntry aaindex) {
 		this.aaindex = aaindex;
 		this.alphabet = new ReorderedImmutableSequenceAlphabet(requestedAlphabetOrder(alphabet), alphabet);
-		this.colorModel=new SequenceBundleColorModel();
+		this.bundleConfig=new SequenceBundleConfig();
 		initGradient();
+		initSize();
 	}
 
-	public AAIndexAminoAcidLegendRenderer(SequenceAlphabet alphabet, AAIndexEntry aaindex, SequenceBundleColorModel colorModel) {
+	public AAIndexAminoAcidLegendRenderer(SequenceAlphabet alphabet, AAIndexEntry aaindex, SequenceBundleConfig bundleConfig) {
 		this.aaindex = aaindex;
 		this.alphabet = new ReorderedImmutableSequenceAlphabet(requestedAlphabetOrder(alphabet), alphabet);
-		this.colorModel=colorModel;
+		this.bundleConfig = bundleConfig;
 		initGradient();
+		initSize();
 	}
 
+	protected  void initSize() {
+		legendSize = new Dimension(DEFAULT_OFFSET_X + 150, bundleConfig.getOffsetY() + (alphabet.size()+1)* bundleConfig.getCellHeight());		
+	}
+	
+	
 	private void initGradient() {
 		double[] values = GeneralUtils.doubleArrayToDouble(aaindex.getAminoAcidIndices().values().toArray(new Double[]{}));
 		Color[] colors = GUIutils.createColorGradient(Color.WHITE, Color.MAGENTA, values, 20);
@@ -65,14 +75,16 @@ public class AAIndexAminoAcidLegendRenderer extends AbstractLegendRenderer{
 	}
 	
 	@Override
-	public BufferedImage renderLegend(int cellHeight, int offsetY) {
-		BufferedImage img = new BufferedImage(DEFAULT_OFFSET_X + 150, offsetY + (alphabet.size()+1)*cellHeight, BufferedImage.TYPE_INT_ARGB);
-		Graphics2D g = img.createGraphics();
-		GUIutils.setQualityRenderingHints(g);
+	public BufferedImage renderLegend() {
+		int offsetY = bundleConfig.getOffsetY();
+		int cellHeight = bundleConfig.getCellHeight();
+
+		BufferedImage img = createBufferedImage(legendSize.width, legendSize.height);
+		Graphics2D g = createBufferedImageGraphics(img);
 
 		int fontSize = cellHeight - 2;
 		AffineTransform trans = g.getTransform();		
-		g.setColor(colorModel.getFontColor());				
+		g.setColor(bundleConfig.getColorModel().getFontColor());				
 		String text = aaindex.getDataDescription();
 
 		TextLayout tl = new TextLayout(text, g.getFont(), g.getFontRenderContext());
@@ -109,7 +121,7 @@ public class AAIndexAminoAcidLegendRenderer extends AbstractLegendRenderer{
 
 				Font f = new Font(g.getFont().getName(), g.getFont().getStyle(), DEFAULT_TEXT_SIZE_ALPHABET);
 				g.setFont(f);
-				g.setColor(colorModel.getFontColor());				
+				g.setColor(bundleConfig.getColorModel().getFontColor());				
 				g.drawString(Character.toString(letter), DEFAULT_OFFSET_X, pos);
 				g.drawString(threeLetter, DEFAULT_OFFSET_X + 30, pos);
 
@@ -125,7 +137,7 @@ public class AAIndexAminoAcidLegendRenderer extends AbstractLegendRenderer{
             } else {
 				Font f = new Font(g.getFont().getName(), g.getFont().getStyle(), DEFAULT_TEXT_SIZE_ALPHABET);
 				g.setFont(f);
-				g.setColor(colorModel.getFontColor());
+				g.setColor(bundleConfig.getColorModel().getFontColor());
                 g.drawString(Character.toString(DEFAULT_GAP_CHAR), DEFAULT_OFFSET_X, pos);
 				g.drawString("Gap", DEFAULT_OFFSET_X + 30, pos);				
             }
@@ -170,5 +182,10 @@ public class AAIndexAminoAcidLegendRenderer extends AbstractLegendRenderer{
 			int textpos = (to+from)/2 + (int)tl.getBounds().getWidth()/2;
 			return textpos;
 	}
-	
+
+	@Override
+	public Dimension getLegendSize() {
+		return legendSize;
+	}
+
 }

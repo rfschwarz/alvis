@@ -28,7 +28,7 @@ public class ActionBundleLegendDefault extends AbstractAction implements Propert
 
 	@Override
 	public void actionPerformed(ActionEvent e) {
-		AbstractLegendRenderer lr = AbstractLegendRenderer.createDefaultLegendRenderer(bundle.getAlphabet(), bundle.getBundleConfig().getColorModel());
+		AbstractLegendRenderer lr = AbstractLegendRenderer.createDefaultLegendRenderer(bundle.getAlphabet(), bundle.getBundleConfig());
 		bundle.setLegendRenderer(lr);
 	}
 

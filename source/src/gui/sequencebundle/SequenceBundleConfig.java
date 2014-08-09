@@ -12,6 +12,8 @@ import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 /**
  *
@@ -33,6 +35,10 @@ public class SequenceBundleConfig {
 	public static final String PROP_COLORMODEL = "PROP_COLORMODEL";
 	public static final String PROP_SEQUENCEVISIBILITYMODEL = "PROP_SEQUENCEVISIBILITYMODEL";
 	public static final String PROP_GROUPVISIBILITY = "PROP_GROUPVISIBILITY";
+	public static final String PROP_DPI = "PROP_DPI";
+	public static final String PROP_OFFSETY = "PROP_OFFSETY";	
+	public static final int DEFAULT_DPI = 72;
+
 	
 	char gapChar = '-';
 	int bundleIndent = 150;
@@ -40,10 +46,10 @@ public class SequenceBundleConfig {
 	int maxBundleWidth = 15;	
 	int cellHeight = maxBundleWidth + 4;
 	
-
+	int dpi = DEFAULT_DPI;
 	int tangL = 20;
 	int tangR = 20;
-	int horizontalExtent = 0;
+	float horizontalExtent = 0.4f;
 	boolean selectionEnabled = true;
 	boolean automaticRedraw = true;
 	boolean showConsensus = false;
@@ -51,9 +57,31 @@ public class SequenceBundleConfig {
 	SequenceBundleColorModel colorModel = new SequenceBundleColorModel();
 	SequenceVisibilityModel sequenceVisibilityModel = new SequenceVisibilityModel();
 	Map<Integer, Boolean> groupVisibility = new MapDefaultValueDecorator<>(new HashMap<Integer, Boolean>(), true);
+	int offsetY = SequenceBundleRenderer.OFFSET_Y;
 	
-	private final transient PropertyChangeSupport propertyChangeSupport = new java.beans.PropertyChangeSupport(this);
+	private final transient PropertyChangeSupport propertyChangeSupport = new java.beans.PropertyChangeSupport(this);	
 
+	public SequenceBundleConfig() {}
+	public SequenceBundleConfig(SequenceBundleConfig other) {
+		this.automaticRedraw=other.automaticRedraw;
+		this.bundleIndent=other.bundleIndent;
+		this.cellHeight=other.cellHeight;
+		this.cellWidth=other.cellWidth;
+		this.colorModel=new SequenceBundleColorModel(other.colorModel);
+		this.dpi = other.dpi;
+		this.gapChar = other.gapChar;
+		this.groupVisibility.putAll(other.groupVisibility);
+		this.horizontalExtent = other.horizontalExtent;
+		this.maxBundleWidth =  other.maxBundleWidth;
+		this.selectionEnabled = other.selectionEnabled;
+		this.sequenceVisibilityModel = new SequenceVisibilityModel(); // sequence visibility currently not copied
+		this.showConsensus = other.showConsensus;
+		this.showSelection = other.showSelection;
+		this.tangL = other.tangL;
+		this.tangR = other.tangR;
+		this.offsetY  = other.offsetY;
+	}
+	
 	public char getGapChar() {
 		return gapChar;
 	}
@@ -125,12 +153,13 @@ public class SequenceBundleConfig {
 		propertyChangeSupport.firePropertyChange(PROP_TANGR, oldTangR, tangR);
 	}
 
-	public int getHorizontalExtent() {
+	public float getHorizontalExtent() {
 		return horizontalExtent;
 	}
 
-	public void setHorizontalExtent(int horizontalExtent) {
-		int oldHorizontalExtent = this.horizontalExtent;
+	public void setHorizontalExtent(float horizontalExtent) {
+		// horizontal span of each curve in fraction of the cell width
+		float oldHorizontalExtent = this.horizontalExtent;
 		this.horizontalExtent = horizontalExtent;
 		propertyChangeSupport.firePropertyChange(PROP_HORIZONTALEXTENT, oldHorizontalExtent, horizontalExtent);
 	}
@@ -225,6 +254,25 @@ public class SequenceBundleConfig {
 	public void removePropertyChangeListener(String propertyName, PropertyChangeListener listener) {
 		propertyChangeSupport.removePropertyChangeListener(propertyName, listener);
 	}
-	
-	
+
+	public int getDpi() {
+		return dpi;
+	}
+
+	public void setDpi(int dpi) {
+		int oldDpi = this.dpi;
+		this.dpi = dpi;
+		propertyChangeSupport.firePropertyChange(PROP_DPI, oldDpi, dpi);
+	}
+
+	public int getOffsetY() {
+		return offsetY;
+	}
+
+	public void setOffsetY(int offsetY) {
+		int oldOffsetY = this.offsetY;
+		this.offsetY = offsetY;
+		propertyChangeSupport.firePropertyChange(PROP_OFFSETY, oldOffsetY, offsetY);
+	}
+
 }

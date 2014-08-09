@@ -5,8 +5,13 @@ import com.general.gui.panels.MultiLineTextPanel;
 import com.general.mvc.view.IDisplayable;
 import com.general.mvc.view.IView;
 import com.general.utils.GUIutils;
+import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.Dialog;
+import java.awt.FlowLayout;
+import java.awt.Window;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.beans.PropertyChangeEvent;
@@ -14,10 +19,13 @@ import java.beans.PropertyChangeListener;
 import java.io.File;
 import java.util.List;
 import javax.swing.Icon;
+import javax.swing.JButton;
+import javax.swing.JComponent;
 import javax.swing.JDialog;
 import javax.swing.JFileChooser;
 import javax.swing.JFrame;
 import javax.swing.JOptionPane;
+import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
 import javax.swing.filechooser.FileFilter;
 
@@ -33,7 +41,7 @@ import javax.swing.filechooser.FileFilter;
 public class DialogFactory {
     private static File lastDir=new File(".");
 	private static Component defaultComponent=null;
-
+	
     public DialogFactory() {
     }
 
@@ -98,12 +106,16 @@ public class DialogFactory {
         return chosenFiles;
     }
 
-	public static File showFileSaveDialog() { return showFileSaveDialog(defaultComponent, null); }
-    public static File showFileSaveDialog(FileFilter[] filters) {	return showFileSaveDialog(defaultComponent, filters); };
-	public static File showFileSaveDialog(Component parentComponent) { return showFileSaveDialog(parentComponent, null); }
-    public static File showFileSaveDialog(Component parentComponent, FileFilter[] filters) {
+	public static File showFileSaveDialog() { return showFileSaveDialog(defaultComponent, null, null); }
+    public static File showFileSaveDialog(FileFilter[] filters) {	return showFileSaveDialog(defaultComponent, filters, null); }
+	public static File showFileSaveDialog(Component parentComponent) { return showFileSaveDialog(parentComponent, null, null); }
+    public static File showFileSaveDialog(FileFilter[] filters, JComponent accessory) { return showFileSaveDialog(defaultComponent, filters, accessory); }
+	public static File showFileSaveDialog(Component parentComponent, FileFilter[] filters, JComponent accessory) {
         File chosenFile=null;
         JFileChooser fileChooser=createFileSaveDialog("Choose the file to save to:",  filters);
+		if (accessory!=null) {
+			fileChooser.setAccessory(accessory);
+		}
         if (fileChooser.showSaveDialog(parentComponent)==JFileChooser.APPROVE_OPTION) {
             // user confirmed the dialog
             chosenFile=fileChooser.getSelectedFile();
@@ -282,7 +294,24 @@ public class DialogFactory {
       return false;
     }
 
-    public static JDialog showModelessCloseDialog(final IDisplayable dis) { return showModelessCloseDialog(dis, defaultComponent); }
+	public static boolean showModalOkCancelApplyDialog(final IView view) { return showModalOkCancelApplyDialog(view, defaultComponent); }
+	public static boolean showModalOkCancelApplyDialog(final IView view, Component parentComponent) {
+		JDialog dlg = new JDialog(SwingUtilities.windowForComponent(parentComponent), view.getTitle(),  JDialog.ModalityType.APPLICATION_MODAL);
+		dlg.setLayout(new BorderLayout());
+		ButtonPanel panButtons = new ButtonPanel(view, true);
+		dlg.add(panButtons, BorderLayout.CENTER);
+		dlg.pack();
+		dlg.addWindowListener(new WindowAdapter() {
+		  @Override
+		  public void windowClosing(WindowEvent e) {
+			view.closing();
+		  }
+		});
+		dlg.setVisible(true);
+		return panButtons.getChoice()==ButtonPanel.ButtonPanelChoice.OK;
+	}
+	
+	public static JDialog showModelessCloseDialog(final IDisplayable dis) { return showModelessCloseDialog(dis, defaultComponent); }
 	public static JDialog showModelessCloseDialog(final IDisplayable dis, Component parentComponent) {
       JOptionPane pane = new JOptionPane(dis.getComponent(),JOptionPane.PLAIN_MESSAGE,JOptionPane.OK_OPTION,null,new Object[]{"Close"});
       JDialog dlg=pane.createDialog(parentComponent,dis.getTitle());
@@ -326,5 +355,66 @@ public class DialogFactory {
 	public static void showInformationDialog(Component parentComponent, Object message, String title) {
 		JOptionPane.showMessageDialog(parentComponent, message, title, JOptionPane.INFORMATION_MESSAGE, NoiaIconRepository.createImageIcon(NoiaIconRepository.Images.IMG_32X32_ACTIONS_INFO_PNG));
 	}
+
 	
+	public static class ButtonPanel extends JPanel {
+
+		public static enum ButtonPanelChoice { NONE, OK, CANCEL };
+		private final JButton cmdOk = new JButton("OK");
+		private final JButton cmdCancel = new JButton("Cancel");
+		private final JButton cmdApply = new JButton("Apply");
+		private final IView view;
+		ButtonPanelChoice choice = ButtonPanelChoice.NONE;
+		
+		public ButtonPanel(IView view) {
+			this(view, true);
+		}
+		
+		public ButtonPanel(IView view, boolean showApplyButton) {
+			this.view = view;
+			this.setLayout(new FlowLayout(FlowLayout.CENTER));
+			if (showApplyButton) {
+				this.add(cmdApply);
+			}
+			this.add(cmdCancel);
+			this.add(cmdOk);
+			
+			setupListeners();
+		}
+
+		private void setupListeners() {
+			cmdOk.addActionListener(new ActionListener() {
+				@Override
+				public void actionPerformed(ActionEvent e) {
+					if (view.verify()) {
+						view.save();
+						choice = ButtonPanelChoice.OK;
+						SwingUtilities.windowForComponent(ButtonPanel.this).dispose();
+					}
+				}
+			});
+			
+			cmdCancel.addActionListener(new ActionListener() {
+				@Override
+				public void actionPerformed(ActionEvent e) {
+					choice = ButtonPanelChoice.CANCEL;
+					SwingUtilities.windowForComponent(ButtonPanel.this).dispose();
+				}
+			});
+			
+			cmdApply.addActionListener(new ActionListener() {
+				@Override
+				public void actionPerformed(ActionEvent e) {
+					if (view.verify()) {
+						choice =  ButtonPanelChoice.NONE;
+						view.save();
+					}
+				}
+			});
+		}
+		
+		public ButtonPanelChoice getChoice() {
+			return choice;
+		}
+	}
 }

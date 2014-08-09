@@ -34,6 +34,8 @@ import javax.swing.event.ChangeListener;
  * @author Roland Schwarz <rfs32@cam.ac.uk>
  */
 public class SequenceBundleToolBar extends JToolBar implements PropertyChangeListener{
+	public static final int MIN_COLUMN_WIDTH = 5;
+	public static final int MAX_COLUMN_WIDTH = 1000;
 	private JButton cmdAllLeft;
 	private JButton cmdAllRight;
 	private JButton cmdLeft;
@@ -168,9 +170,9 @@ public class SequenceBundleToolBar extends JToolBar implements PropertyChangeLis
 		this.add(new Separator());
 		
 		// zoom options
-		JLabel lblCellWidth = new JLabel("CellWidth:");
+		JLabel lblCellWidth = new JLabel("Column width: ");
 		this.add(lblCellWidth);
-		spinModelCellWidth = new SpinnerNumberModel(bundle.getBundleConfig().getCellWidth(), 1, 100, 1);
+		spinModelCellWidth = new SpinnerNumberModel(bundle.getBundleConfig().getCellWidth(), MIN_COLUMN_WIDTH, MAX_COLUMN_WIDTH, 1);
 		spinCellWidth = new JSpinner(spinModelCellWidth);
 		spinCellWidth.setFocusable(false);
 		spinCellWidth.addChangeListener(new ChangeListener() {

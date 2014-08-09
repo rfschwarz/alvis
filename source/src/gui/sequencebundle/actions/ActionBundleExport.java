@@ -9,13 +9,18 @@ package gui.sequencebundle.actions;
 import com.general.gui.dialog.DialogFactory;
 import gui.GUIConstants;
 import gui.sequencebundle.JSequenceBundle;
+import gui.sequencebundle.SequenceBundleRenderer;
+import gui.sequencebundle.SequenceBundleRendererAdapter;
+import java.awt.FlowLayout;
 import java.awt.event.ActionEvent;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.io.File;
-import java.io.IOException;
-import javax.imageio.ImageIO;
 import javax.swing.AbstractAction;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JSpinner;
+import javax.swing.SpinnerNumberModel;
 import javax.swing.filechooser.FileFilter;
 
 /**
@@ -34,13 +39,16 @@ public class ActionBundleExport extends AbstractAction implements PropertyChange
 
 	@Override
 	public void actionPerformed(ActionEvent e) {
-		File file = DialogFactory.showFileSaveDialog(new FileFilter[] {GUIConstants.PNG_FILE_FILTER});
+		JPanel pan = new JPanel(new FlowLayout());
+		SpinnerNumberModel spinmod = new SpinnerNumberModel(144, 20, 1200, 1);
+		JSpinner spin = new JSpinner(spinmod);
+		pan.add(new JLabel("DPI: "));
+		pan.add(spin);
+		
+		File file = DialogFactory.showFileSaveDialog(new FileFilter[] {GUIConstants.PNG_FILE_FILTER}, pan);
 		if (file!=null) {
-			try {
-				ImageIO.write(sequenceBundle.getSequenceBundleImage(), "png", file);
-			} catch (IOException ex) {
-				DialogFactory.showErrorMessage(ex.getMessage(), "Error saving PNG:");
-			}
+			int dpi = spinmod.getNumber().intValue();
+			sequenceBundle.renderPNGToFile(file, dpi);
 		}
 	}
 

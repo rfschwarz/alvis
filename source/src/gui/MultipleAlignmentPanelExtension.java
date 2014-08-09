@@ -72,6 +72,7 @@ import javax.swing.event.ListSelectionListener;
  * @author Roland Schwarz (rfs32@cam.ac.uk)
  */
 public class MultipleAlignmentPanelExtension extends MultipleAlignmentPanel{
+	public static final int MIN_CHARBOX_SIZE=3;
 	SearchPanel searchPanel;
 	SequenceListModel listModel = new SequenceListModel();
 	JList<Sequence> lstSequences = new JList<>(listModel);
@@ -137,7 +138,7 @@ public class MultipleAlignmentPanelExtension extends MultipleAlignmentPanel{
 			public void mouseWheelMoved(MouseWheelEvent e) {
 				if (e.isControlDown()) {
 					int scrolled = e.getWheelRotation();
-					setCharBoxSize(getCharBoxSize() + scrolled);
+					setCharBoxSize(Math.max(MIN_CHARBOX_SIZE, getCharBoxSize() + scrolled));
 				} else {
 					e.getComponent().getParent().dispatchEvent(e);
 				}
