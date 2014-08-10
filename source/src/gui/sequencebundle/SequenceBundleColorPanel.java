@@ -4,11 +4,8 @@
  * and open the template in the editor.
  */
 
-package gui;
+package gui.sequencebundle;
 
-import alvis.Alvis;
-import com.dictiography.collections.IndexedNavigableMap;
-import com.dictiography.collections.IndexedTreeMap;
 import com.general.mvc.view.IView;
 import gui.sequencebundle.SequenceBundleColorModel;
 import java.awt.BorderLayout;
@@ -29,14 +26,14 @@ import javax.swing.border.EtchedBorder;
  *
  * @author Roland Schwarz (rfs32@cam.ac.uk)
  */
-public class ColorOptionsPanel extends JPanel implements IView, ActionListener{
+public class SequenceBundleColorPanel extends JPanel implements IView, ActionListener{
 	JPanel groupColorPanel;
 	JColorChooser colorChooser;
 	
 	private JPanel otherColorPanel;
 	SequenceBundleColorModel model;
 	
-	public ColorOptionsPanel(SequenceBundleColorModel colorModel) {
+	public SequenceBundleColorPanel(SequenceBundleColorModel colorModel) {
 		setColorsFromColorModel(colorModel);
 		init();
 	}

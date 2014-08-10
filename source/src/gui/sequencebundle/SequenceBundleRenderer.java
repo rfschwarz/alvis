@@ -58,8 +58,6 @@ public class SequenceBundleRenderer {
 	public static final Color TEXT_COLOR = new Color(0,0,80,255);
 	private static final int COLUMNS_PER_TILE = 5;
 	private static final int MAX_NUMBER_OF_THREADS=1;
-    static final int TANG_L = 20; // curvature of the bundles
-    static final int TANG_R = 20;
 	private static final int MAX_FIND_ALPHA_ITERATIONS=500;
 	
 	private final JSequenceBundle view;
@@ -333,7 +331,7 @@ public class SequenceBundleRenderer {
 				int xto = columnToXCenter(ii+1) - 1 - (int)Math.round(span / 2.0);
 
 				if (ii<view.alignment.getLength()-1) {
-					curves[z][ii]=new CubicCurve2D.Float(xfrom, yPositions[z][ii], xfrom+TANG_L, yPositions[z][ii], xto-TANG_R, yPositions[z][ii+1], xto, yPositions[z][ii+1]);
+					curves[z][ii]=new CubicCurve2D.Float(xfrom, yPositions[z][ii], xfrom + bundleConfig.tangL, yPositions[z][ii], xto - bundleConfig.tangR, yPositions[z][ii+1], xto, yPositions[z][ii+1]);
 				}
 				lines[z][ii] = new Line2D.Float(xfrom-span-1, yPositions[z][ii], xfrom-1, yPositions[z][ii]);
 			}

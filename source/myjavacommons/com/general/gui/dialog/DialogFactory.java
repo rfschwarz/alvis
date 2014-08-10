@@ -294,12 +294,20 @@ public class DialogFactory {
       return false;
     }
 
-	public static boolean showModalOkCancelApplyDialog(final IView view) { return showModalOkCancelApplyDialog(view, defaultComponent); }
-	public static boolean showModalOkCancelApplyDialog(final IView view, Component parentComponent) {
-		JDialog dlg = new JDialog(SwingUtilities.windowForComponent(parentComponent), view.getTitle(),  JDialog.ModalityType.APPLICATION_MODAL);
+	public static boolean showOkCancelApplyDialog(final IView view, boolean modal) { return showOkCancelApplyDialog(view, modal, defaultComponent); }
+	public static boolean showOkCancelApplyDialog(final IView view, boolean modal, Component parentComponent) {
+		JDialog.ModalityType modality;
+		if (modal) {
+			modality = JDialog.ModalityType.APPLICATION_MODAL;
+		} else {
+			modality = JDialog.ModalityType.MODELESS;
+		}
+		JDialog dlg = new JDialog(SwingUtilities.windowForComponent(parentComponent), view.getTitle(),  modality);
 		dlg.setLayout(new BorderLayout());
 		ButtonPanel panButtons = new ButtonPanel(view, true);
-		dlg.add(panButtons, BorderLayout.CENTER);
+		dlg.add(panButtons, BorderLayout.SOUTH);
+		dlg.add(view.getComponent(), BorderLayout.CENTER);
+		dlg.setTitle(view.getTitle());
 		dlg.pack();
 		dlg.addWindowListener(new WindowAdapter() {
 		  @Override
@@ -307,6 +315,7 @@ public class DialogFactory {
 			view.closing();
 		  }
 		});
+		dlg.setLocationRelativeTo(parentComponent);
 		dlg.setVisible(true);
 		return panButtons.getChoice()==ButtonPanel.ButtonPanelChoice.OK;
 	}
@@ -372,13 +381,12 @@ public class DialogFactory {
 		
 		public ButtonPanel(IView view, boolean showApplyButton) {
 			this.view = view;
-			this.setLayout(new FlowLayout(FlowLayout.CENTER));
+			this.setLayout(new FlowLayout(FlowLayout.RIGHT));
+			this.add(cmdOk);
+			this.add(cmdCancel);
 			if (showApplyButton) {
 				this.add(cmdApply);
 			}
-			this.add(cmdCancel);
-			this.add(cmdOk);
-			
 			setupListeners();
 		}
 

@@ -755,83 +755,54 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 	}
 	
 	private void setupConfigListeners() {
-		// selectionEnabled
-		bundleConfig.addPropertyChangeListener(SequenceBundleConfig.PROP_SELECTIONENABLED, new PropertyChangeListener() {
+		// generic listener, do repaint
+		bundleConfig.addPropertyChangeListener(new PropertyChangeListener() {
 			@Override
 			public void propertyChange(PropertyChangeEvent evt) {
-				JSequenceBundle.this.clearSelection();
-			}
-		});
-		
-		// colorModel
-		bundleConfig.addPropertyChangeListener(SequenceBundleConfig.PROP_COLORMODEL, new PropertyChangeListener() {
-			@Override
-			public void propertyChange(PropertyChangeEvent evt) {
-				JSequenceBundle.this.setBackground(bundleConfig.colorModel.getBackgroundColor());				
-				legendRenderer.setBundleConfig(bundleConfig);
-				legendImage = legendRenderer.renderLegend();
-				if (sequenceBundleToolBar!=null) {		
-					sequenceBundleToolBar.update();
+				switch (evt.getPropertyName()) {
+					case SequenceBundleConfig.PROP_SELECTIONENABLED:
+						JSequenceBundle.this.clearSelection();						
+						break;
+					case SequenceBundleConfig.PROP_COLORMODEL:
+						JSequenceBundle.this.setBackground(bundleConfig.colorModel.getBackgroundColor());				
+						legendRenderer.setBundleConfig(bundleConfig);
+						legendImage = legendRenderer.renderLegend();
+						if (sequenceBundleToolBar!=null) {		
+							sequenceBundleToolBar.update();
+						}
+						break;
+					case SequenceBundleConfig.PROP_GAPCHAR:
+						if (bundleConfig.automaticRedraw) {
+							legendImage = legendRenderer.renderLegend();						
+						}
+						break;
+					case SequenceBundleConfig.PROP_DPI: // dpi and cellHeight, render legend and redraw
+					case SequenceBundleConfig.PROP_CELLHEIGHT:
+						if (bundleConfig.automaticRedraw) {
+							legendImage = legendRenderer.renderLegend();						
+						}
+					case SequenceBundleConfig.PROP_CELLWIDTH: // all these only redraw					
+					case SequenceBundleConfig.PROP_HORIZONTALEXTENT:
+					case SequenceBundleConfig.PROP_AUTOMATICREDRAW:
+					case SequenceBundleConfig.PROP_MAXBUNDLEWIDTH:
+					case SequenceBundleConfig.PROP_TANGL:
+					case SequenceBundleConfig.PROP_TANGR:
+					case SequenceBundleConfig.PROP_OFFSETY:	
+						if (bundleConfig.automaticRedraw) {
+							redraw();
+						}
+						break;
+					case SequenceBundleConfig.PROP_SEQUENCEVISIBILITYMODEL:
+						((SequenceVisibilityModel)evt.getOldValue()).removeVisibilityListener(JSequenceBundle.this);
+						if (evt.getNewValue()!=null) {
+							bundleConfig.sequenceVisibilityModel.addVisibilityListener(JSequenceBundle.this);
+						}
+						if (bundleConfig.automaticRedraw) {
+							redraw();
+						}
+						break;
 				}
-			}
-		});
-		
-		// gapChar
-		bundleConfig.addPropertyChangeListener(SequenceBundleConfig.PROP_GAPCHAR, new PropertyChangeListener() {
-			@Override
-			public void propertyChange(PropertyChangeEvent evt) {
-				legendImage = legendRenderer.renderLegend();
-			}
-		});
-		
-		// bundleIndent
-		bundleConfig.addPropertyChangeListener(SequenceBundleConfig.PROP_BUNDLEINDENT, new PropertyChangeListener() {
-			@Override
-			public void propertyChange(PropertyChangeEvent evt) {
-				repaint();
-			}
-		});
-
-		// cellWidth
-		bundleConfig.addPropertyChangeListener(SequenceBundleConfig.PROP_CELLWIDTH, new PropertyChangeListener() {
-			@Override
-			public void propertyChange(PropertyChangeEvent evt) {
-				redraw();
-			}
-		});
-		
-		// showConsensus
-		bundleConfig.addPropertyChangeListener(SequenceBundleConfig.PROP_SHOWCONSENSUS, new PropertyChangeListener() {
-			@Override
-			public void propertyChange(PropertyChangeEvent evt) {
-				repaint();
-			}
-		});
-
-		// showSelection
-		bundleConfig.addPropertyChangeListener(SequenceBundleConfig.PROP_SHOWSELECTION, new PropertyChangeListener() {
-			@Override
-			public void propertyChange(PropertyChangeEvent evt) {
-				repaint();
-			}
-		});
-
-		// sequenceVisibilityModel
-		bundleConfig.addPropertyChangeListener(SequenceBundleConfig.PROP_SEQUENCEVISIBILITYMODEL, new PropertyChangeListener() {
-			@Override
-			public void propertyChange(PropertyChangeEvent evt) {
-				((SequenceVisibilityModel)evt.getOldValue()).removeVisibilityListener(JSequenceBundle.this);
-				if (evt.getNewValue()!=null) {
-					bundleConfig.sequenceVisibilityModel.addVisibilityListener(JSequenceBundle.this);
-				}
-			}
-		});
-
-		// groupVisibility
-		bundleConfig.addPropertyChangeListener(SequenceBundleConfig.PROP_GROUPVISIBILITY, new PropertyChangeListener() {
-			@Override
-			public void propertyChange(PropertyChangeEvent evt) {
-				repaint();
+				repaint(); // repaint in any case
 			}
 		});
 		
@@ -917,7 +888,7 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 		return bundleConfig;
 	}
 
-	public void setBundleConfig(SequenceBundleConfig bundleConfig) {
+	public final void setBundleConfig(SequenceBundleConfig bundleConfig) {
 		SequenceBundleConfig oldconfig = this.bundleConfig;
 		this.bundleConfig = bundleConfig;
 		setupConfigListeners();

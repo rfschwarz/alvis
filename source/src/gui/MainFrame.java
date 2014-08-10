@@ -35,7 +35,7 @@ import gui.actions.ActionFileOpenHistory;
 import gui.actions.ActionFileSave;
 import gui.actions.ActionFileSaveAs;
 import gui.actions.ActionImportAlignment;
-import gui.actions.ActionOptionsColors;
+import gui.sequencebundle.actions.ActionBundleOptions;
 import gui.actions.ActionOptionsSettings;
 import gui.actions.ActionSequencesAlign;
 import gui.actions.ActionSequencesAssignGroup;
@@ -113,7 +113,7 @@ public final class MainFrame extends javax.swing.JFrame {
 	StatusBarManager barManager;
 	AlignmentPropertyHandler alignmentPropertyHandler;
 	SequenceGroupsPropertyHandler sequenceGroupsPropertyHandler;
-	GroupColorsPropertyHandler groupColorsPropertyHandler;
+	BundleConfigPropertyHandler groupColorsPropertyHandler;
 	TreePropertyHandler treePropertyHandler;	
 	private final JMenuItem[] mnuFileOpenHistory = new JMenuItem[8];
 	private final Alvis alvis;
@@ -178,7 +178,8 @@ public final class MainFrame extends javax.swing.JFrame {
 				adjustBundleIndent();
 			}
 		});
-		
+
+		bundleView = new JSequenceBundle();		
 		alignmentPanel.getAlignmentView().addPropertyChangeListener(MultipleAlignmentView.PROP_CHARBOXSIZE, new PropertyChangeListener() {
 			@Override
 			public void propertyChange(PropertyChangeEvent evt) {
@@ -190,7 +191,6 @@ public final class MainFrame extends javax.swing.JFrame {
 		});
 
 		splitMain.setBottomComponent(alignmentPanel);
-		bundleView = new JSequenceBundle();
 
 		scrBundles = new JScrollPane(bundleView, JScrollPane.VERTICAL_SCROLLBAR_ALWAYS, JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
 		scrBundles.getHorizontalScrollBar().setModel(alignmentPanel.getAlignmentScrollPane().getHorizontalScrollBar().getModel());
@@ -205,7 +205,8 @@ public final class MainFrame extends javax.swing.JFrame {
 		mnuBundleLegendAAIndex.setAction(new ActionBundleLegendAAIndex(bundleView));
 		mnuBundleClearColumnAnnotations.setAction(new ActionBundleClearColumnAnnotations(bundleView));
 		mnuFileColumnAnnotations.setAction(new ActionFileImportColumnAnnotations(bundleView));
-
+		mnuOptionsColors.setAction(new ActionBundleOptions(bundleView));
+		
 		progressView.addModel(bundleView.getProgressModel());		
 		
 		phyloWidget = PhyloWidgetManager.createPhyloWidgetWrapper();
@@ -220,7 +221,12 @@ public final class MainFrame extends javax.swing.JFrame {
 			public void menuSelected(MenuEvent e) {
 				mnuSequencesAssignToGroup.removeAll();
 				for (int i=0;i<SequenceGroupsPanel.MAX_GROUPS;i++) {
-					mnuSequencesAssignToGroup.add(new ActionSequencesAssignGroup(alvis.getDataModel().getSequenceGroups(), alignmentPanel.getNameList(), i, alvis.getDataModel().getColorModel().get(i)));
+					mnuSequencesAssignToGroup.add(
+							new ActionSequencesAssignGroup(
+									alvis.getDataModel().getSequenceGroups(), 
+									alignmentPanel.getNameList(), 
+									i, 
+									alvis.getDataModel().getSequenceBundleConfig().getColorModel().get(i)));
 				}
 			}
 			@Override
@@ -236,7 +242,13 @@ public final class MainFrame extends javax.swing.JFrame {
 			public void menuSelected(MenuEvent e) {
 				mnuSequencesSelectByGroup.removeAll();				
 				for (int i=0;i<SequenceGroupsPanel.MAX_GROUPS;i++) {
-					mnuSequencesSelectByGroup.add(new ActionSequencesSelectByGroup(alvis.getDataModel().getAlignment(), alvis.getDataModel().getSequenceGroups(), alignmentPanel.getAlignmentView().getSequenceSelectionModel(), i, alvis.getDataModel().getColorModel().get(i)));
+					mnuSequencesSelectByGroup.add(
+							new ActionSequencesSelectByGroup(
+									alvis.getDataModel().getAlignment(), 
+									alvis.getDataModel().getSequenceGroups(), 
+									alignmentPanel.getAlignmentView().getSequenceSelectionModel(), 
+									i, 
+									alvis.getDataModel().getSequenceBundleConfig().getColorModel().get(i)));
 				}
 			}
 			@Override
@@ -274,8 +286,6 @@ public final class MainFrame extends javax.swing.JFrame {
 		mnuSequencesShowAll.setAction(new ActionSequencesShowAll(alignmentPanel));
 		mnuSequencesInvertSelection.setAction(new ActionSequencesInvertSelection(alignmentPanel.getNameList()));
 
-		adjustBundleIndent();
-		bundleView.getBundleConfig().setCellWidth(alignmentPanel.getAlignmentView().getCharBoxSize() + 2);
     }
     
 	private void adjustBundleIndent() {
@@ -305,7 +315,7 @@ public final class MainFrame extends javax.swing.JFrame {
 		barManager = new StatusBarManager();
 		alignmentPropertyHandler = new AlignmentPropertyHandler();
 		sequenceGroupsPropertyHandler = new SequenceGroupsPropertyHandler();
-		groupColorsPropertyHandler = new GroupColorsPropertyHandler();
+		groupColorsPropertyHandler = new BundleConfigPropertyHandler();
 		treePropertyHandler = new TreePropertyHandler();
 		
 		// init menus
@@ -315,7 +325,7 @@ public final class MainFrame extends javax.swing.JFrame {
 		mnuFileSaveAs.setAction(new ActionFileSaveAs(alvis));
 		mnuFileSave.setAction(new ActionFileSave(alvis));
 		mnuFileNew.setAction(new ActionFileNew(alvis));
-		mnuOptionsColors.setAction(new ActionOptionsColors(alvis.getDataModel()));
+
 		mnuFileHistory.removeAll();
 		for (int i=0;i<FileHistory.getInstance().size();i++) {
 			mnuFileOpenHistory[i]=new JMenuItem(new ActionFileOpenHistory(alvis, i));
@@ -336,14 +346,14 @@ public final class MainFrame extends javax.swing.JFrame {
 		mnuSequencesComputeFisherKernel.setAction(new ActionSequencesComputeFisherKernel(alvis.getDataModel(), this));
 		mnuSequencesComputeAlignmentKernel.setAction(new ActionSequencesComputeAlignmentKernel(alvis.getDataModel(), this));
 		groupsPanel.setSequenceGroups(alvis.getDataModel().getSequenceGroups());		
-		groupsPanel.setSequenceBundleColorModel(alvis.getDataModel().getColorModel());		
+		groupsPanel.setSequenceBundleColorModel(alvis.getDataModel().getSequenceBundleConfig().getColorModel());		
 		alignmentPanel.setSequenceGroups(alvis.getDataModel().getSequenceGroups()); 
-		alignmentPanel.setColorModel(alvis.getDataModel().getColorModel());
+		alignmentPanel.setColorModel(alvis.getDataModel().getSequenceBundleConfig().getColorModel());
 		phyloWidget.setSequenceGroups(alvis.getDataModel().getSequenceGroups());
-		phyloWidget.setColorModel(alvis.getDataModel().getColorModel());
+		phyloWidget.setColorModel(alvis.getDataModel().getSequenceBundleConfig().getColorModel());
 		phyloWidget.setListSelectionModel(alignmentPanel.getNameList().getSelectionModel());
 		bundleView.setSequenceGroups(alvis.getDataModel().getSequenceGroups());
-		bundleView.getBundleConfig().setColorModel(alvis.getDataModel().getColorModel());
+		bundleView.setBundleConfig(alvis.getDataModel().getSequenceBundleConfig());
 		
 		alignmentPropertyHandler.propertyChange(null); // invoke changes specific to a changing alignment
 		if (alvis.getDataModel().getAlignment()!=null) {
@@ -357,6 +367,10 @@ public final class MainFrame extends javax.swing.JFrame {
 				phyloWidget.getUI().zoomToFull();
 			}
 		} 
+		
+		adjustBundleIndent();
+		alignmentPanel.setCharBoxSize(bundleView.getBundleConfig().getCellWidth() - 2);
+		
 	}
     
 	public void toProperties(Properties p) {
@@ -712,18 +726,18 @@ public final class MainFrame extends javax.swing.JFrame {
     private javax.swing.JCheckBoxMenuItem mnuViewTree;
     // End of variables declaration//GEN-END:variables
 
-	private class GroupColorsPropertyHandler implements PropertyChangeListener {
+	private class BundleConfigPropertyHandler implements PropertyChangeListener {
 
-		GroupColorsPropertyHandler() {
-			alvis.getDataModel().addPropertyChangeListener(AlvisDataModel.PROPERTY_COLOR_MODEL, this);
+		BundleConfigPropertyHandler() {
+			alvis.getDataModel().addPropertyChangeListener(AlvisDataModel.PROPERTY_SEQUENCE_BUNDLE_CONFIG, this);
 		}
 		
 		@Override
 		public void propertyChange(PropertyChangeEvent evt) {
-			bundleView.getBundleConfig().setColorModel(alvis.getDataModel().getColorModel());
-			groupsPanel.setSequenceBundleColorModel(alvis.getDataModel().getColorModel());
-			alignmentPanel.setColorModel(alvis.getDataModel().getColorModel());
-			phyloWidget.setColorModel(alvis.getDataModel().getColorModel());
+			bundleView.setBundleConfig(alvis.getDataModel().getSequenceBundleConfig());
+			groupsPanel.setSequenceBundleColorModel(alvis.getDataModel().getSequenceBundleConfig().getColorModel());
+			alignmentPanel.setColorModel(alvis.getDataModel().getSequenceBundleConfig().getColorModel());
+			phyloWidget.setColorModel(alvis.getDataModel().getSequenceBundleConfig().getColorModel());
 			phyloWidget.update();
 		}
 	}

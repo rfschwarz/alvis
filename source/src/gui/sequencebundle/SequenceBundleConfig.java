@@ -12,8 +12,7 @@ import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.logging.Level;
-import java.util.logging.Logger;
+import java.util.Objects;
 
 /**
  *
@@ -38,11 +37,29 @@ public class SequenceBundleConfig {
 	public static final String PROP_DPI = "PROP_DPI";
 	public static final String PROP_OFFSETY = "PROP_OFFSETY";	
 	public static final int DEFAULT_DPI = 72;
+	public static final char DEFAULT_GAPCHAR = '-';
+	
+	public static final int BUNDLEINDENT_MIN = 0;
+	public static final int BUNDLEINDENT_MAX = 10000;
+	public static final int CELLWIDTH_MIN = 5;
+	public static final int CELLWIDTH_MAX = 1000;
+	public static final int CELLHEIGHT_MIN = 5;
+	public static final int CELLHEIGHT_MAX = 1000;
+	public static final int MAXBUNDLEWIDTH_MIN = 5;
+	public static final int MAXBUNDLEWIDTH_MAX = 500;
+	public static final int TANG_MIN = 0;
+	public static final int TANG_MAX = 10000;
+	public static final double HORIZONTALEXTENT_MIN = 0.0;
+	public static final double HORIZONTALEXTEND_MAX = 2.0;
+	public static final int DPI_MIN = 36;
+	public static final int DPI_MAX = 1600;
+	public static final int OFFSETY_MIN = 0;
+	public static final int OFFSETY_MAX = 10000;
 
 	
 	char gapChar = '-';
 	int bundleIndent = 150;
-	int cellWidth = 15;
+	int cellWidth = 40;
 	int maxBundleWidth = 15;	
 	int cellHeight = maxBundleWidth + 4;
 	
@@ -80,6 +97,57 @@ public class SequenceBundleConfig {
 		this.tangL = other.tangL;
 		this.tangR = other.tangR;
 		this.offsetY  = other.offsetY;
+	}
+
+	@Override
+	public boolean equals(Object obj) {
+		if (!(obj instanceof SequenceBundleConfig)) return false;
+		SequenceBundleConfig other =  (SequenceBundleConfig)obj;
+		
+		boolean retval =
+				this.automaticRedraw==other.automaticRedraw &&
+				this.bundleIndent==other.bundleIndent &&
+				this.cellHeight==other.cellHeight &&
+				this.cellWidth==other.cellWidth &&
+				this.colorModel.equals(other.colorModel) &&
+				this.dpi == other.dpi &&
+				this.gapChar == other.gapChar &&
+				this.groupVisibility.equals(other.groupVisibility) &&
+				this.horizontalExtent == other.horizontalExtent &&
+				this.maxBundleWidth == other.maxBundleWidth &&
+				this.selectionEnabled == other.selectionEnabled &&
+				this.sequenceVisibilityModel.equals(other.sequenceVisibilityModel) &&
+				this.showConsensus == other.showConsensus &&
+				this.showSelection == other.showSelection &&
+				this.tangL == other.tangL &&
+				this.tangR == other.tangR &&
+				this.offsetY  == other.offsetY;
+
+		return retval;
+		
+	}
+
+	@Override
+	public int hashCode() {
+		int hash = 7;
+		hash = 29 * hash + this.gapChar;
+		hash = 29 * hash + this.bundleIndent;
+		hash = 29 * hash + this.cellWidth;
+		hash = 29 * hash + this.maxBundleWidth;
+		hash = 29 * hash + this.cellHeight;
+		hash = 29 * hash + this.dpi;
+		hash = 29 * hash + this.tangL;
+		hash = 29 * hash + this.tangR;
+		hash = 29 * hash + Float.floatToIntBits(this.horizontalExtent);
+		hash = 29 * hash + (this.selectionEnabled ? 1 : 0);
+		hash = 29 * hash + (this.automaticRedraw ? 1 : 0);
+		hash = 29 * hash + (this.showConsensus ? 1 : 0);
+		hash = 29 * hash + (this.showSelection ? 1 : 0);
+		hash = 29 * hash + Objects.hashCode(this.colorModel);
+		hash = 29 * hash + Objects.hashCode(this.sequenceVisibilityModel);
+		hash = 29 * hash + Objects.hashCode(this.groupVisibility);
+		hash = 29 * hash + this.offsetY;
+		return hash;
 	}
 	
 	public char getGapChar() {

@@ -13,6 +13,7 @@ import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
 import de.biozentrum.bioinformatik.sequence.Sequence;
 import de.biozentrum.bioinformatik.sequence.SequenceAlphabet;
 import gui.sequencebundle.SequenceBundleColorModel;
+import gui.sequencebundle.SequenceBundleConfig;
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
 import java.io.File;
@@ -49,7 +50,7 @@ public final class AlvisDataModel implements Serializable {
 	private transient PropertyChangeSupport pcs = new PropertyChangeSupport(this);
     public static String PROPERTY_ALIGNMENT="alignment";
 	public static String PROPERTY_SEQUENCE_GROUPS="sequenceGroups";
-	public static String PROPERTY_COLOR_MODEL="groupColors";
+	public static String PROPERTY_SEQUENCE_BUNDLE_CONFIG="groupColors";
 	public static String PROPERTY_PROFILE_HMM="profileHMM";
 	public static String PROPERTY_FISHER_SCORES="fisherScores";
 	public static String PROPERTY_KERNELS="kernels";
@@ -64,7 +65,7 @@ public final class AlvisDataModel implements Serializable {
     private MultipleAlignment alignment;
 	private final Map<Sequence, Integer> sequenceGroups;
 	private final Map<Nameable, DoubleMatrix> kernelMatrices;
-	private SequenceBundleColorModel colorModel;
+	private SequenceBundleConfig sequenceBundleConfig;
 	private ProfileHMM profileHMM;
 	private FisherScoresMatrix fisherScores;
 	private DoubleMatrix[] fisherKernelSVD;
@@ -73,7 +74,7 @@ public final class AlvisDataModel implements Serializable {
 	private transient File file=null;
 	
     public AlvisDataModel() {
-		colorModel = new SequenceBundleColorModel();
+		sequenceBundleConfig = new SequenceBundleConfig();
 		sequenceGroups = new MapDefaultValueDecorator<>(new HashMap<Sequence, Integer>(), 0);
 		this.kernelMatrices = new HashMap<>();
     }
@@ -153,20 +154,18 @@ public final class AlvisDataModel implements Serializable {
 	/**
 	 * @return the groupColors
 	 */
-	public SequenceBundleColorModel getColorModel() {
-		return colorModel;
+	public SequenceBundleConfig getSequenceBundleConfig() {
+		return sequenceBundleConfig;
 	}
 
 	/**
-	 * @param colorModel
+	 * @param sequenceBundleConfig
 	 */
-	public void setColorModel(SequenceBundleColorModel colorModel) {
+	public void setSequenceBundleConfig(SequenceBundleConfig sequenceBundleConfig) {
 		checkEDT();
-		SequenceBundleColorModel oldval = this.colorModel;
-		if (!oldval.equals(colorModel)) {
-			this.colorModel = colorModel;
-			this.pcs.firePropertyChange(PROPERTY_COLOR_MODEL, oldval, this.colorModel);
-		}
+		SequenceBundleConfig oldval = this.sequenceBundleConfig;
+		this.sequenceBundleConfig = sequenceBundleConfig;
+		this.pcs.firePropertyChange(PROPERTY_SEQUENCE_BUNDLE_CONFIG, oldval, this.sequenceBundleConfig);
 	}
 	
 	public static AlvisDataModel load(File file) throws IOException, ClassNotFoundException {
