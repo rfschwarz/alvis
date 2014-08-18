@@ -101,6 +101,18 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 	ColumnAnnotation columnAnnotation;
 	private Color[] columnAnnotationColorGradient;
 			
+	// image variables
+	DiskMemImage[] sequenceImage;
+	DiskMemImage selectedSequenceImage;
+	BufferedImage selectionCaret;
+	BufferedImage selectionMarker;	
+	BufferedImage columnMarker;	
+	BufferedImage backgroundImageLegend;
+	BufferedImage backgroundImageHorizontalLines;
+	BufferedImage backgroundImageVerticalLines;
+	BufferedImage backgroundImageColumnHeader;
+	// end image variables
+	
 	public JSequenceBundle() {
 		this(null, null, new SequenceBundleConfig());
 	}
@@ -254,9 +266,9 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 		gc.setColor(bundleConfig.colorModel.getBackgroundColor());
 		gc.fillRect(0, 0, getWidth(), getHeight());
 
-		fillToRight(gc, bundleRenderer.getBackgroundImageHorizontalLines(), width, SequenceBundleRenderer.OFFSET_X + getVisibleRect().x, 0);
+		fillToRight(gc, backgroundImageHorizontalLines, width, SequenceBundleRenderer.OFFSET_X + getVisibleRect().x, 0);
 		gc.drawImage(legendImage, getVisibleRect().x,0,null);		
-		fillToRight(gc, bundleRenderer.getBackgroundImageVerticalLines(), getVisibleRect().width + getVisibleRect().x, bundleConfig.bundleIndent, bundleConfig.bundleIndent + getVisibleRect().x - bundleConfig.cellWidth / 2);
+		fillToRight(gc, backgroundImageVerticalLines, getVisibleRect().width + getVisibleRect().x, bundleConfig.bundleIndent, bundleConfig.bundleIndent + getVisibleRect().x - bundleConfig.cellWidth / 2);
 
 		// from here on extend clipping area to precent drawing onto legend
 		Rectangle r = getVisibleRect();
@@ -267,7 +279,7 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 		at.setToTranslation(bundleConfig.bundleIndent, 0);
 		for (int group:bundleRenderer.groupIDs) {
 			if (bundleConfig.groupVisibility.get(group)){
-				DiskMemImage si = bundleRenderer.getSequenceImage(group);
+				DiskMemImage si = sequenceImage[group];
 				gc.drawRenderedImage(si, at);
 				
 			}
@@ -289,13 +301,13 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 		}
 		
 		if (bundleConfig.showSelection) {
-			gc.drawRenderedImage(bundleRenderer.getSelectedSequenceImage(), at);
+			gc.drawRenderedImage(selectedSequenceImage, at);
 		}
 		
 		// draw selection markers
 		for (GridPoint gp:gridSelectionModel.getSelectedGridPoints()) {
 			Point p = gridToPixel(gp);
-			gc.drawImage(bundleRenderer.getSelectionMarker(), p.x, p.y, null);
+			gc.drawImage(selectionMarker, p.x, p.y, null);
 		}
 
 		// draw column values
@@ -313,7 +325,7 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 		}
 		
 		// draw column header
-		gc.drawImage(visibleSubImage(bundleRenderer.getBackgroundImageColumnHeader()), bundleConfig.bundleIndent+getVisibleRect().x, 0, null);
+		gc.drawImage(visibleSubImage(backgroundImageColumnHeader), bundleConfig.bundleIndent+getVisibleRect().x, 0, null);
 		
 		// draw selection caret
 		GridPoint.GridRectangle markers;
@@ -330,16 +342,16 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 //			gc.setColor(bundleConfig.colorModel.selectionCaretColor);
 //			gc.setStroke(new BasicStroke(2));
 //			gc.drawRect(p1.x+1, p1.y+1, p2.x-p1.x-1, p2.y-p1.y-1);
-			gc.drawImage(bundleRenderer.getSelectionCaret(), p1.x, p1.y,null);
+			gc.drawImage(selectionCaret, p1.x, p1.y,null);
 		}
 		
 		// draw column markers
 		int[] selectedCols = GUIutils.getSelectedIndices(gridSelectionModel.getColSelectionModel());
 		for (int i:selectedCols){
 			Point pixel = gridToPixel(new GridPoint(i,0));
-			pixel.translate(bundleConfig.cellWidth / 2 - bundleRenderer.getColumnMarker().getWidth() / 2, 0);
+			pixel.translate(bundleConfig.cellWidth / 2 - columnMarker.getWidth() / 2, 0);
 			pixel.y = pixel.y - 2 * bundleConfig.cellHeight;
-			gc.drawImage(bundleRenderer.getColumnMarker(), pixel.x, pixel.y, null);
+			gc.drawImage(columnMarker, pixel.x, pixel.y, null);
 		}
 		
 		
@@ -348,7 +360,16 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 	
 	public void redraw() {
 		bundleRenderer.init();
-//		repaint();
+		this.backgroundImageColumnHeader=bundleRenderer.renderColumnHeaders();
+		this.backgroundImageHorizontalLines=bundleRenderer.renderBackgroundHorizontalLines();
+		this.backgroundImageVerticalLines=bundleRenderer.renderBackgroundVerticalLines();
+		this.columnMarker=bundleRenderer.renderColumnMarker();
+		this.selectionCaret=bundleRenderer.renderSelectionCaret();
+		this.selectionMarker=bundleRenderer.renderSelectionMarker();
+		this.sequenceImage = bundleRenderer.renderSequences();
+		this.selectedSequenceImage = bundleRenderer.renderSelectedSequences(GUIutils.getSelectedIndices(sequenceSelectionModel));
+		
+		repaint();
 	}
 	
 	public void scrollColumnToCenter(int column) {
@@ -374,6 +395,8 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 		final int height = imageRenderer.getDrawingAreaHeight();
 		final DiskMemImage theImage = imageRenderer.createDiskMemImage(width, height);
 		
+		final DiskMemImage[] groupImages = new DiskMemImage[imageRenderer.numberOfGroups];
+		
 		imageRenderer.addSequenceBundleRendererListener(new SequenceBundleRendererListener() {
 			// react to renderer events
 			@Override
@@ -394,20 +417,15 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 				gc.fillRect(0, 0, width, height);
 				gc.setTransform(new AffineTransform());
 
-				fillToRight(gc, imageRenderer.getBackgroundImageHorizontalLines(), theImage.getWidth(), 0,0);
+				fillToRight(gc, imageRenderer.renderBackgroundHorizontalLines(), theImage.getWidth(), 0,0);
 				gc.drawImage(legend, 0,0,null);		
-				gc.drawImage(imageRenderer.getBackgroundImageColumnHeader(), legend.getWidth(), 0, null);
-				try {
-					ImageIO.write(imageRenderer.getBackgroundImageHorizontalLines(), "png", new File("./testx.png"));
-				} catch (IOException ex) {
-					Logger.getLogger(JSequenceBundle.class.getName()).log(Level.SEVERE, null, ex);
-				}
-				fillToRight(gc, imageRenderer.getBackgroundImageVerticalLines(), theImage.getWidth(), legend.getWidth(),0);
+				gc.drawImage(imageRenderer.renderColumnHeaders(), legend.getWidth(), 0, null);
+				fillToRight(gc, imageRenderer.renderBackgroundVerticalLines(), theImage.getWidth(), legend.getWidth(),0);
 
 				for (int group:imageRenderer.groupIDs) {
 					AffineTransform at = new AffineTransform();
 					at.setToTranslation(legend.getWidth(), 0);
-					gc.drawRenderedImage(imageRenderer.getSequenceImage(group), at);
+					gc.drawRenderedImage(groupImages[group], at);
 				}
 				gc.dispose();
 				try {
@@ -431,7 +449,9 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 				progressModel.setValue(e.getCurrentValue());
 			}
 		});
-		imageRenderer.init();
+		
+		imageRenderer.renderSequences(groupImages);
+		
 	}
 	
 	private void fillToRight(Graphics2D g, BufferedImage img, int targetWidth, int offset, int threshold) {

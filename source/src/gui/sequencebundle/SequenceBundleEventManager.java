@@ -305,7 +305,7 @@ public class SequenceBundleEventManager {
 				if (!e.getValueIsAdjusting()) {
 					int[] selected = GUIutils.getSelectedIndices(view.sequenceSelectionModel);
 					System.out.println("moep (" + selected.length + ")");					
-					view.bundleRenderer.renderSelectedSequences(selected);
+					view.selectedSequenceImage = view.bundleRenderer.renderSelectedSequences(selected);
 					view.repaint();
 				}
 			}
