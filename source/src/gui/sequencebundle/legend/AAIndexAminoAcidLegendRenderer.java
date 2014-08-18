@@ -20,6 +20,7 @@ import static gui.sequencebundle.legend.AbstractLegendRenderer.DEFAULT_TEXT_SIZE
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Font;
+import java.awt.FontMetrics;
 import java.awt.Graphics2D;
 import java.awt.font.TextLayout;
 import java.awt.geom.AffineTransform;
@@ -60,7 +61,7 @@ public class AAIndexAminoAcidLegendRenderer extends AbstractLegendRenderer{
 	}
 
 	protected  void initSize() {
-		legendSize = new Dimension(DEFAULT_OFFSET_X + 150, bundleConfig.getOffsetY() + (alphabet.size()+1)* bundleConfig.getCellHeight());		
+		legendSize = new Dimension(DEFAULT_OFFSET_X + 170, bundleConfig.getOffsetY() + (alphabet.size()+1)* bundleConfig.getCellHeight());		
 	}
 	
 	
@@ -76,6 +77,7 @@ public class AAIndexAminoAcidLegendRenderer extends AbstractLegendRenderer{
 	
 	@Override
 	public BufferedImage renderLegend() {
+		initSize();
 		int offsetY = bundleConfig.getOffsetY();
 		int cellHeight = bundleConfig.getCellHeight();
 
@@ -92,13 +94,16 @@ public class AAIndexAminoAcidLegendRenderer extends AbstractLegendRenderer{
 		int to = offsetY + (alphabet.size()+1) * cellHeight;
 		int textpos = (to+from)/2 + (int)tl.getBounds().getWidth()/2;
 		
-		g.translate(DEFAULT_OFFSET_X + 145, textpos);
+		g.translate(DEFAULT_OFFSET_X + 160, textpos);
 		g.rotate((float) Math.toRadians(-90));		
 		g.drawString(text, 0, 0);
 		g.setTransform(trans);
 		
         for (int i=0; i<=getAlphabet().size(); i++) {
-			int pos = offsetY + (i+1) * cellHeight - (cellHeight-(fontSize-5))/2; 
+			int centerY = offsetY + (i+1) * cellHeight - (cellHeight/2);			
+			FontMetrics fontMetrics = g.getFontMetrics();
+			int pos = centerY + fontMetrics.getAscent()/2;			
+
             if (i<getAlphabet().size()) {
 				Character letter = getAlphabet().characterAt(i);
 				String threeLetter;
@@ -129,10 +134,11 @@ public class AAIndexAminoAcidLegendRenderer extends AbstractLegendRenderer{
 				if (value!=null && !value.isNaN()) {
 					f = new Font(g.getFont().getName(), g.getFont().getStyle(), DEFAULT_TEXT_SIZE_ALPHABET-4);
 					g.setFont(f);
-					g.drawString(new DecimalFormat("##.##").format(value), DEFAULT_OFFSET_X + 80 + cellHeight, offsetY + (i+1)*cellHeight - 5);
+					FontMetrics fm = g.getFontMetrics();
+					g.drawString(new DecimalFormat("##.##").format(value), DEFAULT_OFFSET_X + 110, centerY + fm.getAscent()/2);
 				}
 				g.setColor(chemPropColor);
-				g.fillRect(DEFAULT_OFFSET_X + 70, offsetY + i*cellHeight, cellHeight, cellHeight);
+				g.fillRect(DEFAULT_OFFSET_X + 70, offsetY + i*cellHeight, 25, cellHeight);
 				
             } else {
 				Font f = new Font(g.getFont().getName(), g.getFont().getStyle(), DEFAULT_TEXT_SIZE_ALPHABET);

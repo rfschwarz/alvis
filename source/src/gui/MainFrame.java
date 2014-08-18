@@ -35,7 +35,6 @@ import gui.actions.ActionFileOpenHistory;
 import gui.actions.ActionFileSave;
 import gui.actions.ActionFileSaveAs;
 import gui.actions.ActionImportAlignment;
-import gui.sequencebundle.actions.ActionBundleOptions;
 import gui.actions.ActionOptionsSettings;
 import gui.actions.ActionSequencesAlign;
 import gui.actions.ActionSequencesAssignGroup;
@@ -62,12 +61,14 @@ import gui.sequencebundle.actions.ActionBundleClearColumnAnnotations;
 import gui.sequencebundle.actions.ActionBundleExport;
 import gui.sequencebundle.actions.ActionBundleLegendAAIndex;
 import gui.sequencebundle.actions.ActionBundleLegendDefault;
+import gui.sequencebundle.actions.ActionBundleOptions;
 import gui.sequencebundle.actions.ActionBundleRedraw;
 import gui.sequencebundle.actions.ActionBundleShowAllGroups;
 import gui.sequencebundle.actions.ActionBundleShowConsensus;
 import gui.sequencebundle.actions.ActionBundleShowGroup;
 import gui.sequencebundle.actions.ActionBundleShowSelection;
 import java.awt.BorderLayout;
+import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.Toolkit;
 import java.awt.event.WindowAdapter;
@@ -183,6 +184,7 @@ public final class MainFrame extends javax.swing.JFrame {
 		alignmentPanel.getAlignmentView().addPropertyChangeListener(MultipleAlignmentView.PROP_CHARBOXSIZE, new PropertyChangeListener() {
 			@Override
 			public void propertyChange(PropertyChangeEvent evt) {
+				// adjust bundle charBoxSize
 				Integer newval = ((Integer)evt.getNewValue());
 				if (bundleView.getBundleConfig().getCellWidth()-2 != newval) {
 					bundleView.getBundleConfig().setCellWidth(newval + 2);
@@ -730,6 +732,13 @@ public final class MainFrame extends javax.swing.JFrame {
 
 		BundleConfigPropertyHandler() {
 			alvis.getDataModel().addPropertyChangeListener(AlvisDataModel.PROPERTY_SEQUENCE_BUNDLE_CONFIG, this);
+			alvis.getDataModel().getSequenceBundleConfig().addPropertyChangeListener(new PropertyChangeListener() {
+				@Override
+				public void propertyChange(PropertyChangeEvent evt) {
+					configChanged(evt);
+				}
+			});
+			
 		}
 		
 		@Override
@@ -739,6 +748,26 @@ public final class MainFrame extends javax.swing.JFrame {
 			alignmentPanel.setColorModel(alvis.getDataModel().getSequenceBundleConfig().getColorModel());
 			phyloWidget.setColorModel(alvis.getDataModel().getSequenceBundleConfig().getColorModel());
 			phyloWidget.update();
+			alvis.getDataModel().getSequenceBundleConfig().addPropertyChangeListener(new PropertyChangeListener() {
+				@Override
+				public void propertyChange(PropertyChangeEvent evt) {
+					configChanged(evt);
+				}
+			});
+			
+		}
+		
+		private void configChanged(PropertyChangeEvent evt) {
+			switch (evt.getPropertyName()) {
+				case SequenceBundleConfig.PROP_COLORMODEL:
+					groupsPanel.setSequenceBundleColorModel(alvis.getDataModel().getSequenceBundleConfig().getColorModel());
+					alignmentPanel.setColorModel(alvis.getDataModel().getSequenceBundleConfig().getColorModel());
+					break;
+				case SequenceBundleConfig.PROP_CELLWIDTH:
+					int newval = ((Integer)evt.getNewValue());
+					alignmentPanel.setCharBoxSize(newval - 2);
+					
+			}
 		}
 	}
 	
@@ -816,13 +845,18 @@ public final class MainFrame extends javax.swing.JFrame {
 				
 				panMain.add(splitMain, BorderLayout.CENTER);
 				final SequenceBundleToolBar sbtb = bundleView.createSequenceBundleToolBar();
-				sbtb.getSpinModelCellWidth().addChangeListener(new ChangeListener() {
-					@Override
-					public void stateChanged(ChangeEvent e) {
-						int newval = sbtb.getSpinModelCellWidth().getNumber().intValue();
-						alignmentPanel.setCharBoxSize(newval - 2);
-					}
-				});
+//				sbtb.getSpinModelCellWidth().addChangeListener(new ChangeListener() {
+//					@Override
+//					public void stateChanged(ChangeEvent e) {
+//						int newval = sbtb.getSpinModelCellWidth().getNumber().intValue();
+//						alignmentPanel.setCharBoxSize(newval - 2);
+//					}
+//				});
+				BorderLayout l = (BorderLayout) panMain.getLayout();
+				Component c = l.getLayoutComponent(BorderLayout.NORTH);
+				if (c!=null) {
+					panMain.remove(c);
+				}
 				panMain.add(sbtb, BorderLayout.NORTH);
 				
 				bundleConfig.setAutomaticRedraw(true);

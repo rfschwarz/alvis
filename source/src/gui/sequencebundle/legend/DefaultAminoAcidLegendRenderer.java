@@ -15,6 +15,7 @@ import static gui.sequencebundle.legend.AbstractLegendRenderer.DEFAULT_TEXT_SIZE
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Font;
+import java.awt.FontMetrics;
 import java.awt.Graphics2D;
 import java.awt.font.TextLayout;
 import java.awt.geom.AffineTransform;
@@ -32,7 +33,7 @@ import org.biojava.bio.symbol.Symbol;
  *
  * @author Roland Schwarz (rfs32@cam.ac.uk)
  */
-public class DefaultAminoAcidLegendRenderer extends AbstractLegendRenderer{
+public final class DefaultAminoAcidLegendRenderer extends AbstractLegendRenderer{
 	static final int CATEGORY_TEXT_SIZE=18;
 	
 	static final Color COLOR_CHARGED = new Color(166,206,227);
@@ -99,6 +100,7 @@ public class DefaultAminoAcidLegendRenderer extends AbstractLegendRenderer{
 		initSize();
 	}
 
+	@Override
 	protected void initSize() {
 		legendSize = new  Dimension(DEFAULT_OFFSET_X + 150, bundleConfig.getOffsetY() + (alphabet.size()+1)*bundleConfig.getCellHeight());
 	}
@@ -106,6 +108,7 @@ public class DefaultAminoAcidLegendRenderer extends AbstractLegendRenderer{
 	
 	@Override
 	public BufferedImage renderLegend() {
+		initSize();
 		BufferedImage img = createBufferedImage(legendSize.width, legendSize.height);
 		Graphics2D g = createBufferedImageGraphics(img);
 
@@ -115,9 +118,12 @@ public class DefaultAminoAcidLegendRenderer extends AbstractLegendRenderer{
 
 		int offsetY = bundleConfig.getOffsetY();
 		int cellHeight = bundleConfig.getCellHeight();
-		int fontSize = bundleConfig.getCellHeight() - 2;
         for (int i=0; i<=getAlphabet().size(); i++) {
-			int pos = offsetY + (i+1) * cellHeight - (cellHeight-(fontSize-5))/2; 
+			int centerY = offsetY + (i+1) * cellHeight - (cellHeight/2);			
+			FontMetrics fontMetrics = g.getFontMetrics();
+			int pos = centerY + fontMetrics.getAscent()/2;			
+				
+			
             if (i<getAlphabet().size()) {
 				Character letter = getAlphabet().characterAt(i);
 				String threeLetter;
@@ -132,7 +138,8 @@ public class DefaultAminoAcidLegendRenderer extends AbstractLegendRenderer{
 				} catch (BioException ex) {
 					threeLetter="<unk>";
 				}
-				
+
+			//int pos = offsetY + (i+1) * cellHeight - (cellHeight-(fontSize-5))/2; 
 				Color chemPropColor=chemPropColor = colorMap.get(aaMap.get(letter));
 				if (chemPropColor==null) {
 					chemPropColor=COLOR_ELSE;
@@ -142,7 +149,7 @@ public class DefaultAminoAcidLegendRenderer extends AbstractLegendRenderer{
 				g.drawString(Character.toString(letter), DEFAULT_OFFSET_X, pos);
 				g.drawString(threeLetter, DEFAULT_OFFSET_X + 30, pos);
 				g.setColor(chemPropColor);
-				g.fillRect(DEFAULT_OFFSET_X + 80, offsetY + i*cellHeight, cellHeight, cellHeight);
+				g.fillRect(DEFAULT_OFFSET_X + 80, offsetY + i*cellHeight, 25, cellHeight);
             } else {
 				g.setColor(bundleConfig.getColorModel().getFontColor());
                 g.drawString(Character.toString(DEFAULT_GAP_CHAR), DEFAULT_OFFSET_X, pos);
@@ -157,7 +164,7 @@ public class DefaultAminoAcidLegendRenderer extends AbstractLegendRenderer{
 		// draw legend for charged
 		g.setColor(COLOR_CHARGED);
 		String text = legendMap.get(Category.CHARGED);
-		g.translate(DEFAULT_OFFSET_X + 125, getTextPositionForCentering(g, text, 'Q', 'R', offsetY, cellHeight));
+		g.translate(DEFAULT_OFFSET_X + 130, getTextPositionForCentering(g, text, 'Q', 'R', offsetY, cellHeight));
 		g.rotate((float) Math.toRadians(-90));		
 		g.drawString(text, 0,0);
 		g.setTransform(trans);
@@ -165,7 +172,7 @@ public class DefaultAminoAcidLegendRenderer extends AbstractLegendRenderer{
 		// draw legend for polar
 		g.setColor(COLOR_POLAR);
 		text = legendMap.get(Category.POLAR);
-		g.translate(DEFAULT_OFFSET_X + 125, getTextPositionForCentering(g, text, 'A', 'Q', offsetY, cellHeight));
+		g.translate(DEFAULT_OFFSET_X + 130, getTextPositionForCentering(g, text, 'A', 'Q', offsetY, cellHeight));
 		g.rotate((float) Math.toRadians(-90));		
 		g.drawString(text, 0,0);
 		g.setTransform(trans);
@@ -173,7 +180,7 @@ public class DefaultAminoAcidLegendRenderer extends AbstractLegendRenderer{
 		// draw legend for hydrophobic
 		g.setColor(COLOR_HYDROPHOBIC);
 		text = legendMap.get(Category.HYDROPHOBIC);
-		g.translate(DEFAULT_OFFSET_X + 125, getTextPositionForCentering(g, text, 'U', 'A', offsetY, cellHeight));
+		g.translate(DEFAULT_OFFSET_X + 130, getTextPositionForCentering(g, text, 'U', 'A', offsetY, cellHeight));
 		g.rotate((float) Math.toRadians(-90));		
 		g.drawString(text, 0,0);
 		g.setTransform(trans);

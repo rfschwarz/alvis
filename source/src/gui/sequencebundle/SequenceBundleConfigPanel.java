@@ -7,8 +7,6 @@
 package gui.sequencebundle;
 
 import com.general.mvc.view.IView;
-import gui.sequencebundle.SequenceBundleColorPanel;
-import gui.sequencebundle.SequenceBundleConfig;
 import java.awt.BorderLayout;
 import java.awt.Component;
 import javax.swing.JPanel;
@@ -45,24 +43,17 @@ public class SequenceBundleConfigPanel extends JPanel implements IView{
 
 	@Override
 	public void save() {
-		bundleConfig.setBundleIndent(optionsPanel.modelBundleIndent.getNumber().intValue());
 		bundleConfig.setCellHeight(optionsPanel.modelCellHeight.getNumber().intValue());
 		bundleConfig.setCellWidth(optionsPanel.modelCellWidth.getNumber().intValue());
 		bundleConfig.setDpi(optionsPanel.modelDpi.getNumber().intValue());
-		String gap = optionsPanel.getGapChar();
-		char gapChar;
-		if (gap.length()>0) {
-			gapChar = gap.charAt(0);
-		} else {
-			gapChar = SequenceBundleConfig.DEFAULT_GAPCHAR;
-		}
-		bundleConfig.setGapChar(gapChar);
 		bundleConfig.setHorizontalExtent(optionsPanel.modelHorizontalExtent.getNumber().floatValue());
 		bundleConfig.setMaxBundleWidth(optionsPanel.modelMaxBundleWidth.getNumber().intValue());
 		bundleConfig.setOffsetY(optionsPanel.modelOffsetY.getNumber().intValue());
 		bundleConfig.setTangL(optionsPanel.modelTangL.getNumber().intValue());
 		bundleConfig.setTangR(optionsPanel.modelTangR.getNumber().intValue());
-		bundleConfig.setColorModel(colorPanel.getModel());
+		bundleConfig.setColorModel(new SequenceBundleColorModel(colorPanel.getModel()));
+		bundleConfig.setAntiAliasing(optionsPanel.chkAntiAliasing.isSelected());
+		bundleConfig.setSpeedOverQuality(!optionsPanel.chkSpeed.isSelected());
 	}
 
 	@Override

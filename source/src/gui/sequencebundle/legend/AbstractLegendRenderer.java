@@ -90,7 +90,7 @@ public abstract class AbstractLegendRenderer {
 	
 	Graphics2D createBufferedImageGraphics(BufferedImage img) {
 		Graphics2D g = img.createGraphics();
-		GUIutils.setQualityRenderingHints(g);
+		GUIutils.setQualityRenderingHints(g, bundleConfig.getAntiAliasing(), bundleConfig.getSpeedOverQuality());
 		g.scale(bundleConfig.getDpi() / SequenceBundleConfig.DEFAULT_DPI, bundleConfig.getDpi() / SequenceBundleConfig.DEFAULT_DPI);
 		return g;
 	}

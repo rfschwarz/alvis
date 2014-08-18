@@ -36,7 +36,9 @@ public class SequenceBundleConfig {
 	public static final String PROP_GROUPVISIBILITY = "PROP_GROUPVISIBILITY";
 	public static final String PROP_DPI = "PROP_DPI";
 	public static final String PROP_OFFSETY = "PROP_OFFSETY";	
-	public static final int DEFAULT_DPI = 72;
+	public static final String PROP_ANTIALIASING = "PROP_ANTIALIASING";
+	public static final String PROP_SPEEDOVERQUALITY = "PROP_SPEEDOVERQUALITY";
+	
 	public static final char DEFAULT_GAPCHAR = '-';
 	
 	public static final int BUNDLEINDENT_MIN = 0;
@@ -53,8 +55,11 @@ public class SequenceBundleConfig {
 	public static final double HORIZONTALEXTEND_MAX = 2.0;
 	public static final int DPI_MIN = 36;
 	public static final int DPI_MAX = 1600;
+	public static final double DEFAULT_DPI = 72.0; // must be double
 	public static final int OFFSETY_MIN = 0;
 	public static final int OFFSETY_MAX = 10000;
+
+
 
 	
 	char gapChar = '-';
@@ -63,7 +68,7 @@ public class SequenceBundleConfig {
 	int maxBundleWidth = 15;	
 	int cellHeight = maxBundleWidth + 4;
 	
-	int dpi = DEFAULT_DPI;
+	int dpi = (int)DEFAULT_DPI;
 	int tangL = 20;
 	int tangR = 20;
 	float horizontalExtent = 0.4f;
@@ -74,9 +79,11 @@ public class SequenceBundleConfig {
 	SequenceBundleColorModel colorModel = new SequenceBundleColorModel();
 	SequenceVisibilityModel sequenceVisibilityModel = new SequenceVisibilityModel();
 	Map<Integer, Boolean> groupVisibility = new MapDefaultValueDecorator<>(new HashMap<Integer, Boolean>(), true);
-	int offsetY = SequenceBundleRenderer.OFFSET_Y;
+	int offsetY = 40;
+	boolean antiAliasing = true;
+	boolean speedOverQuality = false;
 	
-	private final transient PropertyChangeSupport propertyChangeSupport = new java.beans.PropertyChangeSupport(this);	
+	final transient PropertyChangeSupport propertyChangeSupport = new java.beans.PropertyChangeSupport(this);	
 
 	public SequenceBundleConfig() {}
 	public SequenceBundleConfig(SequenceBundleConfig other) {
@@ -97,6 +104,8 @@ public class SequenceBundleConfig {
 		this.tangL = other.tangL;
 		this.tangR = other.tangR;
 		this.offsetY  = other.offsetY;
+		this.antiAliasing = other.antiAliasing;
+		this.speedOverQuality = other.speedOverQuality;
 	}
 
 	@Override
@@ -121,35 +130,38 @@ public class SequenceBundleConfig {
 				this.showSelection == other.showSelection &&
 				this.tangL == other.tangL &&
 				this.tangR == other.tangR &&
-				this.offsetY  == other.offsetY;
-
+				this.offsetY  == other.offsetY &&
+				this.antiAliasing == other.antiAliasing &&
+				this.speedOverQuality == other.speedOverQuality;
 		return retval;
 		
 	}
 
 	@Override
 	public int hashCode() {
-		int hash = 7;
-		hash = 29 * hash + this.gapChar;
-		hash = 29 * hash + this.bundleIndent;
-		hash = 29 * hash + this.cellWidth;
-		hash = 29 * hash + this.maxBundleWidth;
-		hash = 29 * hash + this.cellHeight;
-		hash = 29 * hash + this.dpi;
-		hash = 29 * hash + this.tangL;
-		hash = 29 * hash + this.tangR;
-		hash = 29 * hash + Float.floatToIntBits(this.horizontalExtent);
-		hash = 29 * hash + (this.selectionEnabled ? 1 : 0);
-		hash = 29 * hash + (this.automaticRedraw ? 1 : 0);
-		hash = 29 * hash + (this.showConsensus ? 1 : 0);
-		hash = 29 * hash + (this.showSelection ? 1 : 0);
-		hash = 29 * hash + Objects.hashCode(this.colorModel);
-		hash = 29 * hash + Objects.hashCode(this.sequenceVisibilityModel);
-		hash = 29 * hash + Objects.hashCode(this.groupVisibility);
-		hash = 29 * hash + this.offsetY;
+		int hash = 5;
+		hash = 59 * hash + this.gapChar;
+		hash = 59 * hash + this.bundleIndent;
+		hash = 59 * hash + this.cellWidth;
+		hash = 59 * hash + this.maxBundleWidth;
+		hash = 59 * hash + this.cellHeight;
+		hash = 59 * hash + this.dpi;
+		hash = 59 * hash + this.tangL;
+		hash = 59 * hash + this.tangR;
+		hash = 59 * hash + Float.floatToIntBits(this.horizontalExtent);
+		hash = 59 * hash + (this.selectionEnabled ? 1 : 0);
+		hash = 59 * hash + (this.automaticRedraw ? 1 : 0);
+		hash = 59 * hash + (this.showConsensus ? 1 : 0);
+		hash = 59 * hash + (this.showSelection ? 1 : 0);
+		hash = 59 * hash + Objects.hashCode(this.colorModel);
+		hash = 59 * hash + Objects.hashCode(this.sequenceVisibilityModel);
+		hash = 59 * hash + Objects.hashCode(this.groupVisibility);
+		hash = 59 * hash + this.offsetY;
+		hash = 59 * hash + (this.antiAliasing ? 1 : 0);
+		hash = 59 * hash + (this.speedOverQuality ? 1 : 0);
 		return hash;
 	}
-	
+
 	public char getGapChar() {
 		return gapChar;
 	}
@@ -341,6 +353,26 @@ public class SequenceBundleConfig {
 		int oldOffsetY = this.offsetY;
 		this.offsetY = offsetY;
 		propertyChangeSupport.firePropertyChange(PROP_OFFSETY, oldOffsetY, offsetY);
+	}
+
+	public boolean getAntiAliasing() {
+		return antiAliasing;
+	}
+
+	public void setAntiAliasing(boolean antiAliasing) {
+		boolean oldAntiAliasing = this.antiAliasing;
+		this.antiAliasing = antiAliasing;
+		propertyChangeSupport.firePropertyChange(PROP_ANTIALIASING, oldAntiAliasing, antiAliasing);
+	}
+
+	public boolean getSpeedOverQuality() {
+		return speedOverQuality;
+	}
+
+	public void setSpeedOverQuality(boolean speedOverQuality) {
+		boolean oldSpeedOverQuality = this.speedOverQuality;
+		this.speedOverQuality = speedOverQuality;
+		propertyChangeSupport.firePropertyChange(PROP_SPEEDOVERQUALITY, oldSpeedOverQuality, speedOverQuality);
 	}
 
 }

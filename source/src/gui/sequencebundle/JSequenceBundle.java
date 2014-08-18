@@ -30,6 +30,7 @@ import gui.sequencebundle.event.SequenceBundlesMouseListener;
 import gui.sequencebundle.legend.AbstractLegendRenderer;
 import gui.sequencebundle.tooltip.SBToolTipFactory;
 import gui.sequencebundle.tooltip.SBToolTipPanel;
+import java.awt.AlphaComposite;
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Dimension;
@@ -44,15 +45,11 @@ import java.awt.event.MouseListener;
 import java.awt.event.MouseMotionAdapter;
 import java.awt.geom.AffineTransform;
 import java.awt.image.BufferedImage;
-import java.awt.image.ColorModel;
-import java.awt.image.RenderedImage;
-import java.awt.image.SampleModel;
 import java.awt.image.WritableRenderedImage;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.io.File;
 import java.io.IOException;
-import java.lang.reflect.InvocationTargetException;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.logging.Level;
@@ -62,7 +59,6 @@ import javax.swing.DefaultListSelectionModel;
 import javax.swing.JComponent;
 import javax.swing.JToolTip;
 import javax.swing.ListSelectionModel;
-import javax.swing.SwingUtilities;
 import javax.swing.ToolTipManager;
 import javax.swing.TransferHandler;
 import static javax.swing.TransferHandler.COPY;
@@ -258,9 +254,9 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 		gc.setColor(bundleConfig.colorModel.getBackgroundColor());
 		gc.fillRect(0, 0, getWidth(), getHeight());
 
-		fillToRight(gc, bundleRenderer.getBackgroundImageHorizontalLines(), width, SequenceBundleRenderer.OFFSET_X+getVisibleRect().x,0);
+		fillToRight(gc, bundleRenderer.getBackgroundImageHorizontalLines(), width, SequenceBundleRenderer.OFFSET_X + getVisibleRect().x, 0);
 		gc.drawImage(legendImage, getVisibleRect().x,0,null);		
-		fillToRight(gc, bundleRenderer.getBackgroundImageVerticalLines(), getVisibleRect().width+getVisibleRect().x, bundleConfig.bundleIndent, bundleConfig.bundleIndent + getVisibleRect().x - bundleConfig.cellWidth / 2);				
+		fillToRight(gc, bundleRenderer.getBackgroundImageVerticalLines(), getVisibleRect().width + getVisibleRect().x, bundleConfig.bundleIndent, bundleConfig.bundleIndent + getVisibleRect().x - bundleConfig.cellWidth / 2);
 
 		// from here on extend clipping area to precent drawing onto legend
 		Rectangle r = getVisibleRect();
@@ -315,7 +311,9 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 				gc.fillRect(pixel.x, pixel.y, bundleConfig.cellWidth, bundleConfig.cellHeight);
 			}
 		}
-		gc.drawImage(visibleSubImage(bundleRenderer.getBackgroundImageColumnHeader()), bundleConfig.bundleIndent+getVisibleRect().x,0, null);
+		
+		// draw column header
+		gc.drawImage(visibleSubImage(bundleRenderer.getBackgroundImageColumnHeader()), bundleConfig.bundleIndent+getVisibleRect().x, 0, null);
 		
 		// draw selection caret
 		GridPoint.GridRectangle markers;
@@ -339,6 +337,7 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 		int[] selectedCols = GUIutils.getSelectedIndices(gridSelectionModel.getColSelectionModel());
 		for (int i:selectedCols){
 			Point pixel = gridToPixel(new GridPoint(i,0));
+			pixel.translate(bundleConfig.cellWidth / 2 - bundleRenderer.getColumnMarker().getWidth() / 2, 0);
 			pixel.y = pixel.y - 2 * bundleConfig.cellHeight;
 			gc.drawImage(bundleRenderer.getColumnMarker(), pixel.x, pixel.y, null);
 		}
@@ -398,6 +397,11 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 				fillToRight(gc, imageRenderer.getBackgroundImageHorizontalLines(), theImage.getWidth(), 0,0);
 				gc.drawImage(legend, 0,0,null);		
 				gc.drawImage(imageRenderer.getBackgroundImageColumnHeader(), legend.getWidth(), 0, null);
+				try {
+					ImageIO.write(imageRenderer.getBackgroundImageHorizontalLines(), "png", new File("./testx.png"));
+				} catch (IOException ex) {
+					Logger.getLogger(JSequenceBundle.class.getName()).log(Level.SEVERE, null, ex);
+				}
 				fillToRight(gc, imageRenderer.getBackgroundImageVerticalLines(), theImage.getWidth(), legend.getWidth(),0);
 
 				for (int group:imageRenderer.groupIDs) {
@@ -448,7 +452,7 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 	 */
 	GridPoint pixelToGrid(Point p) {
 		int xTranslated = p.x - bundleConfig.bundleIndent;
-		int yTranslated = p.y - bundleRenderer.OFFSET_Y;
+		int yTranslated = p.y - bundleConfig.offsetY;
 		int column;
 		int row;
 		
@@ -609,6 +613,7 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 	 */
 	public void setSequenceSelectionModel(ListSelectionModel lsm) {
 		ListSelectionModel oldval = this.sequenceSelectionModel;
+		oldval.removeListSelectionListener(eventManager.sequenceSelectionListener);
 		this.sequenceSelectionModel = lsm;
 		sequenceSelectionModel.addListSelectionListener(eventManager.sequenceSelectionListener);
 		firePropertyChange(PROP_SEQUENCE_SELECTION_MODEL, oldval, this.sequenceSelectionModel);
@@ -765,29 +770,32 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 						break;
 					case SequenceBundleConfig.PROP_COLORMODEL:
 						JSequenceBundle.this.setBackground(bundleConfig.colorModel.getBackgroundColor());				
-						legendRenderer.setBundleConfig(bundleConfig);
-						legendImage = legendRenderer.renderLegend();
+						if (bundleConfig.automaticRedraw) {
+							legendImage = legendRenderer.renderLegend();
+							redraw();
+						}
 						if (sequenceBundleToolBar!=null) {		
 							sequenceBundleToolBar.update();
 						}
 						break;
-					case SequenceBundleConfig.PROP_GAPCHAR:
+					case SequenceBundleConfig.PROP_GAPCHAR: // gap char, only render legend
 						if (bundleConfig.automaticRedraw) {
 							legendImage = legendRenderer.renderLegend();						
 						}
 						break;
-					case SequenceBundleConfig.PROP_DPI: // dpi and cellHeight, render legend and redraw
+					case SequenceBundleConfig.PROP_DPI: // dpi, cellHeight, anti-aliasing and offsetY, render legend and redraw
 					case SequenceBundleConfig.PROP_CELLHEIGHT:
+					case SequenceBundleConfig.PROP_OFFSETY:							
+					case SequenceBundleConfig.PROP_ANTIALIASING:
+					case SequenceBundleConfig.PROP_SPEEDOVERQUALITY:
 						if (bundleConfig.automaticRedraw) {
 							legendImage = legendRenderer.renderLegend();						
 						}
 					case SequenceBundleConfig.PROP_CELLWIDTH: // all these only redraw					
 					case SequenceBundleConfig.PROP_HORIZONTALEXTENT:
-					case SequenceBundleConfig.PROP_AUTOMATICREDRAW:
 					case SequenceBundleConfig.PROP_MAXBUNDLEWIDTH:
 					case SequenceBundleConfig.PROP_TANGL:
 					case SequenceBundleConfig.PROP_TANGR:
-					case SequenceBundleConfig.PROP_OFFSETY:	
 						if (bundleConfig.automaticRedraw) {
 							redraw();
 						}

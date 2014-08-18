@@ -104,7 +104,7 @@ public class ColHeaderToolTipPanel extends SBToolTipPanel{
 		plotWidth=imgWidth;
 		BufferedImage img = new BufferedImage(imgWidth, imgHeight, BufferedImage.TYPE_INT_ARGB);
 		Graphics2D g = img.createGraphics();
-		GUIutils.setQualityRenderingHints(g);
+		GUIutils.setQualityRenderingHints(g, view.getBundleConfig().getAntiAliasing(), view.getBundleConfig().getSpeedOverQuality());
 		g.setColor(GUIConstants.BACKGROUND_COLOR);
 		g.fillRect(0, 0, imgWidth, imgHeight);
 		Font legendFont = new Font(Font.SANS_SERIF, Font.BOLD, 10);

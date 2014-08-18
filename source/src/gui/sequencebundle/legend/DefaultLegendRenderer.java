@@ -6,17 +6,18 @@
 
 package gui.sequencebundle.legend;
 
-import com.general.utils.GUIutils;
+import com.general.utils.GeneralUtils;
 import de.biozentrum.bioinformatik.sequence.SequenceAlphabet;
-import gui.sequencebundle.SequenceBundleColorModel;
 import gui.sequencebundle.SequenceBundleConfig;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
+import java.util.ArrayList;
+import java.util.Collections;
 
 
-public class DefaultLegendRenderer extends AbstractLegendRenderer {	
+public final class DefaultLegendRenderer extends AbstractLegendRenderer {	
 	private Dimension legendSize;
 	
 	public DefaultLegendRenderer(SequenceAlphabet alphabet) {
@@ -25,12 +26,15 @@ public class DefaultLegendRenderer extends AbstractLegendRenderer {
 	}
 	
 	public DefaultLegendRenderer(SequenceAlphabet alphabet, SequenceBundleConfig bundleConfig) {
-		super(alphabet, bundleConfig);
+		this.alphabet = new ReorderedImmutableSequenceAlphabet(requestedAlphabetOrder(alphabet), alphabet);	
+		this.bundleConfig = bundleConfig;
+	
 		initSize();
 	}
 
 	@Override
 	public BufferedImage renderLegend() {
+		initSize();
 		int cellHeight = bundleConfig.getCellHeight();
 		int offsetY = bundleConfig.getOffsetY();
 		BufferedImage img = createBufferedImage(legendSize.width, legendSize.height);
@@ -57,6 +61,7 @@ public class DefaultLegendRenderer extends AbstractLegendRenderer {
 		
 	}
 
+	@Override
 	protected void initSize() {
 		legendSize = new Dimension(DEFAULT_OFFSET_X + 50, bundleConfig.getOffsetY() + (alphabet.size()+1) * bundleConfig.getCellHeight());
 	}
@@ -64,6 +69,19 @@ public class DefaultLegendRenderer extends AbstractLegendRenderer {
 	@Override
 	public Dimension getLegendSize() {
 		return legendSize;
+	}
+
+	protected int[] requestedAlphabetOrder(SequenceAlphabet alphabet) {
+		int[] retval = new int[alphabet.size()];
+		ArrayList<Character> newOrder = new ArrayList<>(alphabet);
+		Collections.sort(newOrder);
+		Collections.reverse(newOrder);
+		for (int i=0;i<alphabet.size();i++) {
+			int index = newOrder.indexOf(alphabet.characterAt(i));
+			retval[i] = index;
+		}
+		retval = GeneralUtils.order(retval);
+		return retval;
 	}
 	
 }

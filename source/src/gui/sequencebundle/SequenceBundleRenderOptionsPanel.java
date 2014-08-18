@@ -6,7 +6,10 @@
 
 package gui.sequencebundle;
 
-import gui.sequencebundle.SequenceBundleConfig;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+import java.beans.PropertyChangeEvent;
+import java.beans.PropertyChangeListener;
 import javax.swing.SpinnerNumberModel;
 
 /**
@@ -15,7 +18,6 @@ import javax.swing.SpinnerNumberModel;
  */
 public class SequenceBundleRenderOptionsPanel extends javax.swing.JPanel {
 	private SequenceBundleConfig bundleConfig;
-	SpinnerNumberModel modelBundleIndent;
 	SpinnerNumberModel modelCellWidth;
 	SpinnerNumberModel modelCellHeight;
 	SpinnerNumberModel modelMaxBundleWidth;
@@ -34,7 +36,6 @@ public class SequenceBundleRenderOptionsPanel extends javax.swing.JPanel {
 	
 	public SequenceBundleRenderOptionsPanel(SequenceBundleConfig bundleConfig) {
 		this.bundleConfig = bundleConfig;
-		this.modelBundleIndent = new SpinnerNumberModel(bundleConfig.bundleIndent, SequenceBundleConfig.BUNDLEINDENT_MIN, SequenceBundleConfig.BUNDLEINDENT_MAX, 1);
 		this.modelCellWidth = new SpinnerNumberModel(bundleConfig.cellWidth, SequenceBundleConfig.CELLWIDTH_MIN, SequenceBundleConfig.CELLWIDTH_MAX, 1);		
 		this.modelCellHeight = new SpinnerNumberModel(bundleConfig.cellHeight, SequenceBundleConfig.CELLHEIGHT_MIN, SequenceBundleConfig.CELLHEIGHT_MAX, 1);
 		this.modelMaxBundleWidth = new SpinnerNumberModel(bundleConfig.maxBundleWidth, SequenceBundleConfig.MAXBUNDLEWIDTH_MIN, SequenceBundleConfig.MAXBUNDLEWIDTH_MAX, 1);
@@ -44,7 +45,67 @@ public class SequenceBundleRenderOptionsPanel extends javax.swing.JPanel {
 		this.modelDpi = new SpinnerNumberModel(bundleConfig.dpi, SequenceBundleConfig.DPI_MIN, SequenceBundleConfig.DPI_MAX, 1);		
 		this.modelOffsetY = new SpinnerNumberModel(bundleConfig.offsetY, SequenceBundleConfig.OFFSETY_MIN, SequenceBundleConfig.OFFSETY_MAX, 1);				
 		initComponents();
-		txtGapChar.setText(String.valueOf(bundleConfig.getGapChar()));
+		updateValues(null, this.bundleConfig);
+		this.bundleConfig.addPropertyChangeListener(new PropertyChangeListener() {
+			@Override
+			public void propertyChange(PropertyChangeEvent evt) {
+				updateValues(evt, SequenceBundleRenderOptionsPanel.this.bundleConfig);
+			}
+		});
+		cmdDefaults.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				updateValues(null, new SequenceBundleConfig()); // set to default values
+			}
+		});
+	}
+	
+	private void updateValues(PropertyChangeEvent evt, SequenceBundleConfig bundleConfig) {
+		if (evt==null) {
+			this.modelCellWidth.setValue(bundleConfig.cellWidth);
+			this.modelCellHeight.setValue(bundleConfig.cellHeight);
+			this.modelMaxBundleWidth.setValue(bundleConfig.maxBundleWidth);
+			this.modelTangL.setValue(bundleConfig.tangL);
+			this.modelTangR.setValue(bundleConfig.tangR);
+			this.modelHorizontalExtent.setValue(bundleConfig.horizontalExtent);
+			this.modelDpi.setValue(bundleConfig.dpi);
+			this.modelOffsetY.setValue(bundleConfig.offsetY);
+			this.chkAntiAliasing.setSelected(bundleConfig.antiAliasing);
+			this.chkSpeed.setSelected(!bundleConfig.speedOverQuality);
+		} else {
+			switch (evt.getPropertyName()) {
+				case SequenceBundleConfig.PROP_CELLWIDTH:
+					this.modelCellWidth.setValue(bundleConfig.cellWidth);
+					break;
+				case SequenceBundleConfig.PROP_CELLHEIGHT:
+					this.modelCellHeight.setValue(bundleConfig.cellHeight);
+					break;
+				case SequenceBundleConfig.PROP_MAXBUNDLEWIDTH:
+					this.modelMaxBundleWidth.setValue(bundleConfig.maxBundleWidth);
+					break;
+				case SequenceBundleConfig.PROP_TANGL:
+					this.modelTangL.setValue(bundleConfig.tangL);
+					break;
+				case SequenceBundleConfig.PROP_TANGR:
+					this.modelTangR.setValue(bundleConfig.tangR);
+					break;
+				case SequenceBundleConfig.PROP_HORIZONTALEXTENT:
+					this.modelHorizontalExtent.setValue(bundleConfig.horizontalExtent);
+					break;
+				case SequenceBundleConfig.PROP_DPI:
+					this.modelDpi.setValue(bundleConfig.dpi);
+					break;
+				case SequenceBundleConfig.PROP_OFFSETY:
+					this.modelOffsetY.setValue(bundleConfig.offsetY);
+					break;
+				case SequenceBundleConfig.PROP_ANTIALIASING:
+					this.chkAntiAliasing.setSelected(bundleConfig.antiAliasing);
+					break;
+				case SequenceBundleConfig.PROP_SPEEDOVERQUALITY:
+					this.chkSpeed.setSelected(!bundleConfig.speedOverQuality);
+					break;
+			}
+		}
 	}
 
 	/**
@@ -56,8 +117,6 @@ public class SequenceBundleRenderOptionsPanel extends javax.swing.JPanel {
         java.awt.GridBagConstraints gridBagConstraints;
 
         jPanel1 = new javax.swing.JPanel();
-        jLabel1 = new javax.swing.JLabel();
-        txtGapChar = new javax.swing.JTextField();
         jLabel3 = new javax.swing.JLabel();
         jLabel4 = new javax.swing.JLabel();
         jLabel6 = new javax.swing.JLabel();
@@ -79,31 +138,19 @@ public class SequenceBundleRenderOptionsPanel extends javax.swing.JPanel {
         jLabel15 = new javax.swing.JLabel();
         jLabel16 = new javax.swing.JLabel();
         jLabel17 = new javax.swing.JLabel();
+        cmdDefaults = new javax.swing.JButton();
+        jPanel2 = new javax.swing.JPanel();
+        chkSpeed = new javax.swing.JCheckBox();
+        chkAntiAliasing = new javax.swing.JCheckBox();
 
         setLayout(new java.awt.BorderLayout());
 
         jPanel1.setLayout(new java.awt.GridBagLayout());
 
-        jLabel1.setText("Gap character:");
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 0;
-        gridBagConstraints.anchor = java.awt.GridBagConstraints.WEST;
-        gridBagConstraints.insets = new java.awt.Insets(5, 5, 5, 5);
-        jPanel1.add(jLabel1, gridBagConstraints);
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 1;
-        gridBagConstraints.gridy = 0;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
-        gridBagConstraints.weightx = 1.0;
-        gridBagConstraints.insets = new java.awt.Insets(5, 5, 5, 5);
-        jPanel1.add(txtGapChar, gridBagConstraints);
-
         jLabel3.setText("Cell width:");
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 1;
+        gridBagConstraints.gridy = 0;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.LINE_START;
         gridBagConstraints.insets = new java.awt.Insets(5, 5, 5, 5);
         jPanel1.add(jLabel3, gridBagConstraints);
@@ -111,7 +158,7 @@ public class SequenceBundleRenderOptionsPanel extends javax.swing.JPanel {
         jLabel4.setText("Cell height:");
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 2;
+        gridBagConstraints.gridy = 1;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.LINE_START;
         gridBagConstraints.insets = new java.awt.Insets(5, 5, 5, 5);
         jPanel1.add(jLabel4, gridBagConstraints);
@@ -119,7 +166,7 @@ public class SequenceBundleRenderOptionsPanel extends javax.swing.JPanel {
         jLabel6.setText("Maximum stack height:");
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 3;
+        gridBagConstraints.gridy = 2;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.LINE_START;
         gridBagConstraints.insets = new java.awt.Insets(5, 5, 5, 5);
         jPanel1.add(jLabel6, gridBagConstraints);
@@ -127,7 +174,7 @@ public class SequenceBundleRenderOptionsPanel extends javax.swing.JPanel {
         jLabel7.setText("Global Y-Axis offset:");
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 7;
+        gridBagConstraints.gridy = 6;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.LINE_START;
         gridBagConstraints.insets = new java.awt.Insets(5, 5, 5, 5);
         jPanel1.add(jLabel7, gridBagConstraints);
@@ -135,7 +182,7 @@ public class SequenceBundleRenderOptionsPanel extends javax.swing.JPanel {
         jLabel8.setText("Bundle curvature left:");
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 4;
+        gridBagConstraints.gridy = 3;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.LINE_START;
         gridBagConstraints.insets = new java.awt.Insets(5, 5, 5, 5);
         jPanel1.add(jLabel8, gridBagConstraints);
@@ -143,15 +190,15 @@ public class SequenceBundleRenderOptionsPanel extends javax.swing.JPanel {
         jLabel9.setText("Bundle curvature right:");
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 5;
+        gridBagConstraints.gridy = 4;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.LINE_START;
         gridBagConstraints.insets = new java.awt.Insets(5, 5, 5, 5);
         jPanel1.add(jLabel9, gridBagConstraints);
 
-        jLabel10.setText("Bundle straightness:");
+        jLabel10.setText("Base width:");
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 6;
+        gridBagConstraints.gridy = 5;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.LINE_START;
         gridBagConstraints.insets = new java.awt.Insets(5, 5, 5, 5);
         jPanel1.add(jLabel10, gridBagConstraints);
@@ -159,7 +206,7 @@ public class SequenceBundleRenderOptionsPanel extends javax.swing.JPanel {
         jSpinner2.setModel(modelCellWidth);
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 1;
-        gridBagConstraints.gridy = 1;
+        gridBagConstraints.gridy = 0;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
         gridBagConstraints.insets = new java.awt.Insets(5, 5, 5, 5);
@@ -168,7 +215,7 @@ public class SequenceBundleRenderOptionsPanel extends javax.swing.JPanel {
         jSpinner3.setModel(modelCellHeight);
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 1;
-        gridBagConstraints.gridy = 2;
+        gridBagConstraints.gridy = 1;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
         gridBagConstraints.insets = new java.awt.Insets(5, 5, 5, 5);
@@ -177,7 +224,7 @@ public class SequenceBundleRenderOptionsPanel extends javax.swing.JPanel {
         jSpinner4.setModel(modelMaxBundleWidth);
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 1;
-        gridBagConstraints.gridy = 3;
+        gridBagConstraints.gridy = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
         gridBagConstraints.insets = new java.awt.Insets(5, 5, 5, 5);
@@ -186,7 +233,7 @@ public class SequenceBundleRenderOptionsPanel extends javax.swing.JPanel {
         jSpinner5.setModel(modelTangL);
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 1;
-        gridBagConstraints.gridy = 4;
+        gridBagConstraints.gridy = 3;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
         gridBagConstraints.insets = new java.awt.Insets(5, 5, 5, 5);
@@ -195,7 +242,7 @@ public class SequenceBundleRenderOptionsPanel extends javax.swing.JPanel {
         jSpinner6.setModel(modelTangR);
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 1;
-        gridBagConstraints.gridy = 5;
+        gridBagConstraints.gridy = 4;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
         gridBagConstraints.insets = new java.awt.Insets(5, 5, 5, 5);
@@ -204,7 +251,7 @@ public class SequenceBundleRenderOptionsPanel extends javax.swing.JPanel {
         jSpinner7.setModel(modelHorizontalExtent);
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 1;
-        gridBagConstraints.gridy = 6;
+        gridBagConstraints.gridy = 5;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
         gridBagConstraints.insets = new java.awt.Insets(5, 5, 5, 5);
@@ -213,7 +260,7 @@ public class SequenceBundleRenderOptionsPanel extends javax.swing.JPanel {
         jSpinner8.setModel(modelOffsetY);
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 1;
-        gridBagConstraints.gridy = 7;
+        gridBagConstraints.gridy = 6;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
         gridBagConstraints.insets = new java.awt.Insets(5, 5, 5, 5);
@@ -222,7 +269,7 @@ public class SequenceBundleRenderOptionsPanel extends javax.swing.JPanel {
         jLabel11.setText("px");
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 2;
-        gridBagConstraints.gridy = 1;
+        gridBagConstraints.gridy = 0;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.LINE_START;
         gridBagConstraints.insets = new java.awt.Insets(5, 5, 5, 5);
         jPanel1.add(jLabel11, gridBagConstraints);
@@ -230,7 +277,7 @@ public class SequenceBundleRenderOptionsPanel extends javax.swing.JPanel {
         jLabel12.setText("px");
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 2;
-        gridBagConstraints.gridy = 2;
+        gridBagConstraints.gridy = 1;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.LINE_START;
         gridBagConstraints.insets = new java.awt.Insets(5, 5, 5, 5);
         jPanel1.add(jLabel12, gridBagConstraints);
@@ -238,7 +285,7 @@ public class SequenceBundleRenderOptionsPanel extends javax.swing.JPanel {
         jLabel13.setText("px");
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 2;
-        gridBagConstraints.gridy = 3;
+        gridBagConstraints.gridy = 2;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.LINE_START;
         gridBagConstraints.insets = new java.awt.Insets(5, 5, 5, 5);
         jPanel1.add(jLabel13, gridBagConstraints);
@@ -246,7 +293,7 @@ public class SequenceBundleRenderOptionsPanel extends javax.swing.JPanel {
         jLabel14.setText("px");
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 2;
-        gridBagConstraints.gridy = 4;
+        gridBagConstraints.gridy = 3;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.LINE_START;
         gridBagConstraints.insets = new java.awt.Insets(5, 5, 5, 5);
         jPanel1.add(jLabel14, gridBagConstraints);
@@ -254,15 +301,15 @@ public class SequenceBundleRenderOptionsPanel extends javax.swing.JPanel {
         jLabel15.setText("px");
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 2;
-        gridBagConstraints.gridy = 5;
+        gridBagConstraints.gridy = 4;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.LINE_START;
         gridBagConstraints.insets = new java.awt.Insets(5, 5, 5, 5);
         jPanel1.add(jLabel15, gridBagConstraints);
 
-        jLabel16.setText("% of cell width");
+        jLabel16.setText("* cell width");
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 2;
-        gridBagConstraints.gridy = 6;
+        gridBagConstraints.gridy = 5;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.LINE_START;
         gridBagConstraints.insets = new java.awt.Insets(5, 5, 5, 5);
         jPanel1.add(jLabel16, gridBagConstraints);
@@ -270,17 +317,40 @@ public class SequenceBundleRenderOptionsPanel extends javax.swing.JPanel {
         jLabel17.setText("px");
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 2;
-        gridBagConstraints.gridy = 7;
+        gridBagConstraints.gridy = 6;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.LINE_START;
         gridBagConstraints.insets = new java.awt.Insets(5, 5, 5, 5);
         jPanel1.add(jLabel17, gridBagConstraints);
+
+        cmdDefaults.setText("Restore default values");
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 8;
+        gridBagConstraints.gridwidth = 3;
+        jPanel1.add(cmdDefaults, gridBagConstraints);
+
+        chkSpeed.setText("High quality rendering");
+        jPanel2.add(chkSpeed);
+
+        chkAntiAliasing.setText("Anti-aliasing");
+        jPanel2.add(chkAntiAliasing);
+
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 7;
+        gridBagConstraints.gridwidth = 3;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.insets = new java.awt.Insets(5, 5, 5, 5);
+        jPanel1.add(jPanel2, gridBagConstraints);
 
         add(jPanel1, java.awt.BorderLayout.CENTER);
     }// </editor-fold>//GEN-END:initComponents
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JLabel jLabel1;
+    javax.swing.JCheckBox chkAntiAliasing;
+    javax.swing.JCheckBox chkSpeed;
+    private javax.swing.JButton cmdDefaults;
     private javax.swing.JLabel jLabel10;
     private javax.swing.JLabel jLabel11;
     private javax.swing.JLabel jLabel12;
@@ -296,6 +366,7 @@ public class SequenceBundleRenderOptionsPanel extends javax.swing.JPanel {
     private javax.swing.JLabel jLabel8;
     private javax.swing.JLabel jLabel9;
     private javax.swing.JPanel jPanel1;
+    private javax.swing.JPanel jPanel2;
     private javax.swing.JSpinner jSpinner2;
     private javax.swing.JSpinner jSpinner3;
     private javax.swing.JSpinner jSpinner4;
@@ -303,12 +374,7 @@ public class SequenceBundleRenderOptionsPanel extends javax.swing.JPanel {
     private javax.swing.JSpinner jSpinner6;
     private javax.swing.JSpinner jSpinner7;
     private javax.swing.JSpinner jSpinner8;
-    private javax.swing.JTextField txtGapChar;
     // End of variables declaration//GEN-END:variables
-
-	public SpinnerNumberModel getModelBundleIndent() {
-		return modelBundleIndent;
-	}
 
 	public SpinnerNumberModel getModelCellWidth() {
 		return modelCellWidth;
@@ -342,7 +408,4 @@ public class SequenceBundleRenderOptionsPanel extends javax.swing.JPanel {
 		return modelOffsetY;
 	}
 	
-	public String getGapChar() {
-		return txtGapChar.getText();
-	}
 }
