@@ -17,6 +17,7 @@ import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.io.File;
 import javax.swing.AbstractAction;
+import javax.swing.JCheckBox;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JSpinner;
@@ -44,11 +45,18 @@ public class ActionBundleExport extends AbstractAction implements PropertyChange
 		JSpinner spin = new JSpinner(spinmod);
 		pan.add(new JLabel("DPI: "));
 		pan.add(spin);
+		JCheckBox chkSVG = new JCheckBox("render as SVG");
+		pan.add(chkSVG);
 		
 		File file = DialogFactory.showFileSaveDialog(new FileFilter[] {GUIConstants.PNG_FILE_FILTER}, pan);
 		if (file!=null) {
 			int dpi = spinmod.getNumber().intValue();
-			sequenceBundle.renderPNGToFile(file, dpi);
+			boolean svg = chkSVG.isSelected();
+			if (svg) {
+				sequenceBundle.renderSVGToFile(file, dpi);
+			} else {
+				sequenceBundle.renderPNGToFile(file, dpi);
+			}
 		}
 	}
 

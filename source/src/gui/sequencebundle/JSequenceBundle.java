@@ -49,7 +49,12 @@ import java.awt.image.WritableRenderedImage;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.io.File;
+import java.io.FileNotFoundException;
+import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.OutputStreamWriter;
+import java.io.UnsupportedEncodingException;
+import java.io.Writer;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.logging.Level;
@@ -62,7 +67,12 @@ import javax.swing.ListSelectionModel;
 import javax.swing.ToolTipManager;
 import javax.swing.TransferHandler;
 import static javax.swing.TransferHandler.COPY;
+import org.apache.batik.dom.GenericDOMImplementation;
+import org.apache.batik.svggen.SVGGraphics2D;
+import org.apache.batik.svggen.SVGGraphics2DIOException;
 import org.jaitools.tiledimage.DiskMemImage;
+import org.w3c.dom.DOMImplementation;
+import org.w3c.dom.Document;
 import prefuse.util.ui.JCustomTooltip;
 
 /**
@@ -381,6 +391,96 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 		scrollRectToVisible(target1);
 	}
 	
+	public void renderSVGToFile(final File file, int dpi) {
+		// Get a DOMImplementation.
+		DOMImplementation domImpl = GenericDOMImplementation.getDOMImplementation();
+
+		// Create an instance of org.w3c.dom.Document.
+		String svgNS = "http://www.w3.org/2000/svg";
+		Document document = domImpl.createDocument(svgNS, "svg", null);
+
+		// Create an instance of the SVG Generator.
+		final SVGGraphics2D svgGenerator = new SVGGraphics2D(document);
+
+		SequenceBundleConfig config = new SequenceBundleConfig(bundleConfig); // copy the config
+		config.setDpi(dpi);
+		final SequenceBundleRenderer imageRenderer = new SequenceBundleRenderer(this, config);
+		final AbstractLegendRenderer legendRenderer;
+		try {
+			legendRenderer = this.legendRenderer.getClass().newInstance();
+		} catch (InstantiationException ex) {
+			Logger.getLogger(JSequenceBundle.class.getName()).log(Level.SEVERE, null, ex);
+			return;
+		} catch (IllegalAccessException ex) {
+			Logger.getLogger(JSequenceBundle.class.getName()).log(Level.SEVERE, null, ex);
+			return;
+		}
+		
+		legendRenderer.setBundleConfig(config);	
+		legendRenderer.setAlphabet(alphabet);
+		final int legendWidth = (int)legendRenderer.getLegendSize().getWidth();
+		final int width = imageRenderer.getDrawingAreaWidth() + legendWidth;
+		final int height = imageRenderer.getDrawingAreaHeight();
+
+		// draw everything apart from the bundles
+		final Graphics2D gc = svgGenerator;
+		imageRenderer.scaleGraphics(gc);
+		gc.setColor(getBackground());
+		gc.fillRect(0, 0, width, height);
+		gc.setTransform(new AffineTransform());
+
+		imageRenderer.renderBackgroundHorizontalLines(gc, imageRenderer.getDrawingAreaWidth() + legendRenderer.getLegendSize().width);
+		legendRenderer.renderLegend(gc);
+		gc.translate(legendRenderer.getScaledLegendSize().width, 0);
+		imageRenderer.renderColumnHeaders(gc);
+		imageRenderer.renderBackgroundVerticalLines(gc);
+		imageRenderer.addSequenceBundleRendererListener(new SequenceBundleRendererListener() {
+			// react to renderer events
+			@Override
+			public void renderingStarted(SequenceBundleRendererEvent e) {
+				progressModel.setState(Progressable.STATE_RUNNING);
+				progressModel.setMinimum(e.getStartValue());
+				progressModel.setMaximum(e.getEndValue());
+				progressModel.setValue(e.getCurrentValue());
+				progressModel.setIndeterminate(false);
+				progressModel.setStatusText("Exporting...");
+			}
+
+			@Override
+			public void renderingFinished(SequenceBundleRendererEvent e) {
+
+				gc.dispose();
+				// Finally, stream out SVG to the standard output using
+				// UTF-8 encoding.
+				boolean useCSS = true; // we want to use CSS style attributes
+				Writer out;
+				try {
+					out = new OutputStreamWriter(new FileOutputStream(file), "UTF-8");
+					svgGenerator.stream(out, useCSS);					
+				} catch (UnsupportedEncodingException | FileNotFoundException | SVGGraphics2DIOException ex) {
+					DialogFactory.showErrorMessage(ex.getMessage(), "Error saving SVG:");
+				} 
+				
+				progressModel.setState(Progressable.STATE_IDLE);		
+			}
+
+			@Override
+			public void renderingCancelled(SequenceBundleRendererEvent e) {
+				progressModel.setState(Progressable.STATE_IDLE);
+			}
+
+			@Override
+			public void renderingProgressed(SequenceBundleRendererEvent e) {
+				progressModel.setMinimum(e.getStartValue());
+				progressModel.setMaximum(e.getEndValue());
+				progressModel.setValue(e.getCurrentValue());
+			}
+		});
+		
+		imageRenderer.renderSequences(gc, false);
+		
+	}
+	
 	public void renderPNGToFile(final File file, int dpi) {
 		SequenceBundleConfig config = new SequenceBundleConfig(bundleConfig); // copy the config
 		config.setDpi(dpi);
@@ -415,10 +515,6 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 		gc.translate(legendRenderer.getScaledLegendSize().width, 0);
 		imageRenderer.renderColumnHeaders(gc);
 		imageRenderer.renderBackgroundVerticalLines(gc);
-		
-		
-		final DiskMemImage[] groupImages = new DiskMemImage[imageRenderer.numberOfGroups];
-		
 		imageRenderer.addSequenceBundleRendererListener(new SequenceBundleRendererListener() {
 			// react to renderer events
 			@Override
@@ -434,9 +530,6 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 			@Override
 			public void renderingFinished(SequenceBundleRendererEvent e) {
 
-				for (int group:imageRenderer.groupIDs) {
-					gc.drawRenderedImage(groupImages[group], new AffineTransform());
-				}
 				gc.dispose();
 				try {
 					ImageIO.write(theImage, "png", file);
@@ -460,7 +553,7 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 			}
 		});
 		
-		imageRenderer.renderSequences(groupImages);
+		imageRenderer.renderSequences(gc, false);
 		
 	}
 	
