@@ -526,7 +526,7 @@ public final class SequenceBundleRenderer {
 			sequenceImages[i]=createDiskMemImage(getDrawingAreaWidth(), getDrawingAreaHeight());
 			graphics[i]=sequenceImages[i].createGraphics();
 		}
-		renderSequences(graphics, false);
+		renderSequences(graphics, true);
 	}
 	
 	DiskMemImage[] renderSequences() {

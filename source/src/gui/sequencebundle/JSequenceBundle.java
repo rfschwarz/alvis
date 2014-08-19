@@ -553,7 +553,7 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 			}
 		});
 		
-		imageRenderer.renderSequences(gc, false);
+		imageRenderer.renderSequences(gc, true);
 		
 	}
 	

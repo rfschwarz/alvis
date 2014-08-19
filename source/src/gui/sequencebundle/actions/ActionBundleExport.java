@@ -7,6 +7,8 @@
 package gui.sequencebundle.actions;
 
 import com.general.gui.dialog.DialogFactory;
+import static com.general.gui.dialog.DialogFactory.createFileSaveDialog;
+import com.general.gui.noia.NoiaIconRepository;
 import gui.GUIConstants;
 import gui.sequencebundle.JSequenceBundle;
 import gui.sequencebundle.SequenceBundleRenderer;
@@ -18,7 +20,9 @@ import java.beans.PropertyChangeListener;
 import java.io.File;
 import javax.swing.AbstractAction;
 import javax.swing.JCheckBox;
+import javax.swing.JFileChooser;
 import javax.swing.JLabel;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JSpinner;
 import javax.swing.SpinnerNumberModel;
@@ -32,7 +36,7 @@ public class ActionBundleExport extends AbstractAction implements PropertyChange
 	JSequenceBundle sequenceBundle;
 	
 	public ActionBundleExport(JSequenceBundle jsb) {
-		super("Export as PNG...");
+		super("Export to file...");
 		this.sequenceBundle=jsb;
 		this.sequenceBundle.addPropertyChangeListener(JSequenceBundle.PROP_ALIGNMENT, this);
 		setEnabled(this.sequenceBundle.getAlignment()!=null);
@@ -45,17 +49,34 @@ public class ActionBundleExport extends AbstractAction implements PropertyChange
 		JSpinner spin = new JSpinner(spinmod);
 		pan.add(new JLabel("DPI: "));
 		pan.add(spin);
-		JCheckBox chkSVG = new JCheckBox("render as SVG");
-		pan.add(chkSVG);
 		
-		File file = DialogFactory.showFileSaveDialog(new FileFilter[] {GUIConstants.PNG_FILE_FILTER}, pan);
-		if (file!=null) {
+        File chosenFile=null;
+		FileFilter chosenFilter=null;
+		FileFilter[] filters = new FileFilter[] {GUIConstants.PNG_FILE_FILTER, GUIConstants.SVG_FILE_FILTER};
+        JFileChooser fileChooser=createFileSaveDialog("Choose the file to save to:",  filters);
+		fileChooser.setAccessory(pan);
+		
+        if (fileChooser.showSaveDialog(sequenceBundle)==JFileChooser.APPROVE_OPTION) {
+            // user confirmed the dialog
+            chosenFile=fileChooser.getSelectedFile();
+			chosenFilter = fileChooser.getFileFilter();
+			DialogFactory.setLastDir(fileChooser.getCurrentDirectory());
+            if (chosenFile.exists()) {
+                if (JOptionPane.showConfirmDialog(sequenceBundle,
+                                              "File already exists! Overwrite?",
+                                              "Confirm:",
+                                              JOptionPane.YES_NO_OPTION,JOptionPane.QUESTION_MESSAGE,NoiaIconRepository.createImageIcon(NoiaIconRepository.Images.IMG_32X32_ACTIONS_HELP_PNG))==1) {
+                    chosenFile=null;
+                }
+            }
+        }
+		
+		if (chosenFile!=null) {
 			int dpi = spinmod.getNumber().intValue();
-			boolean svg = chkSVG.isSelected();
-			if (svg) {
-				sequenceBundle.renderSVGToFile(file, dpi);
+			if (chosenFilter==GUIConstants.SVG_FILE_FILTER) {
+				sequenceBundle.renderSVGToFile(chosenFile, dpi);
 			} else {
-				sequenceBundle.renderPNGToFile(file, dpi);
+				sequenceBundle.renderPNGToFile(chosenFile, dpi);
 			}
 		}
 	}
