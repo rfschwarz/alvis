@@ -184,7 +184,16 @@ public final class SequenceBundleRenderer {
 	}
 	
 	Graphics2D scaleGraphics(Graphics2D g) {
-		g.scale(bundleConfig.dpi / SequenceBundleConfig.DEFAULT_DPI, bundleConfig.dpi / SequenceBundleConfig.DEFAULT_DPI);
+		double scale = bundleConfig.dpi / SequenceBundleConfig.DEFAULT_DPI;
+		AffineTransform at = (AffineTransform) g.getTransform().clone(); // DiskMemImageGraphics doesn't return a copy on getTransform as it should
+		at.setTransform(
+				scale, 
+				at.getShearY(), 
+				at.getShearX(), 
+				scale, 
+				at.getTranslateX(), 
+				at.getTranslateY());
+		g.setTransform(at);
 		return g;
 	}
 	
@@ -381,11 +390,16 @@ public final class SequenceBundleRenderer {
 	// start render methods
 	
 	void renderSelectionMarker(Graphics2D g) {
+		g = (Graphics2D) g.create();
+		scaleGraphics(g);
+
 		int cellWidth = bundleConfig.cellWidth;
 		int cellHeight = bundleConfig.cellHeight;
 		
 		g.setColor(bundleConfig.colorModel.getSelectionMarkerColor());
 		g.fillRect(0, 0, cellWidth, cellHeight);
+		
+		g.dispose();
 	}
 	
 	BufferedImage renderSelectionMarker() {
@@ -401,6 +415,9 @@ public final class SequenceBundleRenderer {
 	}
 	
 	void renderColumnMarker(Graphics2D g2) {
+		g2 = (Graphics2D) g2.create();
+		scaleGraphics(g2);
+		
 		int offset = 3;
 		int size = Math.min(23, bundleConfig.cellWidth);
 		
@@ -413,8 +430,8 @@ public final class SequenceBundleRenderer {
 		g2.fillPolygon(p);
 		g2.setColor(bundleConfig.colorModel.getSelectionCaretColor());
 		g2.drawPolygon(p);
-		g2.dispose();
 		
+		g2.dispose();
 	}
 	
 	BufferedImage renderColumnMarker() {
@@ -428,6 +445,9 @@ public final class SequenceBundleRenderer {
 	}
 	
 	void renderSelectionCaret(Graphics2D g2) {
+		g2 = (Graphics2D) g2.create();
+		scaleGraphics(g2);
+		
 		int cellWidth = bundleConfig.cellWidth;
 		int cellHeight = bundleConfig.cellHeight;
 		
@@ -435,7 +455,9 @@ public final class SequenceBundleRenderer {
 		g2.setStroke(new BasicStroke(3));
 		g2.drawRect(0, 0, cellWidth-1, cellHeight-1);
 		
+		g2.dispose();
 	}
+	
 	BufferedImage renderSelectionCaret() {
 		int cellWidth = bundleConfig.cellWidth;
 		int cellHeight = bundleConfig.cellHeight;
@@ -449,6 +471,9 @@ public final class SequenceBundleRenderer {
 	}
 	
 	void renderConsensusSequence(Graphics2D g, int columnFrom, int columnTo) {
+		g = (Graphics2D) g.create();
+		scaleGraphics(g);
+		
 		int[] consensusIndex = new int[] {view.alignment.getSequenceCount()}; // consensus is first additional
 		Color[] consensusColor = new Color[]{bundleConfig.colorModel.getConsensusColor()};
 		int[] segmentIndices = GeneralUtils.range(columnFrom, columnTo);
@@ -457,6 +482,8 @@ public final class SequenceBundleRenderer {
 		g.translate(-columnToXLeft(columnFrom), 0);
 		drawBundleSegments(g, consensusIndex, segmentIndices, consensusColor, false, true);
 		g.setStroke(s);
+		
+		g.dispose();
 	}
 	
 	BufferedImage renderConsensusSequence(int columnFrom, int columnTo) {
@@ -467,6 +494,11 @@ public final class SequenceBundleRenderer {
 		
 		return img;
 	}
+	
+	void renderSequences(Graphics2D g) {
+		
+	}
+	
 	
 	void renderSequences(DiskMemImage[] sequenceImages) {
 		Color[] groupColors = new Color[numberOfGroups];
@@ -498,6 +530,9 @@ public final class SequenceBundleRenderer {
 	}
 	
 	void renderColumnHeaders(Graphics2D g) {
+		g = (Graphics2D) g.create();
+		scaleGraphics(g);
+		
 		g.setColor(TEXT_COLOR);
         for (int i=0;i<view.alignment.length();i++) {
 			int xposchar = columnToXCenter(i);
@@ -511,6 +546,8 @@ public final class SequenceBundleRenderer {
 			}
 			g.drawString(text, xposchar - (int)layout.getBounds().getWidth()/2, bundleConfig.offsetY-5);
         }
+		
+		g.dispose();
 	}
 	
 	BufferedImage renderColumnHeaders() {
@@ -524,39 +561,62 @@ public final class SequenceBundleRenderer {
 	
 	
 	void renderBackgroundHorizontalLines(Graphics2D g) {
-		int width = getTileWidth();		
-		// begin draw legend and horizontal lines
+		renderBackgroundHorizontalLines(g, getDrawingAreaWidth());
+	}
+	
+	void renderBackgroundHorizontalLines(Graphics2D g, int width) {
+		g = (Graphics2D) g.create();
+		scaleGraphics(g);
+		
         g.setColor(LINE_COLOR);
 		
 		g.drawLine(0, rowToYTop(0), width, rowToYTop(0));
         for (int i=0; i<=view.alphabet.size(); i++) {
 			g.drawLine(0, rowToYTop(i+1), width, rowToYTop(i+1));
 		}
-        // end draw legend
+		
+		g.dispose();
 	}
 	
 	BufferedImage renderBackgroundHorizontalLines() {
 		int width = getTileWidth();
 		BufferedImage img = createCompatibleImage(width, getDrawingAreaHeight());
 		Graphics2D g = createCompatibleImageGraphics(img);
-		renderBackgroundHorizontalLines(g);
+		renderBackgroundHorizontalLines(g, width);
 		g.dispose();
 		
 		return img;
 	}
 	
 	void renderBackgroundVerticalLines(Graphics2D g) {
-        // begin draw vertical divider lines
-		g.setColor(LINE_COLOR);
+		renderBackgroundVerticalLines(g, getDrawingAreaWidth());
+	}
+	
+	void renderBackgroundVerticalLines(Graphics2D g, int width) {
+		g = (Graphics2D) g.create();
+		scaleGraphics(g);
+		
+        int n = width / bundleConfig.cellWidth;
+		
+		for (int i=0;i<n;i++) {
+			if (i>0) {
+				g.translate(bundleConfig.cellWidth, 0);
+			}
+			
+			// begin draw vertical divider lines
+			g.setColor(LINE_COLOR);
 
-        int xpos = columnToXLeft(0);
-        g.drawLine(xpos, bundleConfig.offsetY, xpos, rowToYTop(view.alphabet.size()+1));
+			int xpos = columnToXLeft(0);
+			g.drawLine(xpos, bundleConfig.offsetY, xpos, rowToYTop(view.alphabet.size()+1));
+		}
+		
+		g.dispose();
 	}
 	
 	BufferedImage renderBackgroundVerticalLines() {
 		BufferedImage img = createCompatibleImage(bundleConfig.cellWidth, getDrawingAreaHeight());
 		Graphics2D g = createCompatibleImageGraphics(img);
-		renderBackgroundVerticalLines(g);
+		renderBackgroundVerticalLines(g, bundleConfig.cellWidth);
 		g.dispose();
 		return img;
 	}
@@ -577,6 +637,9 @@ public final class SequenceBundleRenderer {
     }
 	
 	void drawBundleSegments(Graphics2D g, int[] sequenceIndices, int[] segmentIndices, Color[] colors, boolean adjustAlpha, boolean honorVisibilityModel) {	
+		g = (Graphics2D) g.create();
+		scaleGraphics(g);
+		
         for (int y:segmentIndices) {		
 			for (int i=0;i<sequenceIndices.length;i++) {
 				int z=sequenceIndices[i];
@@ -598,6 +661,8 @@ public final class SequenceBundleRenderer {
 				g.draw(lines[z][y]);
             }
         }
+		
+		g.dispose();
     }
 	
 	public int rowToYTop(int row) {
@@ -734,21 +799,31 @@ public final class SequenceBundleRenderer {
 	private class RenderWorker extends SwingWorker<Object, Integer> {
 		private long time;
 		private boolean running=false;
-		private final DiskMemImage[] img;
 		private final int[][] sequenceIndices;
 		private final Color[] colors;
 		private final boolean adjustAlpha;
 		private final int ntiles;
-		private final ExecutorService threadPool;
+		private final Graphics2D[] graphics;
 		
 		public RenderWorker(DiskMemImage[] img, int[][] sequenceIndices, Color[] colors, boolean adjustAlpha) {
-			this.img = img;
+			this.graphics = new Graphics2D[img.length];
+			for (int i=0;i<img.length;i++) {
+				this.graphics[i] = img[i].createGraphics();
+			}
 			this.sequenceIndices = sequenceIndices;
 			this.colors = colors;
 			this.adjustAlpha = adjustAlpha;
 			this.ntiles = img[0].getWidth() / getScaledTileWidth() + 1;
-			this.threadPool = Executors.newFixedThreadPool(ntiles);
 		}
+		
+		public RenderWorker(Graphics2D[] graphics, int[][] sequenceIndices, Color[] colors, boolean adjustAlpha) {
+			this.graphics = graphics;
+			this.sequenceIndices = sequenceIndices;
+			this.colors = colors;
+			this.adjustAlpha = adjustAlpha;
+			this.ntiles = view.alignment.getLength() / COLUMNS_PER_TILE + 1;
+		}
+		
 
 		public boolean isRunning() {
 			return running;
@@ -805,10 +880,8 @@ public final class SequenceBundleRenderer {
 						g.draw(p);
 					}
 
-					Raster data = tileImg.getData().createTranslatedChild(ftile * getScaledTileWidth(), 0);
-					img[fgrp].setData(data);
+					graphics[fgrp].drawImage(tileImg, new AffineTransform(1.0, 0, 0, 1.0, ftile * getScaledTileWidth(), 0), null);
 					publish(ftile);
-//					System.out.println("Accel status: " + tileImg.getCapabilities(graphicsConfig).isAccelerated());
 				}
 			}
 			g.dispose();			

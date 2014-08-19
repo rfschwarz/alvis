@@ -385,15 +385,37 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 		SequenceBundleConfig config = new SequenceBundleConfig(bundleConfig); // copy the config
 		config.setDpi(dpi);
 		final SequenceBundleRenderer imageRenderer = new SequenceBundleRenderer(this, config);
-		SequenceBundleConfig oldConfig = legendRenderer.getBundleConfig();
-		legendRenderer.setBundleConfig(config);
-		final BufferedImage legend = legendRenderer.renderLegend();
-		legendRenderer.setBundleConfig(oldConfig);
+		final AbstractLegendRenderer legendRenderer;
+		try {
+			legendRenderer = this.legendRenderer.getClass().newInstance();
+		} catch (InstantiationException ex) {
+			Logger.getLogger(JSequenceBundle.class.getName()).log(Level.SEVERE, null, ex);
+			return;
+		} catch (IllegalAccessException ex) {
+			Logger.getLogger(JSequenceBundle.class.getName()).log(Level.SEVERE, null, ex);
+			return;
+		}
 		
+		legendRenderer.setBundleConfig(config);	
+		legendRenderer.setAlphabet(alphabet);
 		final int legendWidth = (int)legendRenderer.getLegendSize().getWidth();
 		final int width = imageRenderer.getDrawingAreaWidth() + legendWidth;
 		final int height = imageRenderer.getDrawingAreaHeight();
 		final DiskMemImage theImage = imageRenderer.createDiskMemImage(width, height);
+
+		// draw everything apart from the bundles
+		final Graphics2D gc = theImage.createGraphics();
+		imageRenderer.scaleGraphics(gc);
+		gc.setColor(getBackground());
+		gc.fillRect(0, 0, width, height);
+		gc.setTransform(new AffineTransform());
+
+		imageRenderer.renderBackgroundHorizontalLines(gc, imageRenderer.getDrawingAreaWidth() + legendRenderer.getLegendSize().width);
+		legendRenderer.renderLegend(gc);
+		gc.translate(legendRenderer.getScaledLegendSize().width, 0);
+		imageRenderer.renderColumnHeaders(gc);
+		imageRenderer.renderBackgroundVerticalLines(gc);
+		
 		
 		final DiskMemImage[] groupImages = new DiskMemImage[imageRenderer.numberOfGroups];
 		
@@ -411,21 +433,9 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 
 			@Override
 			public void renderingFinished(SequenceBundleRendererEvent e) {
-				Graphics2D gc = theImage.createGraphics();
-				imageRenderer.scaleGraphics(gc);
-				gc.setColor(getBackground());
-				gc.fillRect(0, 0, width, height);
-				gc.setTransform(new AffineTransform());
-
-				fillToRight(gc, imageRenderer.renderBackgroundHorizontalLines(), theImage.getWidth(), 0,0);
-				gc.drawImage(legend, 0,0,null);		
-				gc.drawImage(imageRenderer.renderColumnHeaders(), legend.getWidth(), 0, null);
-				fillToRight(gc, imageRenderer.renderBackgroundVerticalLines(), theImage.getWidth(), legend.getWidth(),0);
 
 				for (int group:imageRenderer.groupIDs) {
-					AffineTransform at = new AffineTransform();
-					at.setToTranslation(legend.getWidth(), 0);
-					gc.drawRenderedImage(groupImages[group], at);
+					gc.drawRenderedImage(groupImages[group], new AffineTransform());
 				}
 				gc.dispose();
 				try {

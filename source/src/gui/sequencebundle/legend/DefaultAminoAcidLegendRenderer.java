@@ -104,14 +104,14 @@ public final class DefaultAminoAcidLegendRenderer extends AbstractLegendRenderer
 	protected void initSize() {
 		legendSize = new  Dimension(DEFAULT_OFFSET_X + 150, bundleConfig.getOffsetY() + (alphabet.size()+1)*bundleConfig.getCellHeight());
 	}
-	
-	
-	@Override
-	public BufferedImage renderLegend() {
-		initSize();
-		BufferedImage img = createBufferedImage(legendSize.width, legendSize.height);
-		Graphics2D g = createBufferedImageGraphics(img);
 
+	@Override
+	public void renderLegend(Graphics2D g) {
+		initSize();
+		
+		g = (Graphics2D) g.create();
+		scaleGraphics(g);
+		
 		// begin draw legend and horizontal lines
 		Font f = new Font(g.getFont().getName(), g.getFont().getStyle(), DEFAULT_TEXT_SIZE_ALPHABET);
 		g.setFont(f);
@@ -158,32 +158,46 @@ public final class DefaultAminoAcidLegendRenderer extends AbstractLegendRenderer
         }
 		
 		AffineTransform trans = g.getTransform();
+		
 		f = new Font(g.getFont().getName(), g.getFont().getStyle(), CATEGORY_TEXT_SIZE);
 		g.setFont(f);
 		
 		// draw legend for charged
+		g.setTransform((AffineTransform)trans.clone());
 		g.setColor(COLOR_CHARGED);
 		String text = legendMap.get(Category.CHARGED);
 		g.translate(DEFAULT_OFFSET_X + 130, getTextPositionForCentering(g, text, 'Q', 'R', offsetY, cellHeight));
 		g.rotate((float) Math.toRadians(-90));		
 		g.drawString(text, 0,0);
-		g.setTransform(trans);
+		
 
 		// draw legend for polar
+		g.setTransform((AffineTransform)trans.clone());
 		g.setColor(COLOR_POLAR);
 		text = legendMap.get(Category.POLAR);
 		g.translate(DEFAULT_OFFSET_X + 130, getTextPositionForCentering(g, text, 'A', 'Q', offsetY, cellHeight));
 		g.rotate((float) Math.toRadians(-90));		
 		g.drawString(text, 0,0);
-		g.setTransform(trans);
+		
 
 		// draw legend for hydrophobic
+		g.setTransform((AffineTransform)trans.clone());
 		g.setColor(COLOR_HYDROPHOBIC);
 		text = legendMap.get(Category.HYDROPHOBIC);
 		g.translate(DEFAULT_OFFSET_X + 130, getTextPositionForCentering(g, text, 'U', 'A', offsetY, cellHeight));
 		g.rotate((float) Math.toRadians(-90));		
 		g.drawString(text, 0,0);
-		g.setTransform(trans);
+		
+		
+		g.dispose();
+	}
+	
+	@Override
+	public BufferedImage renderLegend() {
+		initSize();
+		BufferedImage img = createBufferedImage(legendSize.width, legendSize.height);
+		Graphics2D g = createBufferedImageGraphics(img);
+		renderLegend(g);
 
         // end draw legend
 		g.dispose();

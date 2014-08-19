@@ -12,6 +12,7 @@ import gui.sequencebundle.SequenceBundleConfig;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.Graphics2D;
+import java.awt.geom.AffineTransform;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -33,13 +34,14 @@ public final class DefaultLegendRenderer extends AbstractLegendRenderer {
 	}
 
 	@Override
-	public BufferedImage renderLegend() {
+	public void renderLegend(Graphics2D g) {
 		initSize();
+		g = (Graphics2D) g.create();
+		g.setTransform(new AffineTransform());
+		scaleGraphics(g);
+		
 		int cellHeight = bundleConfig.getCellHeight();
 		int offsetY = bundleConfig.getOffsetY();
-		BufferedImage img = createBufferedImage(legendSize.width, legendSize.height);
-		Graphics2D g = createBufferedImageGraphics(img);
-		
 		// begin draw legend and horizontal lines
 		Font f = new Font(g.getFont().getName(), g.getFont().getStyle(), DEFAULT_TEXT_SIZE_ALPHABET);
 		g.setFont(f);
@@ -56,6 +58,15 @@ public final class DefaultLegendRenderer extends AbstractLegendRenderer {
             }
         }
         // end draw legend
+		g.dispose();
+	}
+	
+	@Override
+	public BufferedImage renderLegend() {
+		initSize();
+		BufferedImage img = createBufferedImage(legendSize.width, legendSize.height);
+		Graphics2D g = createBufferedImageGraphics(img);
+		renderLegend(g);
 		g.dispose();
 		return img;        		
 		

@@ -16,6 +16,7 @@ import java.awt.Graphics2D;
 import java.awt.GraphicsConfiguration;
 import java.awt.GraphicsEnvironment;
 import java.awt.Transparency;
+import java.awt.geom.AffineTransform;
 import java.awt.image.BufferedImage;
 
 /**
@@ -41,6 +42,7 @@ public abstract class AbstractLegendRenderer {
 	}
 
 	public abstract BufferedImage renderLegend();
+	public abstract void renderLegend(Graphics2D g);
 	
 	public static AbstractLegendRenderer createDefaultLegendRenderer(SequenceAlphabet alpha, SequenceBundleConfig bundleConfig) {
 		if (alpha.equals(SequenceAlphabet.AMINOACIDS)) {
@@ -78,9 +80,29 @@ public abstract class AbstractLegendRenderer {
 	 */
 	public void setAlphabet(SequenceAlphabet alphabet) {
 		this.alphabet = alphabet;
+		initSize();
 	}
 
+	Graphics2D scaleGraphics(Graphics2D g) {
+		double scale = bundleConfig.getDpi() / SequenceBundleConfig.DEFAULT_DPI;
+		AffineTransform at = (AffineTransform) g.getTransform().clone(); // DiskMemImageGraphics doesn't return a copy on getTransform as it should
+		at.setTransform(
+				scale, 
+				at.getShearY(), 
+				at.getShearX(), 
+				scale, 
+				at.getTranslateX(), 
+				at.getTranslateY());
+		g.setTransform(at);
+		return g;
+	}
+	
 	public abstract Dimension getLegendSize();
+	public Dimension getScaledLegendSize() {
+		double scale = bundleConfig.getDpi() / SequenceBundleConfig.DEFAULT_DPI;
+		Dimension d = new Dimension((int)Math.ceil(getLegendSize().width * scale), (int)Math.ceil(getLegendSize().height * scale));
+		return d;
+	}
 	
 	BufferedImage createBufferedImage(int width, int height){
 		int scaledWidth = (int)Math.ceil(width * bundleConfig.getDpi() / SequenceBundleConfig.DEFAULT_DPI);

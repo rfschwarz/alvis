@@ -74,17 +74,16 @@ public class AAIndexAminoAcidLegendRenderer extends AbstractLegendRenderer{
 			aaIndexColorMap.put(keys[i], colors[i]);
 		}
 	}
-	
+
 	@Override
-	public BufferedImage renderLegend() {
+	public void renderLegend(Graphics2D g) {
 		initSize();
+		g = (Graphics2D) g.create();
+		g.setTransform(new AffineTransform());
+		scaleGraphics(g);
+		
 		int offsetY = bundleConfig.getOffsetY();
 		int cellHeight = bundleConfig.getCellHeight();
-
-		BufferedImage img = createBufferedImage(legendSize.width, legendSize.height);
-		Graphics2D g = createBufferedImageGraphics(img);
-
-		int fontSize = cellHeight - 2;
 		AffineTransform trans = g.getTransform();		
 		g.setColor(bundleConfig.getColorModel().getFontColor());				
 		String text = aaindex.getDataDescription();
@@ -150,6 +149,15 @@ public class AAIndexAminoAcidLegendRenderer extends AbstractLegendRenderer{
         }
 		
         // end draw legend
+		g.dispose();
+	}
+	
+	@Override
+	public BufferedImage renderLegend() {
+		initSize();
+		BufferedImage img = createBufferedImage(legendSize.width, legendSize.height);
+		Graphics2D g = createBufferedImageGraphics(img);
+		renderLegend(g);
 		g.dispose();
 		return img;       
 	}
