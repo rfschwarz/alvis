@@ -28,11 +28,11 @@ import java.awt.geom.Line2D;
 import java.awt.geom.Path2D;
 import java.awt.image.BufferedImage;
 import java.awt.image.ColorModel;
-import java.awt.image.Raster;
 import java.awt.image.SampleModel;
 import java.awt.image.VolatileImage;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
+import java.io.File;
 import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -42,8 +42,7 @@ import java.util.Map.Entry;
 import java.util.NoSuchElementException;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.ExecutionException;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
+import javax.imageio.ImageIO;
 import javax.swing.SwingUtilities;
 import javax.swing.SwingWorker;
 import javax.swing.event.EventListenerList;
@@ -84,8 +83,9 @@ public final class SequenceBundleRenderer {
 	private final GraphicsConfiguration graphicsConfig;
 	private RenderWorker worker;
 	private SequenceBundleConfig bundleConfig;
-	private GeneralPath[] paths;
 	private int[][] yPositions;
+	private BufferedImage[][] fragments;
+	private BufferedImage lineFragment;
 	
     public SequenceBundleRenderer(JSequenceBundle view) {
 		this.view=view;
@@ -122,6 +122,7 @@ public final class SequenceBundleRenderer {
 			calculateSize();		
 			setupArraysAndPositions();
 			determineAlpha();
+			renderBundleFragments();
 			initialised=true;
 		}
 
@@ -395,6 +396,46 @@ public final class SequenceBundleRenderer {
     }
 
 	// start render methods
+	void renderBundleFragments() {
+		// we need one fragment per alphabet x alphabet
+		int nfrag=view.alphabet.size()+1;
+		int span = getCellSpan();
+		int xFrom = bundleConfig.cellWidth / 2 + (int)Math.round(span / 2.0);
+		int xTo = bundleConfig.cellWidth + bundleConfig.cellWidth /2 - 1 - (int)Math.round(span / 2.0);
+		int width = Math.abs(xFrom - xTo) + 1;
+		
+		// draw line fragment
+		lineFragment = createCompatibleImage(span+1, 1);
+		Graphics2D gline = createCompatibleImageGraphics(lineFragment);
+		gline.setColor(LINE_COLOR);
+		gline.drawLine(0, 0, span, 0);
+		gline.dispose();
+		
+		// draw curve fragments
+		fragments = new BufferedImage[nfrag][nfrag];
+		for (int i=0;i<nfrag;i++) {
+			for (int j=0;j<nfrag;j++) {
+				
+				int yFrom = i * bundleConfig.cellHeight;
+				int yTo = j * bundleConfig.cellHeight;
+				int height = Math.abs(yFrom-yTo) + 1;				
+				
+				fragments[i][j] = createCompatibleImage(width, height);
+				CubicCurve2D curve;
+				if (yFrom<=yTo) {
+					curve = new CubicCurve2D.Float(0, 0, 0 + bundleConfig.tangL, 0, width - bundleConfig.tangR, height-1, width, height-1);
+				} else {
+					curve = new CubicCurve2D.Float(0, height-1, 0 + bundleConfig.tangL, height-1, width - bundleConfig.tangR, 0, width, 0);
+				}
+				Graphics2D g = createCompatibleImageGraphics(fragments[i][j]);
+				g.setColor(LINE_COLOR);
+				g.draw(curve);
+//				g.setColor(Color.RED);
+//				g.drawRect(0, 0, width-1, height-1);
+				g.dispose();
+			}
+		}
+	}
 	
 	void renderSelectionMarker(Graphics2D g) {
 		g = (Graphics2D) g.create();
@@ -652,7 +693,8 @@ public final class SequenceBundleRenderer {
 		if (view.alignment.getLength()==0 || sequenceIndices.length==0) return;
 		if (worker==null || !worker.isRunning()) {
 			if (useIntermediateBuffer) {
-				worker = new BufferedRenderWorker(graphics, sequenceIndices, colors, adjustAlpha);
+//				worker = new BufferedRenderWorker(graphics, sequenceIndices, colors, adjustAlpha);
+				worker = new FragmentRenderWorker(graphics, sequenceIndices, colors, adjustAlpha);
 			} else {
 				worker = new DirectRenderWorker(graphics, sequenceIndices, colors, adjustAlpha);
 			}
@@ -826,6 +868,155 @@ public final class SequenceBundleRenderer {
 			return running;
 		}
 	}
+
+	private class FragmentRenderWorker extends  RenderWorker {
+		private long time;
+		private final int[][] sequenceIndices;
+		private final Color[] colors;
+		private final boolean adjustAlpha;
+		private final Graphics2D[] graphics;
+		
+		public FragmentRenderWorker(Graphics2D[] graphics, int[][] sequenceIndices, Color[] colors, boolean adjustAlpha) {
+			this.graphics = graphics;
+			this.sequenceIndices = sequenceIndices;
+			this.colors = colors;
+			this.adjustAlpha = adjustAlpha;
+		}
+		
+
+		@Override
+		public Object doInBackground() throws Exception{
+			running = true;
+			SwingUtilities.invokeLater(new Runnable() {
+				@Override
+				public void run() {
+					fireRenderingStarted(new SequenceBundleRendererEvent(this, 0, 0, view.alignment.getLength()*numberOfGroups));
+				}
+			});
+			
+			time = System.currentTimeMillis();
+			System.out.println("Worker start");
+			
+			BufferedImage tmp = createCompatibleImage(getDrawingAreaWidth(), getDrawingAreaHeight());
+			Graphics2D g = createCompatibleImageGraphics(tmp);
+			for (int grp=0; grp<sequenceIndices.length; grp++){ // iterate over groups
+				g = (Graphics2D) g.create();
+				g.setComposite(AlphaComposite.Clear); 
+				g.fillRect(0, 0, getDrawingAreaWidth(), getDrawingAreaHeight()); 
+				g.setComposite(AlphaComposite.SrcOver);
+				
+//				Graphics2D g = (Graphics2D) graphics[grp].create();
+				for (int col=0; col<view.alignment.getLength()-1; col++) {
+
+//					if (!adjustAlpha) {
+//						g.setColor(colors[grp]);
+//					} else {
+//						g.setColor(new Color(colors[grp].getRed(), colors[grp].getGreen(), colors[grp].getBlue(), alpha[grp]));
+//					}
+
+					for (int seq:sequenceIndices[grp]) {
+						int alphaIdxFrom = view.alphabet.indexOf(view.alignment.getSequence(seq).charAt(col));
+						if (alphaIdxFrom==-1) { // gap char or not found
+							alphaIdxFrom = view.alphabet.size();
+						}
+						int alphaIdxTo = view.alphabet.indexOf(view.alignment.getSequence(seq).charAt(col+1));
+						if (alphaIdxTo==-1) { // gap char or not found
+							alphaIdxTo = view.alphabet.size();
+						}
+
+						int span = getCellSpan();
+						int xFrom = columnToXCenter(col) + (int)Math.round(span / 2.0);
+						int xTo = columnToXCenter(col+1) - 1 - (int)Math.round(span / 2.0);
+						
+						int yFrom = yPositions[seq][col];
+						int yTo = yPositions[seq][col+1];
+						
+						int yTopLeft;
+						int yBottomRight;
+						if (yFrom<=yTo) {
+							yTopLeft = yFrom;
+							yBottomRight = yTo;
+						} else {
+							yTopLeft = yTo;
+							yBottomRight = yFrom;
+						}
+						
+						int sourceWidth = fragments[alphaIdxFrom][alphaIdxTo].getWidth();
+						int sourceHeight = fragments[alphaIdxFrom][alphaIdxTo].getHeight();
+//						CubicCurve2D curve = new CubicCurve2D.Float(xFrom, yFrom, xFrom + bundleConfig.tangL, yFrom, xTo - bundleConfig.tangR, yTo, xTo, yTo);
+//						g.setColor(LINE_COLOR);
+//						g.draw(curve);
+//						g.drawImage(fragments[alphaIdxFrom][alphaIdxTo], xFrom, yTopLeft, xTo, yBottomRight, 0, 0, sourceWidth, sourceHeight, null);
+						g.drawImage(lineFragment, xFrom - span -1, yFrom, null);
+						g.drawImage(fragments[alphaIdxFrom][alphaIdxTo], xFrom, yTopLeft, null);						
+					}
+
+					publish(grp * view.alignment.getLength() + col);
+				}
+				g.dispose();
+				System.out.println(graphics[grp].drawImage(tmp, 0,0, null));				
+			}
+			
+			return null;
+		}
+
+		private Path2D[] constructPaths(int tile, int[] sequences) {
+			final int extraColumns = 1;
+			int columnFrom = Math.max(0, tile * COLUMNS_PER_TILE - extraColumns);
+			int columnTo = Math.min(view.getAlignment().getLength()-1, (tile+1) * COLUMNS_PER_TILE - 1 + extraColumns);
+			Path2D.Float[] paths = new Path2D.Float[sequences.length];
+
+			int span = getCellSpan();
+			for (int s=0;s<sequences.length;s++) {
+				paths[s] = new Path2D.Float();
+				int seqIndex = sequences[s];
+				for (int ii=columnFrom; ii<=columnTo; ii++) {
+					int xfrom = columnToXCenter(ii) + (int)Math.round(span / 2.0);
+					
+					if (ii==columnFrom) {
+						paths[s].moveTo(xfrom-span-1, yPositions[seqIndex][ii]);
+					}
+					if (ii<view.alignment.getLength()-1) {
+//						curves[z][ii]=new CubicCurve2D.Float(xfrom, yPositions[z][ii], xfrom + bundleConfig.tangL, yPositions[z][ii], xto - bundleConfig.tangR, yPositions[z][ii+1], xto, yPositions[z][ii+1]);
+						paths[s].append(curves[seqIndex][ii], true);
+					} else {
+						paths[s].lineTo(xfrom-1, yPositions[seqIndex][ii]);
+					}
+				}
+			}
+			return paths;
+			
+		}
+
+		@Override
+		protected void process(List<Integer> chunks) {
+			if (!chunks.isEmpty()){
+				Integer last = chunks.get(chunks.size()-1);
+				fireRenderingProgressed(new SequenceBundleRendererEvent(this, 0, last, view.alignment.getLength()*numberOfGroups));
+			}
+		}
+
+		@Override
+		protected void done() {
+			boolean cancelled = false;
+			try{
+				get();
+			} catch (InterruptedException | ExecutionException ex){
+				ex.printStackTrace();
+			} catch (CancellationException ex) {
+				cancelled = true;				
+			}
+			time = System.currentTimeMillis()-time;
+			if (!cancelled) {
+				System.out.println("Worker end. Rendering time: " + new DecimalFormat("##.####").format(time/1000.0));
+				fireRenderingFinished(new SequenceBundleRendererEvent(this, 0, view.alignment.getLength()*numberOfGroups, view.alignment.getLength()*numberOfGroups));				
+			} else {
+				System.out.println("Worker cancelled.");
+				fireRenderingCancelled(new SequenceBundleRendererEvent(this, 0, view.alignment.getLength()*numberOfGroups, view.alignment.getLength()*numberOfGroups));				
+			}
+			running = false;
+		}
+	};
 	
 	private class BufferedRenderWorker extends  RenderWorker {
 		private long time;
