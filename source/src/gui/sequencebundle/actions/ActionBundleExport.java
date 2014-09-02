@@ -11,15 +11,12 @@ import static com.general.gui.dialog.DialogFactory.createFileSaveDialog;
 import com.general.gui.noia.NoiaIconRepository;
 import gui.GUIConstants;
 import gui.sequencebundle.JSequenceBundle;
-import gui.sequencebundle.SequenceBundleRenderer;
-import gui.sequencebundle.SequenceBundleRendererAdapter;
 import java.awt.FlowLayout;
 import java.awt.event.ActionEvent;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.io.File;
 import javax.swing.AbstractAction;
-import javax.swing.JCheckBox;
 import javax.swing.JFileChooser;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
@@ -53,6 +50,7 @@ public class ActionBundleExport extends AbstractAction implements PropertyChange
         File chosenFile=null;
 		FileFilter chosenFilter=null;
 		FileFilter[] filters = new FileFilter[] {GUIConstants.PNG_FILE_FILTER, GUIConstants.SVG_FILE_FILTER};
+//		FileFilter[] filters = new FileFilter[] {GUIConstants.PNG_FILE_FILTER};
         JFileChooser fileChooser=createFileSaveDialog("Choose the file to save to:",  filters);
 		fileChooser.setAccessory(pan);
 		

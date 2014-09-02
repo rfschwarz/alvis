@@ -289,7 +289,7 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 		at.setToTranslation(bundleConfig.bundleIndent, 0);
 		for (int group:bundleRenderer.groupIDs) {
 			if (bundleConfig.groupVisibility.get(group)){
-				DiskMemImage si = sequenceImage[group];
+				DiskMemImage si = sequenceImage[bundleRenderer.groupIDs.entryIndex(group)];
 				gc.drawRenderedImage(si, at);
 				
 			}
@@ -345,13 +345,7 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 			markers = GridPoint.enclosingRectangle(currentDragRectangle);
 		}
 		if (markers.p1.isValidGridPoint()){
-//			markers.p2.x+=1;
-//			markers.p2.y+=1;
 			Point p1 = gridToPixel(markers.p1);
-//			Point p2 = gridToPixel(markers.p2);
-//			gc.setColor(bundleConfig.colorModel.selectionCaretColor);
-//			gc.setStroke(new BasicStroke(2));
-//			gc.drawRect(p1.x+1, p1.y+1, p2.x-p1.x-1, p2.y-p1.y-1);
 			gc.drawImage(selectionCaret, p1.x, p1.y,null);
 		}
 		
@@ -376,7 +370,7 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 		this.columnMarker=bundleRenderer.renderColumnMarker();
 		this.selectionCaret=bundleRenderer.renderSelectionCaret();
 		this.selectionMarker=bundleRenderer.renderSelectionMarker();
-		this.sequenceImage = bundleRenderer.renderSequences();
+		this.sequenceImage = bundleRenderer.renderSequences(SequenceBundleRenderer.RenderingStrategy.FRAGMENT_RENDERER);
 		this.selectedSequenceImage = bundleRenderer.renderSelectedSequences(GUIutils.getSelectedIndices(sequenceSelectionModel));
 		
 		repaint();
@@ -477,7 +471,7 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 			}
 		});
 		
-		imageRenderer.renderSequences(gc, false);
+		imageRenderer.renderSequences(gc, SequenceBundleRenderer.RenderingStrategy.DIRECT_RENDERER);
 		
 	}
 	
@@ -553,7 +547,7 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 			}
 		});
 		
-		imageRenderer.renderSequences(gc, true);
+		imageRenderer.renderSequences(gc, SequenceBundleRenderer.RenderingStrategy.TILE_RENDERER);
 		
 	}
 	

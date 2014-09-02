@@ -95,6 +95,7 @@ public class SequenceBundleEventManager {
 		// deal with mouse events, translate them to selection events
 		@Override
 		public void sequenceBundleGridClicked(SequenceBundleMouseEvent e) {
+//				updateSequenceSelection(e.getGridPoint());			
 		}
 		@Override
 		public void sequenceBundleGridCellEntered(SequenceBundleMouseEvent e) {
@@ -304,7 +305,6 @@ public class SequenceBundleEventManager {
 			public void valueChanged(ListSelectionEvent e) {
 				if (!e.getValueIsAdjusting()) {
 					int[] selected = GUIutils.getSelectedIndices(view.sequenceSelectionModel);
-					System.out.println("moep (" + selected.length + ")");					
 					view.selectedSequenceImage = view.bundleRenderer.renderSelectedSequences(selected);
 					view.repaint();
 				}

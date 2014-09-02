@@ -10,6 +10,10 @@ import com.general.containerModel.impl.MapDefaultValueDecorator;
 import de.biozentrum.bioinformatik.alignment.visibility.SequenceVisibilityModel;
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
+import java.io.IOException;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
+import java.io.Serializable;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
@@ -18,7 +22,9 @@ import java.util.Objects;
  *
  * @author Roland Schwarz <rfs32@cam.ac.uk>
  */
-public class SequenceBundleConfig {
+public class SequenceBundleConfig implements Serializable {
+	private final static long serialVersionUID=1L;
+	
 	public static final String PROP_GAPCHAR = "PROP_GAPCHAR";
 	public static final String PROP_BUNDLEINDENT = "PROP_BUNDLEINDENT";
 	public static final String PROP_CELLWIDTH = "PROP_CELLWIDTH";
@@ -77,13 +83,14 @@ public class SequenceBundleConfig {
 	boolean showConsensus = false;
 	boolean showSelection = true;
 	SequenceBundleColorModel colorModel = new SequenceBundleColorModel();
-	SequenceVisibilityModel sequenceVisibilityModel = new SequenceVisibilityModel();
+	transient SequenceVisibilityModel sequenceVisibilityModel = new SequenceVisibilityModel();
 	Map<Integer, Boolean> groupVisibility = new MapDefaultValueDecorator<>(new HashMap<Integer, Boolean>(), true);
 	int offsetY = 40;
 	boolean antiAliasing = true;
 	boolean speedOverQuality = false;
+	int[] columnOffsets = new int[]{0};
 	
-	final transient PropertyChangeSupport propertyChangeSupport = new java.beans.PropertyChangeSupport(this);	
+	transient PropertyChangeSupport propertyChangeSupport = new java.beans.PropertyChangeSupport(this);	
 
 	public SequenceBundleConfig() {}
 	public SequenceBundleConfig(SequenceBundleConfig other) {
@@ -375,4 +382,14 @@ public class SequenceBundleConfig {
 		propertyChangeSupport.firePropertyChange(PROP_SPEEDOVERQUALITY, oldSpeedOverQuality, speedOverQuality);
 	}
 
+	private void readObject(ObjectInputStream in) throws IOException, ClassNotFoundException {
+        in.defaultReadObject();
+		this.sequenceVisibilityModel = new SequenceVisibilityModel();
+		this.propertyChangeSupport = new PropertyChangeSupport(this);
+    }	
+
+	private void writeObject(ObjectOutputStream out) throws IOException {
+		out.defaultWriteObject();
+	}
+	
 }
