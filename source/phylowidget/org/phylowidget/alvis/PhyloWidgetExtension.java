@@ -86,7 +86,7 @@ public class PhyloWidgetExtension extends PhyloWidget implements AlvisPhyloWidge
             for (Sequence s : sequences) {
                 if (s.getName().equals(n.getLabel())) {
                     int g = sequenceGroups.get(s);
-                    Color c = colorModel.get(g);
+                    Color c = colorModel.getGroupColors().get(g);
                     String rgb = c.getRed() + "," + c.getGreen() + "," + c.getBlue();
                     n.setAnnotation("alvisgrpcol", rgb); // alvis sequence colour
                     if (listSelectionModel.isSelectedIndex(offset)) {

@@ -102,7 +102,7 @@ public class MultipleAlignmentPanelExtension extends MultipleAlignmentPanel{
 				if (!lstSequences.isSelectionEmpty() && e.getButton()==MouseEvent.BUTTON3){
 					mnuAssignGroup = new JMenu("Assign group...");
 					for (int i=0;i<SequenceGroupsPanel.MAX_GROUPS;i++){
-						mnuAssignGroup.add(new ActionSequencesAssignGroup(sequenceGroups, lstSequences, i, colorModel.get(i)));
+						mnuAssignGroup.add(new ActionSequencesAssignGroup(sequenceGroups, lstSequences, i, colorModel.getGroupColors().get(i)));
 					}
 					listPopup.removeAll();
 					listPopup.add(mnuAssignGroup);

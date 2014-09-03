@@ -27,7 +27,7 @@ public class ActionBundleShowGroup extends AbstractAction implements PropertyCha
 		super(String.valueOf(group+1));
 		this.bundle=bundle;
 		this.group = group;
-		putValue(SMALL_ICON, MyJavaResources.createColoredSquare(12, bundle.getBundleConfig().getColorModel().get(this.group)));
+		putValue(SMALL_ICON, MyJavaResources.createColoredSquare(12, bundle.getBundleConfig().getColorModel().getGroupColors().get(this.group)));
 		this.bundle.getBundleConfig().addPropertyChangeListener(SequenceBundleConfig.PROP_GROUPVISIBILITY, this);
 		putValue(SELECTED_KEY, bundle.getBundleConfig().isShowingGroup(group));
 	}

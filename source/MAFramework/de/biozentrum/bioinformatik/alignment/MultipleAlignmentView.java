@@ -1256,7 +1256,6 @@ public class MultipleAlignmentView extends JPanel implements AlignmentEditor, Ke
 			g2 = (Graphics2D)g2.create();
 			g2.setFont(g2.getFont().deriveFont(12.0f));
 			FontMetrics metrics = g2.getFontMetrics(g2.getFont());			
-//			AffineTransform old = g2.getTransform();
 			SequenceAlphabet alphabet = alignment.getAlphabet();
 			ArrayList<Character> characters = characterCache.get(column);
 			if (maxH==0) maxH=1;
@@ -1283,7 +1282,6 @@ public class MultipleAlignmentView extends JPanel implements AlignmentEditor, Ke
 				
 				g2.translate(0, -height );
 			}
-//			g2.setTransform( old);
 			g2.dispose();
 		}
 		

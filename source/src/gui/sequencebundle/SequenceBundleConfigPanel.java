@@ -58,6 +58,7 @@ public class SequenceBundleConfigPanel extends JPanel implements IView{
 		bundleConfig.setShowingVerticalLines(optionsPanel.chkVerticalLines.isSelected());
 		bundleConfig.setShowingConsensus(optionsPanel.chkShowConsensus.isSelected());
 		bundleConfig.setShowingSelection(optionsPanel.chkShowSelection.isSelected());
+		bundleConfig.setShowingOverlay(optionsPanel.chkAlphabetOverlay.isSelected());
 	}
 
 	@Override

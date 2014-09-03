@@ -76,6 +76,7 @@ public class SequenceBundleRenderOptionsPanel extends javax.swing.JPanel {
 			this.chkVerticalLines.setSelected(bundleConfig.showingVerticalLines);
 			this.chkShowSelection.setSelected(bundleConfig.showingSelection);
 			this.chkShowConsensus.setSelected(bundleConfig.showingConsensus);
+			this.chkAlphabetOverlay.setSelected(bundleConfig.showingOverlay);
 		} else {
 			switch (evt.getPropertyName()) {
 				case SequenceBundleConfig.PROP_CELLWIDTH:
@@ -120,6 +121,9 @@ public class SequenceBundleRenderOptionsPanel extends javax.swing.JPanel {
 				case SequenceBundleConfig.PROP_SHOWINGCONSENSUS:
 					this.chkShowConsensus.setSelected(bundleConfig.showingConsensus);
 					break;
+				case SequenceBundleConfig.PROP_SHOWINGOVERLAY:
+					this.chkAlphabetOverlay.setSelected(bundleConfig.showingOverlay);
+					break;
 			}
 		}
 	}
@@ -161,6 +165,7 @@ public class SequenceBundleRenderOptionsPanel extends javax.swing.JPanel {
         jPanel3 = new javax.swing.JPanel();
         chkHorizontalLines = new javax.swing.JCheckBox();
         chkVerticalLines = new javax.swing.JCheckBox();
+        chkAlphabetOverlay = new javax.swing.JCheckBox();
         jPanel4 = new javax.swing.JPanel();
         chkShowSelection = new javax.swing.JCheckBox();
         chkShowConsensus = new javax.swing.JCheckBox();
@@ -371,6 +376,9 @@ public class SequenceBundleRenderOptionsPanel extends javax.swing.JPanel {
         chkVerticalLines.setText("Show vertical grid lines");
         jPanel3.add(chkVerticalLines);
 
+        chkAlphabetOverlay.setText("Show alphabet overlay");
+        jPanel3.add(chkAlphabetOverlay);
+
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 8;
@@ -398,6 +406,7 @@ public class SequenceBundleRenderOptionsPanel extends javax.swing.JPanel {
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    javax.swing.JCheckBox chkAlphabetOverlay;
     javax.swing.JCheckBox chkAntiAliasing;
     javax.swing.JCheckBox chkHorizontalLines;
     javax.swing.JCheckBox chkShowConsensus;

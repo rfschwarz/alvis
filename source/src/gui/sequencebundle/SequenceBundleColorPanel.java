@@ -49,12 +49,12 @@ public class SequenceBundleColorPanel extends JPanel implements IView, ActionLis
 		
 		groupColorPanel = new JPanel(new GridLayout(0,2));
 		groupColorPanel.setBorder(BorderFactory.createTitledBorder(BorderFactory.createEtchedBorder(EtchedBorder.LOWERED),"Group colors"));
-		for (Integer group:model.keySet()) {
+		for (Integer group:model.getGroupColors().keySet()) {
 			((GridLayout)groupColorPanel.getLayout()).setRows(((GridLayout)groupColorPanel.getLayout()).getRows()+1);
 			JButton cmd = new JButton("...");
 			cmd.setActionCommand(String.valueOf(group));
 			cmd.addActionListener(this);
-			cmd.setBackground(model.get(group));
+			cmd.setBackground(model.getGroupColors().get(group));
 			groupColorPanel.add(new JLabel("Group " + (group+1) + ":"));
 			groupColorPanel.add(cmd);
 		}
@@ -182,7 +182,7 @@ public class SequenceBundleColorPanel extends JPanel implements IView, ActionLis
 					model.setConsensusColor(selectedColor);
 					break;
 				default:
-					model.put(group, selectedColor);
+					model.getGroupColors().put(group, selectedColor);
 			}
 		}
 	}

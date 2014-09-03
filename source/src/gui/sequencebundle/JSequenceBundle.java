@@ -122,6 +122,7 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 	BufferedImage backgroundImageVerticalLines;
 	BufferedImage backgroundImageColumnHeader;
 	// end image variables
+	private BufferedImage[] alphabetOverlayFragments;
 	
 	public JSequenceBundle() {
 		this(null, null, new SequenceBundleConfig());
@@ -362,6 +363,15 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 			gc.drawImage(columnMarker, pixel.x, pixel.y, null);
 		}
 		
+		// draw alphabet overlay
+		if (bundleConfig.showingOverlay) {
+			for (GridPoint p:visRect) {
+				if (p.isWithinGrid()) {
+					Point pixel = gridToPixel(p);
+					gc.drawImage(alphabetOverlayFragments[p.y], pixel.x, pixel.y, null);
+				}
+			}
+		}
 		
 		gc.dispose();
 	}
@@ -376,7 +386,7 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 		this.selectionMarker=bundleRenderer.renderSelectionMarker();
 		this.sequenceImage = bundleRenderer.renderSequences(SequenceBundleRenderer.RenderingStrategy.FRAGMENT_RENDERER);
 		this.selectedSequenceImage = bundleRenderer.renderSelectedSequences(GUIutils.getSelectedIndices(sequenceSelectionModel));
-		
+		this.alphabetOverlayFragments = bundleRenderer.renderAlphabetOverlayFragments();
 		repaint();
 	}
 	

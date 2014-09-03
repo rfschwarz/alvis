@@ -14,6 +14,7 @@ import java.awt.AlphaComposite;
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Font;
+import java.awt.FontMetrics;
 import java.awt.Graphics2D;
 import java.awt.GraphicsConfiguration;
 import java.awt.GraphicsEnvironment;
@@ -25,6 +26,7 @@ import java.awt.geom.AffineTransform;
 import java.awt.geom.CubicCurve2D;
 import java.awt.geom.Line2D;
 import java.awt.geom.Path2D;
+import java.awt.geom.Rectangle2D;
 import java.awt.image.BufferedImage;
 import java.awt.image.ColorModel;
 import java.awt.image.SampleModel;
@@ -47,6 +49,7 @@ import javax.swing.SwingWorker;
 import javax.swing.event.EventListenerList;
 import org.jaitools.tiledimage.DiskMemImage;
 import org.jblas.util.Random;
+import prefuse.util.ui.JSearchPanel;
 
 /**
  *
@@ -134,6 +137,7 @@ public final class SequenceBundleRenderer {
 			determineAlpha();
 			fragments=null; // set to null so the renderer can reinitialize
 			lineFragments=null;
+			renderAlphabetOverlayFragments();
 			initialised=true;
 		}
 
@@ -477,7 +481,7 @@ public final class SequenceBundleRenderer {
 			Graphics2D gline = createCompatibleImageGraphics(localLineFragments[k]);
 
 			if (k<numberOfGroups) {
-				Color groupColor = bundleConfig.colorModel.get(groupIDs.exact(k));
+				Color groupColor = bundleConfig.colorModel.getGroupColors().get(groupIDs.exact(k));
 				Color adjustedColor = new Color(groupColor.getRed(), groupColor.getGreen(), groupColor.getBlue(), alpha[k]);
 				gline.setColor(adjustedColor);
 			} else {
@@ -508,7 +512,7 @@ public final class SequenceBundleRenderer {
 					}
 					Color adjustedColor;
 					if (k<numberOfGroups) {
-						Color groupColor = bundleConfig.colorModel.get(groupIDs.exact(k));
+						Color groupColor = bundleConfig.colorModel.getGroupColors().get(groupIDs.exact(k));
 						adjustedColor = new Color(groupColor.getRed(), groupColor.getGreen(), groupColor.getBlue(), alpha[k]);
 					} else {
 						adjustedColor = bundleConfig.colorModel.getSelectionColor();
@@ -533,6 +537,37 @@ public final class SequenceBundleRenderer {
 
 		this.lineFragments=localLineFragments;
 		this.fragments=localFragments;
+	}
+	
+	BufferedImage[] renderAlphabetOverlayFragments(){
+		BufferedImage[] alphabetOverlayFragments = new BufferedImage[view.alphabet.size()+1];
+		for (int i=0;i<view.alphabet.size()+1;i++) {
+			alphabetOverlayFragments[i] = createCompatibleImage(bundleConfig.cellWidth, bundleConfig.cellHeight);
+			Graphics2D g = createCompatibleImageGraphics(alphabetOverlayFragments[i]);
+			Character c;
+			if (i<view.alphabet.size()) {
+				c = view.alphabet.characterAt(i);
+			} else {
+				c = bundleConfig.gapChar;
+			}
+			Color color = view.bundleConfig.getColorModel().getAlphabetColors().get(c);
+			if (color!=null) {
+				Color finalColor = new Color(color.getRed(), color.getGreen(), color.getBlue(), 10);
+				g.setColor(finalColor);
+			}
+			g.fillRect(0, 0, bundleConfig.cellWidth, bundleConfig.cellHeight);
+//			g.setFont(g.getFont().deriveFont(12.0f));
+			FontMetrics fm = g.getFontMetrics();
+			Rectangle2D bounds = fm.getStringBounds(c.toString(), g);
+			if (color!=null) {
+				g.setColor(color);
+			} else {
+				g.setColor(SequenceBundleColorModel.DEFAULT_ALPHABET_COLOR);
+			}
+			g.drawString(c.toString(), (int)((bundleConfig.cellWidth - bounds.getWidth()) / 2)+1, (int)((bundleConfig.cellHeight + bounds.getHeight()-2) / 2) - 1);
+			g.dispose();
+		}
+		return alphabetOverlayFragments;
 	}
 
 	void renderSelectionMarker(Graphics2D g) {
@@ -653,7 +688,7 @@ public final class SequenceBundleRenderer {
 		Color[] groupColors = new Color[numberOfGroups];
 		for (int i=0;i<numberOfGroups;i++){
 			int groupID = groupIDs.exact(i);
-			groupColors[i] = bundleConfig.colorModel.get(groupID);
+			groupColors[i] = bundleConfig.colorModel.getGroupColors().get(groupID);
 		}
 		drawSequencesInBackground(g, groupIndexToSequenceIndices, groupColors, false, renderingStrategy);
 	}
@@ -776,6 +811,8 @@ public final class SequenceBundleRenderer {
 		g.dispose();
 		return img;
 	}
+	
+	
 	
 	/**
 	 * Draws the given sequence indices on a worker thread;

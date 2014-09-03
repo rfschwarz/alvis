@@ -231,7 +231,7 @@ public class SequenceGroupsPanel extends JPanel implements CollectionListener<Se
 
 	private Border createBorder(int index) {
 		String title = "Group " + (index+1) + " (" + listModels.get(index).getSize() + ")";
-		Color col = groupColors.get(index);
+		Color col = groupColors.getGroupColors().get(index);
 		if (col==null) col=Color.BLACK;
 		Border border = BorderFactory.createTitledBorder(BorderFactory.createLineBorder(col, 1, false), title);
 		return border;

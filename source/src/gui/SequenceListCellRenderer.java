@@ -73,7 +73,7 @@ class SequenceListCellRenderer extends JLabel implements ListCellRenderer<Sequen
 		BufferedImage img = new BufferedImage(squareWidth,squareHeight, BufferedImage.TYPE_INT_ARGB);
 		Graphics2D g = img.createGraphics();
 		GUIutils.setQualityRenderingHints(g);
-		g.setColor(colorModel.get(group));
+		g.setColor(colorModel.getGroupColors().get(group));
 		g.fillRect(0, 0, squareWidth, squareHeight);		
 		g.dispose();
 		this.setIcon(new ImageIcon(img));

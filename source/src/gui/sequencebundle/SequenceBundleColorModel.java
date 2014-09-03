@@ -8,9 +8,8 @@ package gui.sequencebundle;
 
 import com.dictiography.collections.IndexedTreeMap;
 import com.general.containerModel.impl.MapDefaultValueDecorator;
-import de.biozentrum.bioinformatik.color.ColorChangedEvent;
-import de.biozentrum.bioinformatik.color.ColorModel;
 import java.awt.Color;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 
@@ -18,7 +17,7 @@ import java.util.Objects;
  *
  * @author Roland Schwarz (rfs32@cam.ac.uk)
  */
-public class SequenceBundleColorModel extends ColorModel<Integer>{
+public class SequenceBundleColorModel{
 	private static final long serialVersionUID=1l;
 	
 	public static final int SELECTION_COLOR=-1;
@@ -28,8 +27,9 @@ public class SequenceBundleColorModel extends ColorModel<Integer>{
 	public static final int FONT_COLOR=-5;
 	public static final int CONSENSUS_COLOR=-6;
 	public static final Color DEFAULT_GROUP_COLOR=new Color(0,0,80);
-	public static final Color DEFAULT_SELECTION_MARKER_COLOR=new Color(255, 204, 51, 172);//new Color(194, 224, 255, 200);//new Color(255,165,0,100);
-	public static final Color DEFAULT_SELECTION_CARET_COLOR=new Color(255, 102, 0, 255);//new Color(100, 110, 182, 255);//new Color(255,165,0,255);
+	public static final Color DEFAULT_ALPHABET_COLOR=Color.BLUE;
+	public static final Color DEFAULT_SELECTION_MARKER_COLOR=new Color(255, 204, 51, 172);
+	public static final Color DEFAULT_SELECTION_CARET_COLOR=new Color(255, 102, 0, 255);
 	public static final Color DEFAULT_FONT_COLOR=new Color(0,0,80);
 	public static final Color DEFAULT_CONSENSUS_COLOR=Color.ORANGE;
 	public static final Color[] DEFAULT_GROUP_COLORS = new Color[] {
@@ -38,7 +38,6 @@ public class SequenceBundleColorModel extends ColorModel<Integer>{
 		new Color(255,127,0),		
 		new Color(77,175,74),
 		new Color(152,78,163),
-		//new Color(255,255,51)
 		new Color(247,129,191),
 		new Color(228,26,28)		
 		};
@@ -50,9 +49,12 @@ public class SequenceBundleColorModel extends ColorModel<Integer>{
 	Color selectionCaretColor;
 	Color fontColor;
 	Color consensusColor;
+	Map<Integer, Color> groupColors;
+	Map<Character, Color> alphabetColors;
 	
 	public SequenceBundleColorModel() {
-		colorMap = new MapDefaultValueDecorator<>(new IndexedTreeMap<Integer, Color>(), DEFAULT_GROUP_COLOR);
+		groupColors = new MapDefaultValueDecorator<>(new IndexedTreeMap<Integer, Color>(), DEFAULT_GROUP_COLOR);
+		alphabetColors = new MapDefaultValueDecorator<>(new HashMap<Character, Color>(), DEFAULT_ALPHABET_COLOR);
 		setDefaultColors();
 	}
 	
@@ -64,7 +66,7 @@ public class SequenceBundleColorModel extends ColorModel<Integer>{
 			Color fontColor,
 			Color consensusColor) {
 		this();
-		this.colorMap.putAll(groupColors);
+		this.groupColors.putAll(groupColors);
 		this.selectionColor=selectionColor;
 		this.backgroundColor=backgroundColor;
 		this.selectionMarkerColor=selectionMarkerColor;
@@ -79,7 +81,7 @@ public class SequenceBundleColorModel extends ColorModel<Integer>{
 	 */
 	public SequenceBundleColorModel(SequenceBundleColorModel otherModel){
 		this();
-		this.colorMap.putAll(otherModel);
+		this.groupColors.putAll(otherModel.getGroupColors());
 		this.backgroundColor=otherModel.getBackgroundColor();
 		this.consensusColor=otherModel.getConsensusColor();
 		this.fontColor=otherModel.getFontColor();
@@ -89,7 +91,7 @@ public class SequenceBundleColorModel extends ColorModel<Integer>{
 	}
 	
 	public void setDefaultColors() {
-		this.colorMap = new MapDefaultValueDecorator<>(this.colorMap, DEFAULT_GROUP_COLOR);
+		this.groupColors = new MapDefaultValueDecorator<>(this.groupColors, DEFAULT_GROUP_COLOR);
 		this.selectionColor=Color.RED;
 		this.backgroundColor=Color.WHITE;
 		this.selectionMarkerColor=DEFAULT_SELECTION_MARKER_COLOR;
@@ -97,7 +99,7 @@ public class SequenceBundleColorModel extends ColorModel<Integer>{
 		this.fontColor = DEFAULT_FONT_COLOR;
 		this.consensusColor = DEFAULT_CONSENSUS_COLOR;
 		for (int i=0;i<DEFAULT_GROUP_COLORS.length;i++) {
-			this.colorMap.put(i, DEFAULT_GROUP_COLORS[i]);
+			this.groupColors.put(i, DEFAULT_GROUP_COLORS[i]);
 		}	
 	}
 
@@ -112,11 +114,7 @@ public class SequenceBundleColorModel extends ColorModel<Integer>{
 	 * @param selectionColor the selectionColor to set
 	 */
 	public void setSelectionColor(Color selectionColor) {
-		Color oldCol = this.selectionColor;
 		this.selectionColor = selectionColor;
-		if (!oldCol.equals(this.selectionColor)) {
-			fireColorModelChanged(SELECTION_COLOR, oldCol, this.selectionColor, ColorChangedEvent.UPDATE);
-		}
 	}
 
 	public Color getConsensusColor() {
@@ -124,11 +122,7 @@ public class SequenceBundleColorModel extends ColorModel<Integer>{
 	}
 	
 	public void setConsensusColor(Color consensusColor){
-		Color oldCol = this.consensusColor;
 		this.consensusColor = consensusColor;
-		if (!oldCol.equals(this.consensusColor)) {
-			fireColorModelChanged(CONSENSUS_COLOR, oldCol, this.consensusColor, ColorChangedEvent.UPDATE);
-		}
 	}
 	/**
 	 * @return the backgroundColor
@@ -141,11 +135,7 @@ public class SequenceBundleColorModel extends ColorModel<Integer>{
 	 * @param backgroundColor the backgroundColor to set
 	 */
 	public void setBackgroundColor(Color backgroundColor) {
-		Color oldCol = this.backgroundColor;
 		this.backgroundColor = backgroundColor;
-		if (!oldCol.equals(this.backgroundColor)) {
-			fireColorModelChanged(BACKGROUND_COLOR, oldCol, this.backgroundColor, ColorChangedEvent.UPDATE);
-		}
 	}
 
 	/**
@@ -159,11 +149,7 @@ public class SequenceBundleColorModel extends ColorModel<Integer>{
 	 * @param selectionMarkerColor the selectionMarkerColor to set
 	 */
 	public void setSelectionMarkerColor(Color selectionMarkerColor) {
-		Color oldCol = this.selectionMarkerColor;
 		this.selectionMarkerColor = selectionMarkerColor;
-		if (!oldCol.equals(this.selectionMarkerColor)) {
-			fireColorModelChanged(SELECTION_MARKER_COLOR, oldCol, this.selectionMarkerColor, ColorChangedEvent.UPDATE);
-		}
 	}
 
 	/**
@@ -177,11 +163,7 @@ public class SequenceBundleColorModel extends ColorModel<Integer>{
 	 * @param selectionCaretColor the selectionCaretColor to set
 	 */
 	public void setSelectionCaretColor(Color selectionCaretColor) {
-		Color oldCol=this.selectionCaretColor;
 		this.selectionCaretColor = selectionCaretColor;
-		if (!oldCol.equals(this.selectionCaretColor)) {
-			fireColorModelChanged(SELECTION_CARET_COLOR, oldCol, this.selectionCaretColor, ColorChangedEvent.UPDATE);			
-		}
 	}
 
 	/**
@@ -195,11 +177,7 @@ public class SequenceBundleColorModel extends ColorModel<Integer>{
 	 * @param fontColor the fontColor to set
 	 */
 	public void setFontColor(Color fontColor) {
-		Color oldCol = this.fontColor;
 		this.fontColor = fontColor;
-		if (!oldCol.equals(this.fontColor)) {
-			fireColorModelChanged(FONT_COLOR, oldCol, this.fontColor, ColorChangedEvent.UPDATE);						
-		}
 	}
 	
 	@Override
@@ -211,7 +189,7 @@ public class SequenceBundleColorModel extends ColorModel<Integer>{
 		hash = 97 * hash + Objects.hashCode(this.selectionCaretColor);
 		hash = 97 * hash + Objects.hashCode(this.fontColor);
 		hash = 97 * hash + Objects.hashCode(this.consensusColor);
-		hash = 97 * hash + Objects.hashCode(this.colorMap);
+		hash = 97 * hash + Objects.hashCode(this.groupColors);
 		return hash;
 	}
 
@@ -242,10 +220,18 @@ public class SequenceBundleColorModel extends ColorModel<Integer>{
 		if (!Objects.equals(this.consensusColor, other.consensusColor)) {
 			return false;
 		}
-		if (!Objects.equals(this.colorMap, other.colorMap)) {
+		if (!Objects.equals(this.groupColors, other.groupColors)) {
 			return false;
 		}
 		return true;
+	}
+
+	public Map<Integer, Color> getGroupColors() {
+		return groupColors;
+	}
+
+	public Map<Character, Color> getAlphabetColors() {
+		return alphabetColors;
 	}
 
 

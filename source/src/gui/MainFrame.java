@@ -229,7 +229,7 @@ public final class MainFrame extends javax.swing.JFrame {
 									alvis.getDataModel().getSequenceGroups(), 
 									alignmentPanel.getNameList(), 
 									i, 
-									alvis.getDataModel().getSequenceBundleConfig().getColorModel().get(i)));
+									alvis.getDataModel().getSequenceBundleConfig().getColorModel().getGroupColors().get(i)));
 				}
 			}
 			@Override
@@ -251,7 +251,7 @@ public final class MainFrame extends javax.swing.JFrame {
 									alvis.getDataModel().getSequenceGroups(), 
 									alignmentPanel.getAlignmentView().getSequenceSelectionModel(), 
 									i, 
-									alvis.getDataModel().getSequenceBundleConfig().getColorModel().get(i)));
+									alvis.getDataModel().getSequenceBundleConfig().getColorModel().getGroupColors().get(i)));
 				}
 			}
 			@Override

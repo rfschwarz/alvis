@@ -68,10 +68,10 @@ public class Test {
         pw.setSequenceGroups(groups);
 
         SequenceBundleColorModel colorModel = new SequenceBundleColorModel();
-        colorModel.put(0, Color.BLUE);
-        colorModel.put(1, Color.CYAN);
-        colorModel.put(2, Color.GREEN);
-        colorModel.put(3, Color.DARK_GRAY);
+        colorModel.getGroupColors().put(0, Color.BLUE);
+        colorModel.getGroupColors().put(1, Color.CYAN);
+        colorModel.getGroupColors().put(2, Color.GREEN);
+        colorModel.getGroupColors().put(3, Color.DARK_GRAY);
         pw.setColorModel(colorModel);
 
 

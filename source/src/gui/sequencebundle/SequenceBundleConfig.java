@@ -46,6 +46,7 @@ public class SequenceBundleConfig implements Serializable {
 	public static final String PROP_SPEEDOVERQUALITY = "PROP_SPEEDOVERQUALITY";
 	public static final String PROP_SHOWINGHORIZONTALLINES = "PROP_SHOWINGHORIZONTALLINES";
 	public static final String PROP_SHOWINGVERTICALLINES = "PROP_SHOWINGVERTICALLINES";
+	public static final String PROP_SHOWINGOVERLAY = "PROP_SHOWINGOVERLAY";
 	
 	public static final char DEFAULT_GAPCHAR = '-';
 	
@@ -67,15 +68,11 @@ public class SequenceBundleConfig implements Serializable {
 	public static final int OFFSETY_MIN = 0;
 	public static final int OFFSETY_MAX = 10000;
 
-
-
-	
 	char gapChar = '-';
 	int bundleIndent = 150;
 	int cellWidth = 40;
 	int maxBundleWidth = 15;	
 	int cellHeight = maxBundleWidth + 4;
-	
 	int dpi = (int)DEFAULT_DPI;
 	int tangL = 20;
 	int tangR = 20;
@@ -93,6 +90,7 @@ public class SequenceBundleConfig implements Serializable {
 	int[] columnOffsets = new int[]{0};
 	boolean showingHorizontalLines = true;
 	boolean showingVerticalLines = true;
+	boolean showingOverlay = false;
 	
 	transient PropertyChangeSupport propertyChangeSupport = new java.beans.PropertyChangeSupport(this);	
 
@@ -119,6 +117,7 @@ public class SequenceBundleConfig implements Serializable {
 		this.speedOverQuality = other.speedOverQuality;
 		this.showingHorizontalLines = other.showingHorizontalLines;
 		this.showingVerticalLines = other.showingVerticalLines;
+		this.showingOverlay = other.showingOverlay;
 	}
 
 	@Override
@@ -147,7 +146,8 @@ public class SequenceBundleConfig implements Serializable {
 				this.antiAliasing == other.antiAliasing &&
 				this.speedOverQuality == other.speedOverQuality &&
 				this.showingHorizontalLines == other.showingHorizontalLines &&
-				this.showingVerticalLines == other.showingVerticalLines;
+				this.showingVerticalLines == other.showingVerticalLines &&
+				this.showingOverlay == other.showingOverlay;
 		return retval;
 		
 	}
@@ -176,6 +176,7 @@ public class SequenceBundleConfig implements Serializable {
 		hash = 59 * hash + (this.speedOverQuality ? 1 : 0);
 		hash = 59 * hash + (this.showingHorizontalLines ? 1 : 0);
 		hash = 59 * hash + (this.showingVerticalLines ? 1 : 0);
+		hash = 59 * hash + (this.showingOverlay ? 1 : 0);
 		return hash;
 	}
 
@@ -420,6 +421,16 @@ public class SequenceBundleConfig implements Serializable {
 		boolean oldShowingVerticalLines = this.showingVerticalLines;
 		this.showingVerticalLines = showingVerticalLines;
 		propertyChangeSupport.firePropertyChange(PROP_SHOWINGVERTICALLINES, oldShowingVerticalLines, showingVerticalLines);
+	}
+
+	public boolean isShowingOverlay() {
+		return showingOverlay;
+	}
+
+	public void setShowingOverlay(boolean showingOverlay) {
+		boolean oldShowingOverlay = this.showingOverlay;
+		this.showingOverlay = showingOverlay;
+		propertyChangeSupport.firePropertyChange(PROP_SHOWINGOVERLAY, oldShowingOverlay, showingOverlay);
 	}
 	
 }
