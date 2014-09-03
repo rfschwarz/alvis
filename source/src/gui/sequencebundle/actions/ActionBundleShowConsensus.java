@@ -7,31 +7,51 @@
 package gui.sequencebundle.actions;
 
 import gui.sequencebundle.JSequenceBundle;
+import gui.sequencebundle.SequenceBundleConfig;
 import java.awt.event.ActionEvent;
+import java.beans.PropertyChangeEvent;
+import java.beans.PropertyChangeListener;
 import javax.swing.AbstractAction;
+import javax.swing.Action;
 import javax.swing.JCheckBoxMenuItem;
 
 /**
  *
  * @author Roland Schwarz (rfs32@cam.ac.uk)
  */
-public class ActionBundleShowConsensus extends AbstractAction{
+public class ActionBundleShowConsensus extends AbstractAction implements PropertyChangeListener{
+	
 	private final JSequenceBundle bundle;
+	
 	public ActionBundleShowConsensus(JSequenceBundle bundle){
 		super("Show consensus");
 		this.bundle=bundle;
+		
+		bundle.addPropertyChangeListener(new PropertyChangeListener() {
+			@Override
+			public void propertyChange(PropertyChangeEvent evt) {
+				if (evt.getPropertyName().equals(JSequenceBundle.PROP_BUNDLECONFIG)) {
+					((SequenceBundleConfig)evt.getOldValue()).removePropertyChangeListener(ActionBundleShowConsensus.this);
+					((SequenceBundleConfig)evt.getNewValue()).addPropertyChangeListener(ActionBundleShowConsensus.this);
+				}
+			}
+		});
+		bundle.getBundleConfig().addPropertyChangeListener(this);				
 	}
-			
+
 	@Override
 	public void actionPerformed(ActionEvent e) {
-		boolean show=true;
-		if (e.getSource() instanceof JCheckBoxMenuItem) {
-			JCheckBoxMenuItem mnu = (JCheckBoxMenuItem)e.getSource();
-			show = mnu.isSelected();
-		}
 		if (bundle!=null){
-			bundle.getBundleConfig().setShowConsensus(show);
+			bundle.getBundleConfig().setShowingConsensus((Boolean)getValue(Action.SELECTED_KEY));
 		}
 	}
+
+	@Override
+	public void propertyChange(PropertyChangeEvent evt) {
+		if (evt.getPropertyName().equals(SequenceBundleConfig.PROP_SHOWINGCONSENSUS)) {
+			putValue(Action.SELECTED_KEY, evt.getNewValue());
+		} 
+	}
+
 	
 }

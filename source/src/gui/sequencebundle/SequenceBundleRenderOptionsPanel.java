@@ -72,6 +72,10 @@ public class SequenceBundleRenderOptionsPanel extends javax.swing.JPanel {
 			this.modelOffsetY.setValue(bundleConfig.offsetY);
 			this.chkAntiAliasing.setSelected(bundleConfig.antiAliasing);
 			this.chkSpeed.setSelected(!bundleConfig.speedOverQuality);
+			this.chkHorizontalLines.setSelected(bundleConfig.showingHorizontalLines);
+			this.chkVerticalLines.setSelected(bundleConfig.showingVerticalLines);
+			this.chkShowSelection.setSelected(bundleConfig.showingSelection);
+			this.chkShowConsensus.setSelected(bundleConfig.showingConsensus);
 		} else {
 			switch (evt.getPropertyName()) {
 				case SequenceBundleConfig.PROP_CELLWIDTH:
@@ -103,6 +107,18 @@ public class SequenceBundleRenderOptionsPanel extends javax.swing.JPanel {
 					break;
 				case SequenceBundleConfig.PROP_SPEEDOVERQUALITY:
 					this.chkSpeed.setSelected(!bundleConfig.speedOverQuality);
+					break;
+				case SequenceBundleConfig.PROP_SHOWINGHORIZONTALLINES:
+					this.chkHorizontalLines.setSelected(bundleConfig.showingHorizontalLines);
+					break;
+				case SequenceBundleConfig.PROP_SHOWINGVERTICALLINES:
+					this.chkVerticalLines.setSelected(bundleConfig.showingVerticalLines);
+					break;
+				case SequenceBundleConfig.PROP_SHOWINGSELECTION:
+					this.chkShowSelection.setSelected(bundleConfig.showingSelection);
+					break;
+				case SequenceBundleConfig.PROP_SHOWINGCONSENSUS:
+					this.chkShowConsensus.setSelected(bundleConfig.showingConsensus);
 					break;
 			}
 		}
@@ -142,6 +158,12 @@ public class SequenceBundleRenderOptionsPanel extends javax.swing.JPanel {
         jPanel2 = new javax.swing.JPanel();
         chkSpeed = new javax.swing.JCheckBox();
         chkAntiAliasing = new javax.swing.JCheckBox();
+        jPanel3 = new javax.swing.JPanel();
+        chkHorizontalLines = new javax.swing.JCheckBox();
+        chkVerticalLines = new javax.swing.JCheckBox();
+        jPanel4 = new javax.swing.JPanel();
+        chkShowSelection = new javax.swing.JCheckBox();
+        chkShowConsensus = new javax.swing.JCheckBox();
 
         setLayout(new java.awt.BorderLayout());
 
@@ -325,7 +347,7 @@ public class SequenceBundleRenderOptionsPanel extends javax.swing.JPanel {
         cmdDefaults.setText("Restore default values");
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 8;
+        gridBagConstraints.gridy = 10;
         gridBagConstraints.gridwidth = 3;
         jPanel1.add(cmdDefaults, gridBagConstraints);
 
@@ -337,11 +359,39 @@ public class SequenceBundleRenderOptionsPanel extends javax.swing.JPanel {
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 7;
+        gridBagConstraints.gridy = 9;
         gridBagConstraints.gridwidth = 3;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.insets = new java.awt.Insets(5, 5, 5, 5);
         jPanel1.add(jPanel2, gridBagConstraints);
+
+        chkHorizontalLines.setText("Show horizontal grid lines");
+        jPanel3.add(chkHorizontalLines);
+
+        chkVerticalLines.setText("Show vertical grid lines");
+        jPanel3.add(chkVerticalLines);
+
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 8;
+        gridBagConstraints.gridwidth = 3;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weighty = 1.0;
+        jPanel1.add(jPanel3, gridBagConstraints);
+
+        chkShowSelection.setText("Show selected sequences");
+        jPanel4.add(chkShowSelection);
+
+        chkShowConsensus.setText("Show consensus sequence");
+        jPanel4.add(chkShowConsensus);
+
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 7;
+        gridBagConstraints.gridwidth = 3;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weighty = 1.0;
+        jPanel1.add(jPanel4, gridBagConstraints);
 
         add(jPanel1, java.awt.BorderLayout.CENTER);
     }// </editor-fold>//GEN-END:initComponents
@@ -349,7 +399,11 @@ public class SequenceBundleRenderOptionsPanel extends javax.swing.JPanel {
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     javax.swing.JCheckBox chkAntiAliasing;
+    javax.swing.JCheckBox chkHorizontalLines;
+    javax.swing.JCheckBox chkShowConsensus;
+    javax.swing.JCheckBox chkShowSelection;
     javax.swing.JCheckBox chkSpeed;
+    javax.swing.JCheckBox chkVerticalLines;
     private javax.swing.JButton cmdDefaults;
     private javax.swing.JLabel jLabel10;
     private javax.swing.JLabel jLabel11;
@@ -367,6 +421,8 @@ public class SequenceBundleRenderOptionsPanel extends javax.swing.JPanel {
     private javax.swing.JLabel jLabel9;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;
+    private javax.swing.JPanel jPanel3;
+    private javax.swing.JPanel jPanel4;
     private javax.swing.JSpinner jSpinner2;
     private javax.swing.JSpinner jSpinner3;
     private javax.swing.JSpinner jSpinner4;

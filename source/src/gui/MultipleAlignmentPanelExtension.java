@@ -26,6 +26,7 @@ import gui.search.AQLSequenceSearcher;
 import gui.search.RegexpSequenceSearcher;
 import gui.search.SequenceSearcher;
 import gui.sequencebundle.SequenceBundleColorModel;
+import gui.sequencebundle.SequenceBundleResources;
 import gui.sequencebundle.event.GridPoint;
 import java.awt.BorderLayout;
 import java.awt.Color;
@@ -131,7 +132,7 @@ public class MultipleAlignmentPanelExtension extends MultipleAlignmentPanel{
 		c.setViewportView(lstSequences);
 		this.setBackground(Color.WHITE);
 		this.setBorder(null);
-		getAlignmentView().getLogoView().setFont(new Font("Arial", Font.BOLD, 15));
+//		getAlignmentView().getLogoView().setFont(AlvisResources.DEFAULT_FONT.deriveFont(15.0f));
 
 		this.addMouseWheelListener(new MouseWheelListener() {
 			@Override
@@ -235,6 +236,7 @@ public class MultipleAlignmentPanelExtension extends MultipleAlignmentPanel{
 		super.setFont(font);
 		if (this.lstSequences!=null) {
 			this.lstSequences.setFixedCellHeight(getAlignmentView().getCharBoxSize()+3);
+			this.lstSequences.setFont(font);
 		}
 	}
 	

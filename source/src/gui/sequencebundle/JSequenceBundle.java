@@ -276,9 +276,13 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 		gc.setColor(bundleConfig.colorModel.getBackgroundColor());
 		gc.fillRect(0, 0, getWidth(), getHeight());
 
-		fillToRight(gc, backgroundImageHorizontalLines, width, SequenceBundleRenderer.OFFSET_X + getVisibleRect().x, 0);
+		if (bundleConfig.isShowingHorizontalLines()) {
+			fillToRight(gc, backgroundImageHorizontalLines, width, SequenceBundleRenderer.OFFSET_X + getVisibleRect().x, 0);
+		}
 		gc.drawImage(legendImage, getVisibleRect().x,0,null);		
-		fillToRight(gc, backgroundImageVerticalLines, getVisibleRect().width + getVisibleRect().x, bundleConfig.bundleIndent, bundleConfig.bundleIndent + getVisibleRect().x - bundleConfig.cellWidth / 2);
+		if (bundleConfig.isShowingVerticalLines()) {
+			fillToRight(gc, backgroundImageVerticalLines, getVisibleRect().width + getVisibleRect().x, bundleConfig.bundleIndent, bundleConfig.bundleIndent + getVisibleRect().x - bundleConfig.cellWidth / 2);
+		}
 
 		// from here on extend clipping area to precent drawing onto legend
 		Rectangle r = getVisibleRect();
@@ -297,7 +301,7 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 		
 		GridPoint.GridRectangle visRect = getVisibleGridRectangle();
 		// draw consensus
-		if (bundleConfig.showConsensus) {
+		if (bundleConfig.showingConsensus) {
 			BufferedImage consensus = bundleRenderer.renderConsensusSequence(Math.max(0, visRect.p1.x-1), visRect.p2.x);
 			int consensusOffset;
 			if (getVisibleRect().x >= (1.5*bundleConfig.cellWidth)) {
@@ -310,7 +314,7 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 			gc.drawImage(consensus, bundleConfig.bundleIndent + getVisibleRect().x, 0, null);
 		}
 		
-		if (bundleConfig.showSelection) {
+		if (bundleConfig.showingSelection) {
 			gc.drawRenderedImage(selectedSequenceImage, at);
 		}
 		
@@ -418,16 +422,20 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 
 		// draw everything apart from the bundles
 		final Graphics2D gc = svgGenerator;
-		imageRenderer.scaleGraphics(gc);
+		imageRenderer.setGlobalGraphicsParameters(gc);
 		gc.setColor(getBackground());
 		gc.fillRect(0, 0, width, height);
 		gc.setTransform(new AffineTransform());
 
-		imageRenderer.renderBackgroundHorizontalLines(gc, imageRenderer.getDrawingAreaWidth() + legendRenderer.getLegendSize().width);
+		if (bundleConfig.isShowingHorizontalLines()) {
+			imageRenderer.renderBackgroundHorizontalLines(gc, imageRenderer.getDrawingAreaWidth() + legendRenderer.getLegendSize().width);
+		}
 		legendRenderer.renderLegend(gc);
 		gc.translate(legendRenderer.getScaledLegendSize().width, 0);
 		imageRenderer.renderColumnHeaders(gc);
-		imageRenderer.renderBackgroundVerticalLines(gc);
+		if (bundleConfig.isShowingVerticalLines()) {
+			imageRenderer.renderBackgroundVerticalLines(gc);
+		}
 		imageRenderer.addSequenceBundleRendererListener(new SequenceBundleRendererListener() {
 			// react to renderer events
 			@Override
@@ -499,16 +507,20 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 
 		// draw everything apart from the bundles
 		final Graphics2D gc = theImage.createGraphics();
-		imageRenderer.scaleGraphics(gc);
+		imageRenderer.setGlobalGraphicsParameters(gc);
 		gc.setColor(getBackground());
 		gc.fillRect(0, 0, width, height);
 		gc.setTransform(new AffineTransform());
 
-		imageRenderer.renderBackgroundHorizontalLines(gc, imageRenderer.getDrawingAreaWidth() + legendRenderer.getLegendSize().width);
+		if (bundleConfig.isShowingHorizontalLines()) {
+			imageRenderer.renderBackgroundHorizontalLines(gc, imageRenderer.getDrawingAreaWidth() + legendRenderer.getLegendSize().width);
+		}
 		legendRenderer.renderLegend(gc);
 		gc.translate(legendRenderer.getScaledLegendSize().width, 0);
 		imageRenderer.renderColumnHeaders(gc);
-		imageRenderer.renderBackgroundVerticalLines(gc);
+		if (bundleConfig.isShowingVerticalLines()) {
+			imageRenderer.renderBackgroundVerticalLines(gc);
+		}
 		imageRenderer.addSequenceBundleRendererListener(new SequenceBundleRendererListener() {
 			// react to renderer events
 			@Override

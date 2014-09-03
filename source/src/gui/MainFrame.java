@@ -172,6 +172,7 @@ public final class MainFrame extends javax.swing.JFrame {
 		splitMain.setResizeWeight(0.5);
 		splitMain.setDividerSize(8);
 		alignmentPanel = new MultipleAlignmentPanelExtension();
+		alignmentPanel.setFont(AlvisResources.DEFAULT_FONT);
 		alignmentPanel.getAlignmentView().setLogoHeight(60);  
 		alignmentPanel.getSplitPane().addPropertyChangeListener(JSplitPane.DIVIDER_LOCATION_PROPERTY, new PropertyChangeListener(){
 			@Override

@@ -35,8 +35,8 @@ public class SequenceBundleConfig implements Serializable {
 	public static final String PROP_HORIZONTALEXTENT = "PROP_HORIZONTALEXTENT"; // amount of horizontal "straightness" in the curve in pixel
 	public static final String PROP_SELECTIONENABLED="PROP_SELECTIONENABLED";	
 	public static final String PROP_AUTOMATICREDRAW="PROP_AUTOMATICREDRAW";
-	public static final String PROP_SHOWCONSENSUS="PROP_SHOWCONSENSUS";
-	public static final String PROP_SHOWSELECTION="PROP_SHOWSELECTION";
+	public static final String PROP_SHOWINGCONSENSUS="PROP_SHOWCONSENSUS";
+	public static final String PROP_SHOWINGSELECTION="PROP_SHOWSELECTION";
 	public static final String PROP_COLORMODEL = "PROP_COLORMODEL";
 	public static final String PROP_SEQUENCEVISIBILITYMODEL = "PROP_SEQUENCEVISIBILITYMODEL";
 	public static final String PROP_GROUPVISIBILITY = "PROP_GROUPVISIBILITY";
@@ -44,6 +44,8 @@ public class SequenceBundleConfig implements Serializable {
 	public static final String PROP_OFFSETY = "PROP_OFFSETY";	
 	public static final String PROP_ANTIALIASING = "PROP_ANTIALIASING";
 	public static final String PROP_SPEEDOVERQUALITY = "PROP_SPEEDOVERQUALITY";
+	public static final String PROP_SHOWINGHORIZONTALLINES = "PROP_SHOWINGHORIZONTALLINES";
+	public static final String PROP_SHOWINGVERTICALLINES = "PROP_SHOWINGVERTICALLINES";
 	
 	public static final char DEFAULT_GAPCHAR = '-';
 	
@@ -80,8 +82,8 @@ public class SequenceBundleConfig implements Serializable {
 	float horizontalExtent = 0.4f;
 	boolean selectionEnabled = true;
 	boolean automaticRedraw = true;
-	boolean showConsensus = false;
-	boolean showSelection = true;
+	boolean showingConsensus = false;
+	boolean showingSelection = true;
 	SequenceBundleColorModel colorModel = new SequenceBundleColorModel();
 	transient SequenceVisibilityModel sequenceVisibilityModel = new SequenceVisibilityModel();
 	Map<Integer, Boolean> groupVisibility = new MapDefaultValueDecorator<>(new HashMap<Integer, Boolean>(), true);
@@ -89,6 +91,8 @@ public class SequenceBundleConfig implements Serializable {
 	boolean antiAliasing = true;
 	boolean speedOverQuality = false;
 	int[] columnOffsets = new int[]{0};
+	boolean showingHorizontalLines = true;
+	boolean showingVerticalLines = true;
 	
 	transient PropertyChangeSupport propertyChangeSupport = new java.beans.PropertyChangeSupport(this);	
 
@@ -106,13 +110,15 @@ public class SequenceBundleConfig implements Serializable {
 		this.maxBundleWidth =  other.maxBundleWidth;
 		this.selectionEnabled = other.selectionEnabled;
 		this.sequenceVisibilityModel = new SequenceVisibilityModel(); // sequence visibility currently not copied
-		this.showConsensus = other.showConsensus;
-		this.showSelection = other.showSelection;
+		this.showingConsensus = other.showingConsensus;
+		this.showingSelection = other.showingSelection;
 		this.tangL = other.tangL;
 		this.tangR = other.tangR;
 		this.offsetY  = other.offsetY;
 		this.antiAliasing = other.antiAliasing;
 		this.speedOverQuality = other.speedOverQuality;
+		this.showingHorizontalLines = other.showingHorizontalLines;
+		this.showingVerticalLines = other.showingVerticalLines;
 	}
 
 	@Override
@@ -133,13 +139,15 @@ public class SequenceBundleConfig implements Serializable {
 				this.maxBundleWidth == other.maxBundleWidth &&
 				this.selectionEnabled == other.selectionEnabled &&
 				this.sequenceVisibilityModel.equals(other.sequenceVisibilityModel) &&
-				this.showConsensus == other.showConsensus &&
-				this.showSelection == other.showSelection &&
+				this.showingConsensus == other.showingConsensus &&
+				this.showingSelection == other.showingSelection &&
 				this.tangL == other.tangL &&
 				this.tangR == other.tangR &&
 				this.offsetY  == other.offsetY &&
 				this.antiAliasing == other.antiAliasing &&
-				this.speedOverQuality == other.speedOverQuality;
+				this.speedOverQuality == other.speedOverQuality &&
+				this.showingHorizontalLines == other.showingHorizontalLines &&
+				this.showingVerticalLines == other.showingVerticalLines;
 		return retval;
 		
 	}
@@ -158,14 +166,16 @@ public class SequenceBundleConfig implements Serializable {
 		hash = 59 * hash + Float.floatToIntBits(this.horizontalExtent);
 		hash = 59 * hash + (this.selectionEnabled ? 1 : 0);
 		hash = 59 * hash + (this.automaticRedraw ? 1 : 0);
-		hash = 59 * hash + (this.showConsensus ? 1 : 0);
-		hash = 59 * hash + (this.showSelection ? 1 : 0);
+		hash = 59 * hash + (this.showingConsensus ? 1 : 0);
+		hash = 59 * hash + (this.showingSelection ? 1 : 0);
 		hash = 59 * hash + Objects.hashCode(this.colorModel);
 		hash = 59 * hash + Objects.hashCode(this.sequenceVisibilityModel);
 		hash = 59 * hash + Objects.hashCode(this.groupVisibility);
 		hash = 59 * hash + this.offsetY;
 		hash = 59 * hash + (this.antiAliasing ? 1 : 0);
 		hash = 59 * hash + (this.speedOverQuality ? 1 : 0);
+		hash = 59 * hash + (this.showingHorizontalLines ? 1 : 0);
+		hash = 59 * hash + (this.showingVerticalLines ? 1 : 0);
 		return hash;
 	}
 
@@ -271,24 +281,24 @@ public class SequenceBundleConfig implements Serializable {
 		propertyChangeSupport.firePropertyChange(PROP_AUTOMATICREDRAW, oldAutomaticRedraw, automaticRedraw);
 	}
 
-	public boolean isShowConsensus() {
-		return showConsensus;
+	public boolean isShowingConsensus() {
+		return showingConsensus;
 	}
 
-	public void setShowConsensus(boolean showConsensus) {
-		boolean oldShowConsensus = this.showConsensus;
-		this.showConsensus = showConsensus;
-		propertyChangeSupport.firePropertyChange(PROP_SHOWCONSENSUS, oldShowConsensus, showConsensus);
+	public void setShowingConsensus(boolean showingConsensus) {
+		boolean oldShowConsensus = this.showingConsensus;
+		this.showingConsensus = showingConsensus;
+		propertyChangeSupport.firePropertyChange(PROP_SHOWINGCONSENSUS, oldShowConsensus, showingConsensus);
 	}
 
-	public boolean isShowSelection() {
-		return showSelection;
+	public boolean isShowingSelection() {
+		return showingSelection;
 	}
 
-	public void setShowSelection(boolean showSelection) {
-		boolean oldShowSelection = this.showSelection;
-		this.showSelection = showSelection;
-		propertyChangeSupport.firePropertyChange(PROP_SHOWSELECTION, oldShowSelection, showSelection);
+	public void setShowingSelection(boolean showingSelection) {
+		boolean oldShowSelection = this.showingSelection;
+		this.showingSelection = showingSelection;
+		propertyChangeSupport.firePropertyChange(PROP_SHOWINGSELECTION, oldShowSelection, showingSelection);
 	}
 
 	public SequenceBundleColorModel getColorModel() {
@@ -390,6 +400,26 @@ public class SequenceBundleConfig implements Serializable {
 
 	private void writeObject(ObjectOutputStream out) throws IOException {
 		out.defaultWriteObject();
+	}
+
+	public boolean isShowingHorizontalLines() {
+		return showingHorizontalLines;
+	}
+
+	public void setShowingHorizontalLines(boolean showingHorizontalLines) {
+		boolean oldShowingHorizontalLines = this.showingHorizontalLines;
+		this.showingHorizontalLines = showingHorizontalLines;
+		propertyChangeSupport.firePropertyChange(PROP_SHOWINGHORIZONTALLINES, oldShowingHorizontalLines, showingHorizontalLines);
+	}
+
+	public boolean isShowingVerticalLines() {
+		return showingVerticalLines;
+	}
+
+	public void setShowingVerticalLines(boolean showingVerticalLines) {
+		boolean oldShowingVerticalLines = this.showingVerticalLines;
+		this.showingVerticalLines = showingVerticalLines;
+		propertyChangeSupport.firePropertyChange(PROP_SHOWINGVERTICALLINES, oldShowingVerticalLines, showingVerticalLines);
 	}
 	
 }

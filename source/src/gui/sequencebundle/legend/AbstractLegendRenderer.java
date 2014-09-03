@@ -10,6 +10,7 @@ import com.general.utils.GUIutils;
 import de.biozentrum.bioinformatik.sequence.SequenceAlphabet;
 import gui.sequencebundle.SequenceBundleColorModel;
 import gui.sequencebundle.SequenceBundleConfig;
+import gui.sequencebundle.SequenceBundleResources;
 import gui.sequencebundle.aaindex.AAIndexEntry;
 import java.awt.Dimension;
 import java.awt.Graphics2D;
@@ -83,7 +84,8 @@ public abstract class AbstractLegendRenderer {
 		initSize();
 	}
 
-	Graphics2D scaleGraphics(Graphics2D g) {
+	Graphics2D setGlobalGraphicsParameters(Graphics2D g) {
+		// scale
 		double scale = bundleConfig.getDpi() / SequenceBundleConfig.DEFAULT_DPI;
 		AffineTransform at = (AffineTransform) g.getTransform().clone(); // DiskMemImageGraphics doesn't return a copy on getTransform as it should
 		at.setTransform(
@@ -94,6 +96,10 @@ public abstract class AbstractLegendRenderer {
 				at.getTranslateX(), 
 				at.getTranslateY());
 		g.setTransform(at);
+		
+		// set font
+		g.setFont(SequenceBundleResources.SB_FONT_REGULAR);
+		
 		return g;
 	}
 	

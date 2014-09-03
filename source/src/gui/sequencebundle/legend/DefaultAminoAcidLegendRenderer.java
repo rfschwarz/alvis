@@ -110,7 +110,7 @@ public final class DefaultAminoAcidLegendRenderer extends AbstractLegendRenderer
 		initSize();
 		
 		g = (Graphics2D) g.create();
-		scaleGraphics(g);
+		setGlobalGraphicsParameters(g);
 		
 		// begin draw legend and horizontal lines
 		Font f = new Font(g.getFont().getName(), g.getFont().getStyle(), DEFAULT_TEXT_SIZE_ALPHABET);

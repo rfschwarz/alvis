@@ -10,16 +10,13 @@ package alvis.resources;
 
 import com.general.utils.GUIutils;
 import gui.GUIConstants;
-import java.awt.Color;
-import java.awt.Component;
+import gui.sequencebundle.SequenceBundleResources;
 import java.awt.Font;
 import java.awt.FontMetrics;
-import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.Image;
 import java.awt.image.BufferedImage;
 import java.net.URL;
-import javax.swing.Icon;
 import javax.swing.ImageIcon;
 
 /**
@@ -39,6 +36,7 @@ public class AlvisResources {
 	public static ImageIcon ALVIS_LOGO_32x32;
 	public static ImageIcon ALVIS_LOGO_48x48;
 	public static ImageIcon ALVIS_SPLASH;
+	public static Font DEFAULT_FONT = SequenceBundleResources.SB_FONT_REGULAR.deriveFont(12.0f);
 	
     
     // load the resources, if that gets too time consuming remove and put explicitely on a worker thread
@@ -46,7 +44,7 @@ public class AlvisResources {
         loadResources();
     }
     
-	public static void init(){} // to force loading if desires
+	public static void init(){} // to force loading if desired
 	
 	public static Image createDnDIcon() {
 		return createDnDIcon(0);
@@ -59,7 +57,7 @@ public class AlvisResources {
 		GUIutils.setQualityRenderingHints(g);
 		g.drawImage(DNA_48x48.getImage(), 0,0, (int)(imageWidth*0.9), (int)(imageHeight*0.9), null);
 		if (n>0){
-			Font font = new Font("sans serif", Font.PLAIN, 9);
+			Font font = DEFAULT_FONT.deriveFont(9.0f);
 			g.setFont(font);
 			g.setColor(GUIConstants.TEXT_COLOR);
 			FontMetrics fm = g.getFontMetrics();

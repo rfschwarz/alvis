@@ -38,7 +38,7 @@ public final class DefaultLegendRenderer extends AbstractLegendRenderer {
 		initSize();
 		g = (Graphics2D) g.create();
 		g.setTransform(new AffineTransform());
-		scaleGraphics(g);
+		setGlobalGraphicsParameters(g);
 		
 		int cellHeight = bundleConfig.getCellHeight();
 		int offsetY = bundleConfig.getOffsetY();

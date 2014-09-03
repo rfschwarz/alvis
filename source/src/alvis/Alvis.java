@@ -15,6 +15,7 @@ import com.general.resources.MyJavaResources;
 import com.general.utils.GeneralUtils;
 import alvis.resources.AlvisResources;
 import gui.MainFrame;
+import gui.sequencebundle.SequenceBundleResources;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -105,6 +106,7 @@ public class Alvis {
 		MyJavaResources.init();
 		SubstitutionMatrixRepository.init();
 		AAIndexRepository.init();
+		SequenceBundleResources.init();
 		
 		splash.setStatusText("Creating UI...");
         frmMain = new MainFrame(this);  

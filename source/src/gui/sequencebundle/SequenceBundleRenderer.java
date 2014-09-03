@@ -173,14 +173,14 @@ public final class SequenceBundleRenderer {
 	Graphics2D createCompatibleImageGraphics(BufferedImage img) {
 		Graphics2D g = img.createGraphics();
 		GUIutils.setQualityRenderingHints(g, bundleConfig.antiAliasing, bundleConfig.speedOverQuality);
-		scaleGraphics(g);
+		setGlobalGraphicsParameters(g);
 		return g;
 	}
 	
 	Graphics2D createCompatibleImageGraphics(VolatileImage img) {
 		Graphics2D g = img.createGraphics();
 		GUIutils.setQualityRenderingHints(g, bundleConfig.antiAliasing, bundleConfig.speedOverQuality);
-		scaleGraphics(g);
+		setGlobalGraphicsParameters(g);
 		return g;
 	}
 	
@@ -198,11 +198,12 @@ public final class SequenceBundleRenderer {
 	Graphics2D createDiskMemImageGraphics(DiskMemImage img) {
 		Graphics2D g = img.createGraphics();
 		GUIutils.setQualityRenderingHints(g, bundleConfig.antiAliasing, bundleConfig.speedOverQuality);
-		scaleGraphics(g);
+		setGlobalGraphicsParameters(g);
 		return g;
 	}
 	
-	Graphics2D scaleGraphics(Graphics2D g) {
+	Graphics2D setGlobalGraphicsParameters(Graphics2D g) {
+		// set scale
 		double scale = bundleConfig.dpi / SequenceBundleConfig.DEFAULT_DPI;
 		AffineTransform at = (AffineTransform) g.getTransform().clone(); // DiskMemImageGraphics doesn't return a copy on getTransform as it should
 		at.setTransform(
@@ -213,6 +214,10 @@ public final class SequenceBundleRenderer {
 				at.getTranslateX(), 
 				at.getTranslateY());
 		g.setTransform(at);
+		
+		// set font
+		g.setFont(SequenceBundleResources.SB_FONT_REGULAR);
+		
 		return g;
 	}
 	
@@ -532,7 +537,7 @@ public final class SequenceBundleRenderer {
 
 	void renderSelectionMarker(Graphics2D g) {
 		g = (Graphics2D) g.create();
-		scaleGraphics(g);
+		setGlobalGraphicsParameters(g);
 
 		int cellWidth = bundleConfig.cellWidth;
 		int cellHeight = bundleConfig.cellHeight;
@@ -557,7 +562,7 @@ public final class SequenceBundleRenderer {
 	
 	void renderColumnMarker(Graphics2D g2) {
 		g2 = (Graphics2D) g2.create();
-		scaleGraphics(g2);
+		setGlobalGraphicsParameters(g2);
 		
 		int offset = 3;
 		int size = Math.min(23, bundleConfig.cellWidth);
@@ -587,7 +592,7 @@ public final class SequenceBundleRenderer {
 	
 	void renderSelectionCaret(Graphics2D g2) {
 		g2 = (Graphics2D) g2.create();
-		scaleGraphics(g2);
+		setGlobalGraphicsParameters(g2);
 		
 		int cellWidth = bundleConfig.cellWidth;
 		int cellHeight = bundleConfig.cellHeight;
@@ -613,7 +618,7 @@ public final class SequenceBundleRenderer {
 	
 	void renderConsensusSequence(Graphics2D g, int columnFrom, int columnTo) {
 		g = (Graphics2D) g.create();
-		scaleGraphics(g);
+		setGlobalGraphicsParameters(g);
 		
 		int[] consensusIndex = new int[] {view.alignment.getSequenceCount()}; // consensus is first additional
 		Color[] consensusColor = new Color[]{bundleConfig.colorModel.getConsensusColor()};
@@ -682,7 +687,7 @@ public final class SequenceBundleRenderer {
 	
 	void renderColumnHeaders(Graphics2D g) {
 		g = (Graphics2D) g.create();
-		scaleGraphics(g);
+		setGlobalGraphicsParameters(g);
 		
 		g.setColor(TEXT_COLOR);
         for (int i=0;i<view.alignment.length();i++) {
@@ -717,7 +722,7 @@ public final class SequenceBundleRenderer {
 	
 	void renderBackgroundHorizontalLines(Graphics2D g, int width) {
 		g = (Graphics2D) g.create();
-		scaleGraphics(g);
+		setGlobalGraphicsParameters(g);
 		
         g.setColor(LINE_COLOR);
 		
@@ -745,7 +750,7 @@ public final class SequenceBundleRenderer {
 	
 	void renderBackgroundVerticalLines(Graphics2D g, int width) {
 		g = (Graphics2D) g.create();
-		scaleGraphics(g);
+		setGlobalGraphicsParameters(g);
 		
         int n = width / bundleConfig.cellWidth;
 		
@@ -814,7 +819,7 @@ public final class SequenceBundleRenderer {
 	
 	void drawBundleSegments(Graphics2D g, int[] sequenceIndices, int[] segmentIndices, Color[] colors, boolean adjustAlpha, boolean honorVisibilityModel) {	
 		g = (Graphics2D) g.create();
-		scaleGraphics(g);
+		setGlobalGraphicsParameters(g);
 		
         for (int y:segmentIndices) {		
 			for (int i=0;i<sequenceIndices.length;i++) {
@@ -1272,7 +1277,7 @@ public final class SequenceBundleRenderer {
 			
 			for (int grp=0; grp<sequenceIndices.length; grp++){ // iterate over groups
 				Graphics2D g = (Graphics2D) graphics[grp].create(); // draw straight onto the graphics context
-				scaleGraphics(g);
+				setGlobalGraphicsParameters(g);
 				GUIutils.setQualityRenderingHints(g, bundleConfig.antiAliasing, bundleConfig.speedOverQuality);
 				
 				if (!adjustAlpha) {

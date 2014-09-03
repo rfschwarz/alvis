@@ -57,6 +57,7 @@ import de.biozentrum.bioinformatik.color.ColorChangedEvent;
 import de.biozentrum.bioinformatik.color.ColorModelListener;
 import de.biozentrum.bioinformatik.sequence.SequenceAlphabet;
 import de.biozentrum.bioinformatik.sequence.SequenceColorModel;
+import java.awt.FontMetrics;
 import java.beans.PropertyChangeSupport;
 
 /**
@@ -1021,6 +1022,7 @@ public class MultipleAlignmentView extends JPanel implements AlignmentEditor, Ke
 		private Rectangle2D currentViewRect;
 		private ArrayList<Double> conservation;
 		private boolean showLogo = false;
+		private double maxH=0;
 		
 		public LogoView() {
 			addMouseListener( this );
@@ -1045,6 +1047,7 @@ public class MultipleAlignmentView extends JPanel implements AlignmentEditor, Ke
 		
 		public void setActive( boolean active) {
 			if ( active && needsRecalculate) {
+				maxH=0;
 				cache.clear();
 				hCache.clear();
 				characterCache.clear();
@@ -1222,6 +1225,9 @@ public class MultipleAlignmentView extends JPanel implements AlignmentEditor, Ke
 			h = -h;
 			cache.add( column, charToValue);
 			hCache.add( column, h);
+			if (h>maxH) {
+				maxH = h;
+			}
 			characterCache.add( column, characters);
 			conservation.add( column, getConservationAt( column));
 		}
@@ -1247,28 +1253,38 @@ public class MultipleAlignmentView extends JPanel implements AlignmentEditor, Ke
 		}
 		
 		public void drawLogo( Graphics2D g2, int column ) {
-			AffineTransform old = g2.getTransform();
+			g2 = (Graphics2D)g2.create();
+			g2.setFont(g2.getFont().deriveFont(12.0f));
+			FontMetrics metrics = g2.getFontMetrics(g2.getFont());			
+//			AffineTransform old = g2.getTransform();
 			SequenceAlphabet alphabet = alignment.getAlphabet();
 			ArrayList<Character> characters = characterCache.get(column);
-			double r = log2( alphabet.size()-1 ) - hCache.get( column);
+			if (maxH==0) maxH=1;
+			double r = (log2( alphabet.size()-1 ) - hCache.get( column)) * getLogoHeight()/maxH;
 			g2.translate( 0, getLogoHeight());
 			for ( int i = 0; i < characters.size(); i++ ) {
 				Character c = characters.get( i );
 				String s = String.valueOf( c.charValue() );
-				double height = getLogoHeight() / log2(alphabet.size()-1) * r * (cache.get(column).get( c ));
-				int width = (getCharBoxSize()-4);
-				TextLayout layout = new TextLayout( s, g2.getFont(), g2.getFontRenderContext() );
-				double widthScale = width/layout.getBounds().getWidth();
+				double value = cache.get(column).get(c);
+				double height = value * r;
+				int width = (getCharBoxSize()-6);
+				Rectangle2D bounds = metrics.getStringBounds(s, g2);
+				double widthScale = width / bounds.getWidth();
+				double heightScale = height / (bounds.getHeight()-4); // don't know why -4, found it empirically, seems like fontmetrics isn't exact
+				
 				g2.setColor( colorModel.getColorForChar( c.charValue() ));
-//				g2.scale( widthScale, height / layout.getBounds().getHeight() );
-				g2.scale( 1, height / layout.getBounds().getHeight() );
-				g2.drawString( s, (int) ((19 - layout.getBounds().getWidth()) / 2), 0 );
-//				g2.drawString( s, (int) width /4, 0 );
-//				g2.scale( 1/widthScale, layout.getBounds().getHeight() / height );
-				g2.scale( 1, layout.getBounds().getHeight() / height );
-				g2.translate( 0, -height );
+				double xpos = ((getCharBoxSize()+2 - width) / 2.0 - 1);
+
+				AffineTransform old = g2.getTransform();
+				g2.translate(xpos, 0);				
+				g2.scale( widthScale,  heightScale);
+				g2.drawString( s, 0, 0 );
+				g2.setTransform(old);
+				
+				g2.translate(0, -height );
 			}
-			g2.setTransform( old);
+//			g2.setTransform( old);
+			g2.dispose();
 		}
 		
 		public double log2( double d ) {

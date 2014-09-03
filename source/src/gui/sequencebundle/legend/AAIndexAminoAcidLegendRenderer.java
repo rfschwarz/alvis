@@ -80,7 +80,7 @@ public class AAIndexAminoAcidLegendRenderer extends AbstractLegendRenderer{
 		initSize();
 		g = (Graphics2D) g.create();
 		g.setTransform(new AffineTransform());
-		scaleGraphics(g);
+		setGlobalGraphicsParameters(g);
 		
 		int offsetY = bundleConfig.getOffsetY();
 		int cellHeight = bundleConfig.getCellHeight();

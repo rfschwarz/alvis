@@ -54,6 +54,10 @@ public class SequenceBundleConfigPanel extends JPanel implements IView{
 		bundleConfig.setColorModel(new SequenceBundleColorModel(colorPanel.getModel()));
 		bundleConfig.setAntiAliasing(optionsPanel.chkAntiAliasing.isSelected());
 		bundleConfig.setSpeedOverQuality(!optionsPanel.chkSpeed.isSelected());
+		bundleConfig.setShowingHorizontalLines(optionsPanel.chkHorizontalLines.isSelected());
+		bundleConfig.setShowingVerticalLines(optionsPanel.chkVerticalLines.isSelected());
+		bundleConfig.setShowingConsensus(optionsPanel.chkShowConsensus.isSelected());
+		bundleConfig.setShowingSelection(optionsPanel.chkShowSelection.isSelected());
 	}
 
 	@Override

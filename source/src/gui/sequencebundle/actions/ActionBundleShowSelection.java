@@ -7,32 +7,49 @@
 package gui.sequencebundle.actions;
 
 import gui.sequencebundle.JSequenceBundle;
+import gui.sequencebundle.SequenceBundleConfig;
 import java.awt.event.ActionEvent;
+import java.beans.PropertyChangeEvent;
+import java.beans.PropertyChangeListener;
 import javax.swing.AbstractAction;
-import javax.swing.AbstractButton;
+import javax.swing.Action;
 
 /**
  *
  * @author Roland Schwarz (rfs32@cam.ac.uk)
  */
-public class ActionBundleShowSelection extends AbstractAction{
+public class ActionBundleShowSelection extends AbstractAction implements PropertyChangeListener{
 	private final JSequenceBundle bundle;
 	public ActionBundleShowSelection(JSequenceBundle bundle){
 		super("Show selection");
 		this.bundle=bundle;
-		putValue(SELECTED_KEY, bundle.getBundleConfig().isShowSelection());
+		
+		bundle.addPropertyChangeListener(new PropertyChangeListener() {
+			@Override
+			public void propertyChange(PropertyChangeEvent evt) {
+				if (evt.getPropertyName().equals(JSequenceBundle.PROP_BUNDLECONFIG)) {
+					((SequenceBundleConfig)evt.getOldValue()).removePropertyChangeListener(ActionBundleShowSelection.this);
+					((SequenceBundleConfig)evt.getNewValue()).addPropertyChangeListener(ActionBundleShowSelection.this);
+				}
+			}
+		});
+		bundle.getBundleConfig().addPropertyChangeListener(this);				
+		
+		putValue(SELECTED_KEY, bundle.getBundleConfig().isShowingSelection());
 	}
 			
 	@Override
 	public void actionPerformed(ActionEvent e) {
-		boolean show=true;
-		if (e.getSource() instanceof AbstractButton) {
-			AbstractButton mnu = (AbstractButton)e.getSource();
-			show = mnu.isSelected();
-		}
 		if (bundle!=null){
-			bundle.getBundleConfig().setShowSelection(show);
+			bundle.getBundleConfig().setShowingSelection((Boolean)getValue(Action.SELECTED_KEY));
 		}
+	}
+
+	@Override
+	public void propertyChange(PropertyChangeEvent evt) {
+		if (evt.getPropertyName().equals(SequenceBundleConfig.PROP_SHOWINGSELECTION)) {
+			putValue(Action.SELECTED_KEY, evt.getNewValue());
+		} 
 	}
 	
 }
