@@ -41,14 +41,14 @@ public class SequenceColorModel extends ColorModel<Character> {
 		NUCLEOTIDE_MODEL.setColorForChar( Color.green, 'c' );
 		NUCLEOTIDE_MODEL.setColorForChar( Color.blue, 'U' );
 		NUCLEOTIDE_MODEL.setColorForChar( Color.blue, 'u' );
-		NUCLEOTIDE_MODEL.setDefaultCharColor( Color.black );
+		NUCLEOTIDE_MODEL.setDefaultColor( Color.black );
 		NUCLEOTIDE_MODEL.setSelectionColor( Color.ORANGE );
 		
 		RNA_STRUCTURE_MODEL.setColorForChar( Color.LIGHT_GRAY, '.' );
 		RNA_STRUCTURE_MODEL.setColorForChar( Color.DARK_GRAY, '(' );
 		RNA_STRUCTURE_MODEL.setColorForChar( Color.DARK_GRAY, ')' );
 		RNA_STRUCTURE_MODEL.setColorForChar( Color.white, '-' );
-		RNA_STRUCTURE_MODEL.setDefaultCharColor( Color.black );
+		RNA_STRUCTURE_MODEL.setDefaultColor( Color.black );
 		RNA_STRUCTURE_MODEL.setSelectionColor( Color.ORANGE );
 		
 		AMINOACID_MODEL.setColorForChar( new Color(200,200,200), 'A' );
@@ -93,13 +93,12 @@ public class SequenceColorModel extends ColorModel<Character> {
 		AMINOACID_MODEL.setColorForChar( new Color(50,50,170), 'y' );
 		AMINOACID_MODEL.setColorForChar( Color.WHITE, '-' );
 				
-		AMINOACID_MODEL.setDefaultCharColor( Color.black );
+		AMINOACID_MODEL.setDefaultColor( Color.black );
 		AMINOACID_MODEL.setSelectionColor( Color.ORANGE  );
 		
 	}
 	
 	protected Color selectionColor;
-	protected Color defaultCharColor;
 	
 	public SequenceColorModel() {
 		super();
@@ -111,7 +110,7 @@ public class SequenceColorModel extends ColorModel<Character> {
 			setColorForChar(new Color(Integer.valueOf((String)entry.getValue())),((String)entry.getKey()).charAt(0));
 		}
 		this.selectionColor = selectionColor;
-		this.defaultCharColor = defaultColor;
+		this.defaultColor = defaultColor;
 	}
 	
 	public Properties getProperties() {
@@ -142,14 +141,6 @@ public class SequenceColorModel extends ColorModel<Character> {
 		return selectionColor;	
 	}
 	
-	public void setDefaultCharColor( Color color ) {
-		defaultCharColor = color;
-		fireColorModelChanged( new ColorChangedEvent(this));
-	}
-	
-	public Color getDefaultCharColor() {
-		return defaultCharColor;
-	}
 	
 	public void setColorForChar( Color color, char c ) {
 		colorMap.put( c, color );
@@ -160,7 +151,7 @@ public class SequenceColorModel extends ColorModel<Character> {
 		Color color = colorMap.get( c );
 		if ( color != null )
 			return color;
-		return defaultCharColor;
+		return defaultColor;
 	}
 	
 }

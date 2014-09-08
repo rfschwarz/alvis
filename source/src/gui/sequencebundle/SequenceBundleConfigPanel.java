@@ -51,7 +51,6 @@ public class SequenceBundleConfigPanel extends JPanel implements IView{
 		bundleConfig.setOffsetY(optionsPanel.modelOffsetY.getNumber().intValue());
 		bundleConfig.setTangL(optionsPanel.modelTangL.getNumber().intValue());
 		bundleConfig.setTangR(optionsPanel.modelTangR.getNumber().intValue());
-		bundleConfig.setColorModel(new SequenceBundleColorModel(colorPanel.getModel()));
 		bundleConfig.setAntiAliasing(optionsPanel.chkAntiAliasing.isSelected());
 		bundleConfig.setSpeedOverQuality(!optionsPanel.chkSpeed.isSelected());
 		bundleConfig.setShowingHorizontalLines(optionsPanel.chkHorizontalLines.isSelected());
@@ -59,6 +58,18 @@ public class SequenceBundleConfigPanel extends JPanel implements IView{
 		bundleConfig.setShowingConsensus(optionsPanel.chkShowConsensus.isSelected());
 		bundleConfig.setShowingSelection(optionsPanel.chkShowSelection.isSelected());
 		bundleConfig.setShowingOverlay(optionsPanel.chkAlphabetOverlay.isSelected());
+
+		
+		bundleConfig.getColorModel().getAlphabetColors().putAll(colorPanel.getModel().getAlphabetColors());
+		bundleConfig.getColorModel().getGroupColors().putAll(colorPanel.getModel().getGroupColors());
+		bundleConfig.getColorModel().setBackgroundColor(colorPanel.getModel().getBackgroundColor());
+		bundleConfig.getColorModel().setConsensusColor(colorPanel.getModel().getConsensusColor());
+		bundleConfig.getColorModel().setFontColor(colorPanel.getModel().getFontColor());
+		bundleConfig.getColorModel().setSelectionCaretColor(colorPanel.getModel().getSelectionCaretColor());
+		bundleConfig.getColorModel().setSelectionColor(colorPanel.getModel().getSelectionColor());
+		bundleConfig.getColorModel().setSelectionMarkerColor(colorPanel.getModel().getSelectionMarkerColor());
+
+		
 	}
 
 	@Override

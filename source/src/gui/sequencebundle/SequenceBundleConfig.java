@@ -67,6 +67,7 @@ public class SequenceBundleConfig implements Serializable {
 	public static final double DEFAULT_DPI = 72.0; // must be double
 	public static final int OFFSETY_MIN = 0;
 	public static final int OFFSETY_MAX = 10000;
+	public static final String PROP_COLUMNOFFSET = "PROP_COLUMNOFFSET";
 
 	char gapChar = '-';
 	int bundleIndent = 150;
@@ -87,7 +88,7 @@ public class SequenceBundleConfig implements Serializable {
 	int offsetY = 40;
 	boolean antiAliasing = true;
 	boolean speedOverQuality = false;
-	int[] columnOffsets = new int[]{0};
+	int[] columnOffset = new int[]{0};
 	boolean showingHorizontalLines = true;
 	boolean showingVerticalLines = true;
 	boolean showingOverlay = false;
@@ -431,6 +432,19 @@ public class SequenceBundleConfig implements Serializable {
 		boolean oldShowingOverlay = this.showingOverlay;
 		this.showingOverlay = showingOverlay;
 		propertyChangeSupport.firePropertyChange(PROP_SHOWINGOVERLAY, oldShowingOverlay, showingOverlay);
+	}
+
+	public int[] getColumnOffset() {
+		return columnOffset;
+	}
+
+	public void setColumnOffset(int[] columnOffset) {
+		int[] oldColumnOffset = this.columnOffset;
+		if (columnOffset==null) {
+			columnOffset = new int[]{0};
+		}
+		this.columnOffset = columnOffset;
+		propertyChangeSupport.firePropertyChange(PROP_COLUMNOFFSET, oldColumnOffset, columnOffset);
 	}
 	
 }

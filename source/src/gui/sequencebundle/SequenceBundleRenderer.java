@@ -95,6 +95,7 @@ public final class SequenceBundleRenderer {
 	private BufferedImage[][][][] fragments;
 	private BufferedImage[] lineFragments;
 	private int[][] yPositionsInStack;
+	int maxColumnOffset;
 	
     public SequenceBundleRenderer(JSequenceBundle view) {
 		this.view=view;
@@ -307,13 +308,13 @@ public final class SequenceBundleRenderer {
 	
 	private void calculateSize() {
 		baseY = bundleConfig.maxBundleWidth + 1;
-		int maxOffset=0;
-		for (int i=0;i<bundleConfig.columnOffsets.length;i++) {
-			if (maxOffset<bundleConfig.columnOffsets[i]) {
-				maxOffset++;
+		maxColumnOffset=0;
+		for (int i=0;i<bundleConfig.columnOffset.length;i++) {
+			if (maxColumnOffset<bundleConfig.columnOffset[i]) {
+				maxColumnOffset++;
 			}
 		}
-		drawingAreaHeight = 2 * bundleConfig.offsetY + (view.alphabet.size()+1) * bundleConfig.cellHeight + maxOffset * bundleConfig.cellHeight;
+		drawingAreaHeight = 2 * bundleConfig.offsetY + (view.alphabet.size()+1) * bundleConfig.cellHeight + maxColumnOffset * bundleConfig.cellHeight;
 		drawingAreaWidth = columnToXRight(view.alignment.length()-1)+1;
     }
 
@@ -416,8 +417,8 @@ public final class SequenceBundleRenderer {
 	}
 	
     private int calculateYPosition(int colIndex, int alphabetIndex, int groupIndex) {
-		int idx = colIndex % bundleConfig.columnOffsets.length;
-		int colOffset = bundleConfig.columnOffsets[idx];
+		int idx = colIndex % bundleConfig.columnOffset.length;
+		int colOffset = bundleConfig.columnOffset[idx];
 		int cellHeight = bundleConfig.cellHeight;
 		int y = bundleConfig.offsetY + (cellHeight - bundleConfig.maxBundleWidth)/2 + 1 + alphabetIndex * cellHeight  + groupIndex * getGroupBundleWidth() + calculateYPositionInStack(colIndex, alphabetIndex) + colOffset * cellHeight;        
 		return y;
@@ -428,10 +429,10 @@ public final class SequenceBundleRenderer {
 	}	
 	
 	private int calculateAlphabetDistance(int seq, int col) {
-		int idxFrom = col % bundleConfig.columnOffsets.length;
-		int colOffsetFrom = bundleConfig.columnOffsets[idxFrom];
-		int idxTo = (col+1) % bundleConfig.columnOffsets.length;
-		int colOffsetTo = bundleConfig.columnOffsets[idxTo];
+		int idxFrom = col % bundleConfig.columnOffset.length;
+		int colOffsetFrom = bundleConfig.columnOffset[idxFrom];
+		int idxTo = (col+1) % bundleConfig.columnOffset.length;
+		int colOffsetTo = bundleConfig.columnOffset[idxTo];
 		
 		int alphaIdxFrom = view.alphabet.indexOf(view.alignment.getSequence(seq).charAt(col));
 		if (alphaIdxFrom==-1) { // gap char or not found
@@ -493,11 +494,12 @@ public final class SequenceBundleRenderer {
 
 		// draw curve fragments
 		int maxOffset=0;
-		for (int i=0;i<bundleConfig.columnOffsets.length;i++) {
-			if (maxOffset<bundleConfig.columnOffsets[i]) {
-				maxOffset = bundleConfig.columnOffsets[i];
+		for (int i=0;i<bundleConfig.columnOffset.length;i++) {
+			if (maxOffset<bundleConfig.columnOffset[i])	{
+				maxOffset = bundleConfig.columnOffset[i];
 			}
 		}
+		
 		localFragments = new BufferedImage[view.alphabet.size()+1+maxOffset][2*bundleConfig.maxBundleWidth][2][numberOfGroups+1];
 		for (int i=0;i<(view.alphabet.size()+1+maxOffset);i++) {
 			for (int j=0;j<2*bundleConfig.maxBundleWidth;j++) {
@@ -541,7 +543,7 @@ public final class SequenceBundleRenderer {
 	
 	BufferedImage[] renderAlphabetOverlayFragments(){
 		BufferedImage[] alphabetOverlayFragments = new BufferedImage[view.alphabet.size()+1];
-		for (int i=0;i<view.alphabet.size()+1;i++) {
+		for (int i=0;i<=view.alphabet.size();i++) {
 			alphabetOverlayFragments[i] = createCompatibleImage(bundleConfig.cellWidth, bundleConfig.cellHeight);
 			Graphics2D g = createCompatibleImageGraphics(alphabetOverlayFragments[i]);
 			Character c;
@@ -551,12 +553,15 @@ public final class SequenceBundleRenderer {
 				c = bundleConfig.gapChar;
 			}
 			Color color = view.bundleConfig.getColorModel().getAlphabetColors().get(c);
+			if (color==null || c == bundleConfig.gapChar) {
+				color = view.bundleConfig.getColorModel().getAlphabetColors().getDefaultColor();
+			}
 			if (color!=null) {
 				Color finalColor = new Color(color.getRed(), color.getGreen(), color.getBlue(), 10);
 				g.setColor(finalColor);
+				g.fillRect(0, 0, bundleConfig.cellWidth, bundleConfig.cellHeight);
 			}
-			g.fillRect(0, 0, bundleConfig.cellWidth, bundleConfig.cellHeight);
-//			g.setFont(g.getFont().deriveFont(12.0f));
+			
 			FontMetrics fm = g.getFontMetrics();
 			Rectangle2D bounds = fm.getStringBounds(c.toString(), g);
 			if (color!=null) {
@@ -761,17 +766,22 @@ public final class SequenceBundleRenderer {
 		
         g.setColor(LINE_COLOR);
 		
-		g.drawLine(0, rowToYTop(0), width, rowToYTop(0));
+//		g.drawLine(0, rowToYTop(0, -1), width, rowToYTop(0, -1));
+		g.drawLine(0, 0, width, 0);
         for (int i=0; i<=view.alphabet.size(); i++) {
-			g.drawLine(0, rowToYTop(i+1), width, rowToYTop(i+1));
+			int offset = (i+1) * bundleConfig.cellHeight;
+//			g.drawLine(0, rowToYTop(i+1, -1), width, rowToYTop(i+1, -1));
+			g.drawLine(0, offset, width, offset);
 		}
 		
 		g.dispose();
 	}
 	
 	BufferedImage renderBackgroundHorizontalLines() {
-		int width = getTileWidth();
-		BufferedImage img = createCompatibleImage(width, getDrawingAreaHeight());
+		int width = bundleConfig.cellWidth;
+		//int height = (view.alphabet.size()+2)*bundleConfig.cellHeight;
+		int height = getDrawingAreaHeight();
+		BufferedImage img = createCompatibleImage(width, height);
 		Graphics2D g = createCompatibleImageGraphics(img);
 		renderBackgroundHorizontalLines(g, width);
 		g.dispose();
@@ -798,7 +808,7 @@ public final class SequenceBundleRenderer {
 			g.setColor(LINE_COLOR);
 
 			int xpos = columnToXLeft(0);
-			g.drawLine(xpos, bundleConfig.offsetY, xpos, rowToYTop(view.alphabet.size()+1));
+			g.drawLine(xpos, bundleConfig.offsetY, xpos, rowToYTop(view.alphabet.size()+1, i));
 		}
 		
 		g.dispose();
@@ -883,8 +893,13 @@ public final class SequenceBundleRenderer {
 		g.dispose();
     }
 	
-	public int rowToYTop(int row) {
-		return bundleConfig.offsetY + row * bundleConfig.cellHeight;
+	public int rowToYTop(int row, int col) {
+		int idx = col % bundleConfig.columnOffset.length;
+		int y = bundleConfig.offsetY + row * bundleConfig.cellHeight;
+		if (idx>=0) {
+			y += bundleConfig.columnOffset[idx] * bundleConfig.cellHeight;
+		}
+		return y;
 	} 
 	
     protected int columnToXCenter(int column) {

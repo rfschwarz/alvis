@@ -22,9 +22,12 @@ import de.biozentrum.bioinformatik.alignment.selection.AlignmentSelectionModel;
 import de.biozentrum.bioinformatik.sequence.Sequence;
 import de.biozentrum.bioinformatik.sequence.SequenceColorModel;
 import gui.actions.ActionSequencesAssignGroup;
+import gui.actions.ActionSequencesSetAsReference;
+import gui.actions.ActionSequencesUnsetReference;
 import gui.search.AQLSequenceSearcher;
 import gui.search.RegexpSequenceSearcher;
 import gui.search.SequenceSearcher;
+import gui.sequencebundle.JSequenceBundle;
 import gui.sequencebundle.SequenceBundleColorModel;
 import gui.sequencebundle.SequenceBundleResources;
 import gui.sequencebundle.event.GridPoint;
@@ -83,6 +86,7 @@ public class MultipleAlignmentPanelExtension extends MultipleAlignmentPanel{
 	JPopupMenu listPopup;
 	JMenu mnuAssignGroup;
 	FontSizeChooser fontSizeChooser;
+	JSequenceBundle sequenceBundle=null;
 	
     public MultipleAlignmentPanelExtension() {
         super();
@@ -99,18 +103,15 @@ public class MultipleAlignmentPanelExtension extends MultipleAlignmentPanel{
 		lstSequences.addMouseListener(new MouseAdapter() {
 			@Override
 			public void mouseClicked(MouseEvent e) {
-				if (!lstSequences.isSelectionEmpty() && e.getButton()==MouseEvent.BUTTON3){
-					mnuAssignGroup = new JMenu("Assign group...");
-					for (int i=0;i<SequenceGroupsPanel.MAX_GROUPS;i++){
-						mnuAssignGroup.add(new ActionSequencesAssignGroup(sequenceGroups, lstSequences, i, colorModel.getGroupColors().get(i)));
-					}
-					listPopup.removeAll();
-					listPopup.add(mnuAssignGroup);
-					listPopup.show(lstSequences, e.getX(), e.getY());
+				if (  e.getButton()==MouseEvent.BUTTON3 ) {
+					if (lstSequences.isSelectionEmpty()) {
+						lstSequences.setSelectedIndex(lstSequences.locationToIndex(e.getPoint()));
+					} 
+					createContextMenu(e);
 				}
 			}
-			
 		});
+		
 		getAlignmentView().setSequenceSelectionModel(lstSequences.getSelectionModel());
 		lstSequences.addListSelectionListener(new ListSelectionListener() {
 			@Override
@@ -147,6 +148,21 @@ public class MultipleAlignmentPanelExtension extends MultipleAlignmentPanel{
 		});
     }
     
+	private void createContextMenu(MouseEvent e) {
+		listPopup.removeAll();
+		
+		mnuAssignGroup = new JMenu("Assign group...");
+		for (int i=0;i<SequenceGroupsPanel.MAX_GROUPS;i++){
+			mnuAssignGroup.add(new ActionSequencesAssignGroup(sequenceGroups, lstSequences, i, colorModel.getGroupColors().get(i)));
+		}
+		
+		if (sequenceBundle!=null) {
+			listPopup.add(new ActionSequencesUnsetReference(sequenceBundle));
+			listPopup.add(new ActionSequencesSetAsReference(lstSequences, getAlignmentView().getAlignment(), sequenceBundle));
+		}
+		listPopup.add(mnuAssignGroup);
+		listPopup.show(lstSequences, e.getX(), e.getY());
+	}
 	
     private void addColorChooserAndDoubleClickFunctionality() {
         this.getAlignmentView().addMouseListener( new MouseAdapter() {
@@ -308,6 +324,7 @@ public class MultipleAlignmentPanelExtension extends MultipleAlignmentPanel{
 		lstSequences.setCellRenderer(new SequenceListCellRenderer(sequenceGroups, this.colorModel));		
 		lstSequences.revalidate();
 		lstSequences.repaint();
+		getAlignmentView().setSequenceColorModel(colorModel.getAlphabetColors());
 	}
 
 	/**
@@ -322,6 +339,14 @@ public class MultipleAlignmentPanelExtension extends MultipleAlignmentPanel{
 	 */
 	public void setAlignmentLinkedToSequenceSelection(boolean alignmentLinkedToSequenceSelection) {
 		this.alignmentLinkedToSequenceSelection = alignmentLinkedToSequenceSelection;
+	}
+
+	public JSequenceBundle getSequenceBundle() {
+		return sequenceBundle;
+	}
+
+	public void setSequenceBundle(JSequenceBundle sequenceBundle) {
+		this.sequenceBundle = sequenceBundle;
 	}
 	
     private class SearchPanel extends JPanel implements KeyListener{

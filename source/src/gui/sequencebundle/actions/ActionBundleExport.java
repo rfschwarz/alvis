@@ -72,7 +72,7 @@ public class ActionBundleExport extends AbstractAction implements PropertyChange
 		if (chosenFile!=null) {
 			int dpi = spinmod.getNumber().intValue();
 			if (chosenFilter==GUIConstants.SVG_FILE_FILTER) {
-				sequenceBundle.renderSVGToFile(chosenFile, dpi);
+				sequenceBundle.renderSVGToFile(chosenFile, 72); // fix dpi for SVG export, otherwise line widths might be off
 			} else {
 				sequenceBundle.renderPNGToFile(chosenFile, dpi);
 			}

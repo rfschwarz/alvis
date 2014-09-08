@@ -9,6 +9,7 @@ package gui.sequencebundle;
 import com.general.gui.controls.NumericTextField;
 import com.general.gui.noia.NoiaIconRepository;
 import gui.sequencebundle.actions.ActionBundleShowAllGroups;
+import gui.sequencebundle.actions.ActionBundleShowAlphabetOverlay;
 import gui.sequencebundle.actions.ActionBundleShowGroup;
 import gui.sequencebundle.actions.ActionBundleShowSelection;
 import java.awt.Rectangle;
@@ -167,6 +168,9 @@ public class SequenceBundleToolBar extends JToolBar implements PropertyChangeLis
 		JToggleButton tb = new JToggleButton(new ActionBundleShowSelection(bundle));
 		tb.setFocusable(false);
 		this.add(tb);
+		JToggleButton tbAlpha = new JToggleButton(new ActionBundleShowAlphabetOverlay(bundle));
+		tbAlpha.setFocusable(false);
+		this.add(tbAlpha);
 		this.add(new Separator());
 		
 		// zoom options

@@ -23,6 +23,8 @@ import com.general.resources.MyJavaResources;
 import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
 import de.biozentrum.bioinformatik.alignment.MultipleAlignmentView;
 import de.biozentrum.bioinformatik.sequence.Sequence;
+import de.biozentrum.bioinformatik.sequence.SequenceAlphabet;
+import de.biozentrum.bioinformatik.sequence.SequenceColorModel;
 import gui.actions.ActionFileExit;
 import gui.actions.ActionFileExportFisherScores;
 import gui.actions.ActionFileExportGroups;
@@ -192,6 +194,7 @@ public final class MainFrame extends javax.swing.JFrame {
 				}
 			}
 		});
+		alignmentPanel.setSequenceBundle(bundleView);
 
 		splitMain.setBottomComponent(alignmentPanel);
 
@@ -837,12 +840,22 @@ public final class MainFrame extends javax.swing.JFrame {
 				
 				bundleConfig.setAutomaticRedraw(false);
 				bundleView.setAlignment(newvalue);
+				bundleView.setReferenceSequence(null);
 
 				// sync selection models
 				bundleView.setSequenceSelectionModel(alignmentPanel.getNameList().getSelectionModel()); 
 				bundleView.setAlignmentSelectionModel(alignmentPanel.getAlignmentView().getSelectionModel());
 				bundleView.setColumnAnnotation(null);
 				bundleConfig.setSequenceVisibilityModel(alignmentPanel.getVisibilityModel());
+				
+				// update color model
+				if (newvalue.getAlphabet().equals( SequenceAlphabet.AMINOACIDS ) )
+					bundleConfig.getColorModel().getAlphabetColors().putAll(SequenceColorModel.AMINOACID_MODEL);
+				else if (newvalue.getAlphabet().equals( SequenceAlphabet.RNA_STRUCTURE ) )
+					bundleConfig.getColorModel().getAlphabetColors().putAll(SequenceColorModel.RNA_STRUCTURE_MODEL);
+				else 
+					bundleConfig.getColorModel().getAlphabetColors().putAll(SequenceColorModel.NUCLEOTIDE_MODEL);
+				
 				
 				panMain.add(splitMain, BorderLayout.CENTER);
 				final SequenceBundleToolBar sbtb = bundleView.createSequenceBundleToolBar();

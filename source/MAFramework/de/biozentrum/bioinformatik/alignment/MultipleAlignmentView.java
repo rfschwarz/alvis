@@ -245,12 +245,12 @@ public class MultipleAlignmentView extends JPanel implements AlignmentEditor, Ke
 			
 		sizeToFit();
 		//this.headerView.setPreferredSize( new Dimension( width, (int)headerView.getPreferredSize().getHeight() ) );
-		if (alignment.getAlphabet().equals( SequenceAlphabet.AMINOACIDS ) )
-			setSequenceColorModel( SequenceColorModel.AMINOACID_MODEL);
-		else if (alignment.getAlphabet().equals( SequenceAlphabet.RNA_STRUCTURE ) )
-			setSequenceColorModel(SequenceColorModel.RNA_STRUCTURE_MODEL);
-		else
-			setSequenceColorModel(SequenceColorModel.NUCLEOTIDE_MODEL);
+//		if (alignment.getAlphabet().equals( SequenceAlphabet.AMINOACIDS ) )
+//			setSequenceColorModel( SequenceColorModel.AMINOACID_MODEL);
+//		else if (alignment.getAlphabet().equals( SequenceAlphabet.RNA_STRUCTURE ) )
+//			setSequenceColorModel(SequenceColorModel.RNA_STRUCTURE_MODEL);
+//		else
+//			setSequenceColorModel(SequenceColorModel.NUCLEOTIDE_MODEL);
 		
 		
 				

@@ -36,6 +36,10 @@ public class ActionBundleShowConsensus extends AbstractAction implements Propert
 				}
 			}
 		});
+		
+		if (bundle!=null) {
+			putValue(Action.SELECTED_KEY, bundle.getBundleConfig().isShowingConsensus());
+		}
 		bundle.getBundleConfig().addPropertyChangeListener(this);				
 	}
 

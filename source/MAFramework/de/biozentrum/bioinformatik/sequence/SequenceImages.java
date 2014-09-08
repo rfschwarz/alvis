@@ -47,7 +47,7 @@ public class SequenceImages implements ColorModelListener {
 		for ( int i = 0; i < coloredChars.length; i++ ) {
 			generateImageForChar( coloredChars[i]  );
 		}
-		defaultImage = generateImage( colorModel.getDefaultCharColor() );
+		defaultImage = generateImage( colorModel.getDefaultColor() );
 	}
 	
 	protected void generateImageForChar( char c ) {

@@ -6,10 +6,11 @@
 
 package gui.sequencebundle;
 
-import com.dictiography.collections.IndexedTreeMap;
-import com.general.containerModel.impl.MapDefaultValueDecorator;
+import de.biozentrum.bioinformatik.color.ColorModel;
+import de.biozentrum.bioinformatik.sequence.SequenceColorModel;
 import java.awt.Color;
-import java.util.HashMap;
+import java.beans.PropertyChangeListener;
+import java.beans.PropertyChangeSupport;
 import java.util.Map;
 import java.util.Objects;
 
@@ -41,6 +42,14 @@ public class SequenceBundleColorModel{
 		new Color(247,129,191),
 		new Color(228,26,28)		
 		};
+	public static final String PROP_SELECTIONCOLOR = "PROP_SELECTIONCOLOR";
+	public static final String PROP_BACKGROUNDCOLOR = "PROP_BACKGROUNDCOLOR";
+	public static final String PROP_SELECTIONMARKERCOLOR = "PROP_SELECTIONMARKERCOLOR";
+	public static final String PROP_SELECTIONCARETCOLOR = "PROP_SELECTIONCARETCOLOR";
+	public static final String PROP_FONTCOLOR = "PROP_FONTCOLOR";
+	public static final String PROP_CONSENSUSCOLOR = "PROP_CONSENSUSCOLOR";
+	public static final String PROP_GROUPCOLORS = "PROP_GROUPCOLORS";
+	public static final String PROP_ALPHABETCOLORS = "PROP_ALPHABETCOLORS";
 	
 	
 	Color selectionColor;
@@ -49,16 +58,17 @@ public class SequenceBundleColorModel{
 	Color selectionCaretColor;
 	Color fontColor;
 	Color consensusColor;
-	Map<Integer, Color> groupColors;
-	Map<Character, Color> alphabetColors;
+	ColorModel<Integer> groupColors;
+	SequenceColorModel alphabetColors;
+	private final transient PropertyChangeSupport propertyChangeSupport = new java.beans.PropertyChangeSupport(this);
 	
 	public SequenceBundleColorModel() {
-		groupColors = new MapDefaultValueDecorator<>(new IndexedTreeMap<Integer, Color>(), DEFAULT_GROUP_COLOR);
-		alphabetColors = new MapDefaultValueDecorator<>(new HashMap<Character, Color>(), DEFAULT_ALPHABET_COLOR);
+		groupColors = new ColorModel();
+		alphabetColors = new SequenceColorModel();
 		setDefaultColors();
 	}
 	
-	public SequenceBundleColorModel(Map<Integer, Color> groupColors, 
+	public SequenceBundleColorModel(ColorModel<Integer> groupColors, SequenceColorModel alphabetColors,
 			Color selectionColor, 
 			Color backgroundColor,
 			Color selectionMarkerColor,
@@ -66,20 +76,21 @@ public class SequenceBundleColorModel{
 			Color fontColor,
 			Color consensusColor) {
 		this();
-		this.groupColors.putAll(groupColors);
+		this.groupColors = groupColors;
 		this.selectionColor=selectionColor;
 		this.backgroundColor=backgroundColor;
 		this.selectionMarkerColor=selectionMarkerColor;
 		this.selectionCaretColor=selectionCaretColor;
 		this.fontColor = fontColor;
 		this.consensusColor = consensusColor;
+		this.alphabetColors = alphabetColors;
 	}
 	
 	/**
 	 * copy constructor
 	 * @param otherModel 
 	 */
-	public SequenceBundleColorModel(SequenceBundleColorModel otherModel){
+	public SequenceBundleColorModel(SequenceBundleColorModel otherModel){ // copy constructor
 		this();
 		this.groupColors.putAll(otherModel.getGroupColors());
 		this.backgroundColor=otherModel.getBackgroundColor();
@@ -88,10 +99,12 @@ public class SequenceBundleColorModel{
 		this.selectionCaretColor=otherModel.getSelectionCaretColor();
 		this.selectionColor=otherModel.getSelectionColor();
 		this.selectionMarkerColor=otherModel.getSelectionMarkerColor();
+		this.alphabetColors.putAll(otherModel.getAlphabetColors());
+//		this.alphabetColors = otherModel.getAlphabetColors();
 	}
 	
 	public void setDefaultColors() {
-		this.groupColors = new MapDefaultValueDecorator<>(this.groupColors, DEFAULT_GROUP_COLOR);
+		this.groupColors.setDefaultColor(DEFAULT_GROUP_COLOR);
 		this.selectionColor=Color.RED;
 		this.backgroundColor=Color.WHITE;
 		this.selectionMarkerColor=DEFAULT_SELECTION_MARKER_COLOR;
@@ -101,6 +114,7 @@ public class SequenceBundleColorModel{
 		for (int i=0;i<DEFAULT_GROUP_COLORS.length;i++) {
 			this.groupColors.put(i, DEFAULT_GROUP_COLORS[i]);
 		}	
+		this.alphabetColors.setDefaultColor(DEFAULT_ALPHABET_COLOR);
 	}
 
 	/**
@@ -110,32 +124,15 @@ public class SequenceBundleColorModel{
 		return selectionColor;
 	}
 
-	/**
-	 * @param selectionColor the selectionColor to set
-	 */
-	public void setSelectionColor(Color selectionColor) {
-		this.selectionColor = selectionColor;
-	}
-
 	public Color getConsensusColor() {
 		return consensusColor;
 	}
 	
-	public void setConsensusColor(Color consensusColor){
-		this.consensusColor = consensusColor;
-	}
 	/**
 	 * @return the backgroundColor
 	 */
 	public Color getBackgroundColor() {
 		return backgroundColor;
-	}
-
-	/**
-	 * @param backgroundColor the backgroundColor to set
-	 */
-	public void setBackgroundColor(Color backgroundColor) {
-		this.backgroundColor = backgroundColor;
 	}
 
 	/**
@@ -146,24 +143,10 @@ public class SequenceBundleColorModel{
 	}
 
 	/**
-	 * @param selectionMarkerColor the selectionMarkerColor to set
-	 */
-	public void setSelectionMarkerColor(Color selectionMarkerColor) {
-		this.selectionMarkerColor = selectionMarkerColor;
-	}
-
-	/**
 	 * @return the selectionCaretColor
 	 */
 	public Color getSelectionCaretColor() {
 		return selectionCaretColor;
-	}
-
-	/**
-	 * @param selectionCaretColor the selectionCaretColor to set
-	 */
-	public void setSelectionCaretColor(Color selectionCaretColor) {
-		this.selectionCaretColor = selectionCaretColor;
 	}
 
 	/**
@@ -173,11 +156,24 @@ public class SequenceBundleColorModel{
 		return fontColor;
 	}
 
-	/**
-	 * @param fontColor the fontColor to set
-	 */
-	public void setFontColor(Color fontColor) {
-		this.fontColor = fontColor;
+	public ColorModel<Integer> getGroupColors() {
+		return groupColors;
+	}
+
+	public SequenceColorModel getAlphabetColors() {
+		return alphabetColors;
+	}
+
+	public void setGroupColors(ColorModel<Integer> groupColors) {
+		java.util.Map<java.lang.Integer, java.awt.Color> oldGroupColors = this.groupColors;
+		this.groupColors = groupColors;
+		propertyChangeSupport.firePropertyChange(PROP_GROUPCOLORS, oldGroupColors, groupColors);
+	}
+
+	public void setAlphabetColors(SequenceColorModel alphabetColors) {
+		de.biozentrum.bioinformatik.sequence.SequenceColorModel oldAlphabetColors = this.alphabetColors;
+		this.alphabetColors = alphabetColors;
+		propertyChangeSupport.firePropertyChange(PROP_ALPHABETCOLORS, oldAlphabetColors, alphabetColors);
 	}
 	
 	@Override
@@ -226,16 +222,56 @@ public class SequenceBundleColorModel{
 		return true;
 	}
 
-	public Map<Integer, Color> getGroupColors() {
-		return groupColors;
+	public void setSelectionColor(Color selectionColor) {
+		java.awt.Color oldSelectionColor = this.selectionColor;
+		this.selectionColor = selectionColor;
+		propertyChangeSupport.firePropertyChange(PROP_SELECTIONCOLOR, oldSelectionColor, selectionColor);
 	}
 
-	public Map<Character, Color> getAlphabetColors() {
-		return alphabetColors;
+	public void setBackgroundColor(Color backgroundColor) {
+		java.awt.Color oldBackgroundColor = this.backgroundColor;
+		this.backgroundColor = backgroundColor;
+		propertyChangeSupport.firePropertyChange(PROP_BACKGROUNDCOLOR, oldBackgroundColor, backgroundColor);
 	}
 
+	public void setSelectionMarkerColor(Color selectionMarkerColor) {
+		java.awt.Color oldSelectionMarkerColor = this.selectionMarkerColor;
+		this.selectionMarkerColor = selectionMarkerColor;
+		propertyChangeSupport.firePropertyChange(PROP_SELECTIONMARKERCOLOR, oldSelectionMarkerColor, selectionMarkerColor);
+	}
 
-	
-	
-	
+	public void setSelectionCaretColor(Color selectionCaretColor) {
+		java.awt.Color oldSelectionCaretColor = this.selectionCaretColor;
+		this.selectionCaretColor = selectionCaretColor;
+		propertyChangeSupport.firePropertyChange(PROP_SELECTIONCARETCOLOR, oldSelectionCaretColor, selectionCaretColor);
+	}
+
+	public void setFontColor(Color fontColor) {
+		java.awt.Color oldFontColor = this.fontColor;
+		this.fontColor = fontColor;
+		propertyChangeSupport.firePropertyChange(PROP_FONTCOLOR, oldFontColor, fontColor);
+	}
+
+	public void setConsensusColor(Color consensusColor) {
+		java.awt.Color oldConsensusColor = this.consensusColor;
+		this.consensusColor = consensusColor;
+		propertyChangeSupport.firePropertyChange(PROP_CONSENSUSCOLOR, oldConsensusColor, consensusColor);
+	}
+
+	public void addPropertyChangeListener(PropertyChangeListener listener) {
+		propertyChangeSupport.addPropertyChangeListener(listener);
+	}
+
+	public void removePropertyChangeListener(PropertyChangeListener listener) {
+		propertyChangeSupport.removePropertyChangeListener(listener);
+	}
+
+	public void addPropertyChangeListener(String propertyName, PropertyChangeListener listener) {
+		propertyChangeSupport.addPropertyChangeListener(propertyName, listener);
+	}
+
+	public void removePropertyChangeListener(String propertyName, PropertyChangeListener listener) {
+		propertyChangeSupport.removePropertyChangeListener(propertyName, listener);
+	}
+
 }

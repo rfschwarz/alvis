@@ -29,6 +29,7 @@ public class ColorModel<E> implements Serializable, Map<E, Color> {
 	protected Map<E,Color> colorMap;
 	protected transient ArrayList<ColorModelListener> listeners;
 	private static final long serialVersionUID=1L;
+	protected Color defaultColor;
 	
 	public ColorModel() {
 		colorMap = new HashMap<>();
@@ -85,7 +86,11 @@ public class ColorModel<E> implements Serializable, Map<E, Color> {
 
 	@Override
 	public Color get(Object key) {
-		return colorMap.get(key);
+		Color col = colorMap.get(key);
+		if (col==null) {
+			col=defaultColor;
+		}
+		return col;
 	}
 
 	@Override
@@ -94,10 +99,13 @@ public class ColorModel<E> implements Serializable, Map<E, Color> {
 		int type;
 		if (oldval==null) {
 			type = ColorChangedEvent.INSERT;
+			fireColorModelChanged(key, oldval, value, type);
 		} else {
-			type = ColorChangedEvent.UPDATE;
+			if (!oldval.equals(value)) {
+				type = ColorChangedEvent.UPDATE;
+				fireColorModelChanged(key, oldval, value, type);
+			}
 		}
-		fireColorModelChanged(key, oldval, value, type);
 		return oldval;
 	}
 
@@ -112,9 +120,12 @@ public class ColorModel<E> implements Serializable, Map<E, Color> {
 
 	@Override
 	public void putAll(Map<? extends E, ? extends Color> m) {
-		colorMap.putAll(m);
-		ColorChangedEvent<E> event = new ColorChangedEvent<>(this);
-		fireColorModelChanged(event);
+//		colorMap.putAll(m);
+		for (E key:m.keySet()) {
+			put(key, m.get(key));
+		}
+//		ColorChangedEvent<E> event = new ColorChangedEvent<>(this);
+//		fireColorModelChanged(event);
 	}
 
 	@Override
@@ -137,5 +148,14 @@ public class ColorModel<E> implements Serializable, Map<E, Color> {
 	@Override
 	public Set<Entry<E, Color>> entrySet() {
 		return colorMap.entrySet();
+	}
+
+	public Color getDefaultColor() {
+		return defaultColor;
+	}
+
+	public void setDefaultColor(Color color) {
+		defaultColor = color;
+		fireColorModelChanged(new ColorChangedEvent(this));
 	}
 }
