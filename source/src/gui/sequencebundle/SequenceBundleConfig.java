@@ -14,6 +14,7 @@ import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.io.Serializable;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
@@ -119,6 +120,7 @@ public class SequenceBundleConfig implements Serializable {
 		this.showingHorizontalLines = other.showingHorizontalLines;
 		this.showingVerticalLines = other.showingVerticalLines;
 		this.showingOverlay = other.showingOverlay;
+		this.columnOffset = Arrays.copyOf(other.columnOffset, other.columnOffset.length);
 	}
 
 	@Override
@@ -148,7 +150,8 @@ public class SequenceBundleConfig implements Serializable {
 				this.speedOverQuality == other.speedOverQuality &&
 				this.showingHorizontalLines == other.showingHorizontalLines &&
 				this.showingVerticalLines == other.showingVerticalLines &&
-				this.showingOverlay == other.showingOverlay;
+				this.showingOverlay == other.showingOverlay &&
+				Arrays.equals(this.columnOffset, other.columnOffset);
 		return retval;
 		
 	}
@@ -178,6 +181,7 @@ public class SequenceBundleConfig implements Serializable {
 		hash = 59 * hash + (this.showingHorizontalLines ? 1 : 0);
 		hash = 59 * hash + (this.showingVerticalLines ? 1 : 0);
 		hash = 59 * hash + (this.showingOverlay ? 1 : 0);
+		hash = 59 * hash + Objects.hashCode(this.columnOffset);
 		return hash;
 	}
 

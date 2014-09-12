@@ -405,8 +405,8 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 	public void redraw() {
 		bundleRenderer.init();
 		this.backgroundImageColumnHeader=bundleRenderer.renderColumnHeaders();
-		this.backgroundImageHorizontalLines=bundleRenderer.renderBackgroundHorizontalLines();
-		this.backgroundImageVerticalLines=bundleRenderer.renderBackgroundVerticalLines();
+		this.backgroundImageHorizontalLines=bundleRenderer.renderBackgroundHorizontalLineFragment();
+		this.backgroundImageVerticalLines=bundleRenderer.renderBackgroundVerticalLineFragment();
 		this.columnMarker=bundleRenderer.renderColumnMarker();
 		this.selectionCaret=bundleRenderer.renderSelectionCaret();
 		this.selectionMarker=bundleRenderer.renderSelectionMarker();
@@ -453,6 +453,8 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 		legendRenderer.setBundleConfig(config);	
 		legendRenderer.setAlphabet(alphabet);
 		final int legendWidth = (int)legendRenderer.getLegendSize().getWidth();
+		config.setBundleIndent(legendWidth);
+		
 		final int width = imageRenderer.getDrawingAreaWidth() + legendWidth;
 		final int height = imageRenderer.getDrawingAreaHeight();
 
@@ -461,17 +463,23 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 		imageRenderer.setGlobalGraphicsParameters(gc);
 		gc.setColor(getBackground());
 		gc.fillRect(0, 0, width, height);
-		gc.setTransform(new AffineTransform());
 
-		if (bundleConfig.isShowingHorizontalLines()) {
-			imageRenderer.renderBackgroundHorizontalLines(gc, imageRenderer.getDrawingAreaWidth() + legendRenderer.getLegendSize().width);
-		}
 		legendRenderer.renderLegend(gc);
-		gc.translate(legendRenderer.getScaledLegendSize().width, 0);
+		gc.translate(config.bundleIndent, 0);
+		
+		if (bundleConfig.isShowingHorizontalLines()) {
+			imageRenderer.renderBackgroundHorizontalLines(gc);
+		}
+		
 		imageRenderer.renderColumnHeaders(gc);
 		if (bundleConfig.isShowingVerticalLines()) {
 			imageRenderer.renderBackgroundVerticalLines(gc);
 		}
+		
+		if (bundleConfig.isShowingOverlay()) {
+			imageRenderer.renderAlphabetOverlay(gc);
+		}
+		
 		imageRenderer.addSequenceBundleRendererListener(new SequenceBundleRendererListener() {
 			// react to renderer events
 			@Override
@@ -494,8 +502,9 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 				Writer out;
 				try {
 					out = new OutputStreamWriter(new FileOutputStream(file), "UTF-8");
-					svgGenerator.stream(out, useCSS);					
-				} catch (UnsupportedEncodingException | FileNotFoundException | SVGGraphics2DIOException ex) {
+					svgGenerator.stream(out, useCSS);	
+					out.close();
+				} catch ( IOException ex) {
 					DialogFactory.showErrorMessage(ex.getMessage(), "Error saving SVG:");
 				} 
 				
@@ -522,6 +531,7 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 	public void renderPNGToFile(final File file, int dpi) {
 		SequenceBundleConfig config = new SequenceBundleConfig(bundleConfig); // copy the config
 		config.setDpi(dpi);
+		
 		final SequenceBundleRenderer imageRenderer = new SequenceBundleRenderer(this, config);
 		final AbstractLegendRenderer legendRenderer;
 		try {
@@ -537,6 +547,8 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 		legendRenderer.setBundleConfig(config);	
 		legendRenderer.setAlphabet(alphabet);
 		final int legendWidth = (int)legendRenderer.getLegendSize().getWidth();
+		config.setBundleIndent(legendWidth);
+		
 		final int width = imageRenderer.getDrawingAreaWidth() + legendWidth;
 		final int height = imageRenderer.getDrawingAreaHeight();
 		final DiskMemImage theImage = imageRenderer.createDiskMemImage(width, height);
@@ -546,17 +558,22 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 		imageRenderer.setGlobalGraphicsParameters(gc);
 		gc.setColor(getBackground());
 		gc.fillRect(0, 0, width, height);
-		gc.setTransform(new AffineTransform());
-
-		if (bundleConfig.isShowingHorizontalLines()) {
-			imageRenderer.renderBackgroundHorizontalLines(gc, imageRenderer.getDrawingAreaWidth() + legendRenderer.getLegendSize().width);
-		}
 		legendRenderer.renderLegend(gc);
-		gc.translate(legendRenderer.getScaledLegendSize().width, 0);
+		gc.translate(config.bundleIndent, 0);
+		
+		if (bundleConfig.isShowingHorizontalLines()) {
+			imageRenderer.renderBackgroundHorizontalLines(gc);
+		}
+		
 		imageRenderer.renderColumnHeaders(gc);
 		if (bundleConfig.isShowingVerticalLines()) {
 			imageRenderer.renderBackgroundVerticalLines(gc);
 		}
+		
+		if (bundleConfig.isShowingOverlay()) {
+			imageRenderer.renderAlphabetOverlay(gc);
+		}
+
 		imageRenderer.addSequenceBundleRendererListener(new SequenceBundleRendererListener() {
 			// react to renderer events
 			@Override
@@ -571,7 +588,6 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 
 			@Override
 			public void renderingFinished(SequenceBundleRendererEvent e) {
-
 				gc.dispose();
 				try {
 					ImageIO.write(theImage, "png", file);
@@ -606,6 +622,19 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 				g.drawImage(img, xpos,0, null);
 			}
 		}
+	}
+	
+	/**
+	 * Returns the pixel coordinates of the current grid point. Pixel coordinates
+	 * include the legend image, i.e. they are component coordinates.
+	 * @param p
+	 * @return 
+	 */
+	Point gridToPixel(GridPoint p) {
+		Point retval = bundleRenderer.gridToPixel(p);
+		retval.x+=bundleConfig.bundleIndent;
+		
+		return retval;
 	}
 	
 	/**
@@ -645,17 +674,6 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 		}
 		System.out.println("row:" + row  + ",  column:" + column);
 		return new GridPoint(column, row);
-	}
-	
-	/**
-	 * Returns the pixel coordinates of the current grid point. Pixel coordinates
-	 * include the legend image, i.e. they are component coordinates.
-	 * @param p
-	 * @return 
-	 */
-	Point gridToPixel(GridPoint p) {
-		Point retval = new Point(bundleRenderer.columnToXLeft(p.x)+bundleConfig.bundleIndent, bundleRenderer.rowToYTop(p.y, p.x));
-		return retval;
 	}
 	
 	/**
@@ -1019,8 +1037,9 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 		this.legendRenderer = legendRenderer;
 		if (this.legendRenderer!=null) {
 			this.alphabet = this.legendRenderer.getAlphabet();
+			legendImage = legendRenderer.renderLegend();					
 		}
-		legendImage = legendRenderer.renderLegend();		
+		setReferenceSequence(getReferenceSequence()); // refresh column offsets
 		firePropertyChange(PROP_LEGEND_RENDERER, oldval, this.legendRenderer);
 		if (bundleConfig.automaticRedraw) {
 			redraw();

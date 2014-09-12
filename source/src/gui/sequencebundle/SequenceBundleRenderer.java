@@ -10,6 +10,7 @@ import com.dictiography.collections.IndexedNavigableSet;
 import com.dictiography.collections.IndexedTreeSet;
 import com.general.utils.GUIutils;
 import com.general.utils.GeneralUtils;
+import gui.sequencebundle.event.GridPoint;
 import java.awt.AlphaComposite;
 import java.awt.BasicStroke;
 import java.awt.Color;
@@ -18,6 +19,7 @@ import java.awt.FontMetrics;
 import java.awt.Graphics2D;
 import java.awt.GraphicsConfiguration;
 import java.awt.GraphicsEnvironment;
+import java.awt.Point;
 import java.awt.Polygon;
 import java.awt.Stroke;
 import java.awt.Transparency;
@@ -546,9 +548,16 @@ public final class SequenceBundleRenderer {
 		for (int i=0;i<=view.alphabet.size();i++) {
 			alphabetOverlayFragments[i] = createCompatibleImage(bundleConfig.cellWidth, bundleConfig.cellHeight);
 			Graphics2D g = createCompatibleImageGraphics(alphabetOverlayFragments[i]);
+			renderAlphabetOverlayFragment(g, i);
+			g.dispose();
+		}
+		return alphabetOverlayFragments;
+	}
+	
+	private void renderAlphabetOverlayFragment(Graphics2D g, int alphaIdx) {
 			Character c;
-			if (i<view.alphabet.size()) {
-				c = view.alphabet.characterAt(i);
+			if (alphaIdx<view.alphabet.size()) {
+				c = view.alphabet.characterAt(alphaIdx);
 			} else {
 				c = bundleConfig.gapChar;
 			}
@@ -570,9 +579,19 @@ public final class SequenceBundleRenderer {
 				g.setColor(SequenceBundleColorModel.DEFAULT_ALPHABET_COLOR);
 			}
 			g.drawString(c.toString(), (int)((bundleConfig.cellWidth - bounds.getWidth()) / 2)+1, (int)((bundleConfig.cellHeight + bounds.getHeight()-2) / 2) - 1);
-			g.dispose();
+	}
+	
+	void renderAlphabetOverlay(Graphics2D g) {
+		g = (Graphics2D) g.create();
+		setGlobalGraphicsParameters(g);
+		GridPoint.GridRectangle gr = new GridPoint.GridRectangle(new GridPoint(0,0), new GridPoint(view.alignment.length(), view.alphabet.size()));
+		for (GridPoint p:gr) {
+			Point pixel = gridToPixel(p);
+			g.translate(pixel.x, pixel.y);
+			renderAlphabetOverlayFragment(g, p.y);
+			g.translate(-pixel.x, -pixel.y);
 		}
-		return alphabetOverlayFragments;
+		g.dispose();
 	}
 
 	void renderSelectionMarker(Graphics2D g) {
@@ -725,6 +744,10 @@ public final class SequenceBundleRenderer {
 		return selectedSequenceImage;
 	}
 	
+	/**
+	 * Renders the column headers at the correct position in the bundle
+	 * @param g 
+	 */
 	void renderColumnHeaders(Graphics2D g) {
 		g = (Graphics2D) g.create();
 		setGlobalGraphicsParameters(g);
@@ -756,30 +779,49 @@ public final class SequenceBundleRenderer {
 	}
 	
 	
-	void renderBackgroundHorizontalLines(Graphics2D g) {
-		renderBackgroundHorizontalLines(g, getDrawingAreaWidth());
+	/**
+	 * Renders the background horizontal lines at the positions defined
+	 * by the config object.
+	 * 
+	 * @param gc 
+	 */
+	void renderBackgroundHorizontalLines(Graphics2D gc) {
+		gc = (Graphics2D) gc.create();
+		setGlobalGraphicsParameters(gc);
+		for (int col=0;col<view.alignment.length();col++) {
+			Point p = gridToPixel(new GridPoint(col, 0));
+			gc.translate(p.x, p.y);
+			renderBackgroundHorizontalLines(gc, bundleConfig.cellWidth);
+			gc.translate(-p.x, -p.y);
+		}
+		gc.dispose();
 	}
 	
-	void renderBackgroundHorizontalLines(Graphics2D g, int width) {
-		g = (Graphics2D) g.create();
-		setGlobalGraphicsParameters(g);
-		
+	/**
+	 * Internal rendering function to render the actual line of a 
+	 * given length without absolute positioning in the bundle.
+	 * 
+	 * @param g
+	 * @param width 
+	 */
+	private void renderBackgroundHorizontalLines(Graphics2D g, int width) {
         g.setColor(LINE_COLOR);
 		
-//		g.drawLine(0, rowToYTop(0, -1), width, rowToYTop(0, -1));
 		g.drawLine(0, 0, width, 0);
         for (int i=0; i<=view.alphabet.size(); i++) {
 			int offset = (i+1) * bundleConfig.cellHeight;
-//			g.drawLine(0, rowToYTop(i+1, -1), width, rowToYTop(i+1, -1));
 			g.drawLine(0, offset, width, offset);
 		}
-		
-		g.dispose();
 	}
-	
-	BufferedImage renderBackgroundHorizontalLines() {
+
+	/**
+	 * Renders a BufferedImage fragment of a horizontal line without
+	 * absolute placement in the bundle for later placement.
+	 * 
+	 * @return 
+	 */
+	BufferedImage renderBackgroundHorizontalLineFragment() {
 		int width = bundleConfig.cellWidth;
-		//int height = (view.alphabet.size()+2)*bundleConfig.cellHeight;
 		int height = getDrawingAreaHeight();
 		BufferedImage img = createCompatibleImage(width, height);
 		Graphics2D g = createCompatibleImageGraphics(img);
@@ -789,14 +831,30 @@ public final class SequenceBundleRenderer {
 		return img;
 	}
 	
+	/**
+	 * Renders the background vertical lines at the correct positions
+	 * in the given graphics context.
+	 * @param g 
+	 */
 	void renderBackgroundVerticalLines(Graphics2D g) {
-		renderBackgroundVerticalLines(g, getDrawingAreaWidth());
-	}
-	
-	void renderBackgroundVerticalLines(Graphics2D g, int width) {
 		g = (Graphics2D) g.create();
 		setGlobalGraphicsParameters(g);
+
+		for (int col=0;col<view.alignment.length();col++) {
+			g.translate(columnToXLeft(col), 0);
+			renderBackgroundVerticalLines(g, bundleConfig.cellWidth);
+			g.translate(-columnToXLeft(col), 0);
+		}
 		
+		g.dispose();		
+	}
+	
+	/**
+	 * Internal rendering routine that draws the lines
+	 * @param g
+	 * @param width 
+	 */
+	private void renderBackgroundVerticalLines(Graphics2D g, int width) {
         int n = width / bundleConfig.cellWidth;
 		
 		for (int i=0;i<n;i++) {
@@ -808,13 +866,17 @@ public final class SequenceBundleRenderer {
 			g.setColor(LINE_COLOR);
 
 			int xpos = columnToXLeft(0);
-			g.drawLine(xpos, bundleConfig.offsetY, xpos, rowToYTop(view.alphabet.size()+1, i));
+//			g.drawLine(xpos, bundleConfig.offsetY, xpos, rowToYTop(view.alphabet.size()+1, i));
+			g.drawLine(xpos, bundleConfig.offsetY, xpos, getDrawingAreaHeight());
 		}
-		
-		g.dispose();
 	}
 	
-	BufferedImage renderBackgroundVerticalLines() {
+	/**
+	 * Renders an image of the vertical lines to be placed later, one image
+	 * is one column of the bundle
+	 * @return 
+	 */
+	BufferedImage renderBackgroundVerticalLineFragment() {
 		BufferedImage img = createCompatibleImage(bundleConfig.cellWidth, getDrawingAreaHeight());
 		Graphics2D g = createCompatibleImageGraphics(img);
 		renderBackgroundVerticalLines(g, bundleConfig.cellWidth);
@@ -918,6 +980,17 @@ public final class SequenceBundleRenderer {
 		return columnToXLeft(column+1);
 	}
 
+	/**
+	 * Returns the pixel coordinates of the current grid point. Pixel coordinates
+	 * include the legend image, i.e. they are component coordinates.
+	 * @param p
+	 * @return 
+	 */
+	Point gridToPixel(GridPoint p) {
+		Point retval = new Point(columnToXLeft(p.x), rowToYTop(p.y, p.x));
+		return retval;
+	}
+	
     public void setDrawingAreaHeight(int height) {
         this.drawingAreaHeight = height;
     }
@@ -1125,7 +1198,6 @@ public final class SequenceBundleRenderer {
 					publish(grp * view.alignment.getLength() + col);
 				}
 				g.dispose();
-//				ImageIO.write(tmp, "png", new File("./grp"+grp+".png"));				
 				graphics[grp].drawImage(tmp, 0,0, null);				
 			}
 			
@@ -1233,6 +1305,8 @@ public final class SequenceBundleRenderer {
 						g.draw(p);
 					}
 
+					AffineTransform at = (AffineTransform)graphics[grp].getTransform().clone();
+					graphics[grp].setTransform(new AffineTransform(1.0, at.getShearY(), at.getShearX(), 1.0, at.getTranslateX(), at.getTranslateY()));
 					graphics[grp].drawImage(tileImg, new AffineTransform(1.0, 0, 0, 1.0, ftile * getScaledTileWidth(), 0), null);
 					publish(ftile);
 				}
