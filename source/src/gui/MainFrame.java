@@ -188,9 +188,9 @@ public final class MainFrame extends javax.swing.JFrame {
 			@Override
 			public void propertyChange(PropertyChangeEvent evt) {
 				// adjust bundle charBoxSize
-				Integer newval = ((Integer)evt.getNewValue());
-				if (bundleView.getBundleConfig().getCellWidth()-2 != newval) {
-					bundleView.getBundleConfig().setCellWidth(newval + 2);
+				Dimension newval = ((Dimension)evt.getNewValue());
+				if (bundleView.getBundleConfig().getCellWidth()-2 != newval.width) {
+					bundleView.getBundleConfig().setCellWidth(newval.width + 2);
 				}
 			}
 		});
@@ -375,7 +375,9 @@ public final class MainFrame extends javax.swing.JFrame {
 		} 
 		
 		adjustBundleIndent();
-		alignmentPanel.setCharBoxSize(bundleView.getBundleConfig().getCellWidth() - 2);
+		Dimension newSize = new Dimension(alignmentPanel.getCharBoxSize());
+		newSize.width = bundleView.getBundleConfig().getCellWidth() - 2;
+		alignmentPanel.setCharBoxSize(newSize);
 		
 	}
     
@@ -453,14 +455,8 @@ public final class MainFrame extends javax.swing.JFrame {
         mnuSequencesShowAll = new javax.swing.JMenuItem();
         jSeparator8 = new javax.swing.JPopupMenu.Separator();
         mnuSequencesAssignToGroup = new javax.swing.JMenu();
-        mnuSequencesAutoAssign = new javax.swing.JMenuItem();
         jSeparator5 = new javax.swing.JPopupMenu.Separator();
         mnuSequencesSort = new javax.swing.JMenuItem();
-        jSeparator6 = new javax.swing.JPopupMenu.Separator();
-        mnuSequencesComputeFisherKernel = new javax.swing.JMenuItem();
-        mnuSequencesComputeAlignmentKernel = new javax.swing.JMenuItem();
-        jSeparator7 = new javax.swing.JPopupMenu.Separator();
-        mnuSequencesAlign = new javax.swing.JMenuItem();
         mnuBundle = new javax.swing.JMenu();
         mnuBundleShowGroup = new javax.swing.JMenu();
         mnuBundleShowConsensus = new javax.swing.JCheckBoxMenuItem();
@@ -477,9 +473,15 @@ public final class MainFrame extends javax.swing.JFrame {
         jSeparator3 = new javax.swing.JPopupMenu.Separator();
         mnuBundleExport = new javax.swing.JMenuItem();
         mnuTools = new javax.swing.JMenu();
+        mnuSequencesAlign = new javax.swing.JMenuItem();
         mnuToolsBuildTree = new javax.swing.JMenuItem();
+        jSeparator7 = new javax.swing.JPopupMenu.Separator();
         mnuToolsRetrainHMM = new javax.swing.JMenuItem();
+        mnuSequencesComputeFisherKernel = new javax.swing.JMenuItem();
+        mnuSequencesComputeAlignmentKernel = new javax.swing.JMenuItem();
+        jSeparator11 = new javax.swing.JPopupMenu.Separator();
         mnuToolsIdentifySitesForGrouping = new javax.swing.JMenuItem();
+        mnuSequencesAutoAssign = new javax.swing.JMenuItem();
         mnuView = new javax.swing.JMenu();
         mnuViewGroupings = new javax.swing.JCheckBoxMenuItem();
         mnuViewTree = new javax.swing.JCheckBoxMenuItem();
@@ -559,9 +561,6 @@ public final class MainFrame extends javax.swing.JFrame {
 
         mnuSequencesAssignToGroup.setText("Assign to group");
         mnuSequences.add(mnuSequencesAssignToGroup);
-
-        mnuSequencesAutoAssign.setText("Auto assign groups...");
-        mnuSequences.add(mnuSequencesAutoAssign);
         mnuSequences.add(jSeparator5);
 
         mnuSequencesSort.setText("Sort...");
@@ -571,17 +570,6 @@ public final class MainFrame extends javax.swing.JFrame {
             }
         });
         mnuSequences.add(mnuSequencesSort);
-        mnuSequences.add(jSeparator6);
-
-        mnuSequencesComputeFisherKernel.setText("Compute Fisher kernel");
-        mnuSequences.add(mnuSequencesComputeFisherKernel);
-
-        mnuSequencesComputeAlignmentKernel.setText("Compute alignment kernel");
-        mnuSequences.add(mnuSequencesComputeAlignmentKernel);
-        mnuSequences.add(jSeparator7);
-
-        mnuSequencesAlign.setText("Align...");
-        mnuSequences.add(mnuSequencesAlign);
 
         mnuMain.add(mnuSequences);
 
@@ -626,16 +614,30 @@ public final class MainFrame extends javax.swing.JFrame {
 
         mnuMain.add(mnuBundle);
 
-        mnuTools.setText("Tools");
+        mnuTools.setText("Analysis");
+
+        mnuSequencesAlign.setText("Align...");
+        mnuTools.add(mnuSequencesAlign);
 
         mnuToolsBuildTree.setText("Build tree...");
         mnuTools.add(mnuToolsBuildTree);
+        mnuTools.add(jSeparator7);
 
         mnuToolsRetrainHMM.setText("Retrain HMM...");
         mnuTools.add(mnuToolsRetrainHMM);
 
+        mnuSequencesComputeFisherKernel.setText("Compute Fisher kernel");
+        mnuTools.add(mnuSequencesComputeFisherKernel);
+
+        mnuSequencesComputeAlignmentKernel.setText("Compute alignment kernel");
+        mnuTools.add(mnuSequencesComputeAlignmentKernel);
+        mnuTools.add(jSeparator11);
+
         mnuToolsIdentifySitesForGrouping.setText("Identify sites");
         mnuTools.add(mnuToolsIdentifySitesForGrouping);
+
+        mnuSequencesAutoAssign.setText("Auto assign groups...");
+        mnuTools.add(mnuSequencesAutoAssign);
 
         mnuMain.add(mnuTools);
 
@@ -673,11 +675,11 @@ public final class MainFrame extends javax.swing.JFrame {
     private javax.swing.JMenu jMenu1;
     private javax.swing.JPopupMenu.Separator jSeparator1;
     private javax.swing.JPopupMenu.Separator jSeparator10;
+    private javax.swing.JPopupMenu.Separator jSeparator11;
     private javax.swing.JPopupMenu.Separator jSeparator2;
     private javax.swing.JPopupMenu.Separator jSeparator3;
     private javax.swing.JPopupMenu.Separator jSeparator4;
     private javax.swing.JPopupMenu.Separator jSeparator5;
-    private javax.swing.JPopupMenu.Separator jSeparator6;
     private javax.swing.JPopupMenu.Separator jSeparator7;
     private javax.swing.JPopupMenu.Separator jSeparator8;
     private javax.swing.JPopupMenu.Separator jSeparator9;
@@ -769,7 +771,9 @@ public final class MainFrame extends javax.swing.JFrame {
 					break;
 				case SequenceBundleConfig.PROP_CELLWIDTH:
 					int newval = ((Integer)evt.getNewValue());
-					alignmentPanel.setCharBoxSize(newval - 2);
+					Dimension newSize = new Dimension(alignmentPanel.getCharBoxSize());
+					newSize.width = newval - 2;
+					alignmentPanel.setCharBoxSize(newSize);
 					
 			}
 		}

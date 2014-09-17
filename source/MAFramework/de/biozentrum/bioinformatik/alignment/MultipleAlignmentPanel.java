@@ -52,8 +52,8 @@ public class MultipleAlignmentPanel extends JPanel {
 		alignmentScrollPane.getVerticalScrollBar().setModel(nameScrollPane.getVerticalScrollBar().getModel());
 		alignmentScrollPane.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_ALWAYS);
 		alignmentScrollPane.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_ALWAYS);
-		nameScrollPane.getVerticalScrollBar().setUnitIncrement(alignmentView.getCharBoxSize() + 3);
-		alignmentScrollPane.getVerticalScrollBar().setUnitIncrement(alignmentView.getCharBoxSize() + 3);
+		nameScrollPane.getVerticalScrollBar().setUnitIncrement(alignmentView.getCharBoxSize().height + 3);
+		alignmentScrollPane.getVerticalScrollBar().setUnitIncrement(alignmentView.getCharBoxSize().height + 3);
 		alignmentScrollPane.getVerticalScrollBar().setBlockIncrement(1);
 		nameScrollPane.getVerticalScrollBar().setBlockIncrement(1);
 		alignmentScrollPane.setBorder(b);

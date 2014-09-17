@@ -8,6 +8,7 @@ package de.biozentrum.bioinformatik.alignment;
 
 import java.awt.BasicStroke;
 import java.awt.Color;
+import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.GradientPaint;
 import java.awt.Graphics2D;
@@ -35,7 +36,7 @@ public class MACharacterRenderer {
 	
 	private Shape[] shapes;
 	private HashMap<Color,BufferedImage> cache;
-	private int size;
+	private Dimension size=new Dimension(0,0);
 	private Font font;
 	
 	double offsetX;
@@ -46,13 +47,13 @@ public class MACharacterRenderer {
 		setFont( new Font("Curier",Font.BOLD, 12) );
 	}
 	
-	void setSize( int s ) {
+	void setSize( Dimension s ) {
 		size = s;
 	
 		// if enough space, set back to chosen font size (this is in case we shrunk the font earlier)
 		Font testfont = new Font(font.getName(), font.getStyle(), chosenFontSize);
 		// shrink font if necessary
-		while (RenderUtils.pixelSizeForFont(testfont) + 2 > size) {
+		while (RenderUtils.pixelSizeForFont(testfont) + 2 > Math.min(size.height, size.width)) {
 			testfont = new Font(font.getName(), font.getStyle(), testfont.getSize()-1);
 		}
 		font = testfont;
@@ -61,14 +62,14 @@ public class MACharacterRenderer {
 		
 		shapes = new Shape[ 3 ];
 		
-		Area start = new Area( new RoundRectangle2D.Double( 0, 0, 2*s, s, s, s  ) );
-		start.subtract( new Area( new Rectangle2D.Double( 1.5*s, 0, s, s ) ) );
+		Area start = new Area( new RoundRectangle2D.Double( 0, 0, 2*s.width, s.height, s.width, s.height  ) );
+		start.subtract( new Area( new Rectangle2D.Double( 1.5*s.width, 0, s.width, s.height ) ) );
 		
 		shapes[ START ] = start;
-		shapes[ MIDDLE ] = new Rectangle2D.Double(0,0,s,s);
+		shapes[ MIDDLE ] = new Rectangle2D.Double(0,0,s.width,s.height);
 		
-		Area end = new Area( new RoundRectangle2D.Double( -s/2, 0, 2*s, s, s, s  ) );
-		end.subtract( new Area( new Rectangle2D.Double( -s/2, 0, s/2, s ) ) );
+		Area end = new Area( new RoundRectangle2D.Double( -s.width/2, 0, 2*s.width, s.height, s.width, s.height  ) );
+		end.subtract( new Area( new Rectangle2D.Double( -s.width/2, 0, s.width/2, s.height ) ) );
 		
 		shapes[ END ] = end;
 		
@@ -80,14 +81,15 @@ public class MACharacterRenderer {
 		FontRenderContext frc = ((Graphics2D)img.getGraphics()).getFontRenderContext();		
 		TextLayout layout = new TextLayout( new Character('U').toString(), font, frc);
 		Rectangle2D bounds = layout.getBounds();
-		offsetX = (size - bounds.getWidth()) / 2;
-		offsetY = (size - bounds.getHeight()) / 2;
+		offsetX = (size.width - bounds.getWidth()) / 2;
+		offsetY = (size.height - bounds.getHeight()) / 2;
 	}
 	
 	public void setFont( Font font ) {
 		this.font = font;
 		this.chosenFontSize = font.getSize();
-		setSize( RenderUtils.pixelSizeForFont( font ) + 2 );
+		int x = RenderUtils.pixelSizeForFont( font ) + 2;
+		setSize( new Dimension(Math.max(size.width, x), Math.max(size.height, x)));
 	}
 	
 	public void renderSymbol( Graphics2D g, 
@@ -107,36 +109,31 @@ public class MACharacterRenderer {
 		}
 		else {
 			
-			if ( state == MIDDLE && doCaching ) {
-				BufferedImage buffer = (BufferedImage) cache.get( color );
-				if ( buffer == null ) {
-					GradientPaint paint = new GradientPaint(0, 0, Color.WHITE, 0, size, color, false);
-					
-					buffer = GraphicsEnvironment.getLocalGraphicsEnvironment().getDefaultScreenDevice().getDefaultConfiguration().createCompatibleImage((int)size, (int)size);
-					
-					Graphics2D g2 = (Graphics2D)buffer.getGraphics();
-					g2.setPaint( paint );
-					g2.fill( shapes[state] );
-					cache.put( color, buffer );
-				}
-				g.drawImage( buffer, null, 0, 0 );
+			BufferedImage buffer = (BufferedImage) cache.get( color );
+			if ( buffer == null ) {
+				buffer = GraphicsEnvironment.getLocalGraphicsEnvironment().getDefaultScreenDevice().getDefaultConfiguration().createCompatibleImage(size.width, size.height);
+				Graphics2D g2 = (Graphics2D)buffer.getGraphics();
+				g2.setColor(Color.WHITE);
+				g2.fillRect(0, 0, size.width, size.height);
+//					g2.setPaint( paint );
+				Color paint = new Color(color.getRed(), color.getGreen(), color.getBlue(), 125);
+				g2.setPaint(paint);
+				g2.fill( shapes[state] );
+				cache.put( color, buffer );
 			}
-			else {
-				GradientPaint paint = new GradientPaint(0, 0, Color.WHITE, 0, size, color, false);
-				g.setPaint( paint );
-				g.fill( shapes[state] );
-			}
+			g.drawImage(buffer, 0, 0, null);
 		}
-		if ( selected) {
-			g.setStroke( new BasicStroke(2));
-			g.setColor( Color.BLACK);
-			
-		}
-		else {
-			g.setStroke( new BasicStroke(1));
-			g.setColor( color );
-		}
-		g.draw( shapes[state] );
+
+//		if ( selected) {
+//			g.setStroke( new BasicStroke(2));
+//			g.setColor( Color.BLACK);
+//			
+//		}
+//		else {
+//			g.setStroke( new BasicStroke(1));
+//			g.setColor( color );
+//		}
+//		g.draw( shapes[state] );
 		
 		
 		
@@ -152,7 +149,7 @@ public class MACharacterRenderer {
 //				g.drawString( character.toString(),(int)(offsetX+size/2), (int)(size-offsetY) );
 //			else {
 				
-			g.drawString( character.toString(),(int)offsetX, (int)(size-offsetY) );
+			g.drawString( character.toString(),(int)offsetX, (int)(size.height-offsetY) );
 //			}
 		}
 	}

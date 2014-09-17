@@ -124,11 +124,6 @@
                 <Property name="text" type="java.lang.String" value="Assign to group"/>
               </Properties>
             </Menu>
-            <MenuItem class="javax.swing.JMenuItem" name="mnuSequencesAutoAssign">
-              <Properties>
-                <Property name="text" type="java.lang.String" value="Auto assign groups..."/>
-              </Properties>
-            </MenuItem>
             <MenuItem class="javax.swing.JPopupMenu$Separator" name="jSeparator5">
             </MenuItem>
             <MenuItem class="javax.swing.JMenuItem" name="mnuSequencesSort">
@@ -138,25 +133,6 @@
               <Events>
                 <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="mnuSequencesSortActionPerformed"/>
               </Events>
-            </MenuItem>
-            <MenuItem class="javax.swing.JPopupMenu$Separator" name="jSeparator6">
-            </MenuItem>
-            <MenuItem class="javax.swing.JMenuItem" name="mnuSequencesComputeFisherKernel">
-              <Properties>
-                <Property name="text" type="java.lang.String" value="Compute Fisher kernel"/>
-              </Properties>
-            </MenuItem>
-            <MenuItem class="javax.swing.JMenuItem" name="mnuSequencesComputeAlignmentKernel">
-              <Properties>
-                <Property name="text" type="java.lang.String" value="Compute alignment kernel"/>
-              </Properties>
-            </MenuItem>
-            <MenuItem class="javax.swing.JPopupMenu$Separator" name="jSeparator7">
-            </MenuItem>
-            <MenuItem class="javax.swing.JMenuItem" name="mnuSequencesAlign">
-              <Properties>
-                <Property name="text" type="java.lang.String" value="Align..."/>
-              </Properties>
             </MenuItem>
           </SubComponents>
         </Menu>
@@ -231,22 +207,46 @@
         </Menu>
         <Menu class="javax.swing.JMenu" name="mnuTools">
           <Properties>
-            <Property name="text" type="java.lang.String" value="Tools"/>
+            <Property name="text" type="java.lang.String" value="Analysis"/>
           </Properties>
           <SubComponents>
+            <MenuItem class="javax.swing.JMenuItem" name="mnuSequencesAlign">
+              <Properties>
+                <Property name="text" type="java.lang.String" value="Align..."/>
+              </Properties>
+            </MenuItem>
             <MenuItem class="javax.swing.JMenuItem" name="mnuToolsBuildTree">
               <Properties>
                 <Property name="text" type="java.lang.String" value="Build tree..."/>
               </Properties>
+            </MenuItem>
+            <MenuItem class="javax.swing.JPopupMenu$Separator" name="jSeparator7">
             </MenuItem>
             <MenuItem class="javax.swing.JMenuItem" name="mnuToolsRetrainHMM">
               <Properties>
                 <Property name="text" type="java.lang.String" value="Retrain HMM..."/>
               </Properties>
             </MenuItem>
+            <MenuItem class="javax.swing.JMenuItem" name="mnuSequencesComputeFisherKernel">
+              <Properties>
+                <Property name="text" type="java.lang.String" value="Compute Fisher kernel"/>
+              </Properties>
+            </MenuItem>
+            <MenuItem class="javax.swing.JMenuItem" name="mnuSequencesComputeAlignmentKernel">
+              <Properties>
+                <Property name="text" type="java.lang.String" value="Compute alignment kernel"/>
+              </Properties>
+            </MenuItem>
+            <MenuItem class="javax.swing.JPopupMenu$Separator" name="jSeparator11">
+            </MenuItem>
             <MenuItem class="javax.swing.JMenuItem" name="mnuToolsIdentifySitesForGrouping">
               <Properties>
                 <Property name="text" type="java.lang.String" value="Identify sites"/>
+              </Properties>
+            </MenuItem>
+            <MenuItem class="javax.swing.JMenuItem" name="mnuSequencesAutoAssign">
+              <Properties>
+                <Property name="text" type="java.lang.String" value="Auto assign groups..."/>
               </Properties>
             </MenuItem>
           </SubComponents>

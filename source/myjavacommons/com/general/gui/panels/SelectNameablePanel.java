@@ -10,10 +10,14 @@ import com.general.containerModel.Nameable;
 import com.general.containerModel.NameableComparator;
 import com.general.gui.IndexedTreeSetListModel;
 import com.general.gui.NameableListCellRenderer;
+import com.general.gui.panels.table.renderer.MultiLineToolTip;
 import com.general.mvc.view.IView;
 import java.awt.Component;
 import java.util.Collection;
+import javax.swing.JList;
+import javax.swing.JToolTip;
 import javax.swing.ListModel;
+import javax.swing.ToolTipManager;
 
 /**
  *
@@ -73,7 +77,7 @@ public class SelectNameablePanel<T extends Nameable> extends javax.swing.JPanel 
         java.awt.GridBagConstraints gridBagConstraints;
 
         jScrollPane1 = new javax.swing.JScrollPane();
-        lstNames = new javax.swing.JList<T>();
+        lstNames = new NameableList();
         jScrollPane2 = new javax.swing.JScrollPane();
         txtDescription = new javax.swing.JTextArea();
 
@@ -107,11 +111,11 @@ public class SelectNameablePanel<T extends Nameable> extends javax.swing.JPanel 
 
     private void lstNamesValueChanged(javax.swing.event.ListSelectionEvent evt) {//GEN-FIRST:event_lstNamesValueChanged
         // TODO add your handling code here:
-		if (lstNames.getSelectedValue()!=null) {
-			txtDescription.setText(lstNames.getSelectedValue().getDescription());
-		} else {
-			txtDescription.setText(null);
-		}
+        if (lstNames.getSelectedValue()!=null) {
+            txtDescription.setText(lstNames.getSelectedValue().getDescription());
+        } else {
+            txtDescription.setText(null);
+        }
     }//GEN-LAST:event_lstNamesValueChanged
 
 
@@ -150,5 +154,20 @@ public class SelectNameablePanel<T extends Nameable> extends javax.swing.JPanel 
 	 */
 	public void setTitle(String title) {
 		this.title = title;
+	}
+	
+	private class NameableList extends JList<T> {
+
+		public NameableList() {
+			super();
+			ToolTipManager.sharedInstance().registerComponent(this);
+		}
+		
+		@Override
+		public JToolTip createToolTip() {
+			return new MultiLineToolTip();
+		}
+		
+		
 	}
 }

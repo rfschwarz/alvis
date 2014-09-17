@@ -90,7 +90,7 @@ public class SequenceBundleConfig implements Serializable {
 	boolean antiAliasing = true;
 	boolean speedOverQuality = false;
 	int[] columnOffset = new int[]{0};
-	boolean showingHorizontalLines = true;
+	boolean showingHorizontalLines = false;
 	boolean showingVerticalLines = true;
 	boolean showingOverlay = false;
 	

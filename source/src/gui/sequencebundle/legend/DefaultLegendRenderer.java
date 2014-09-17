@@ -74,7 +74,7 @@ public final class DefaultLegendRenderer extends AbstractLegendRenderer {
 
 	@Override
 	protected void initSize() {
-		legendSize = new Dimension(DEFAULT_OFFSET_X + 50, bundleConfig.getOffsetY() + (alphabet.size()+1) * bundleConfig.getCellHeight());
+		legendSize = new Dimension(DEFAULT_OFFSET_X + 50, 2 * bundleConfig.getOffsetY() + (alphabet.size()+1) * bundleConfig.getCellHeight());
 	}
 
 	@Override

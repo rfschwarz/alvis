@@ -33,6 +33,7 @@ import gui.sequencebundle.SequenceBundleResources;
 import gui.sequencebundle.event.GridPoint;
 import java.awt.BorderLayout;
 import java.awt.Color;
+import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.Image;
@@ -98,7 +99,7 @@ public class MultipleAlignmentPanelExtension extends MultipleAlignmentPanel{
 		lstSequences.setDragEnabled(true);
 		lstSequences.setTransferHandler(new SequenceTransferHandler());
 		lstSequences.setCellRenderer(new SequenceListCellRenderer());
-		lstSequences.setFixedCellHeight(getAlignmentView().getCharBoxSize()+3);
+		lstSequences.setFixedCellHeight(getAlignmentView().getCharBoxSize().height + 3);
 		listPopup = new JPopupMenu("test");
 		lstSequences.addMouseListener(new MouseAdapter() {
 			@Override
@@ -140,7 +141,9 @@ public class MultipleAlignmentPanelExtension extends MultipleAlignmentPanel{
 			public void mouseWheelMoved(MouseWheelEvent e) {
 				if (e.isControlDown()) {
 					int scrolled = e.getWheelRotation();
-					setCharBoxSize(Math.max(MIN_CHARBOX_SIZE, getCharBoxSize() + scrolled));
+					Dimension newSize = new Dimension(getCharBoxSize());
+					newSize.width = Math.max(MIN_CHARBOX_SIZE, getCharBoxSize().width + scrolled); 
+					setCharBoxSize(newSize);
 				} else {
 					e.getComponent().getParent().dispatchEvent(e);
 				}
@@ -233,17 +236,17 @@ public class MultipleAlignmentPanelExtension extends MultipleAlignmentPanel{
         });
     }
 
-	public void setCharBoxSize(int size) {
+	public void setCharBoxSize(Dimension size) {
 		getAlignmentView().setCharBoxSize(size);
 		if (getAlignmentView().getAlignment()!=null) {
 			getAlignmentView().sizeToFit();
 		}
 		if (this.lstSequences!=null) {
-			this.lstSequences.setFixedCellHeight(size + 3);
+			this.lstSequences.setFixedCellHeight(size.height + 3);
 		}
 	}
 	
-	public int getCharBoxSize() {
+	public Dimension getCharBoxSize() {
 		return getAlignmentView().getCharBoxSize();
 	}
 	
@@ -251,7 +254,7 @@ public class MultipleAlignmentPanelExtension extends MultipleAlignmentPanel{
 	public void setFont(Font font) {
 		super.setFont(font);
 		if (this.lstSequences!=null) {
-			this.lstSequences.setFixedCellHeight(getAlignmentView().getCharBoxSize()+3);
+			this.lstSequences.setFixedCellHeight(getAlignmentView().getCharBoxSize().height + 3);
 			this.lstSequences.setFont(font);
 		}
 	}

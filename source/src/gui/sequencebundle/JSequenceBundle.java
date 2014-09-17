@@ -139,6 +139,7 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 	ColorModelChangeHandler colorModelHandlerGroups = new ColorModelChangeHandler(SequenceBundleColorModel.PROP_GROUPCOLORS);
 	// end handlers and listeners
 	private final transient PropertyChangeSupport propertyChangeSupport = new java.beans.PropertyChangeSupport(this);
+	private BufferedImage[] cellShadingFragments;
 	
 	public JSequenceBundle() {
 		this(null, null, new SequenceBundleConfig());
@@ -290,13 +291,19 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 		GridPoint.GridRectangle visGridRect = getVisibleGridColumns();
 		Rectangle visScreenRect = getVisibleRect();
 		
-		int width=getVisibleRect().width;
-		
 		Graphics2D gc = (Graphics2D)g;
 		gc.setClip(visScreenRect);
 		gc.setColor(bundleConfig.colorModel.getBackgroundColor());
 		gc.fillRect(0, 0, getWidth(), getHeight());
 
+		gc.drawImage(legendImage, getVisibleRect().x,0,null);				
+
+		// from here on extend clipping area to precent drawing onto legend
+		Rectangle r = getVisibleRect();
+		r.x+=bundleConfig.bundleIndent;
+		r.width-=bundleConfig.bundleIndent;
+		gc.setClip(r);
+		
 		if (bundleConfig.isShowingHorizontalLines()) {
 			for (int col=visGridRect.p1.x;col<=visGridRect.p2.x;col++) {
 				Point p = gridToPixel(new GridPoint(col, 0));
@@ -304,19 +311,13 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 			}
 		}
 		
-//		if (referenceSequence==null) { // standard mode
-			gc.drawImage(legendImage, getVisibleRect().x,0,null);		
-//		}
-		
 		if (bundleConfig.isShowingVerticalLines()) {
-			fillToRight(gc, backgroundImageVerticalLines, getVisibleRect().width + getVisibleRect().x, bundleConfig.bundleIndent, bundleConfig.bundleIndent + getVisibleRect().x - bundleConfig.cellWidth / 2);
+			for (int col=visGridRect.p1.x;col<=visGridRect.p2.x;col++) {
+				Point p = gridToPixel(new GridPoint(col, GridPoint.HEADER));
+				gc.drawImage(backgroundImageVerticalLines, p.x, p.y + bundleConfig.cellHeight, null);
+			}
 		}
 
-		// from here on extend clipping area to precent drawing onto legend
-		Rectangle r = getVisibleRect();
-		r.x+=bundleConfig.bundleIndent;
-		r.width-=bundleConfig.bundleIndent;
-		gc.setClip(r);
 		AffineTransform at = new AffineTransform();
 		at.setToTranslation(bundleConfig.bundleIndent, 0);
 		for (int group:bundleRenderer.groupIDs) {
@@ -383,9 +384,9 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 		// draw column markers
 		int[] selectedCols = GUIutils.getSelectedIndices(gridSelectionModel.getColSelectionModel());
 		for (int i:selectedCols){
-			Point pixel = gridToPixel(new GridPoint(i,0));
-			pixel.translate(bundleConfig.cellWidth / 2 - columnMarker.getWidth() / 2, 0);
-			pixel.y = pixel.y - 2 * bundleConfig.cellHeight;
+			Point pixel = gridToPixel(new GridPoint(i,GridPoint.HEADER));
+			pixel.translate(bundleConfig.cellWidth / 2 - columnMarker.getWidth() / 2, -bundleConfig.cellHeight - 2);
+//			pixel.y = pixel.y - bundleConfig.cellHeight;
 			gc.drawImage(columnMarker, pixel.x, pixel.y, null);
 		}
 		
@@ -398,6 +399,17 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 				}
 			}
 		}
+
+		// draw cell shading
+		if (!bundleConfig.showingOverlay) {
+			for (GridPoint p:visGridPoints) {
+				if (p.isWithinGrid()) {
+					Point pixel = gridToPixel(p);
+					int idx = p.y % 2;
+					gc.drawImage(cellShadingFragments[idx], pixel.x, pixel.y, null);
+				}
+			}
+		}
 		
 		gc.dispose();
 	}
@@ -407,6 +419,7 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 		this.backgroundImageColumnHeader=bundleRenderer.renderColumnHeaders();
 		this.backgroundImageHorizontalLines=bundleRenderer.renderBackgroundHorizontalLineFragment();
 		this.backgroundImageVerticalLines=bundleRenderer.renderBackgroundVerticalLineFragment();
+		this.cellShadingFragments = bundleRenderer.renderCellShadingFragments();
 		this.columnMarker=bundleRenderer.renderColumnMarker();
 		this.selectionCaret=bundleRenderer.renderSelectionCaret();
 		this.selectionMarker=bundleRenderer.renderSelectionMarker();
@@ -478,6 +491,8 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 		
 		if (bundleConfig.isShowingOverlay()) {
 			imageRenderer.renderAlphabetOverlay(gc);
+		} else {
+			imageRenderer.renderCellShading(gc);
 		}
 		
 		imageRenderer.addSequenceBundleRendererListener(new SequenceBundleRendererListener() {
@@ -572,8 +587,10 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 		
 		if (bundleConfig.isShowingOverlay()) {
 			imageRenderer.renderAlphabetOverlay(gc);
+		} else {
+			imageRenderer.renderCellShading(gc);
 		}
-
+		
 		imageRenderer.addSequenceBundleRendererListener(new SequenceBundleRendererListener() {
 			// react to renderer events
 			@Override
@@ -717,8 +734,9 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 		
 		for (int col=columnFrom;col<=columnTo;col++) {
 			for (int alpha=0;alpha<=alphabet.size();alpha++) {
+				GridPoint testPoint = new GridPoint(col+1, alpha+1);
 				GridPoint gridPoint = new GridPoint(col, alpha);
-				Point screenPoint = gridToPixel(gridPoint);
+				Point screenPoint = gridToPixel(testPoint);
 				if (visRect.contains(screenPoint)) {
 					list.add(gridPoint);
 				}

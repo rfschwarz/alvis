@@ -44,7 +44,7 @@ public class ActionSequencesAutoAssign extends AbstractAction implements Propert
 	private final ProgressView progressView;
 	
 	public ActionSequencesAutoAssign(AlvisDataModel dataModel, ProgressView progressView) {
-		super("Auto assign to groups...");
+		super("Cluster sequences into groups...");
 		this.dataModel=dataModel;
 		this.progressView = progressView;
 		dataModel.addPropertyChangeListener(AlvisDataModel.PROPERTY_KERNELS, this);

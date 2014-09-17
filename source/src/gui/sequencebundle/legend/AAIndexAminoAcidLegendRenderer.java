@@ -61,7 +61,7 @@ public class AAIndexAminoAcidLegendRenderer extends AbstractLegendRenderer{
 	}
 
 	protected  void initSize() {
-		legendSize = new Dimension(DEFAULT_OFFSET_X + 170, bundleConfig.getOffsetY() + (alphabet.size()+1)* bundleConfig.getCellHeight());		
+		legendSize = new Dimension(DEFAULT_OFFSET_X + 170, 2*bundleConfig.getOffsetY() + (alphabet.size()+1)* bundleConfig.getCellHeight());		
 	}
 	
 	

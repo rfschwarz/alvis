@@ -543,6 +543,44 @@ public final class SequenceBundleRenderer {
 		this.fragments=localFragments;
 	}
 	
+	BufferedImage[] renderCellShadingFragments() {
+		BufferedImage[] cellShadingFragments = new BufferedImage[view.alphabet.size()+1];
+		for (int i=0;i<=view.alphabet.size();i++) {
+			cellShadingFragments[i] = createCompatibleImage(bundleConfig.cellWidth, bundleConfig.cellHeight);
+			Graphics2D g = createCompatibleImageGraphics(cellShadingFragments[i]);
+			renderCellShadingFragment(g, i);
+			g.dispose();
+		}
+		return cellShadingFragments;
+	}
+	
+	private void renderCellShadingFragment(Graphics2D g, int alphaIdx) {
+		int idx = alphaIdx % 2;
+		Color color;
+		if (idx==0) {
+			color = Color.BLACK;
+		} else {
+			color = Color.WHITE;
+		}
+		Color finalColor = new Color(color.getRed(), color.getGreen(), color.getBlue(), 10);
+		g.setColor(finalColor);
+		g.fillRect(0, 0, bundleConfig.cellWidth, bundleConfig.cellHeight);
+	}
+	
+	void renderCellShading(Graphics2D g) {
+		g = (Graphics2D) g.create();
+		setGlobalGraphicsParameters(g);
+		GridPoint.GridRectangle gr = new GridPoint.GridRectangle(new GridPoint(0,0), new GridPoint(view.alignment.length(), view.alphabet.size()));
+		for (GridPoint p:gr) {
+			Point pixel = gridToPixel(p);
+			g.translate(pixel.x, pixel.y);
+			renderCellShadingFragment(g, p.y);
+			g.translate(-pixel.x, -pixel.y);
+		}
+		g.dispose();
+	}
+
+	
 	BufferedImage[] renderAlphabetOverlayFragments(){
 		BufferedImage[] alphabetOverlayFragments = new BufferedImage[view.alphabet.size()+1];
 		for (int i=0;i<=view.alphabet.size();i++) {
@@ -839,10 +877,10 @@ public final class SequenceBundleRenderer {
 	void renderBackgroundVerticalLines(Graphics2D g) {
 		g = (Graphics2D) g.create();
 		setGlobalGraphicsParameters(g);
-
+		g.translate(0, bundleConfig.offsetY);
 		for (int col=0;col<view.alignment.length();col++) {
 			g.translate(columnToXLeft(col), 0);
-			renderBackgroundVerticalLines(g, bundleConfig.cellWidth);
+			renderBackgroundVerticalLine(g);
 			g.translate(-columnToXLeft(col), 0);
 		}
 		
@@ -854,21 +892,12 @@ public final class SequenceBundleRenderer {
 	 * @param g
 	 * @param width 
 	 */
-	private void renderBackgroundVerticalLines(Graphics2D g, int width) {
-        int n = width / bundleConfig.cellWidth;
-		
-		for (int i=0;i<n;i++) {
-			if (i>0) {
-				g.translate(bundleConfig.cellWidth, 0);
-			}
-			
-			// begin draw vertical divider lines
-			g.setColor(LINE_COLOR);
-
-			int xpos = columnToXLeft(0);
-//			g.drawLine(xpos, bundleConfig.offsetY, xpos, rowToYTop(view.alphabet.size()+1, i));
-			g.drawLine(xpos, bundleConfig.offsetY, xpos, getDrawingAreaHeight());
-		}
+	private void renderBackgroundVerticalLine(Graphics2D g) {
+		// begin draw vertical divider lines
+		g.setColor(LINE_COLOR);
+		int xpos = columnToXLeft(0);
+		int height = maxColumnOffset * bundleConfig.cellHeight + (view.alphabet.size()+1) * bundleConfig.cellHeight;
+		g.drawLine(xpos, 0, xpos, height);
 	}
 	
 	/**
@@ -879,7 +908,7 @@ public final class SequenceBundleRenderer {
 	BufferedImage renderBackgroundVerticalLineFragment() {
 		BufferedImage img = createCompatibleImage(bundleConfig.cellWidth, getDrawingAreaHeight());
 		Graphics2D g = createCompatibleImageGraphics(img);
-		renderBackgroundVerticalLines(g, bundleConfig.cellWidth);
+		renderBackgroundVerticalLine(g);
 		g.dispose();
 		return img;
 	}
@@ -958,7 +987,7 @@ public final class SequenceBundleRenderer {
 	public int rowToYTop(int row, int col) {
 		int idx = col % bundleConfig.columnOffset.length;
 		int y = bundleConfig.offsetY + row * bundleConfig.cellHeight;
-		if (idx>=0) {
+		if (idx>=0 && row>=0) {
 			y += bundleConfig.columnOffset[idx] * bundleConfig.cellHeight;
 		}
 		return y;

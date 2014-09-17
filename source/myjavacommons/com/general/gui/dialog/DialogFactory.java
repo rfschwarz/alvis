@@ -286,7 +286,7 @@ public class DialogFactory {
       });
 
       dlg.pack();
-      dlg.setLocation(GUIutils.getPointForCentering(dlg,false));
+      dlg.setLocationRelativeTo(parentComponent);
       dlg.setVisible(true);
       if (pane.getValue().equals(JOptionPane.OK_OPTION)) {
         return true;

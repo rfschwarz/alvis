@@ -102,7 +102,7 @@ public final class DefaultAminoAcidLegendRenderer extends AbstractLegendRenderer
 
 	@Override
 	protected void initSize() {
-		legendSize = new  Dimension(DEFAULT_OFFSET_X + 150, bundleConfig.getOffsetY() + (alphabet.size()+1)*bundleConfig.getCellHeight());
+		legendSize = new  Dimension(DEFAULT_OFFSET_X + 150, 2 * bundleConfig.getOffsetY() + (alphabet.size()+1)*bundleConfig.getCellHeight());
 	}
 
 	@Override

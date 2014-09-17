@@ -52,6 +52,7 @@ public class Alvis {
 	public AlvisSettings getSettings() {
 		return settings;
 	}
+
     public enum AlignmentFormat {
             FASTA,
             CLUSTAL
@@ -176,6 +177,13 @@ public class Alvis {
      * @param args the command line arguments
      */
     public static void main(String[] args) {
+		System.setProperty("sun.java2d.dscale", "true");
+		System.setProperty("sun.java2d.trace", "count");
+		System.setProperty("sun.java2d.d3d", "false");
+		System.setProperty("sun.java2d.noddraw", "true");
+		System.setProperty("sun.java2d.opengl","false");
+		System.setProperty("sun.java2d.translaccel","true");
+		
         // TODO code application logic here
         Alvis myAlvis = getInstance();
         myAlvis.run();

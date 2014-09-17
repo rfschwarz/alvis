@@ -95,8 +95,9 @@ class MultiLineToolTipUI
     }
     textArea = new JTextArea();
 
-    Insets margin=new Insets(2,2,2,2);
-    textArea.setMargin(margin);
+    Insets margin=new Insets(4,4,4,4);
+	textArea.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createLineBorder(Color.BLACK), BorderFactory.createEmptyBorder(margin.top, margin.left, margin.bottom, margin.right)));
+
     rendererPane.removeAll();
     rendererPane.add(textArea);
     textArea.setWrapStyleWord(wordWrap);
