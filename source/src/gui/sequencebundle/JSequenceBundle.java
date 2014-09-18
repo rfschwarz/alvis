@@ -689,7 +689,7 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 		} else {
 			row = (int)Math.floor((yTranslated)/bundleConfig.cellHeight);
 		}
-		System.out.println("row:" + row  + ",  column:" + column);
+//		System.out.println("row:" + row  + ",  column:" + column);
 		return new GridPoint(column, row);
 	}
 	
