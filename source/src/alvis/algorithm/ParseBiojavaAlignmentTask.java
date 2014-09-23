@@ -10,6 +10,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import org.biojava.bio.BioException;
 import org.biojava.bio.alignment.Alignment;
 import org.biojava.bio.alignment.SimpleAlignment;
@@ -17,6 +19,7 @@ import org.biojava.bio.seq.Sequence;
 import org.biojava.bio.seq.impl.SimpleSequence;
 import org.biojava.bio.symbol.FiniteAlphabet;
 import org.biojava.bio.symbol.SimpleSymbolList;
+import org.biojava.bio.symbol.Symbol;
 import org.biojava.bio.symbol.SymbolList;
 import org.biojava.utils.ChangeVetoException;
 import org.biojavax.Namespace;
@@ -65,17 +68,28 @@ public class ParseBiojavaAlignmentTask {
 			if (sl.length()>maxlength) maxlength=sl.length();
 		}
 		
-		for (String label :map.keySet()){
-			SymbolList seq = map.get(label);
-			SimpleSymbolList sl = new SimpleSymbolList(seq);
-			while (sl.length()<maxlength){
-				try {
-					sl.addSymbol(sl.getAlphabet().getTokenization("token").parseToken(String.valueOf(AlvisDataModel.GAP_CHAR)));
-				} catch (ChangeVetoException | BioException ex) {
-					break;
+		Symbol gapSymbol=null;
+		try {
+			gapSymbol = alphabet.getTokenization("token").parseToken(String.valueOf(AlvisDataModel.GAP_CHAR));
+		} catch (BioException ex) {
+			gapSymbol = null;
+		}
+		
+		if (gapSymbol!=null) {
+			for (String label :map.keySet()){
+				SymbolList seq = map.get(label);
+				if (seq.length()<maxlength) {
+					SimpleSymbolList sl = new SimpleSymbolList(seq);
+					while (sl.length()<maxlength){
+						try {
+							sl.addSymbol(gapSymbol);
+						} catch (ChangeVetoException | BioException ex) {
+							break;
+						}
+					}
+					map.put(label, sl);
 				}
 			}
-			map.put(label, sl);
 		}
 		Alignment a = new SimpleAlignment(map);
 		return a;

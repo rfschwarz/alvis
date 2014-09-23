@@ -68,8 +68,14 @@ class SequenceListCellRenderer extends JLabel implements ListCellRenderer<Sequen
 		if (this.sequenceGroups==null) return this;
 		
 		Integer group = this.sequenceGroups.get(value); 
-		int squareWidth = 20;
-		int squareHeight = Math.max(20, list.getFixedCellHeight());
+		int cellHeight;
+		if (list.getFixedCellHeight()>0) {
+			cellHeight = list.getFixedCellHeight();
+		} else {
+			cellHeight = list.getCellBounds(index, index).height;
+		}
+		int squareWidth = (int)Math.round(0.8 * cellHeight);
+		int squareHeight = squareWidth;
 		BufferedImage img = new BufferedImage(squareWidth,squareHeight, BufferedImage.TYPE_INT_ARGB);
 		Graphics2D g = img.createGraphics();
 		GUIutils.setQualityRenderingHints(g);

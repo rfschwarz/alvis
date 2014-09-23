@@ -26,7 +26,8 @@ import org.biojavax.bio.seq.RichSequenceIterator;
 
 import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
 import de.biozentrum.bioinformatik.sequence.SequenceAlphabet;
-import gui.actions.ActionImportAlignment;
+import de.biozentrum.bioinformatik.sequence.SymbolListSequenceAdapter;
+import gui.actions.ActionFileImportAlignment;
 import java.io.File;
 import java.io.FileReader;
 import java.io.IOException;
@@ -57,7 +58,7 @@ public class BioJavaHelper {
 		int c = r.read();
 
 		List<Character> characters = new ArrayList<>();
-		while (c != -1) {
+		while (c != -1 && chars < 2048) {
 
 			Character character = (char) c;
 
@@ -329,8 +330,14 @@ public class BioJavaHelper {
 			if (enforceUpperCase) {
 				seqString = seqString.toUpperCase();
 			}
-			de.biozentrum.bioinformatik.sequence.Sequence bzSequence = new de.biozentrum.bioinformatik.sequence.Sequence(label, seqString);
-			sequences.add(bzSequence);
+			//de.biozentrum.bioinformatik.sequence.Sequence bzSequence = new de.biozentrum.bioinformatik.sequence.Sequence(label, seqString);
+			de.biozentrum.bioinformatik.sequence.Sequence bzSequence;
+			try {
+				bzSequence = new SymbolListSequenceAdapter(label, seq);
+				sequences.add(bzSequence);				
+			} catch (BioException ex) {
+				ex.printStackTrace();
+			}
 		}
 
 		MultipleAlignment mul = MAFactory.createMultipleAlignment(sequences);

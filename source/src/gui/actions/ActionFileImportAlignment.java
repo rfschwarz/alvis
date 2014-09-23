@@ -34,14 +34,14 @@ import org.biojava.bio.symbol.FiniteAlphabet;
  *
  * @author Roland Schwarz (rfs32@cam.ac.uk)
  */
-public class ActionImportAlignment extends AbstractAction {
+public class ActionFileImportAlignment extends AbstractAction {
 
 	private AlvisDataModel dataModel;
 	private MainFrame mainFrame;
 
 	static File currentDirectory = new File("./");
 
-	public ActionImportAlignment(AlvisDataModel dataModel, MainFrame mainFrame) {
+	public ActionFileImportAlignment(AlvisDataModel dataModel, MainFrame mainFrame) {
 		super("Import alignment...");
 		this.dataModel = dataModel;
 		this.mainFrame = mainFrame;

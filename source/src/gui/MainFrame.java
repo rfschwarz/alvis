@@ -36,7 +36,7 @@ import gui.actions.ActionFileOpen;
 import gui.actions.ActionFileOpenHistory;
 import gui.actions.ActionFileSave;
 import gui.actions.ActionFileSaveAs;
-import gui.actions.ActionImportAlignment;
+import gui.actions.ActionFileImportAlignment;
 import gui.actions.ActionOptionsSettings;
 import gui.actions.ActionSequencesAlign;
 import gui.actions.ActionSequencesAssignGroup;
@@ -326,7 +326,7 @@ public final class MainFrame extends javax.swing.JFrame {
 		
 		// init menus
         mnuFileExit.setAction(new ActionFileExit(alvis));
-        mnuImportAlignment.setAction(new ActionImportAlignment(alvis.getDataModel(), this));
+        mnuImportAlignment.setAction(new ActionFileImportAlignment(alvis.getDataModel(), this));
 		mnuFileOpen.setAction(new ActionFileOpen(alvis));
 		mnuFileSaveAs.setAction(new ActionFileSaveAs(alvis));
 		mnuFileSave.setAction(new ActionFileSave(alvis));

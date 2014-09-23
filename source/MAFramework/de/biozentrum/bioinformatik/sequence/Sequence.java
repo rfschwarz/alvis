@@ -40,6 +40,10 @@ public class Sequence  implements Serializable{
 	 */
 	protected String name;
 	
+	public Sequence(String name) {
+		this(name, new StringBuffer());
+	}
+	
 	public Sequence( String name, String sequence ) {
 		this( name, new StringBuffer(sequence) );
 	}

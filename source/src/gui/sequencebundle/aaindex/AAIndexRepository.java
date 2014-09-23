@@ -6,7 +6,6 @@
 
 package gui.sequencebundle.aaindex;
 
-import alvis.resources.SubstitutionMatrixRepository;
 import com.dictiography.collections.IndexedTreeSet;
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -38,7 +37,7 @@ public class AAIndexRepository {
 	
 	public static void init(){} // to force loading if desired
 	private static void loadAAIndices() throws IOException{
-		URL dbURL = SubstitutionMatrixRepository.class.getResource(DATABASE_FILE);
+		URL dbURL = AAIndexRepository.class.getResource(DATABASE_FILE);
 		loadAAIndices(dbURL);
 	}
 	

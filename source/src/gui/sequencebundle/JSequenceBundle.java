@@ -736,8 +736,9 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 			for (int alpha=0;alpha<=alphabet.size();alpha++) {
 				GridPoint testPoint = new GridPoint(col+1, alpha+1);
 				GridPoint gridPoint = new GridPoint(col, alpha);
-				Point screenPoint = gridToPixel(testPoint);
-				if (visRect.contains(screenPoint)) {
+				Point testPointScreen = gridToPixel(testPoint);
+				Point gridPointScreen = gridToPixel(gridPoint);
+				if (visRect.contains(testPointScreen) || visRect.contains(gridPointScreen)) { // make sure half visible grid points are included on both left and right screen borders
 					list.add(gridPoint);
 				}
 			}
