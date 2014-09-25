@@ -81,11 +81,11 @@ public final class SequenceBundleRenderer {
     int baseY = 20;//45; // step size in the Y direction (effectively Y-axis zoom)
     private int drawingAreaHeight = 300;
     private int drawingAreaWidth = 1000;
-    private int[][] cumulativeOffset;
+    private byte[][] cumulativeOffset;
 	private int alpha[];
 	int numberOfGroups;
-    private CubicCurve2D[][] curves;
-	private Line2D[][] lines;
+//    private CubicCurve2D[][] curves;
+//	private Line2D[][] lines;
 	private int findAlphaIterationCount;
 	private int[] sequenceIndexToGroupIndex;
 	private int[][] groupIndexToSequenceIndices;
@@ -96,7 +96,7 @@ public final class SequenceBundleRenderer {
 	private int[][] yPositions;
 	private BufferedImage[][][][] fragments;
 	private BufferedImage[] lineFragments;
-	private int[][] yPositionsInStack;
+	private byte[][] yPositionsInStack;
 	int maxColumnOffset;
 	
     public SequenceBundleRenderer(JSequenceBundle view) {
@@ -132,7 +132,7 @@ public final class SequenceBundleRenderer {
 			yPositions=null;
 			yPositionsInStack=null;
 			cumulativeOffset=null;
-			curves=null;
+//			curves=null;
 			initialised=false;
 		} else { 
 			calculateSize();		
@@ -321,9 +321,9 @@ public final class SequenceBundleRenderer {
     }
 
 	private void setupArraysAndPositions() {
-        cumulativeOffset = new int [view.alignment.getLength()] [view.alphabet.size()+1]; // acount for the GAP char, and for not found characters which will return -1 in the index
+        cumulativeOffset = new byte [view.alignment.getLength()] [view.alphabet.size()+1]; // acount for the GAP char, and for not found characters which will return -1 in the index
         yPositions = new int[view.alignment.getSequenceCount()+1][view.alignment.getLength()];
-		yPositionsInStack = new int[view.alignment.getSequenceCount()+1][view.alignment.getLength()];
+		yPositionsInStack = new byte[view.alignment.getSequenceCount()+1][view.alignment.getLength()];
 		
 		// groupIDs contains the numeric ids of the groups. The position in the
 		// indexed set is the group index. This is in case the group ids are not consecutive.
@@ -384,30 +384,43 @@ public final class SequenceBundleRenderer {
                 } else {
                     alphabetIndex = view.alphabet.indexOf(position);
                 }
-				cumulativeOffset[ii][alphabetIndex] ++;
-				yPositionsInStack[z][ii] = calculateYPositionInStack(ii, alphabetIndex);
+				cumulativeOffset[ii][alphabetIndex] = (byte)(((cumulativeOffset[ii][alphabetIndex] + 1) % getGroupBundleWidth()) & 0xFF);
+				//cumulativeOffset[ii][alphabetIndex] ++;
+				
+				//yPositionsInStack[z][ii] = calculateYPositionInStack(ii, alphabetIndex);
+				yPositionsInStack[z][ii] = cumulativeOffset[ii][alphabetIndex];
                 yPositions[z][ii] = calculateYPosition(ii, alphabetIndex, groupIndex);
             }
 		}		
 
-		// setup bezier curves
-		int span = getCellSpan();
-		curves = new CubicCurve2D[view.alignment.getSequenceCount()+1][Math.max(0, view.alignment.getLength()-1)];
-		lines = new Line2D[view.alignment.getSequenceCount()+1][Math.max(0, view.alignment.getLength())];
-		for (int z = 0; z <= view.alignment.getSequenceCount(); z++) {
-			for (int ii=0; ii<view.alignment.getLength(); ii++) {
-				int xfrom = columnToXCenter(ii) + (int)Math.round(span / 2.0);
-				int xto = columnToXCenter(ii+1) - 1 - (int)Math.round(span / 2.0);
-
-				if (ii<view.alignment.getLength()-1) {
-					curves[z][ii]=new CubicCurve2D.Float(xfrom, yPositions[z][ii], xfrom + bundleConfig.tangL, yPositions[z][ii], xto - bundleConfig.tangR, yPositions[z][ii+1], xto, yPositions[z][ii+1]);
-				} 
-				lines[z][ii] = new Line2D.Float(xfrom-span-1, yPositions[z][ii], xfrom-1, yPositions[z][ii]);
-				
-			}
-		}		
 		
 		cumulativeOffset=null;
+	}
+
+	private CubicCurve2D createCurve(int seq, int col) {
+		// setup bezier curves
+		int span = getCellSpan();
+		int z = seq;
+		int ii = col;
+
+		CubicCurve2D curve=null;
+		int xfrom = columnToXCenter(ii) + (int)Math.round(span / 2.0);
+		int xto = columnToXCenter(ii+1) - 1 - (int)Math.round(span / 2.0);
+		if (ii<view.alignment.getLength()-1) {
+			curve=new CubicCurve2D.Float(xfrom, yPositions[z][ii], xfrom + bundleConfig.tangL, yPositions[z][ii], xto - bundleConfig.tangR, yPositions[z][ii+1], xto, yPositions[z][ii+1]);
+		} 
+		return curve;
+	}
+	
+	private Line2D createLine(int seq, int col) {
+		Line2D line;
+		int span = getCellSpan();
+		int z = seq;
+		int ii = col;
+		int xfrom = columnToXCenter(ii) + (int)Math.round(span / 2.0);
+		int xto = columnToXCenter(ii+1) - 1 - (int)Math.round(span / 2.0);
+		line = new Line2D.Float(xfrom-span-1, yPositions[z][ii], xfrom-1, yPositions[z][ii]);		
+		return line;
 	}
 	
 	private int getCellSpan() {
@@ -422,12 +435,15 @@ public final class SequenceBundleRenderer {
 		int idx = colIndex % bundleConfig.columnOffset.length;
 		int colOffset = bundleConfig.columnOffset[idx];
 		int cellHeight = bundleConfig.cellHeight;
-		int y = bundleConfig.offsetY + (cellHeight - bundleConfig.maxBundleWidth)/2 + 1 + alphabetIndex * cellHeight  + groupIndex * getGroupBundleWidth() + calculateYPositionInStack(colIndex, alphabetIndex) + colOffset * cellHeight;        
+//		int y = bundleConfig.offsetY + (cellHeight - bundleConfig.maxBundleWidth)/2 + 1 + alphabetIndex * cellHeight  + groupIndex * getGroupBundleWidth() + calculateYPositionInStack(colIndex, alphabetIndex) + colOffset * cellHeight;        
+		int y = bundleConfig.offsetY + (cellHeight - bundleConfig.maxBundleWidth)/2 + 1 + alphabetIndex * cellHeight  + groupIndex * getGroupBundleWidth() + cumulativeOffset[colIndex][alphabetIndex] + colOffset * cellHeight;        
 		return y;
     }
 	
-    private int calculateYPositionInStack(int colIndex, int alphabetIndex) {
-		return cumulativeOffset[colIndex][alphabetIndex] % getGroupBundleWidth();
+    private byte calculateYPositionInStack(int colIndex, int alphabetIndex) {
+		int res = cumulativeOffset[colIndex][alphabetIndex] % getGroupBundleWidth();
+		byte val =  (byte)(res & 0xFF);
+		return val;
 	}	
 	
 	private int calculateAlphabetDistance(int seq, int col) {
@@ -975,12 +991,11 @@ public final class SequenceBundleRenderer {
 					g.setColor(new Color(color.getRed(), color.getGreen(), color.getBlue(), this.alpha[groupIndex]));
 				}
 				if (y<view.getAlignment().getLength()-1) {
-					g.draw(curves[z][y]);
+					g.draw(createCurve(z,y));
 				}
-				g.draw(lines[z][y]);
+				g.draw(createLine(z,y));
             }
         }
-		
 		g.dispose();
     }
 	
@@ -1363,7 +1378,7 @@ public final class SequenceBundleRenderer {
 						paths[s].moveTo(xfrom-span-1, yPositions[seqIndex][ii]);
 					}
 					if (ii<view.alignment.getLength()-1) {
-						paths[s].append(curves[seqIndex][ii], true);
+						paths[s].append(createCurve(seqIndex, ii), true);
 					} else {
 						paths[s].lineTo(xfrom-1, yPositions[seqIndex][ii]);
 					}
@@ -1471,7 +1486,7 @@ public final class SequenceBundleRenderer {
 						paths[s].moveTo(xfrom-span-1, yPositions[seqIndex][ii]);
 					}
 					if (ii<view.alignment.getLength()-1) {
-						paths[s].append(curves[seqIndex][ii], true);
+						paths[s].append(createCurve(seqIndex, ii), true);
 					} else {
 						paths[s].lineTo(xfrom-1, yPositions[seqIndex][ii]);
 					}

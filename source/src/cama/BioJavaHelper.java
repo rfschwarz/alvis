@@ -306,7 +306,12 @@ public class BioJavaHelper {
 		Map<String, SymbolList> almap = new HashMap<>();
 		for (de.biozentrum.bioinformatik.sequence.Sequence s: alignment){
 			String name = s.getName();
-			SimpleSymbolList sl = new SimpleSymbolList(alpha.getTokenization("token"), s.getAlignedSequence());
+			SymbolList sl;
+			if (s instanceof SymbolListSequenceAdapter) {
+				sl = ((SymbolListSequenceAdapter)s).getSymbolList();
+			} else {
+				sl = new SimpleSymbolList(alpha.getTokenization("token"), s.getAlignedSequence());
+			}
 			almap.put(name, sl);
 		}
 		SimpleAlignment bjAlignment = new SimpleAlignment(almap);
@@ -330,20 +335,33 @@ public class BioJavaHelper {
 			if (enforceUpperCase) {
 				seqString = seqString.toUpperCase();
 			}
-			//de.biozentrum.bioinformatik.sequence.Sequence bzSequence = new de.biozentrum.bioinformatik.sequence.Sequence(label, seqString);
-			de.biozentrum.bioinformatik.sequence.Sequence bzSequence;
-			try {
-				bzSequence = new SymbolListSequenceAdapter(label, seq);
-				sequences.add(bzSequence);				
-			} catch (BioException ex) {
-				ex.printStackTrace();
-			}
+			de.biozentrum.bioinformatik.sequence.Sequence bzSequence = new de.biozentrum.bioinformatik.sequence.Sequence(label, seqString);
+			sequences.add(bzSequence);				
 		}
 
 		MultipleAlignment mul = MAFactory.createMultipleAlignment(sequences);
 		mul.setAlphabet(convertAlphabet(alph));
 		return mul;
 	}
+	
+	public static MultipleAlignment createAlignmentAdapter(Alignment alignment, String[] labelOrder) throws BioException {
+		ArrayList<de.biozentrum.bioinformatik.sequence.Sequence> sequences = new ArrayList<>();
+
+		FiniteAlphabet alph = null;
+		for (String label : labelOrder) {
+			SymbolList seq = alignment.symbolListForLabel(label);
+			if (alph == null) {
+				alph = (FiniteAlphabet) seq.getAlphabet();
+			}
+			de.biozentrum.bioinformatik.sequence.Sequence bzSequence = new SymbolListSequenceAdapter(label, seq);
+			sequences.add(bzSequence);				
+		}
+
+		MultipleAlignment mul = MAFactory.createMultipleAlignment(sequences);
+		mul.setAlphabet(convertAlphabet(alph));
+		return mul;
+	}
+	
 
 	public static de.biozentrum.bioinformatik.sequence.SequenceAlphabet convertAlphabet(FiniteAlphabet alphabet) {
 		return convertAlphabet(alphabet, false);

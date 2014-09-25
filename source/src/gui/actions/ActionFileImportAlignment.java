@@ -109,10 +109,12 @@ public class ActionFileImportAlignment extends AbstractAction {
 
 				try {
 					final ParseAlignmentTask parser = new ParseAlignmentTask(fileChooser.getSelectedFile(), format, type, customAlphabetFile);
+					this.mainFrame.addProgressable(parser.getProgressable());
 					parser.addPropertyChangeListener(new PropertyChangeListener() {
 						@Override
 						public void propertyChange(PropertyChangeEvent evt) {
 							if (evt.getPropertyName().equals("state") && evt.getNewValue().equals(SwingWorker.StateValue.DONE)) {
+								mainFrame.removeProgressable(parser.getProgressable());
 								try {
 									ParseAlignmentTask.AlignmentParserResults results = parser.get();
 									dataModel.setAlignment(results.alignment);
@@ -137,6 +139,7 @@ public class ActionFileImportAlignment extends AbstractAction {
 									}
 									DialogFactory.showErrorMessage(message, title);
 								}
+								
 							}
 						}
 					});

@@ -9,6 +9,8 @@ import alvis.Alvis;
 import alvis.AlvisDataModel;
 import alvis.algorithm.ParseAlignmentTask.AlignmentParserResults;
 import cama.BioJavaHelper;
+import com.general.gui.progress.DefaultProgressable;
+import com.general.gui.progress.Progressable;
 import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
 import java.io.BufferedReader;
 import java.io.File;
@@ -41,6 +43,10 @@ import org.xml.sax.XMLReader;
  */
 public class ParseAlignmentTask extends SwingWorker<AlignmentParserResults, Void> {
 
+	public DefaultProgressable getProgressable() {
+		return progressable;
+	}
+
 	public class AlignmentParserResults {
 		public MultipleAlignment alignment;
 		public Alignment biojavaAlignment;
@@ -55,6 +61,7 @@ public class ParseAlignmentTask extends SwingWorker<AlignmentParserResults, Void
 	private Sequence[] sequenceOrder;
 	private MultipleAlignment camaAlignment;
 	Alignment biojavaAlignment;
+	DefaultProgressable progressable = new DefaultProgressable("Importing alignment...", true);
 
 	public ParseAlignmentTask(File file, Alvis.AlignmentFormat format, AlvisDataModel.AlignmentType type, File customAlphabetFile) throws FileNotFoundException {
 		this.inputReader = new FileReader(file);
@@ -76,6 +83,7 @@ public class ParseAlignmentTask extends SwingWorker<AlignmentParserResults, Void
 	
 	@Override
 	protected AlignmentParserResults doInBackground() throws Exception {
+		progressable.setState(Progressable.STATE_RUNNING);
 		switch (this.type) {
 			case RNA: {
 				alphabet = RNATools.getRNA();
@@ -155,8 +163,10 @@ public class ParseAlignmentTask extends SwingWorker<AlignmentParserResults, Void
 		}
 
 		AlignmentParserResults results = new AlignmentParserResults();
-		results.alignment = BioJavaHelper.convertAlignment(bjAlignment, labelOrder, true);
+//		results.alignment = BioJavaHelper.convertAlignment(bjAlignment, labelOrder, true);
+		results.alignment = BioJavaHelper.createAlignmentAdapter(bjAlignment, labelOrder);
 		results.biojavaAlignment = bjAlignment;
+		
 		return results;
 	}
 
