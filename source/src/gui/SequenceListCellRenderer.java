@@ -14,6 +14,7 @@ import java.awt.Component;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import java.util.Map;
+import javax.swing.DefaultListCellRenderer;
 import javax.swing.ImageIcon;
 import javax.swing.JLabel;
 import javax.swing.JList;
@@ -72,8 +73,12 @@ class SequenceListCellRenderer extends JLabel implements ListCellRenderer<Sequen
 		if (list.getFixedCellHeight()>0) {
 			cellHeight = list.getFixedCellHeight();
 		} else {
-			cellHeight = list.getCellBounds(index, index).height;
+			cellHeight = this.getPreferredSize().height;
+			if (cellHeight<=0) {
+				cellHeight = 20;
+			}
 		}
+		
 		int squareWidth = (int)Math.round(0.8 * cellHeight);
 		int squareHeight = squareWidth;
 		BufferedImage img = new BufferedImage(squareWidth,squareHeight, BufferedImage.TYPE_INT_ARGB);

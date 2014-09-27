@@ -41,7 +41,7 @@ public final class AlvisDataLogic implements PropertyChangeListener{
 
 	private void alignmentChanged() {
 		if (alvis.getDataModel().getAlignment()!=null) {
-			trainHMM();
+//			trainHMM();
 		}
 		alvis.getDataModel().getSequenceGroups().clear();
 	}

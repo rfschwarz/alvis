@@ -127,7 +127,7 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 	BufferedImage backgroundImageLegend;
 	BufferedImage backgroundImageHorizontalLines;
 	BufferedImage backgroundImageVerticalLines;
-	BufferedImage backgroundImageColumnHeader;
+	DiskMemImage backgroundImageColumnHeader;
 	BufferedImage[] alphabetOverlayFragments;
 	// end images
 	
@@ -279,7 +279,11 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 			return ((BufferedImage)img).getSubimage(x,0,subImgWidth, subImgHeight);
 		} else if (img instanceof DiskMemImage){
 			DiskMemImage dmimg = (DiskMemImage)img;
-			return dmimg.getAsBufferedImage(visibleRect, null);
+			if (dmimg.getBounds().intersects(visibleRect)) { // DiskMemImage doesn't check for that and causes an exception if not the case
+				return dmimg.getAsBufferedImage(visibleRect, null);
+			} else {
+				return null;
+			}
 		} else {
 			throw new IllegalArgumentException("Image must be BufferedImage or DiskMemImage!");
 		}

@@ -823,9 +823,9 @@ public final class SequenceBundleRenderer {
 		g.dispose();
 	}
 	
-	BufferedImage renderColumnHeaders() {
-		BufferedImage img = createCompatibleImage(getDrawingAreaWidth(), bundleConfig.offsetY);
-		Graphics2D g = createCompatibleImageGraphics(img);
+	DiskMemImage renderColumnHeaders() {
+		DiskMemImage img = createDiskMemImage(getDrawingAreaWidth(), bundleConfig.offsetY);
+		Graphics2D g = createDiskMemImageGraphics(img);
 		renderColumnHeaders(g);
 		g.dispose();
 		
