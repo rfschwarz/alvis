@@ -12,6 +12,7 @@ import gui.sequencebundle.SequenceBundleColorModel;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Graphics2D;
+import java.awt.GraphicsEnvironment;
 import java.awt.image.BufferedImage;
 import java.util.Map;
 import javax.swing.DefaultListCellRenderer;
@@ -81,7 +82,7 @@ class SequenceListCellRenderer extends JLabel implements ListCellRenderer<Sequen
 		
 		int squareWidth = (int)Math.round(0.8 * cellHeight);
 		int squareHeight = squareWidth;
-		BufferedImage img = new BufferedImage(squareWidth,squareHeight, BufferedImage.TYPE_INT_ARGB);
+		BufferedImage img = GraphicsEnvironment.getLocalGraphicsEnvironment().getDefaultScreenDevice().getDefaultConfiguration().createCompatibleImage(squareWidth, squareHeight);
 		Graphics2D g = img.createGraphics();
 		GUIutils.setQualityRenderingHints(g);
 		g.setColor(colorModel.getGroupColors().get(group));

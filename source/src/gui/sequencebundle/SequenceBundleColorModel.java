@@ -11,7 +11,6 @@ import de.biozentrum.bioinformatik.sequence.SequenceColorModel;
 import java.awt.Color;
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
-import java.util.Map;
 import java.util.Objects;
 
 /**

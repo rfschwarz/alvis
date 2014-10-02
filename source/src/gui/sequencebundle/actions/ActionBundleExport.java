@@ -23,6 +23,7 @@ import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JSpinner;
 import javax.swing.SpinnerNumberModel;
+import javax.swing.SwingUtilities;
 import javax.swing.filechooser.FileFilter;
 
 /**
@@ -53,7 +54,7 @@ public class ActionBundleExport extends AbstractAction implements PropertyChange
 //		FileFilter[] filters = new FileFilter[] {GUIConstants.PNG_FILE_FILTER};
         JFileChooser fileChooser=createFileSaveDialog("Choose the file to save to:",  filters);
 		fileChooser.setAccessory(pan);
-		
+
         if (fileChooser.showSaveDialog(sequenceBundle)==JFileChooser.APPROVE_OPTION) {
             // user confirmed the dialog
             chosenFile=fileChooser.getSelectedFile();

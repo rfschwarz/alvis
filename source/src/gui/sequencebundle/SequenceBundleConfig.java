@@ -24,8 +24,34 @@ import java.util.Objects;
  * @author Roland Schwarz <rfs32@cam.ac.uk>
  */
 public class SequenceBundleConfig implements Serializable {
-	private final static long serialVersionUID=1L;
+	public enum GapRenderingType {
+		STANDARD ("standard", "Gaps are treated like other residues and connected to the bottom of the bundle."),
+		DISCONNECTED("disconnected", "Gap columns are disconnected from the bundle and placed at the bottom.");
+		private final String name;
+		private final String description;
+		
+		GapRenderingType(String name, String description) {
+			this.name=name;
+			this.description = description;
+		}
+		
+		public String getDescription() {
+			return description;
+		}
+		
+		public String getName() {
+			return name;
+		}
+		
+		@Override
+		public String toString() {
+			return name;
+		}
+	}
 	
+
+	private final static long serialVersionUID=1L;
+	public static final String PROP_GAPRENDERING = "PROP_GAPRENDERING";	
 	public static final String PROP_GAPCHAR = "PROP_GAPCHAR";
 	public static final String PROP_BUNDLEINDENT = "PROP_BUNDLEINDENT";
 	public static final String PROP_CELLWIDTH = "PROP_CELLWIDTH";
@@ -93,6 +119,7 @@ public class SequenceBundleConfig implements Serializable {
 	boolean showingHorizontalLines = false;
 	boolean showingVerticalLines = true;
 	boolean showingOverlay = false;
+	GapRenderingType gapRendering = GapRenderingType.STANDARD;
 	
 	transient PropertyChangeSupport propertyChangeSupport = new java.beans.PropertyChangeSupport(this);	
 
@@ -185,6 +212,16 @@ public class SequenceBundleConfig implements Serializable {
 		return hash;
 	}
 
+	public GapRenderingType getGapRendering() {
+		return gapRendering;
+	}
+
+	public void setGapRendering(GapRenderingType gapRendering) {
+		gui.sequencebundle.SequenceBundleConfig.GapRenderingType oldGapRendering = this.gapRendering;
+		this.gapRendering = gapRendering;
+		propertyChangeSupport.firePropertyChange(PROP_GAPRENDERING, oldGapRendering, gapRendering);
+	}
+	
 	public char getGapChar() {
 		return gapChar;
 	}

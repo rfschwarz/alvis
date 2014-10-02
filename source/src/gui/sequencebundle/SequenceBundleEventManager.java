@@ -305,7 +305,7 @@ public class SequenceBundleEventManager {
 			public void valueChanged(ListSelectionEvent e) {
 				if (!e.getValueIsAdjusting()) {
 					int[] selected = GUIutils.getSelectedIndices(view.sequenceSelectionModel);
-					view.selectedSequenceImage = view.bundleRenderer.renderSelectedSequences(selected);
+					view.rendererCache.setSelectionIndices(selected);
 					view.repaint();
 				}
 			}

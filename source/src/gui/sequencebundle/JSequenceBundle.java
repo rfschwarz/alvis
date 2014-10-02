@@ -58,6 +58,7 @@ import java.io.IOException;
 import java.io.OutputStreamWriter;
 import java.io.UnsupportedEncodingException;
 import java.io.Writer;
+import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -119,8 +120,6 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 	Sequence referenceSequence;
 	
 	// images
-	DiskMemImage[] sequenceImage;
-	DiskMemImage selectedSequenceImage;
 	BufferedImage selectionCaret;
 	BufferedImage selectionMarker;	
 	BufferedImage columnMarker;	
@@ -140,6 +139,7 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 	// end handlers and listeners
 	private final transient PropertyChangeSupport propertyChangeSupport = new java.beans.PropertyChangeSupport(this);
 	private BufferedImage[] cellShadingFragments;
+	final SequenceBundleRendererCache rendererCache;
 	
 	public JSequenceBundle() {
 		this(null, null, new SequenceBundleConfig());
@@ -168,6 +168,7 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 		
 		bundleRenderer =  new SequenceBundleRenderer(this);
 		bundleRenderer.addSequenceBundleRendererListener(this);
+		rendererCache = new SequenceBundleRendererCache(this);
 
 		legendRenderer = AbstractLegendRenderer.createDefaultLegendRenderer(this.alphabet, bundleConfig);
 		this.alphabet = legendRenderer.getAlphabet(); // might have changed
@@ -268,34 +269,15 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 	}
 
 	
-	private Image visibleSubImage(WritableRenderedImage img) {
-		if (img==null) return null;
-		Rectangle visibleRect = getVisibleRect();
-		
-		if (img instanceof BufferedImage) {
-			int x = visibleRect.x;
-			int subImgWidth = Math.min(visibleRect.width, img.getWidth()-visibleRect.x);
-			int subImgHeight = Math.min(bundleRenderer.getDrawingAreaHeight(), img.getHeight());			
-			return ((BufferedImage)img).getSubimage(x,0,subImgWidth, subImgHeight);
-		} else if (img instanceof DiskMemImage){
-			DiskMemImage dmimg = (DiskMemImage)img;
-			if (dmimg.getBounds().intersects(visibleRect)) { // DiskMemImage doesn't check for that and causes an exception if not the case
-				return dmimg.getAsBufferedImage(visibleRect, null);
-			} else {
-				return null;
-			}
-		} else {
-			throw new IllegalArgumentException("Image must be BufferedImage or DiskMemImage!");
-		}
-	}
-	
 	@Override
 	protected void paintComponent(Graphics g) {
+		long time = System.currentTimeMillis();
 		List<GridPoint> visGridPoints = getVisibleGridPoints();
 		GridPoint.GridRectangle visGridRect = getVisibleGridColumns();
 		Rectangle visScreenRect = getVisibleRect();
 		
 		Graphics2D gc = (Graphics2D)g;
+		GUIutils.setQualityRenderingHints(gc);
 		gc.setClip(visScreenRect);
 		gc.setColor(bundleConfig.colorModel.getBackgroundColor());
 		gc.fillRect(0, 0, getWidth(), getHeight());
@@ -322,15 +304,26 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 			}
 		}
 
+		// draw sequences
 		AffineTransform at = new AffineTransform();
-		at.setToTranslation(bundleConfig.bundleIndent, 0);
+		at.setToTranslation(bundleConfig.bundleIndent + visScreenRect.x, 0);
+		Rectangle adjustedRect = new Rectangle(visScreenRect);
+		adjustedRect.width -= bundleConfig.bundleIndent;
+		
+		BufferedImage[] seqImgs = rendererCache.getSequenceImage(adjustedRect);
 		for (int group:bundleRenderer.groupIDs) {
 			if (bundleConfig.groupVisibility.get(group)){
-				DiskMemImage si = sequenceImage[bundleRenderer.groupIDs.entryIndex(group)];
-				gc.drawRenderedImage(si, at);
+				BufferedImage si = seqImgs[bundleRenderer.groupIDs.entryIndex(group)];
+				gc.drawImage(si, at, null);
 				
 			}
 		}
+
+		if (bundleConfig.showingSelection) {
+			BufferedImage si = rendererCache.getSelectedSequenceImage(adjustedRect);
+			gc.drawImage(si, at, null);
+		}
+		
 		
 		// draw consensus
 		if (bundleConfig.showingConsensus) {
@@ -344,10 +337,6 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 			}
 			consensus = consensus.getSubimage(consensusOffset, 0, consensus.getWidth()-consensusOffset, consensus.getHeight());
 			gc.drawImage(consensus, bundleConfig.bundleIndent + getVisibleRect().x, 0, null);
-		}
-		
-		if (bundleConfig.showingSelection) {
-			gc.drawRenderedImage(selectedSequenceImage, at);
 		}
 		
 		// draw selection markers
@@ -371,7 +360,10 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 		}
 		
 		// draw column header
-		gc.drawImage(visibleSubImage(backgroundImageColumnHeader), bundleConfig.bundleIndent+getVisibleRect().x, 0, null);
+//		gc.drawImage(rendererCache.getColumnHeaderImage(visScreenRect), bundleConfig.bundleIndent+getVisibleRect().x, 0, null);
+		gc.translate(bundleConfig.bundleIndent, 0);
+		bundleRenderer.renderColumnHeaders(gc, visGridRect.p1.x, visGridRect.p2.x);
+		gc.translate(-bundleConfig.bundleIndent, 0);
 		
 		// draw selection caret
 		GridPoint.GridRectangle markers;
@@ -416,19 +408,19 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 		}
 		
 		gc.dispose();
+		time = System.currentTimeMillis()-time;
+		System.out.println("Paint component: " + new DecimalFormat("##.####").format(time/1000.0) + " ms");
 	}
 	
 	public void redraw() {
 		bundleRenderer.init();
-		this.backgroundImageColumnHeader=bundleRenderer.renderColumnHeaders();
+		rendererCache.initCache();
 		this.backgroundImageHorizontalLines=bundleRenderer.renderBackgroundHorizontalLineFragment();
 		this.backgroundImageVerticalLines=bundleRenderer.renderBackgroundVerticalLineFragment();
 		this.cellShadingFragments = bundleRenderer.renderCellShadingFragments();
 		this.columnMarker=bundleRenderer.renderColumnMarker();
 		this.selectionCaret=bundleRenderer.renderSelectionCaret();
 		this.selectionMarker=bundleRenderer.renderSelectionMarker();
-		this.sequenceImage = bundleRenderer.renderSequences(SequenceBundleRenderer.RenderingStrategy.FRAGMENT_RENDERER);
-		this.selectedSequenceImage = bundleRenderer.renderSelectedSequences(GUIutils.getSelectedIndices(sequenceSelectionModel));
 		this.alphabetOverlayFragments = bundleRenderer.renderAlphabetOverlayFragments();
 		repaint();
 	}
@@ -671,7 +663,7 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 		int row;
 		
 //		if (xTranslated<(bundleConfig.cellWidth/2) || (p.x-getVisibleRect().x < bundleIndent)) {
-		if ((p.x-getVisibleRect().x < bundleConfig.bundleIndent)) {			
+		if ((xTranslated - getVisibleRect().x < 0)) {			
 			column=GridPoint.HEADER;
 		} else if (xTranslated>=bundleRenderer.columnToXRight(alignment.getLength()-1)) {
 			column=GridPoint.OUT_OF_RANGE;
@@ -1126,32 +1118,32 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 	// react to renderer events
 	@Override
 	public void renderingStarted(SequenceBundleRendererEvent e) {
-		progressModel.setState(Progressable.STATE_RUNNING);
-		progressModel.setMinimum(e.getStartValue());
-		progressModel.setMaximum(e.getEndValue());
-		progressModel.setValue(e.getCurrentValue());
-		progressModel.setIndeterminate(false);
-		progressModel.setStatusText("Rendering...");
+//		progressModel.setState(Progressable.STATE_RUNNING);
+//		progressModel.setMinimum(e.getStartValue());
+//		progressModel.setMaximum(e.getEndValue());
+//		progressModel.setValue(e.getCurrentValue());
+//		progressModel.setIndeterminate(false);
+//		progressModel.setStatusText("Rendering...");
 	}
 
 	@Override
 	public void renderingFinished(SequenceBundleRendererEvent e) {
-		progressModel.setState(Progressable.STATE_IDLE);
-		repaint();
+//		progressModel.setState(Progressable.STATE_IDLE);
+//		repaint();
 	}
 
 	@Override
 	public void renderingCancelled(SequenceBundleRendererEvent e) {
-		progressModel.setState(Progressable.STATE_IDLE);
-		repaint();
+//		progressModel.setState(Progressable.STATE_IDLE);
+//		repaint();
 	}
 	
 	@Override
 	public void renderingProgressed(SequenceBundleRendererEvent e) {
-		progressModel.setMinimum(e.getStartValue());
-		progressModel.setMaximum(e.getEndValue());
-		progressModel.setValue(e.getCurrentValue());
-		repaint();
+//		progressModel.setMinimum(e.getStartValue());
+//		progressModel.setMaximum(e.getEndValue());
+//		progressModel.setValue(e.getCurrentValue());
+//		repaint();
 	}
 
 	public Sequence getReferenceSequence() {
@@ -1282,6 +1274,7 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 				case SequenceBundleConfig.PROP_MAXBUNDLEWIDTH:
 				case SequenceBundleConfig.PROP_TANGL:
 				case SequenceBundleConfig.PROP_TANGR:
+				case SequenceBundleConfig.PROP_GAPRENDERING:
 					if (bundleConfig.automaticRedraw) {
 						redraw();
 					}

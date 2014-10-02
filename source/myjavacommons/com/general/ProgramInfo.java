@@ -10,11 +10,11 @@ package com.general;
  */
 
 public class ProgramInfo {
-  public static String PROGRAM_SHORT_NAME="";
-  public static String PROGRAM_LONG_NAME="";
-  public static String PROGRAM_VERSION="";
+  public String PROGRAM_SHORT_NAME="";
+  public String PROGRAM_LONG_NAME="";
+  public String PROGRAM_VERSION="";
 
-  public static String AUTHOR_NAME="";
-  public static String AUTHOR_DEPARTMENT="";
-  public static String AUTHOR_CONTACT="";
+  public String AUTHOR_NAME="";
+  public String AUTHOR_DEPARTMENT="";
+  public String AUTHOR_CONTACT="";
 }

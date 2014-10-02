@@ -152,7 +152,7 @@ public class DefaultProgressable extends DefaultBoundedRangeModel implements Pro
 	 * @param statusDescription the statusDescription to set
 	 */
 	public void setStatusDescription(String statusDescription) {
-		if (!this.statusDescription.equals(statusDescription)) {
+		if (this.statusDescription==null || !this.statusDescription.equals(statusDescription)) {
 			this.statusDescription = statusDescription;			
 			fireProgressChanged();
 		}

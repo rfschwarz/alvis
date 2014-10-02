@@ -23,9 +23,9 @@ import org.jblas.DoubleMatrix;
  *
  * @author Roland Schwarz <rfs32@cam.ac.uk>
  */
-public class ActionToolsBuildTree extends AbstractAction implements PropertyChangeListener{
+public class ActionAnalysisBuildTree extends AbstractAction implements PropertyChangeListener{
 	private final AlvisDataModel dataModel;
-	public ActionToolsBuildTree(AlvisDataModel dataModel) {
+	public ActionAnalysisBuildTree(AlvisDataModel dataModel) {
 		super("Build tree...");
 		this.dataModel=dataModel;
 		this.dataModel.addPropertyChangeListener(AlvisDataModel.PROPERTY_KERNELS, this);

@@ -164,7 +164,7 @@ public class ParseAlignmentTask extends SwingWorker<AlignmentParserResults, Void
 
 		AlignmentParserResults results = new AlignmentParserResults();
 //		results.alignment = BioJavaHelper.convertAlignment(bjAlignment, labelOrder, true);
-		results.alignment = BioJavaHelper.createAlignmentAdapter(bjAlignment, labelOrder);
+		results.alignment = BioJavaHelper.createAlignmentAdapter(bjAlignment, labelOrder, true);
 		results.biojavaAlignment = bjAlignment;
 		
 		return results;

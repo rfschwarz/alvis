@@ -26,7 +26,7 @@ import org.biojavax.bio.seq.RichSequenceIterator;
 
 import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
 import de.biozentrum.bioinformatik.sequence.SequenceAlphabet;
-import de.biozentrum.bioinformatik.sequence.SymbolListSequenceAdapter;
+import de.biozentrum.bioinformatik.sequence.BiojavaSequenceAdapter;
 import gui.actions.ActionFileImportAlignment;
 import java.io.File;
 import java.io.FileReader;
@@ -307,8 +307,8 @@ public class BioJavaHelper {
 		for (de.biozentrum.bioinformatik.sequence.Sequence s: alignment){
 			String name = s.getName();
 			SymbolList sl;
-			if (s instanceof SymbolListSequenceAdapter) {
-				sl = ((SymbolListSequenceAdapter)s).getSymbolList();
+			if (s instanceof BiojavaSequenceAdapter) {
+				sl = ((BiojavaSequenceAdapter)s).getSymbolList();
 			} else {
 				sl = new SimpleSymbolList(alpha.getTokenization("token"), s.getAlignedSequence());
 			}
@@ -344,7 +344,7 @@ public class BioJavaHelper {
 		return mul;
 	}
 	
-	public static MultipleAlignment createAlignmentAdapter(Alignment alignment, String[] labelOrder) throws BioException {
+	public static MultipleAlignment createAlignmentAdapter(Alignment alignment, String[] labelOrder, boolean toUpperCase) throws BioException {
 		ArrayList<de.biozentrum.bioinformatik.sequence.Sequence> sequences = new ArrayList<>();
 
 		FiniteAlphabet alph = null;
@@ -353,7 +353,7 @@ public class BioJavaHelper {
 			if (alph == null) {
 				alph = (FiniteAlphabet) seq.getAlphabet();
 			}
-			de.biozentrum.bioinformatik.sequence.Sequence bzSequence = new SymbolListSequenceAdapter(label, seq);
+			de.biozentrum.bioinformatik.sequence.Sequence bzSequence = new BiojavaSequenceAdapter(seq, label, toUpperCase);
 			sequences.add(bzSequence);				
 		}
 

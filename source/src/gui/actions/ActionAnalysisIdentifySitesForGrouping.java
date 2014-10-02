@@ -24,11 +24,11 @@ import javax.swing.SwingWorker;
  *
  * @author Roland Schwarz <rfs32@cam.ac.uk>
  */
-public class ActionToolsIdentifySitesForGrouping extends AbstractAction implements PropertyChangeListener{
+public class ActionAnalysisIdentifySitesForGrouping extends AbstractAction implements PropertyChangeListener{
 	private final AlvisDataModel dataModel;
 	private final ProgressView progressView;
 	private final JSequenceBundle bundle;
-	public ActionToolsIdentifySitesForGrouping(AlvisDataModel dataModel, ProgressView progressView, JSequenceBundle bundle) {
+	public ActionAnalysisIdentifySitesForGrouping(AlvisDataModel dataModel, ProgressView progressView, JSequenceBundle bundle) {
 		super("Identify sites for grouping");
 		this.dataModel=dataModel;
 		this.progressView=progressView;

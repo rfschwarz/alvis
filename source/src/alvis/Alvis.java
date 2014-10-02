@@ -14,6 +14,7 @@ import com.general.gui.fileHistory.FileHistory;
 import com.general.resources.MyJavaResources;
 import com.general.utils.GeneralUtils;
 import alvis.resources.AlvisResources;
+import com.general.ProgramInfo;
 import gui.MainFrame;
 import gui.sequencebundle.SequenceBundleResources;
 import java.io.FileInputStream;
@@ -32,6 +33,16 @@ import org.rosuda.JRI.Rengine;
  * @author Roland Schwarz (rfs32@cam.ac.uk)
  */
 public class Alvis {
+	public static final ProgramInfo Info = new ProgramInfo();
+	static {
+		Info.AUTHOR_CONTACT="rfs32@cam.ac.uk";
+		Info.AUTHOR_DEPARTMENT="EMBL - EBI";
+		Info.AUTHOR_NAME="Roland Schwarz & Asif Tamuri";
+		Info.PROGRAM_LONG_NAME="Alvis - Visualisation of sequential datasets using Sequence Bundles";
+		Info.PROGRAM_SHORT_NAME="Alvis";
+		Info.PROGRAM_VERSION="0.1 alpha";
+	}
+	
 	public static final String ALVIS_CONFIG_FILE=".alvis";
 	AlvisDataLogic dataLogic;
     private static Alvis _INSTANCE=null;

@@ -35,7 +35,7 @@ import org.jblas.DoubleMatrix;
  *
  * @author Roland Schwarz (rfs32@cam.ac.uk)
  */
-public class ActionSequencesAutoAssign extends AbstractAction implements PropertyChangeListener{
+public class ActionAnalysisClusterSequences extends AbstractAction implements PropertyChangeListener{
 	SpectralClustering specc=null;
 	DoubleMatrix K=null;
 	DefaultProgressable p;
@@ -43,7 +43,7 @@ public class ActionSequencesAutoAssign extends AbstractAction implements Propert
 	private final AlvisDataModel dataModel;
 	private final ProgressView progressView;
 	
-	public ActionSequencesAutoAssign(AlvisDataModel dataModel, ProgressView progressView) {
+	public ActionAnalysisClusterSequences(AlvisDataModel dataModel, ProgressView progressView) {
 		super("Cluster sequences into groups...");
 		this.dataModel=dataModel;
 		this.progressView = progressView;

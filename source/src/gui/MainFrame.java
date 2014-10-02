@@ -38,11 +38,11 @@ import gui.actions.ActionFileSave;
 import gui.actions.ActionFileSaveAs;
 import gui.actions.ActionFileImportAlignment;
 import gui.actions.ActionOptionsSettings;
-import gui.actions.ActionSequencesAlign;
+import gui.actions.ActionAnalysisAlign;
 import gui.actions.ActionSequencesAssignGroup;
-import gui.actions.ActionSequencesAutoAssign;
-import gui.actions.ActionSequencesComputeAlignmentKernel;
-import gui.actions.ActionSequencesComputeFisherKernel;
+import gui.actions.ActionAnalysisClusterSequences;
+import gui.actions.ActionAnalysisComputeAlignmentKernel;
+import gui.actions.ActionAnalysisComputeFisherKernel;
 import gui.actions.ActionSequencesHideSelected;
 import gui.actions.ActionSequencesInvertSelection;
 import gui.actions.ActionSequencesSelect;
@@ -50,9 +50,9 @@ import gui.actions.ActionSequencesSelectByGroup;
 import gui.actions.ActionSequencesShowAll;
 import gui.actions.ActionSequencesShowSelected;
 import gui.actions.ActionSequencesSort;
-import gui.actions.ActionToolsBuildTree;
-import gui.actions.ActionToolsIdentifySitesForGrouping;
-import gui.actions.ActionToolsRetrainHMM;
+import gui.actions.ActionAnalysisBuildTree;
+import gui.actions.ActionAnalysisIdentifySitesForGrouping;
+import gui.actions.ActionAnalysisTrainHMM;
 import gui.actions.ActionViewGroupings;
 import gui.actions.ActionViewTree;
 import gui.sequencebundle.JSequenceBundle;
@@ -306,6 +306,11 @@ public final class MainFrame extends javax.swing.JFrame {
 	public void removeProgressable(Progressable model){
 		progressView.removeModel(model);
 	}
+	
+	private String makeTitle() {
+		String title = String.format("%s %s", alvis.Info.PROGRAM_SHORT_NAME, alvis.Info.PROGRAM_VERSION);
+		return title;
+	}
 	/**
 	 * This method is called only if the whole data model changes. We cannot process that through normal events
 	 * because that would lead to multiple redraws on the sequence bundle which is very expensive.
@@ -314,10 +319,10 @@ public final class MainFrame extends javax.swing.JFrame {
 		alvis.getDataModel().addPropertyChangeListener(AlvisDataModel.PROPERTY_FILE, new PropertyChangeListener() {
 			@Override
 			public void propertyChange(PropertyChangeEvent evt) {
-				setTitle(alvis.getDataModel().getName());
+				setTitle(makeTitle() + " - " + alvis.getDataModel().getName());
 			}
 		});	
-		setTitle(alvis.getDataModel().getName());
+		setTitle(makeTitle() + " - " + alvis.getDataModel().getName());
 		barManager = new StatusBarManager();
 		alignmentPropertyHandler = new AlignmentPropertyHandler();
 		sequenceGroupsPropertyHandler = new SequenceGroupsPropertyHandler();
@@ -337,20 +342,20 @@ public final class MainFrame extends javax.swing.JFrame {
 			mnuFileOpenHistory[i]=new JMenuItem(new ActionFileOpenHistory(alvis, i));
 			mnuFileHistory.add(mnuFileOpenHistory[i]);
 		}
-		mnuSequencesAutoAssign.setAction(new ActionSequencesAutoAssign(alvis.getDataModel(), progressView));
+		mnuSequencesAutoAssign.setAction(new ActionAnalysisClusterSequences(alvis.getDataModel(), progressView));
 		mnuFileExportFisherScores.setAction(new ActionFileExportFisherScores(alvis.getDataModel()));
 		mnuFileImportTree.setAction(new ActionFileImportTree(alvis.getDataModel()));
 		mnuFileExportTree.setAction(new ActionFileExportTree(alvis.getDataModel()));
 		mnuFileExportGroups.setAction(new ActionFileExportGroups(alvis.getDataModel()));
 		mnuViewTree.setAction(new ActionViewTree(alvis.getDataModel(), phyloWidget));
         mnuViewGroupings.setAction(new ActionViewGroupings(panMain, groupsPanel));		
-		mnuToolsBuildTree.setAction(new ActionToolsBuildTree(alvis.getDataModel()));
-		mnuSequencesAlign.setAction(new ActionSequencesAlign(alvis.getDataModel(), this));
-		mnuToolsRetrainHMM.setAction(new ActionToolsRetrainHMM(alvis.getDataModel(), this));
-		mnuToolsIdentifySitesForGrouping.setAction(new ActionToolsIdentifySitesForGrouping(alvis.getDataModel(), progressView, bundleView));
+		mnuToolsBuildTree.setAction(new ActionAnalysisBuildTree(alvis.getDataModel()));
+		mnuSequencesAlign.setAction(new ActionAnalysisAlign(alvis.getDataModel(), this));
+		mnuToolsRetrainHMM.setAction(new ActionAnalysisTrainHMM(alvis.getDataModel(), this));
+		mnuToolsIdentifySitesForGrouping.setAction(new ActionAnalysisIdentifySitesForGrouping(alvis.getDataModel(), progressView, bundleView));
 		mnuSequencesSort.setAction(new ActionSequencesSort(alvis.getDataModel(), progressView, phyloWidget));
-		mnuSequencesComputeFisherKernel.setAction(new ActionSequencesComputeFisherKernel(alvis.getDataModel(), this));
-		mnuSequencesComputeAlignmentKernel.setAction(new ActionSequencesComputeAlignmentKernel(alvis.getDataModel(), this));
+		mnuSequencesComputeFisherKernel.setAction(new ActionAnalysisComputeFisherKernel(alvis.getDataModel(), this));
+		mnuSequencesComputeAlignmentKernel.setAction(new ActionAnalysisComputeAlignmentKernel(alvis.getDataModel(), this));
 		groupsPanel.setSequenceGroups(alvis.getDataModel().getSequenceGroups());		
 		groupsPanel.setSequenceBundleColorModel(alvis.getDataModel().getSequenceBundleConfig().getColorModel());		
 		alignmentPanel.setSequenceGroups(alvis.getDataModel().getSequenceGroups()); 
@@ -490,7 +495,6 @@ public final class MainFrame extends javax.swing.JFrame {
         mnuOptionsSettings = new javax.swing.JMenuItem();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
-        setTitle("Alvis");
 
         mnuFile.setText("File");
 
