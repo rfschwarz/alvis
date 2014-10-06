@@ -260,8 +260,8 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 		if (bundleRenderer.isInitialised()) {
 			int width = bundleRenderer.getDrawingAreaWidth()+bundleConfig.bundleIndent;
 			int height = bundleRenderer.getDrawingAreaHeight();
-			width *= bundleConfig.dpi / bundleConfig.DEFAULT_DPI;
-			height *= bundleConfig.dpi / bundleConfig.DEFAULT_DPI;
+			width *= bundleConfig.dpi / SequenceBundleConfig.DEFAULT_DPI;
+			height *= bundleConfig.dpi / SequenceBundleConfig.DEFAULT_DPI;
 			return new Dimension(width, height);
 		} else {
 			return super.getPreferredSize();
@@ -271,7 +271,7 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 	
 	@Override
 	protected void paintComponent(Graphics g) {
-		long time = System.currentTimeMillis();
+//		long time = System.currentTimeMillis();
 		List<GridPoint> visGridPoints = getVisibleGridPoints();
 		GridPoint.GridRectangle visGridRect = getVisibleGridColumns();
 		Rectangle visScreenRect = getVisibleRect();
@@ -408,8 +408,8 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 		}
 		
 		gc.dispose();
-		time = System.currentTimeMillis()-time;
-		System.out.println("Paint component: " + new DecimalFormat("##.####").format(time/1000.0) + " ms");
+//		time = System.currentTimeMillis()-time;
+//		System.out.println("Paint component: " + new DecimalFormat("##.####").format(time/1000.0) + " ms");
 	}
 	
 	public void redraw() {

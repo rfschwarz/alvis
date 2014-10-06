@@ -21,10 +21,12 @@ public class MAFactory {
     
     public static MultipleAlignment createMultipleAlignment() {
         return new MultipleAlignmentCached(new SimpleAlignmentCache());
+//		return new MultipleAlignment();
     }
     
     public static MultipleAlignment createMultipleAlignment(ArrayList<Sequence> sequences) {
         return new MultipleAlignmentCached(new SimpleAlignmentCache(),sequences);
+//		return new MultipleAlignment(sequences);
     }
     
     

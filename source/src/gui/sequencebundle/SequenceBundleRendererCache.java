@@ -28,6 +28,8 @@ final public class SequenceBundleRendererCache {
 	private Rectangle sequenceLastRect;
 	private Rectangle selectionLastRect;
 	int[] selectionIndices;
+	private boolean okToStartSequenceRenderer = true;
+	private boolean okToStartSelectionRenderer = true;
 	
 	public SequenceBundleRendererCache(JSequenceBundle bundle) {
 		this.renderer = bundle.bundleRenderer;
@@ -72,22 +74,28 @@ final public class SequenceBundleRendererCache {
 			int colFrom = renderer.xToColumn(bounds.x+1);
 			int colTo = renderer.xToColumn(bounds.x + bounds.width);
 			
-			// render sequences in area
-			SequenceBundleRendererListener sbrl = new SequenceBundleRendererAdapter() {
-				@Override
-				public void renderingFinished(SequenceBundleRendererEvent e) {
-					renderer.removeSequenceBundleRendererListener(this);
-					selectionCachedArea.add(requestedArea);
-					selectionScreenCache = subImage(selectionImage, rect);
-					bundle.repaint();
-				}
+			if (okToStartSelectionRenderer) {
+				okToStartSelectionRenderer = false;
+				// render sequences in area
+				SequenceBundleRendererListener sbrl = new SequenceBundleRendererAdapter() {
+					@Override
+					public void renderingFinished(SequenceBundleRendererEvent e) {
+						renderer.removeSequenceBundleRendererListener(this);
+						selectionCachedArea.add(requestedArea);
+//						selectionScreenCache = subImage(selectionImage, rect);
+						selectionLastRect = new Rectangle();
+						bundle.repaint();
+						okToStartSelectionRenderer=true;
+					}
 
-				@Override
-				public void renderingCancelled(SequenceBundleRendererEvent e) {
-				}
-			};
-			renderer.addSequenceBundleRendererListener(sbrl);
-			renderer.renderSelectedSequences(selectionImage, selectionIndices, colFrom, colTo);
+					@Override
+					public void renderingCancelled(SequenceBundleRendererEvent e) {
+						okToStartSelectionRenderer=true;
+					}
+				};
+				renderer.addSequenceBundleRendererListener(sbrl);
+				renderer.renderSelectedSequences(selectionImage, selectionIndices, colFrom, colTo);
+			}
 		}
 		
 		BufferedImage result;//= subImage(sequenceImage[group], rect);
@@ -111,24 +119,30 @@ final public class SequenceBundleRendererCache {
 			int colFrom = renderer.xToColumn(bounds.x+1);
 			int colTo = renderer.xToColumn(bounds.x + bounds.width);
 			
-			// render sequences in area
-			SequenceBundleRendererListener sbrl = new SequenceBundleRendererAdapter() {
-				@Override
-				public void renderingFinished(SequenceBundleRendererEvent e) {
-					renderer.removeSequenceBundleRendererListener(this);
-					sequenceCachedArea.add(requestedArea);
-					for (int i=0;i<renderer.numberOfGroups;i++) {
-						sequenceScreenCache[i] = subImage(sequenceImage[i], rect);
+			if (okToStartSequenceRenderer) {
+				okToStartSequenceRenderer = false;
+				// render sequences in area
+				SequenceBundleRendererListener sbrl = new SequenceBundleRendererAdapter() {
+					@Override
+					public void renderingFinished(SequenceBundleRendererEvent e) {
+						renderer.removeSequenceBundleRendererListener(this);
+						sequenceCachedArea.add(requestedArea);
+//						for (int i=0;i<renderer.numberOfGroups;i++) {
+//							sequenceScreenCache[i] = subImage(sequenceImage[i], rect);
+//						}
+						sequenceLastRect = new Rectangle();
+						bundle.repaint();
+						okToStartSequenceRenderer = true;
 					}
-					bundle.repaint();
-				}
 
-				@Override
-				public void renderingCancelled(SequenceBundleRendererEvent e) {
-				}
-			};
-			renderer.addSequenceBundleRendererListener(sbrl);
-			renderer.renderSequences(sequenceImage, colFrom, colTo, SequenceBundleRenderer.RenderingStrategy.FRAGMENT_RENDERER);
+					@Override
+					public void renderingCancelled(SequenceBundleRendererEvent e) {
+						okToStartSequenceRenderer = true;
+					}
+				};
+				renderer.addSequenceBundleRendererListener(sbrl);
+				renderer.renderSequences(sequenceImage, colFrom, colTo, SequenceBundleRenderer.RenderingStrategy.FRAGMENT_RENDERER);
+			}
 		}
 		BufferedImage[] result;//= subImage(sequenceImage[group], rect);
 		if (!sequenceLastRect.equals(rect)) {
