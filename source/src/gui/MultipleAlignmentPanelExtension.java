@@ -262,7 +262,7 @@ public class MultipleAlignmentPanelExtension extends MultipleAlignmentPanel{
 	@Override
 	public void setAlignment(MultipleAlignment alignment) {
 		super.setAlignment(alignment); 
-		searchPanel.setSequenceSearcher(new AQLSequenceSearcher(alignment.getSequences()));
+		searchPanel.setSequenceSearcher(new AQLSequenceSearcher(alignment.getSequences(), this.getVisibilityModel()));
 		lstSequences.clearSelection();
 		listModel.setModel(alignment);
 		getAlignmentView().getSelectionModel().deselectAll();

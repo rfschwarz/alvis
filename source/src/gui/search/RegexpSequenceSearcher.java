@@ -40,6 +40,7 @@ public class RegexpSequenceSearcher implements SequenceSearcher{
 		this.pattern = Pattern.compile(regexp, Pattern.CASE_INSENSITIVE);
 	}
 
+	@Override
 	public int[] search() {
 		boolean[] matches = new boolean[sequences.size()];
 		int i = 0;

@@ -58,6 +58,8 @@ import de.biozentrum.bioinformatik.color.ColorModelListener;
 import de.biozentrum.bioinformatik.sequence.SequenceAlphabet;
 import de.biozentrum.bioinformatik.sequence.SequenceColorModel;
 import java.awt.FontMetrics;
+import java.awt.font.FontRenderContext;
+import java.awt.font.GlyphVector;
 import java.beans.PropertyChangeSupport;
 
 /**
@@ -184,11 +186,11 @@ public class MultipleAlignmentView extends JPanel implements AlignmentEditor, Ke
 //			sizeToFit();
 //			Rectangle rect = convertToRectangle( translateFromScreenRect( getVisibleRect() )  );
 //			
-//			double width =  rect.getWidth();
-//			double height = rect.getHeight();
+//			double targetWidth =  rect.getWidth();
+//			double targetHeight = rect.getHeight();
 //			
-//			double distX = (width / 2);
-//			double distY = (height / 2);
+//			double distX = (targetWidth / 2);
+//			double distY = (targetHeight / 2);
 //			
 //			
 //			
@@ -196,23 +198,23 @@ public class MultipleAlignmentView extends JPanel implements AlignmentEditor, Ke
 //			double yAdjust = (( distY + centerY ) - alignment.getSequenceCount()); 
 //			
 //			if ( xAdjust > 0 )
-//				width -= xAdjust;
+//				targetWidth -= xAdjust;
 //			if ( yAdjust > 0 )
-//				height -= yAdjust;
+//				targetHeight -= yAdjust;
 //			
 //			double minX = (centerX - distX);
 //			double minY = (centerY - distY);
 //			
 //			if ( minX < 0 ) {
-//				width += minX;
+//				targetWidth += minX;
 //				minX = 0;
 //			}
 //				
 //			if ( minY < 0 ) {
-//				height += minY;
+//				targetHeight += minY;
 //				minY = 0;
 //			}
-//			Rectangle newRect =  new Rectangle( (int)minX, (int)minY, (int)width, (int)height );	
+//			Rectangle newRect =  new Rectangle( (int)minX, (int)minY, (int)targetWidth, (int)targetHeight );	
 //			showRect( newRect );
 //		}
 		
@@ -246,7 +248,7 @@ public class MultipleAlignmentView extends JPanel implements AlignmentEditor, Ke
 		this.alignment.addAlignmentListener( logoView );
 			
 		sizeToFit();
-		//this.headerView.setPreferredSize( new Dimension( width, (int)headerView.getPreferredSize().getHeight() ) );
+		//this.headerView.setPreferredSize( new Dimension( targetWidth, (int)headerView.getPreferredSize().getHeight() ) );
 //		if (alignment.getAlphabet().equals( SequenceAlphabet.AMINOACIDS ) )
 //			setSequenceColorModel( SequenceColorModel.AMINOACID_MODEL);
 //		else if (alignment.getAlphabet().equals( SequenceAlphabet.RNA_STRUCTURE ) )
@@ -809,7 +811,7 @@ public class MultipleAlignmentView extends JPanel implements AlignmentEditor, Ke
 		alignment.pack();
 		
 		int height = alignment.getSequenceCount() * (getCharBoxSize().height + 3);
-		//int width = (int) ((alignment.getLength() - 2) * (getCharBoxSize() + 2) + 2 + 2 * ((1.5 *getCharBoxSize()) + 2));
+		//int targetWidth = (int) ((alignment.getLength() - 2) * (getCharBoxSize() + 2) + 2 + 2 * ((1.5 *getCharBoxSize()) + 2));
 		int width = alignment.getLength() * (getCharBoxSize().width + 2);
 		this.setPreferredSize( new Dimension( width, height ) );
 		this.setMaximumSize( new Dimension( width, height ) );
@@ -1161,20 +1163,13 @@ public class MultipleAlignmentView extends JPanel implements AlignmentEditor, Ke
 			
 			public void draw( Graphics2D g2, int colFrom, int colTo ) {
 				if( showLogo && font.getSize() > 8) {
-				
-				g2.setFont( font);
-//				if ( colFrom == 0 )
-//					g2.translate( getCharBoxSize() / 2, 0 );
-				
-				for ( int i = colFrom; i <= colTo; i++ ) {
-					drawLogo( g2, i);
-					g2.translate( getCharBoxSize().width + 2,0 );
-				}
+					g2.setFont( font);
+					for ( int i = colFrom; i <= colTo; i++ ) {
+						drawLogo( g2, i);
+						g2.translate( getCharBoxSize().width + 2,0 );
+					}
 				}
 				else{
-//					if ( colFrom == 0 )
-//						g2.translate( getCharBoxSize() / 2 -1, 0 );
-					
 					for ( int i = colFrom; i <= colTo; i++ ) {
 						
 						double conservation = this.conservation.get(i);
@@ -1211,23 +1206,23 @@ public class MultipleAlignmentView extends JPanel implements AlignmentEditor, Ke
 			for ( int i = 0; i < alphabet.size(); i++ ) {
 				Character c = (Character) alphabet.characterAt( i );
 				
-				double value = (double)getCharCount( column, c ) / (double)alignment.getSequenceCount();			
-				if ( c.charValue() == '-' || value == 0 )
+				double relFreq = (double)getCharCount( column, c ) / (double)alignment.getSequenceCount();			
+				if ( c.charValue() == '-' || relFreq == 0 )
 					continue;
 				
-				h += value * log2( value );
+				h += relFreq * log2(relFreq );
 				int j = 0;
 				for ( j= 0; j < characters.size(); j++ ) {
-					if (((Double)charToValue.get( characters.get(j) )).doubleValue() > value )
+					if (((Double)charToValue.get( characters.get(j) )).doubleValue() > relFreq )
 						break;
 				}
 				characters.add( j, c );
-				charToValue.put( c, new Double(value) );
+				charToValue.put(c, new Double(relFreq) );
 			}
 			h = -h;
 			cache.add( column, charToValue);
 			hCache.add( column, h);
-			if (h>maxH) {
+			if (h > maxH) {
 				maxH = h;
 			}
 			characterCache.add( column, characters);
@@ -1257,32 +1252,34 @@ public class MultipleAlignmentView extends JPanel implements AlignmentEditor, Ke
 		public void drawLogo( Graphics2D g2, int column ) {
 			g2 = (Graphics2D)g2.create();
 			g2.setFont(g2.getFont().deriveFont(12.0f));
-			FontMetrics metrics = g2.getFontMetrics(g2.getFont());			
+			FontRenderContext frc = g2.getFontRenderContext();
 			SequenceAlphabet alphabet = alignment.getAlphabet();
 			ArrayList<Character> characters = characterCache.get(column);
 			if (maxH==0) maxH=1;
-			double r = (log2( alphabet.size()-1 ) - hCache.get( column)) * getLogoHeight()/maxH;
+			double r = (log2( alphabet.size()-1 ) - hCache.get( column));
+			double rscaled = r * getLogoHeight()/(log2(alphabet.size()-1 - maxH));
 			g2.translate( 0, getLogoHeight());
-			for ( int i = 0; i < characters.size(); i++ ) {
-				Character c = characters.get( i );
+			for (Character c : characters) {
 				String s = String.valueOf( c.charValue() );
 				double value = cache.get(column).get(c);
-				double height = value * r;
-				int width = (getCharBoxSize().width-6);
-				Rectangle2D bounds = metrics.getStringBounds(s, g2);
-				double widthScale = width / bounds.getWidth();
-				double heightScale = height / (bounds.getHeight()-4); // don't know why -4, found it empirically, seems like fontmetrics isn't exact
+				double targetHeight = value * rscaled;
+				int targetWidth = (getCharBoxSize().width-6);
+				GlyphVector gv = g2.getFont().createGlyphVector(frc, s);				
+				Rectangle bounds = gv.getPixelBounds(frc, 0, 0);
+				double widthScale = targetWidth / bounds.getWidth();
+				double heightScale = targetHeight / (bounds.getHeight());
 				
-				g2.setColor( colorModel.getColorForChar( c.charValue() ));
-				double xpos = ((getCharBoxSize().width + 2 - width) / 2.0 - 1);
+				g2.setColor( colorModel.getColorForChar(c));
+				double xpos = (getCharBoxSize().width + 2 - targetWidth) / 2.0 + 1;
 
 				AffineTransform old = g2.getTransform();
 				g2.translate(xpos, 0);				
+//				g2.drawRect(0, 0-(int)targetHeight, targetWidth, (int)targetHeight);
 				g2.scale( widthScale,  heightScale);
-				g2.drawString( s, 0, 0 );
+				g2.drawString( s, -bounds.x, 0 );
 				g2.setTransform(old);
 				
-				g2.translate(0, -height );
+				g2.translate(0, -targetHeight - 1 );
 			}
 			g2.dispose();
 		}

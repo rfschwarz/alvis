@@ -1,5 +1,7 @@
 package de.biozentrum.bioinformatik.alignment.visibility;
 
+import com.general.utils.GUIutils;
+import com.general.utils.GeneralUtils;
 import de.biozentrum.bioinformatik.alignment.visibility.AlignmentVisibilityChangedEvent.Visibility;
 import java.awt.Rectangle;
 import javax.swing.DefaultListSelectionModel;
@@ -59,6 +61,11 @@ public class SequenceVisibilityModel implements AlignmentVisibilityModel, ListSe
 	@Override
 	public boolean isVisible(int sequence, int column) {
 		return !delegate.isSelectedIndex(sequence);
+	}
+	
+	public int[] getInvisibleIndices() {
+		int[] selected = GUIutils.getSelectedIndices(delegate);
+		return selected;
 	}
 	
 	@Override

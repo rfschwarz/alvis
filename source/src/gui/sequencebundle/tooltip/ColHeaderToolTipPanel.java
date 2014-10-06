@@ -83,8 +83,9 @@ public class ColHeaderToolTipPanel extends SBToolTipPanel{
 
 	private void fillDatasets() {
 		for (int col=0;col<view.getAlignment().getLength();col++) {
-			Map<Character, Integer> counts = view.getAlignment().getSymbolCounts(col);
-			datasets.add(counts);
+//			Map<Character, Integer> counts = view.getAlignment().getSymbolCounts(col);
+//			datasets.add(counts);
+			datasets.add(null);
 		}	
 	}
 
@@ -125,6 +126,10 @@ public class ColHeaderToolTipPanel extends SBToolTipPanel{
 			g.drawLine(xMargin + yLegendWidth, ypos, plotWidth-xMargin, ypos);
 		}
 		Map<Character, Integer> data = datasets.get(view.getCurrentMouseGridPoint().x);
+		if (data==null) {
+			data = view.getAlignment().getSymbolCounts(view.getCurrentMouseGridPoint().x);
+			datasets.set(view.getCurrentMouseGridPoint().x, data);
+		}
 		for (int i=0;i<=view.getAlphabet().size();i++){
 			Character c;
 			if (i==view.getAlphabet().size()) {

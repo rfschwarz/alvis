@@ -14,6 +14,7 @@ import alvis.aql.ASTStart;
 import alvis.aql.ParseException;
 import alvis.aql.TokenMgrError;
 import com.general.utils.GeneralUtils;
+import de.biozentrum.bioinformatik.alignment.visibility.SequenceVisibilityModel;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -27,9 +28,11 @@ public class AQLSequenceSearcher implements SequenceSearcher{
 	private List<List<Range<Integer>>> sequenceHits;
 	private String searchString;
 	private ASTStart root;
+	private final SequenceVisibilityModel visibilityModel;
 
-	public AQLSequenceSearcher(List<Sequence> sequences) {
+	public AQLSequenceSearcher(List<Sequence> sequences, SequenceVisibilityModel visibilityModel) {
 		this.sequences = sequences;
+		this.visibilityModel = visibilityModel;
 		this.sequenceHits = new ArrayList<>(sequences.size());
 	}
 	
@@ -72,14 +75,19 @@ public class AQLSequenceSearcher implements SequenceSearcher{
 		this.sequenceHits.clear();
 		boolean[] matches = new boolean[sequences.size()];
 		
-		int i=0;
-		for (Sequence s:sequences) {
-			AQLSelectionVisitor visitor = new AQLSelectionVisitor(matchingSubstring);
-			boolean testval = (boolean) visitor.visit(root, s);
-			matches[i++] = testval;
-			if (testval) {
-				this.sequenceHits.add(visitor.getSequenceHits());				
+		for (int i=0;i<sequences.size();i++) {
+			Sequence s = sequences.get(i);
+			if (this.visibilityModel.isVisible(i, 0)) {
+				AQLSelectionVisitor visitor = new AQLSelectionVisitor(matchingSubstring);
+				boolean testval = (boolean) visitor.visit(root, s);
+				matches[i] = testval;
+				if (testval) {
+					this.sequenceHits.add(visitor.getSequenceHits());				
+				} else {
+					this.sequenceHits.add(new ArrayList<Range<Integer>>());
+				}
 			} else {
+				matches[i] = false;
 				this.sequenceHits.add(new ArrayList<Range<Integer>>());
 			}
 		}
