@@ -98,13 +98,13 @@ public class SequenceBundleConfig implements Serializable {
 
 	char gapChar = '-';
 	int bundleIndent = 150;
-	int cellWidth = 40;
-	int maxBundleWidth = 15;	
+	int cellWidth = 60;
+	int maxBundleWidth = 16;	
 	int cellHeight = maxBundleWidth + 4;
 	int dpi = (int)DEFAULT_DPI;
-	int tangL = 20;
-	int tangR = 20;
-	float horizontalExtent = 0.4f;
+	int tangL = 18;
+	int tangR = 18;
+	float horizontalExtent = 0.33f;
 	boolean selectionEnabled = true;
 	boolean automaticRedraw = true;
 	boolean showingConsensus = false;

@@ -52,6 +52,7 @@ final public class SequenceBundleRendererCache {
 
 	private Rectangle adjustVisibleRect(Rectangle rect) {
 		// first adjust the requested rect so it starts and ends on a column and is wider than the requested rect
+		rect.y = 0;
 		rect.height = renderer.getDrawingAreaHeight(); // caching only width atm
 		
 		Rectangle adjustedRect = new Rectangle(rect);
