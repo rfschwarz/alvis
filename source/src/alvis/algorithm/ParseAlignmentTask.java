@@ -180,6 +180,7 @@ public class ParseAlignmentTask extends SwingWorker<AlignmentParserResults, Void
 
 	@Override
 	public void done() {
+		progressable.setState(Progressable.STATE_IDLE);
 	}
 
 	/**

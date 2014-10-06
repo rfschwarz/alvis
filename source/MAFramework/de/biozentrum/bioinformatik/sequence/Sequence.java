@@ -196,6 +196,5 @@ public class Sequence  implements Serializable{
 //		System.out.println("hashcode [" + this.sequence + "/" + this.name + "] = [" + Objects.hashCode(this.sequence) + "/" + Objects.hashCode(this.name) + "] = " + hash);
 		return hash;
 	}
-	
-	
+
 }

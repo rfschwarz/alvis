@@ -82,8 +82,7 @@ final public class SequenceBundleRendererCache {
 					public void renderingFinished(SequenceBundleRendererEvent e) {
 						renderer.removeSequenceBundleRendererListener(this);
 						selectionCachedArea.add(requestedArea);
-//						selectionScreenCache = subImage(selectionImage, rect);
-						selectionLastRect = new Rectangle();
+						selectionLastRect = new Rectangle(); // clear screen cache
 						bundle.repaint();
 						okToStartSelectionRenderer=true;
 					}
@@ -127,10 +126,7 @@ final public class SequenceBundleRendererCache {
 					public void renderingFinished(SequenceBundleRendererEvent e) {
 						renderer.removeSequenceBundleRendererListener(this);
 						sequenceCachedArea.add(requestedArea);
-//						for (int i=0;i<renderer.numberOfGroups;i++) {
-//							sequenceScreenCache[i] = subImage(sequenceImage[i], rect);
-//						}
-						sequenceLastRect = new Rectangle();
+						sequenceLastRect = new Rectangle(); // clear screen cache
 						bundle.repaint();
 						okToStartSequenceRenderer = true;
 					}

@@ -5,11 +5,15 @@
  */
 package de.biozentrum.bioinformatik.sequence;
 
+import de.biozentrum.bioinformatik.sequence.events.SequenceListener;
 import de.biozentrum.bioinformatik.sequence.selection.DefaultSequenceSelectionModel;
+import java.io.IOException;
+import java.io.ObjectInputStream;
+import java.io.Serializable;
+import java.util.ArrayList;
 import java.util.Objects;
 import java.util.regex.Matcher;
 import org.biojava.bio.BioException;
-import org.biojava.bio.seq.impl.SimpleSequence;
 import org.biojava.bio.seq.io.SymbolTokenization;
 import org.biojava.bio.symbol.AbstractSymbolList;
 import org.biojava.bio.symbol.IllegalSymbolException;
@@ -19,7 +23,9 @@ import org.biojava.bio.symbol.SymbolList;
  *	Immutable sequence adapter
  * @author Roland Schwarz <rfs32@cam.ac.uk>
  */
-public class BiojavaSequenceAdapter extends Sequence{
+public class BiojavaSequenceAdapter extends Sequence implements Serializable{
+	private final static long serialVersionUID=1L;
+	
 	final SymbolList delegate;
 	private final SymbolTokenization token;
 	private int hashCache;
@@ -38,6 +44,12 @@ public class BiojavaSequenceAdapter extends Sequence{
 		this(sl, sl.getName(), toUpperCase);
 	}
 
+	private void readObject(ObjectInputStream in) throws IOException, ClassNotFoundException {
+        in.defaultReadObject();
+		this.listeners = new ArrayList<>();
+		this.selectionModel = new DefaultSequenceSelectionModel( this );
+    }	
+	
 	@Override
 	public char charAt(int position) {
 		try {

@@ -11,13 +11,17 @@ import de.biozentrum.bioinformatik.sequence.SequenceColorModel;
 import java.awt.Color;
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
+import java.io.IOException;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
+import java.io.Serializable;
 import java.util.Objects;
 
 /**
  *
  * @author Roland Schwarz (rfs32@cam.ac.uk)
  */
-public class SequenceBundleColorModel{
+public class SequenceBundleColorModel implements Serializable{
 	private static final long serialVersionUID=1l;
 	
 	public static final int SELECTION_COLOR=-1;
@@ -59,7 +63,7 @@ public class SequenceBundleColorModel{
 	Color consensusColor;
 	ColorModel<Integer> groupColors;
 	SequenceColorModel alphabetColors;
-	private final transient PropertyChangeSupport propertyChangeSupport = new java.beans.PropertyChangeSupport(this);
+	private transient PropertyChangeSupport propertyChangeSupport = new java.beans.PropertyChangeSupport(this);
 	
 	public SequenceBundleColorModel() {
 		groupColors = new ColorModel();
@@ -273,4 +277,13 @@ public class SequenceBundleColorModel{
 		propertyChangeSupport.removePropertyChangeListener(propertyName, listener);
 	}
 
+	private void readObject(ObjectInputStream in) throws IOException, ClassNotFoundException {
+        in.defaultReadObject();
+		propertyChangeSupport = new PropertyChangeSupport(this);
+    }	
+
+	private void writeObject(ObjectOutputStream out) throws IOException {
+		out.defaultWriteObject();
+	}
+	
 }

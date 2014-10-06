@@ -98,7 +98,7 @@ public class DefaultAlignmentSelectionModel implements AlignmentSelectionModel, 
 	}
 	
 	public void deselectAll() {
-		if ( isDeselected( new Rectangle(0,0,alignment.getLength(),alignment.getSequenceCount()), false )) {
+		if (alignment.getLength()==0 || alignment.getSequenceCount()==0 || isDeselected( new Rectangle(0,0,alignment.getLength(),alignment.getSequenceCount()), false )) {
 			return;
 		}
 		
