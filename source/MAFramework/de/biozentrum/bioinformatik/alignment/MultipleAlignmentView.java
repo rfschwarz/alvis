@@ -1274,7 +1274,6 @@ public class MultipleAlignmentView extends JPanel implements AlignmentEditor, Ke
 
 				AffineTransform old = g2.getTransform();
 				g2.translate(xpos, 0);				
-//				g2.drawRect(0, 0-(int)targetHeight, targetWidth, (int)targetHeight);
 				g2.scale( widthScale,  heightScale);
 				g2.drawString( s, -bounds.x, 0 );
 				g2.setTransform(old);

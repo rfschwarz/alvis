@@ -171,7 +171,7 @@ public final class MainFrame extends javax.swing.JFrame {
 		progressView.setAnchor(panMain, ProgressView.ANCHOR_BOTTOM | ProgressView.ANCHOR_INSIDE_X | ProgressView.ANCHOR_INSIDE_Y | ProgressView.ANCHOR_RIGHT);
 		
 		splitMain = new JSplitPane(JSplitPane.VERTICAL_SPLIT);
-		splitMain.setResizeWeight(0.5);
+		splitMain.setResizeWeight(0.8);
 		splitMain.setDividerSize(8);
 		alignmentPanel = new MultipleAlignmentPanelExtension();
 		alignmentPanel.setFont(AlvisResources.DEFAULT_FONT);
@@ -888,6 +888,7 @@ public final class MainFrame extends javax.swing.JFrame {
 				phyloWidget.update();
 			}
 			groupsPanel.setSequences(newvalue);			
+			splitMain.setDividerLocation(bundleView.getPreferredSize().height + 1);
 		}
 	}
 	
