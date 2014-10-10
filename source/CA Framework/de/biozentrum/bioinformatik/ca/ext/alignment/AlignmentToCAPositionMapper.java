@@ -139,11 +139,11 @@ public class AlignmentToCAPositionMapper implements CAExtension, CADataListener,
 	}
 
 	private void selectInAlignment(int dataPosition, boolean select) {
-		int column = fisherScores.columnToHMMPosition(dataPosition) + 1;
+		int column = fisherScores.columnToHMMPosition(dataPosition);
 		Symbol sym = fisherScores.getSymbolForColumn(dataPosition);
 		String textSymbol="-";
 		try {
-			textSymbol = fisherScores.getAlphabet().getTokenization("token").tokenizeSymbol(sym);
+			textSymbol = fisherScores.getAlphabet().getTokenization("token").tokenizeSymbol(sym).toUpperCase();
 		} catch (BioException ex) {
 			Logger.getLogger(AlignmentToCAPositionMapper.class.getName()).log(Level.SEVERE, null, ex);
 		}
