@@ -826,7 +826,9 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 	}	
 	
 	public void clearSelection() {
+		alignmentSelectionModel.begin();
 		alignmentSelectionModel.deselectAll();
+		alignmentSelectionModel.end();
 		gridSelectionModel.clearSelection();
 		sequenceSelectionModel.clearSelection();
 	}

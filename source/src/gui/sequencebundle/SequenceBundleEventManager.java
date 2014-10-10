@@ -215,6 +215,7 @@ public class SequenceBundleEventManager {
 			if (!p.isWithinGrid()) return;
 			
 			noAlignmentSelectionEvents = true;
+			view.alignmentSelectionModel.begin();
 			boolean remove = !view.gridSelectionModel.isSelectedCell(p);
 			int[] seqIdx = gridPointToSequenceIndices(p);
 			for (int i=0;i<seqIdx.length;i++) {
@@ -228,6 +229,7 @@ public class SequenceBundleEventManager {
 					}
 				}
 			}
+			view.alignmentSelectionModel.end();
 			noAlignmentSelectionEvents=false;
 		}
 		

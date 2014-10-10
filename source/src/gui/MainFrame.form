@@ -237,6 +237,11 @@
                 <Property name="text" type="java.lang.String" value="Compute alignment kernel"/>
               </Properties>
             </MenuItem>
+            <MenuItem class="javax.swing.JMenuItem" name="mnuAnalysisCA">
+              <Properties>
+                <Property name="text" type="java.lang.String" value="Correspondence Analysis"/>
+              </Properties>
+            </MenuItem>
             <MenuItem class="javax.swing.JPopupMenu$Separator" name="jSeparator11">
             </MenuItem>
             <MenuItem class="javax.swing.JMenuItem" name="mnuToolsIdentifySitesForGrouping">

@@ -103,12 +103,10 @@ public class MACharacterRenderer {
 		
 		if ( selected ) {
 			
-			g.setColor( color);
+			g.setColor( Color.BLACK );
 			g.fill( shapes[ state ] );
 			
-		}
-		else {
-			
+		} else {	
 			BufferedImage buffer = (BufferedImage) cache.get( color );
 			if ( buffer == null ) {
 				buffer = GraphicsEnvironment.getLocalGraphicsEnvironment().getDefaultScreenDevice().getDefaultConfiguration().createCompatibleImage(size.width, size.height);

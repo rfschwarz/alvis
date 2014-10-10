@@ -259,22 +259,20 @@ public final class SequenceBundleRenderer {
 		int ngroups = groupIDs.size();
 		alpha = new int[ngroups];
 		int maxSequencesPerCell[]=new int[ngroups];
-		int visCount = view.getAlignment().getSequenceCount() - bundleConfig.sequenceVisibilityModel.getInvisibleIndices().length;
-		int[] visibleSequenceIndices = new int[visCount];
 		
 		
 		for (int j=0;j<groupIDs.size();j++){
 			for (int i=0;i<view.getAlignment().getLength();i++){
 				int[] sequenceIndices = groupIndexToSequenceIndices[j];
 
-				int count=0;
+				ArrayList<Integer> visibleSequenceIndices = new ArrayList(sequenceIndices.length);
 				for (int seq:sequenceIndices) {
 					if (bundleConfig.sequenceVisibilityModel.isVisible(seq, i)) {
-						visibleSequenceIndices[count++]=seq;
+						visibleSequenceIndices.add(seq);
 					}
 				}
-				
-				Map<Character, Integer> counts = view.getAlignment().getSymbolCounts(i, visibleSequenceIndices);
+				int[] tmp = GeneralUtils.integerArrayToInt(visibleSequenceIndices.toArray(new Integer[]{}));
+				Map<Character, Integer> counts = view.getAlignment().getSymbolCounts(i, tmp);
 				try{
 					int newmax = Collections.max(counts.values());
 					if (newmax>maxSequencesPerCell[j]){

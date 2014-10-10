@@ -51,6 +51,7 @@ import gui.actions.ActionSequencesShowAll;
 import gui.actions.ActionSequencesShowSelected;
 import gui.actions.ActionSequencesSort;
 import gui.actions.ActionAnalysisBuildTree;
+import gui.actions.ActionAnalysisCA;
 import gui.actions.ActionAnalysisIdentifySitesForGrouping;
 import gui.actions.ActionAnalysisTrainHMM;
 import gui.actions.ActionViewGroupings;
@@ -356,6 +357,7 @@ public final class MainFrame extends javax.swing.JFrame {
 		mnuSequencesSort.setAction(new ActionSequencesSort(alvis.getDataModel(), progressView, phyloWidget));
 		mnuSequencesComputeFisherKernel.setAction(new ActionAnalysisComputeFisherKernel(alvis.getDataModel(), this));
 		mnuSequencesComputeAlignmentKernel.setAction(new ActionAnalysisComputeAlignmentKernel(alvis.getDataModel(), this));
+		mnuAnalysisCA.setAction(new ActionAnalysisCA(alvis.getDataModel(), this));
 		groupsPanel.setSequenceGroups(alvis.getDataModel().getSequenceGroups());		
 		groupsPanel.setSequenceBundleColorModel(alvis.getDataModel().getSequenceBundleConfig().getColorModel());		
 		alignmentPanel.setSequenceGroups(alvis.getDataModel().getSequenceGroups()); 
@@ -484,6 +486,7 @@ public final class MainFrame extends javax.swing.JFrame {
         mnuToolsRetrainHMM = new javax.swing.JMenuItem();
         mnuSequencesComputeFisherKernel = new javax.swing.JMenuItem();
         mnuSequencesComputeAlignmentKernel = new javax.swing.JMenuItem();
+        mnuAnalysisCA = new javax.swing.JMenuItem();
         jSeparator11 = new javax.swing.JPopupMenu.Separator();
         mnuToolsIdentifySitesForGrouping = new javax.swing.JMenuItem();
         mnuSequencesAutoAssign = new javax.swing.JMenuItem();
@@ -635,6 +638,9 @@ public final class MainFrame extends javax.swing.JFrame {
 
         mnuSequencesComputeAlignmentKernel.setText("Compute alignment kernel");
         mnuTools.add(mnuSequencesComputeAlignmentKernel);
+
+        mnuAnalysisCA.setText("Correspondence Analysis");
+        mnuTools.add(mnuAnalysisCA);
         mnuTools.add(jSeparator11);
 
         mnuToolsIdentifySitesForGrouping.setText("Identify sites");
@@ -687,6 +693,7 @@ public final class MainFrame extends javax.swing.JFrame {
     private javax.swing.JPopupMenu.Separator jSeparator7;
     private javax.swing.JPopupMenu.Separator jSeparator8;
     private javax.swing.JPopupMenu.Separator jSeparator9;
+    private javax.swing.JMenuItem mnuAnalysisCA;
     private javax.swing.JMenu mnuBundle;
     private javax.swing.JCheckBoxMenuItem mnuBundleAutoRedraw;
     private javax.swing.JMenuItem mnuBundleClearColumnAnnotations;
@@ -737,6 +744,10 @@ public final class MainFrame extends javax.swing.JFrame {
     private javax.swing.JCheckBoxMenuItem mnuViewGroupings;
     private javax.swing.JCheckBoxMenuItem mnuViewTree;
     // End of variables declaration//GEN-END:variables
+
+	public MultipleAlignmentPanelExtension getAlignmentPanel() {
+		return alignmentPanel;
+	}
 
 	private class BundleConfigPropertyHandler implements PropertyChangeListener {
 

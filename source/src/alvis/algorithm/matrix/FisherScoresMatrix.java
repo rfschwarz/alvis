@@ -52,4 +52,23 @@ public class FisherScoresMatrix extends DoubleMatrix implements Serializable {
 		return columnHeader;
 	}
 	
+	public int columnToHMMPosition(int index) {
+		return index / alphabet.size();
+	}
+	
+	public int hmmPositionToColumn(int index, Symbol sym) {
+		int from = index * alphabet.size();
+		int to = (index+1) * alphabet.size();
+		if (from<0 || to>columnHeader.length) {
+			return -1;
+		}
+		
+		for (int i=from;i<to;i++) {
+			if (columnHeader[i].equals(sym)) {
+				return i;
+			}
+		}
+		
+		return -1;
+	}
 }
