@@ -147,7 +147,7 @@ public class AlignmentToCAPositionMapper implements CAExtension, CADataListener,
 		} catch (BioException ex) {
 			Logger.getLogger(AlignmentToCAPositionMapper.class.getName()).log(Level.SEVERE, null, ex);
 		}
-		column = getMAColumn(column);
+		column = getMAColumn(column+1);
 		int row=0;
 		for (Sequence s:alignment) {
 			if (s.charAt(column)==textSymbol.charAt(0)) {
