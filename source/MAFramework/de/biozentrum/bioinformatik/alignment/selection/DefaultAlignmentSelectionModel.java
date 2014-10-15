@@ -18,6 +18,8 @@ import de.biozentrum.bioinformatik.sequence.Sequence;
 import de.biozentrum.bioinformatik.sequence.selection.SequenceSelectionEvent;
 import de.biozentrum.bioinformatik.sequence.selection.SequenceSelectionListener;
 import de.biozentrum.bioinformatik.sequence.selection.SequenceSelectionModel;
+import java.util.HashMap;
+import java.util.Map;
 
 /**
  * @author pseibel
@@ -29,12 +31,15 @@ public class DefaultAlignmentSelectionModel implements AlignmentSelectionModel, 
 	
 	protected MultipleAlignment alignment;
 	protected ArrayList<AlignmentSelectionListener> listeners;
+	protected Map<SequenceSelectionModel, Integer> indexCache = new HashMap<>();
 	
 	public DefaultAlignmentSelectionModel( MultipleAlignment alignment ) {
 		this.alignment = alignment;
-		listeners = new ArrayList<AlignmentSelectionListener>();
-		for (Sequence sequence : alignment) {
+		listeners = new ArrayList<>();
+		for (int i=0;i<alignment.getSequenceCount();i++) {
+			Sequence sequence = alignment.getSequence(i);
 			sequence.getSelectionModel().addSequenceSelectionListener(this);
+			indexCache.put(sequence.getSelectionModel(), i);
 		}
 	}
 
@@ -155,13 +160,14 @@ public class DefaultAlignmentSelectionModel implements AlignmentSelectionModel, 
 		if ( e.getSource().equals( this ))
 			return;
 		
-		int seq = -1;
-		for ( int i = 0; i < alignment.getSequenceCount(); i++) {
-			if ( alignment.getSequence( i).getSelectionModel().equals( e.getSource())) {
-				seq = i;
-				break;
-			}
-		}
+//		int seq = -1;
+//		for ( int i = 0; i < alignment.getSequenceCount(); i++) {
+//			if ( alignment.getSequence( i).getSelectionModel().equals( e.getSource())) {
+//				seq = i;
+//				break;
+//			}
+//		}
+		int seq = indexCache.get((SequenceSelectionModel)e.getSource());
 		
 		AlignmentSelectionEvent ev = new AlignmentSelectionEvent( this, null, new Rectangle( e.getRange().getStart(), seq, e.getRange().getEnd() - e.getRange().getStart() + 1, 1), e.getType());
 		fireSelectionChanged( ev );

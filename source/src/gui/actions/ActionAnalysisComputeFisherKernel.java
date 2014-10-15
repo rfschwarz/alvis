@@ -13,6 +13,7 @@ import gui.MainFrame;
 import java.awt.event.ActionEvent;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
+import java.util.concurrent.CancellationException;
 import java.util.concurrent.ExecutionException;
 import javax.swing.AbstractAction;
 import javax.swing.SwingWorker;
@@ -48,7 +49,7 @@ public class ActionAnalysisComputeFisherKernel extends AbstractAction implements
 						dataModel.setFisherKernelSVD(results.svd);
 					} catch (ExecutionException | InterruptedException ex) {
 						DialogFactory.showErrorMessage(ex.toString(), "Error");
-					}
+					} catch (CancellationException ce) {}
 				}
 			}
 		});

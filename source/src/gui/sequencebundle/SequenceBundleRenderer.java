@@ -379,17 +379,17 @@ public final class SequenceBundleRenderer {
 
 		StringBuffer consensusChars = new StringBuffer(view.alignment.getLength());
 		
-		byte[][] preferredPositionInStack = new byte[view.alphabet.size()+1][view.alignment.getSequenceCount()+1];
-		for (int i=0;i<=view.alphabet.size();i++) {
-			for (int j=0;j<=view.alignment.getSequenceCount();j++) {
-				preferredPositionInStack[i][j] = -1;
-			}
-		}
+//		byte[][] preferredPositionInStack = new byte[view.alphabet.size()+1][view.alignment.getSequenceCount()+1];
+//		for (int i=0;i<=view.alphabet.size();i++) {
+//			for (int j=0;j<=view.alignment.getSequenceCount();j++) {
+//				preferredPositionInStack[i][j] = -1;
+//			}
+//		}
 		
 		// determine positions, positions in stack and consensus
 		for (int seqIndex = 0; seqIndex <= view.alignment.getSequenceCount(); seqIndex++) {
 			int groupIndex=sequenceIndexToGroupIndex[seqIndex];
-			
+			int lastAlphabetIndex = -1;
             for (int colIndex=0; colIndex<view.alignment.getLength(); colIndex++) {
 				char position=bundleConfig.gapChar;
 				if (seqIndex<view.alignment.getSequenceCount()) {
@@ -412,20 +412,22 @@ public final class SequenceBundleRenderer {
                     alphabetIndex = view.alphabet.indexOf(position);
                 }
 								
-//				cumulativeOffset[colIndex][alphabetIndex] = (byte)(((cumulativeOffset[colIndex][alphabetIndex] + 1) % getGroupBundleWidth()) & 0xFF);
-				if (preferredPositionInStack[alphabetIndex][seqIndex]==-1) {
-					preferredPositionInStack[alphabetIndex][seqIndex] = cumulativeOffset[colIndex][alphabetIndex];
-				} //else {
-					cumulativeOffset[colIndex][alphabetIndex] = (byte)(((cumulativeOffset[colIndex][alphabetIndex] + 1) % getGroupBundleWidth()) & 0xFF);
-				//}
+//				if (preferredPositionInStack[alphabetIndex][seqIndex]==-1) {
+//					preferredPositionInStack[alphabetIndex][seqIndex] = cumulativeOffset[colIndex][alphabetIndex];
+//				} 
 				
 				
-//				yPositionsInStack[seqIndex][colIndex] = cumulativeOffset[colIndex][alphabetIndex];
-				yPositionsInStack[seqIndex][colIndex] = preferredPositionInStack[alphabetIndex][seqIndex];
-//                yPositions[seqIndex][colIndex] = calculateYPosition(colIndex, alphabetIndex, groupIndex);
+				if (lastAlphabetIndex==alphabetIndex) {
+					yPositionsInStack[seqIndex][colIndex] = yPositionsInStack[seqIndex][colIndex-1];//preferredPositionInStack[alphabetIndex][seqIndex];
+				} else {
+					yPositionsInStack[seqIndex][colIndex] = cumulativeOffset[colIndex][alphabetIndex];
+					cumulativeOffset[colIndex][alphabetIndex] = (byte)(((cumulativeOffset[colIndex][alphabetIndex] + 1) % getGroupBundleWidth()) & 0xFF);									
+				}
 				int idx = colIndex % bundleConfig.columnOffset.length;
 				int colOffset = bundleConfig.columnOffset[idx];
-				yPositions[seqIndex][colIndex] = bundleConfig.offsetY + (bundleConfig.cellHeight - bundleConfig.maxBundleWidth)/2 + 1 + alphabetIndex * bundleConfig.cellHeight  + groupIndex * getGroupBundleWidth() + preferredPositionInStack[alphabetIndex][seqIndex] + colOffset * bundleConfig.cellHeight;
+				yPositions[seqIndex][colIndex] = bundleConfig.offsetY + (bundleConfig.cellHeight - bundleConfig.maxBundleWidth)/2 + 1 + alphabetIndex * bundleConfig.cellHeight  + groupIndex * getGroupBundleWidth() + yPositionsInStack[seqIndex][colIndex] + colOffset * bundleConfig.cellHeight;
+				
+				lastAlphabetIndex = alphabetIndex;
             }
 		}		
 		consensus = new Sequence("consensus", consensusChars);
@@ -433,21 +435,6 @@ public final class SequenceBundleRenderer {
 		cumulativeOffset=null;
 	}
 
-    private int calculateYPosition(int colIndex, int alphabetIndex, int groupIndex) {
-		int idx = colIndex % bundleConfig.columnOffset.length;
-		int colOffset = bundleConfig.columnOffset[idx];
-		int cellHeight = bundleConfig.cellHeight;
-//		int y = bundleConfig.offsetY + (cellHeight - bundleConfig.maxBundleWidth)/2 + 1 + alphabetIndex * cellHeight  + groupIndex * getGroupBundleWidth() + calculateYPositionInStack(colIndex, alphabetIndex) + colOffset * cellHeight;        
-		int y = bundleConfig.offsetY + (cellHeight - bundleConfig.maxBundleWidth)/2 + 1 + alphabetIndex * cellHeight  + groupIndex * getGroupBundleWidth() + cumulativeOffset[colIndex][alphabetIndex] + colOffset * cellHeight;        
-		return y;
-    }
-	
-    private byte calculateYPositionInStack(int colIndex, int alphabetIndex) {
-		int res = cumulativeOffset[colIndex][alphabetIndex] % getGroupBundleWidth();
-		byte val =  (byte)(res & 0xFF);
-		return val;
-	}	
-	
 	private CubicCurve2D createCurve(int seq, int col) {
 		// setup bezier curves
 		int span = getCellSpan();

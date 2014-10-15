@@ -17,6 +17,7 @@ import gui.sequencebundle.event.SequenceBundleMouseEvent;
 import gui.sequencebundle.event.SequenceBundlesMouseListener;
 import java.awt.Point;
 import java.awt.Rectangle;
+import java.awt.geom.Area;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
 
@@ -237,8 +238,11 @@ public class SequenceBundleEventManager {
 	
 	// ALIGNMENT SELECTION LISTENER
 	private class AlignmentSelectionManager implements AlignmentSelectionListener {
+		private Rectangle alignmentSelectionCache = new Rectangle();
+		
 		@Override
 		public void selectionChanged(AlignmentSelectionEvent e) {
+			this.alignmentSelectionCache.add(e.getRectangle());
 		}
 
 		/** Updates the GridSelectionModel to reflect the changes in the AlignmentSelectionModel.
@@ -247,7 +251,8 @@ public class SequenceBundleEventManager {
 		 */
 		private void updateGridSelection(Rectangle sel) {
 			if (sel==null) {
-				sel = new Rectangle(0, 0, view.alignment.length(), view.alignment.rows());
+//				sel = new Rectangle(0, 0, view.alignment.length(), view.alignment.rows());
+				sel = alignmentSelectionCache.getBounds();
 			}			
 			view.gridSelectionModel.setValueIsAdjusting(true);
 			for (int i=sel.y;i<sel.y+sel.height;i++){
@@ -277,6 +282,7 @@ public class SequenceBundleEventManager {
 			updateGridSelection(null);
 			
 			view.gridSelectionModel.setValueIsAdjusting(false);
+			this.alignmentSelectionCache = new Rectangle();
 		}
 
 		private void updateSequenceSelection(Rectangle sel) {

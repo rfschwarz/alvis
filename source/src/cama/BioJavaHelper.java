@@ -60,8 +60,15 @@ public class BioJavaHelper {
 		List<Character> characters = new ArrayList<>();
 		while (c != -1 && chars < 2048) {
 
+			// ignore lines starting with '>'
 			Character character = (char) c;
-
+			if (character == '>') {
+				while (c!= -1 && character != '\n') {
+					c = r.read();
+					character = (char) c;
+				}
+			}
+			
 			if (character == ' '
 					|| character == '\t'
 					|| character == '\n') {
