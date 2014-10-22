@@ -260,10 +260,14 @@ public final class SequenceBundleRenderer {
 		alpha = new int[ngroups];
 		int maxSequencesPerCell[]=new int[ngroups];
 		
-		
-		for (int j=0;j<groupIDs.size();j++){
+		for (int j=0;j<ngroups;j++){
 			for (int i=0;i<view.getAlignment().getLength();i++){
-				int[] sequenceIndices = groupIndexToSequenceIndices[j];
+				int[] sequenceIndices;
+				if (bundleConfig.groupStacking == SequenceBundleConfig.GroupStackingType.OVERLAYED) {
+					sequenceIndices = GeneralUtils.range(0, view.alignment.getSequenceCount());
+				} else {
+					sequenceIndices = groupIndexToSequenceIndices[j];
+				}
 
 				ArrayList<Integer> visibleSequenceIndices = new ArrayList(sequenceIndices.length);
 				for (int seq:sequenceIndices) {
@@ -284,13 +288,13 @@ public final class SequenceBundleRenderer {
 				int c = (int)Math.ceil(maxSequencesPerCell[j]/(float) bundleConfig.maxBundleWidth);
 				double newalpha;
 				try {
-					newalpha = findalpha(0.0, 0.75, 0.9, c) * 255;
+					newalpha = findalpha(0.0, 0.75, bundleConfig.maxAlphaTotal, c) * 255;
 				} catch (MaxIterationsExceededException ex) {
 					newalpha = Math.min(255, 6000 / (view.alignment.getSequenceCount()+1));
 				}
-				alpha[j]=(int)newalpha;
+				alpha[j] = (int)Math.max(newalpha, bundleConfig.minAlphaPerThread * 255);
 			} else {
-				alpha[j] =0;
+				alpha[j] = 0;
 			}
 		}
 	}
@@ -388,7 +392,12 @@ public final class SequenceBundleRenderer {
 		
 		// determine positions, positions in stack and consensus
 		for (int seqIndex = 0; seqIndex <= view.alignment.getSequenceCount(); seqIndex++) {
-			int groupIndex=sequenceIndexToGroupIndex[seqIndex];
+			int groupIndex;
+			if (bundleConfig.groupStacking == SequenceBundleConfig.GroupStackingType.SEPARATE) {
+				groupIndex = sequenceIndexToGroupIndex[seqIndex];
+			} else {
+				groupIndex = 0; // assume all in default group, i.e. stack on top of each other
+			}
 			int lastAlphabetIndex = -1;
             for (int colIndex=0; colIndex<view.alignment.getLength(); colIndex++) {
 				char position=bundleConfig.gapChar;
@@ -421,7 +430,11 @@ public final class SequenceBundleRenderer {
 					yPositionsInStack[seqIndex][colIndex] = yPositionsInStack[seqIndex][colIndex-1];//preferredPositionInStack[alphabetIndex][seqIndex];
 				} else {
 					yPositionsInStack[seqIndex][colIndex] = cumulativeOffset[colIndex][alphabetIndex];
-					cumulativeOffset[colIndex][alphabetIndex] = (byte)(((cumulativeOffset[colIndex][alphabetIndex] + 1) % getGroupBundleWidth()) & 0xFF);									
+					if (bundleConfig.groupStacking == SequenceBundleConfig.GroupStackingType.SEPARATE) {
+						cumulativeOffset[colIndex][alphabetIndex] = (byte)(((cumulativeOffset[colIndex][alphabetIndex] + 1) % getGroupBundleWidth()) & 0xFF);									
+					} else {
+						cumulativeOffset[colIndex][alphabetIndex] = (byte)(((cumulativeOffset[colIndex][alphabetIndex] + 1) % bundleConfig.maxBundleWidth) & 0xFF);									
+					}
 				}
 				int idx = colIndex % bundleConfig.columnOffset.length;
 				int colOffset = bundleConfig.columnOffset[idx];

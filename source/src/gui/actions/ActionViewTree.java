@@ -84,6 +84,9 @@ public class ActionViewTree extends AbstractAction implements WindowListener, Pr
 			phyloWidget.setVisible(true);
 			phyloWidget.getUI().zoomToFull();			
 		}
+		if (evt.getNewValue()==null) {
+			phyloWidget.setVisible(false);
+		}
 	}
 	
 }

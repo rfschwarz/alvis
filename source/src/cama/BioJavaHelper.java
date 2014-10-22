@@ -1,8 +1,16 @@
 package cama;
 
-import alvis.AlvisDataModel.AlignmentType;
 import de.biozentrum.bioinformatik.MAFactory;
+import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
+import de.biozentrum.bioinformatik.sequence.BiojavaSequenceAdapter;
+import de.biozentrum.bioinformatik.sequence.SequenceAlphabet;
+import java.io.File;
+import java.io.FileReader;
+import java.io.IOException;
+import java.io.Reader;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -10,54 +18,40 @@ import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.Set;
-
-import org.biojava.bio.BioException;
-import org.biojava.bio.seq.Sequence;
-import org.biojava.bio.seq.io.SymbolTokenization;
-import org.biojava.bio.symbol.AlphabetIndex;
-import org.biojava.bio.symbol.FiniteAlphabet;
-import org.biojava.bio.symbol.IllegalSymbolException;
-import org.biojava.bio.symbol.Symbol;
-import org.biojava.bio.symbol.SymbolList;
-import org.biojava.utils.ChangeListener;
-import org.biojava.utils.ChangeType;
-import org.biojavax.bio.seq.RichSequence;
-import org.biojavax.bio.seq.RichSequenceIterator;
-
-import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
-import de.biozentrum.bioinformatik.sequence.SequenceAlphabet;
-import de.biozentrum.bioinformatik.sequence.BiojavaSequenceAdapter;
-import gui.actions.ActionFileImportAlignment;
-import java.io.File;
-import java.io.FileReader;
-import java.io.IOException;
-import java.io.Reader;
-import java.util.Collections;
-import java.util.Comparator;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import org.biojava.bio.BioException;
 import org.biojava.bio.alignment.Alignment;
 import org.biojava.bio.alignment.SimpleAlignment;
 import org.biojava.bio.seq.DNATools;
 import org.biojava.bio.seq.ProteinTools;
 import org.biojava.bio.seq.RNATools;
+import org.biojava.bio.seq.Sequence;
 import org.biojava.bio.seq.io.CharacterTokenization;
-import org.biojava.bio.symbol.Alphabet;
+import org.biojava.bio.seq.io.SymbolTokenization;
+import org.biojava.bio.symbol.AlphabetIndex;
 import org.biojava.bio.symbol.AlphabetManager;
 import org.biojava.bio.symbol.AtomicSymbol;
+import org.biojava.bio.symbol.FiniteAlphabet;
+import org.biojava.bio.symbol.IllegalSymbolException;
 import org.biojava.bio.symbol.SimpleAlphabet;
 import org.biojava.bio.symbol.SimpleSymbolList;
+import org.biojava.bio.symbol.Symbol;
+import org.biojava.bio.symbol.SymbolList;
+import org.biojava.utils.ChangeListener;
+import org.biojava.utils.ChangeType;
 import org.biojava.utils.ChangeVetoException;
+import org.biojavax.bio.seq.RichSequence;
+import org.biojavax.bio.seq.RichSequenceIterator;
 
 public class BioJavaHelper {
 
 	public static FiniteAlphabet guessAlphabet(File f) throws IOException {
 		Reader r = new FileReader(f);
-		Map<Character, Integer> counts = new HashMap<>();
+		Set<Character> sample = new HashSet<>();
 		int chars = 0;
 		int c = r.read();
 
-		List<Character> characters = new ArrayList<>();
 		while (c != -1 && chars < 2048) {
 
 			// ignore lines starting with '>'
@@ -71,71 +65,50 @@ public class BioJavaHelper {
 			
 			if (character == ' '
 					|| character == '\t'
-					|| character == '\n') {
+					|| character == '\n'
+					|| character == '\r') {
 				c = r.read();
 				continue;
 			}
 
 			character = ((String.valueOf(character)).toUpperCase()).charAt(0);
-
-			if (!characters.contains(character)) {
-				characters.add(character);
-			}
+			
+			sample.add(character);
 
 			chars++;
-			if (!counts.containsKey(character)) {
-				counts.put(character, 1);
-			} else {
-				counts.put(character, counts.get(character) + 1);
-			}
 
 			c = r.read();
 		}
 
-		List<FiniteAlphabet> alphabets = new ArrayList<>();
-		alphabets.add(RNATools.getRNA());
-		alphabets.add(DNATools.getDNA());
-		alphabets.add(ProteinTools.getAlphabet());
+		if (testAlphabet(sample, RNATools.getRNA())) {
+			return RNATools.getRNA();
+		} else if (testAlphabet(sample, DNATools.getDNA())) {
+			return DNATools.getDNA();
+		} else if (testAlphabet(sample, ProteinTools.getAlphabet())) {
+			return ProteinTools.getAlphabet();
+		} else {
+			return null;
+		}
 
-		List<FiniteAlphabet> temp = new ArrayList<>();
-
-		Collections.sort(characters, new CharComparator(counts));
-
-		List<Character> cc = new ArrayList<>();
-		double pp = 0;
-		for (Character character : characters) {
-			pp += ((double) counts.get(character) / (double) chars);
-			if (pp < 0.5) {
-				cc.add(character);
-			} else {
+	}
+	
+	private static boolean testAlphabet(Set<Character> sample, FiniteAlphabet alphabet) {
+		boolean retval = true;
+		SymbolTokenization st;
+		try {
+			st = alphabet.getTokenization("token");
+		} catch (BioException ex) {
+			return false;
+		}
+		for (Character c: sample) {
+			try {
+				Symbol s = st.parseToken(c.toString());
+			} catch (IllegalSymbolException ex) {
+				retval = false;
 				break;
 			}
 		}
-
-		for (Character key : cc) {
-			//System.out.println(  ((double)counts.get(key)/(double)chars) + "  " + key);
-
-			for (FiniteAlphabet a : alphabets) {
-				try {
-					a.getTokenization("token").parseToken(String.valueOf(key));
-					temp.add(a);
-				} catch (IllegalSymbolException e) {
-				} catch (BioException e) {
-				}
-			}
-			alphabets = temp;
-			temp = new ArrayList<>();
-			if (alphabets.isEmpty()) {
-				break;
-			}
-
-		}
-
-		if (alphabets.size() > 0) {
-			return alphabets.get(0);
-		}
-
-		return null;
+		return retval;
 	}
 
 	public static Alignment createAlignment(RichSequenceIterator iterator, List<RichSequence> sequenceOrder) throws NoSuchElementException, BioException {

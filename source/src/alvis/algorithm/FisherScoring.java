@@ -117,9 +117,9 @@ public class FisherScoring {
 				smaller = p1;
 			}
 			
-			//return smaller - log(1 + exp( - (larger - smaller)));
+			return smaller - log(1 + exp( - (larger - smaller)));
 			//return smaller - Math.log1p(fast_exp( - (larger - smaller)));
-			return smaller - Math.log1p(exp( smaller - larger ));
+//			return smaller - Math.log1p(exp( smaller - larger ));
 		}
 		
 		public double toLog(double p1) {

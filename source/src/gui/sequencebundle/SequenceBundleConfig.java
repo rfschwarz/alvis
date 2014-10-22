@@ -6,6 +6,7 @@
 
 package gui.sequencebundle;
 
+import com.general.containerModel.Nameable;
 import com.general.containerModel.impl.MapDefaultValueDecorator;
 import de.biozentrum.bioinformatik.alignment.visibility.SequenceVisibilityModel;
 import java.beans.PropertyChangeListener;
@@ -24,7 +25,7 @@ import java.util.Objects;
  * @author Roland Schwarz <rfs32@cam.ac.uk>
  */
 public class SequenceBundleConfig implements Serializable {
-	public enum GapRenderingType {
+	public enum GapRenderingType implements Nameable{
 		STANDARD ("standard", "Gaps are treated like other residues and connected to the bottom of the bundle."),
 		DISCONNECTED("disconnected", "Gap columns are disconnected from the bundle and placed at the bottom.");
 		private final String name;
@@ -35,10 +36,12 @@ public class SequenceBundleConfig implements Serializable {
 			this.description = description;
 		}
 		
+		@Override
 		public String getDescription() {
 			return description;
 		}
 		
+		@Override
 		public String getName() {
 			return name;
 		}
@@ -49,6 +52,33 @@ public class SequenceBundleConfig implements Serializable {
 		}
 	}
 	
+	public enum GroupStackingType implements Nameable {
+		SEPARATE ("separate", "Groups are kept separate from each other within stack in addition to having their own color."),
+		OVERLAYED ("overlayed", "Groups are rendered on top of each other blending the colors.");
+		private final String name;
+		private final String description;
+		
+		GroupStackingType(String name, String description) {
+			this.name=name;
+			this.description = description;
+		}
+		
+		@Override
+		public String getDescription() {
+			return description;
+		}
+		
+		@Override
+		public String getName() {
+			return name;
+		}
+		
+		@Override
+		public String toString() {
+			return name;
+		}
+		
+	}
 
 	private final static long serialVersionUID=1L;
 	public static final String PROP_GAPRENDERING = "PROP_GAPRENDERING";	
@@ -74,6 +104,10 @@ public class SequenceBundleConfig implements Serializable {
 	public static final String PROP_SHOWINGHORIZONTALLINES = "PROP_SHOWINGHORIZONTALLINES";
 	public static final String PROP_SHOWINGVERTICALLINES = "PROP_SHOWINGVERTICALLINES";
 	public static final String PROP_SHOWINGOVERLAY = "PROP_SHOWINGOVERLAY";
+	public static final String PROP_COLUMNOFFSET = "PROP_COLUMNOFFSET";
+	public static final String PROP_GROUPSTACKING = "PROP_GROUPSTACKING";
+	public static final String PROP_MINALPHAPERTHREAD = "PROP_MINALPHAPERTHREAD";
+	public static final String PROP_MAXALPHATOTAL = "PROP_MAXALPHATOTAL";
 	
 	public static final char DEFAULT_GAPCHAR = '-';
 	
@@ -94,7 +128,9 @@ public class SequenceBundleConfig implements Serializable {
 	public static final double DEFAULT_DPI = 72.0; // must be double
 	public static final int OFFSETY_MIN = 0;
 	public static final int OFFSETY_MAX = 10000;
-	public static final String PROP_COLUMNOFFSET = "PROP_COLUMNOFFSET";
+	public static final double ALPHA_MIN = 0.01;
+	public static final double ALPHA_MAX = 0.90;
+	
 
 	char gapChar = '-';
 	int bundleIndent = 150;
@@ -120,6 +156,9 @@ public class SequenceBundleConfig implements Serializable {
 	boolean showingVerticalLines = true;
 	boolean showingOverlay = false;
 	GapRenderingType gapRendering = GapRenderingType.STANDARD;
+	GroupStackingType groupStacking = GroupStackingType.SEPARATE;
+	double minAlphaPerThread = 0.01;
+	double maxAlphaTotal = 0.9;
 	
 	transient PropertyChangeSupport propertyChangeSupport = new java.beans.PropertyChangeSupport(this);	
 
@@ -486,6 +525,36 @@ public class SequenceBundleConfig implements Serializable {
 		}
 		this.columnOffset = columnOffset;
 		propertyChangeSupport.firePropertyChange(PROP_COLUMNOFFSET, oldColumnOffset, columnOffset);
+	}
+
+	public GroupStackingType getGroupStacking() {
+		return groupStacking;
+	}
+
+	public void setGroupStacking(GroupStackingType groupStacking) {
+		gui.sequencebundle.SequenceBundleConfig.GroupStackingType oldGroupStacking = this.groupStacking;
+		this.groupStacking = groupStacking;
+		propertyChangeSupport.firePropertyChange(PROP_GROUPSTACKING, oldGroupStacking, groupStacking);
+	}
+
+	public double getMinAlphaPerThread() {
+		return minAlphaPerThread;
+	}
+
+	public void setMinAlphaPerThread(double minAlphaPerThread) {
+		double oldMinAlphaPerThread = this.minAlphaPerThread;
+		this.minAlphaPerThread = minAlphaPerThread;
+		propertyChangeSupport.firePropertyChange(PROP_MINALPHAPERTHREAD, oldMinAlphaPerThread, minAlphaPerThread);
+	}
+
+	public double getMaxAlphaTotal() {
+		return maxAlphaTotal;
+	}
+
+	public void setMaxAlphaTotal(double maxAlphaTotal) {
+		double oldMaxAlphaTotal = this.maxAlphaTotal;
+		this.maxAlphaTotal = maxAlphaTotal;
+		propertyChangeSupport.firePropertyChange(PROP_MAXALPHATOTAL, oldMaxAlphaTotal, maxAlphaTotal);
 	}
 	
 }

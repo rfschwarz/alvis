@@ -296,7 +296,6 @@ public final class AlvisDataModel implements Serializable {
 	 * @param treeString the treeString to set
 	 */
 	public void setTreeString(String treeString) {
-		checkEDT();
 		String oldString = this.treeString;
 		if (oldString==null || !oldString.equals(treeString)) {
 			this.treeString = treeString;
@@ -305,16 +304,22 @@ public final class AlvisDataModel implements Serializable {
 	}
 	
 	public void addKernelMatrix(Nameable description, DoubleMatrix K){
-		checkEDT();
 		kernelMatrices.put(description,K);
 		pcs.firePropertyChange(PROPERTY_KERNELS, null, K);
 	}
 	
 	public void removeKernelMatrix(Nameable description){
-		checkEDT();
 		DoubleMatrix K;
 		if((K=kernelMatrices.remove(description))!=null){
 			pcs.firePropertyChange(PROPERTY_KERNELS, K, null);
+		}
+	}
+	
+	public void removeAllKernelMatrices() {
+		boolean fire = kernelMatrices.size() > 0;
+		kernelMatrices.clear();
+		if (fire) {
+			pcs.firePropertyChange(PROPERTY_KERNELS, null, null);
 		}
 	}
 	

@@ -44,6 +44,11 @@ public final class AlvisDataLogic implements PropertyChangeListener{
 //			trainHMM();
 		}
 		alvis.getDataModel().getSequenceGroups().clear();
+		alvis.getDataModel().setFisherKernelSVD(null);
+		alvis.getDataModel().setFisherScores(null);
+		alvis.getDataModel().setProfileHMM(null);
+		alvis.getDataModel().setTree(null);
+		alvis.getDataModel().removeAllKernelMatrices();
 	}
 	
 	private void treeChanged() {

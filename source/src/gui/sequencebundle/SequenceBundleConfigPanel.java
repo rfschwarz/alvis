@@ -59,6 +59,9 @@ public class SequenceBundleConfigPanel extends JPanel implements IView{
 		bundleConfig.setShowingSelection(optionsPanel.chkShowSelection.isSelected());
 		bundleConfig.setShowingOverlay(optionsPanel.chkAlphabetOverlay.isSelected());
 		bundleConfig.setGapRendering((SequenceBundleConfig.GapRenderingType)optionsPanel.modelGapRendering.getSelectedItem());
+		bundleConfig.setGroupStacking((SequenceBundleConfig.GroupStackingType)optionsPanel.modelGroupStacking.getSelectedItem());
+		bundleConfig.setMinAlphaPerThread(optionsPanel.modelAlphaMin.getValue() / 100.0);
+		bundleConfig.setMaxAlphaTotal(optionsPanel.modelAlphaMax.getValue() / 100.0);
 		
 		bundleConfig.getColorModel().getAlphabetColors().putAll(colorPanel.getModel().getAlphabetColors());
 		bundleConfig.getColorModel().getGroupColors().putAll(colorPanel.getModel().getGroupColors());

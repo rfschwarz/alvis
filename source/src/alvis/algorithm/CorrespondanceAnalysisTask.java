@@ -26,14 +26,12 @@ public class CorrespondanceAnalysisTask extends SwingWorker<CADataModel, Integer
 	public CorrespondanceAnalysisTask(CAMADataProvider dataProvider) {
 		this.dataProvider = dataProvider;
 		this.ca = new CorrespondenceAnalysis(this.dataProvider);
-		progressable = new DefaultProgressable(this, "Correspondance Analysis...", false);
-		progressable.setState(Progressable.STATE_RUNNING);
-		progressable.setMinimum(0);
-		progressable.setMaximum(0);
+		progressable = new DefaultProgressable(this, "Correspondence Analysis...", true);
 	}
 
 	@Override
 	protected CADataModel doInBackground() throws Exception {
+		progressable.setState(Progressable.STATE_RUNNING);
 		return ca.performCA();
 	}
 

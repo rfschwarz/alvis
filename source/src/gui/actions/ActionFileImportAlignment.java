@@ -27,6 +27,7 @@ import javax.swing.JOptionPane;
 import javax.swing.SwingWorker;
 import javax.swing.filechooser.FileFilter;
 import org.biojava.bio.seq.DNATools;
+import org.biojava.bio.seq.ProteinTools;
 import org.biojava.bio.seq.RNATools;
 import org.biojava.bio.symbol.FiniteAlphabet;
 
@@ -77,10 +78,13 @@ public class ActionFileImportAlignment extends AbstractAction {
 				if (alphabet != null) {
 					if (alphabet == RNATools.getRNA()) {
 						option = possibilities[1];
-					}
-					if (alphabet == DNATools.getDNA()) {
+					} else if (alphabet == DNATools.getDNA()) {
 						option = possibilities[0];
+					} else if (alphabet == ProteinTools.getAlphabet()) {
+						option = possibilities[2];
 					}
+				} else {
+					option = possibilities[3];
 				}
 			} catch (IOException e1) {
 				DialogFactory.showErrorMessage(e1.getMessage(), "Error!");

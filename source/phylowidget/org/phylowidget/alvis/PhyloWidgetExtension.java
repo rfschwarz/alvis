@@ -27,6 +27,7 @@ import org.phylowidget.ui.PhyloUI;
 import javax.swing.*;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
+import org.phylowidget.ui.PhyloConfig;
 
 /**
  *
@@ -42,7 +43,11 @@ public class PhyloWidgetExtension extends PhyloWidget implements AlvisPhyloWidge
 
     /* These are supplied Alvis */
     public void setTree(PhyloTree tree) {
-        getPWContext().trees().setTree(tree);
+		if (tree==null) {
+			getPWContext().trees().setTree(PhyloConfig.DEFAULT_TREE);
+		} else {
+			getPWContext().trees().setTree(tree);
+		}
     }
 
     public void setSequences(Iterable<Sequence> sequences) {
