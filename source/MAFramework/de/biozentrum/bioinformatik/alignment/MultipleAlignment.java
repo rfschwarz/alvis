@@ -214,11 +214,7 @@ public class MultipleAlignment implements Iterable<Sequence>, SequenceListener, 
 	}
 	
 	public Map<Character, Integer> getSymbolCounts (int position) {
-		int[] rows = new int[getSequenceCount()];
-		for (int i=0;i<rows.length;i++){
-			rows[i]=i;
-		}
-		return getSymbolCounts(position, rows);
+		return getSymbolCounts(position, null);
 	}
 	
 	public Map<Character, Integer> getSymbolCounts( int position, int[] rows) 
@@ -226,9 +222,19 @@ public class MultipleAlignment implements Iterable<Sequence>, SequenceListener, 
 		Map<Character, Integer> symbolMap = new HashMap<>();
 		
 		char[] column = getColumn( position);
-		
-		for (int rowIndex:rows) 
-		{
+		int length;
+		if (rows==null) {
+			length = getSequenceCount();
+		} else {
+			length = rows.length;
+		}
+		for (int i=0;i<length;i++) {
+			int rowIndex;
+			if (rows==null) {
+				rowIndex = i;
+			} else {
+				rowIndex = rows[i];
+			}
 			char c = column[rowIndex];
 			if ( symbolMap.containsKey(c)) 
 			{

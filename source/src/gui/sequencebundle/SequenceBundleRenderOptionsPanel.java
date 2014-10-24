@@ -41,6 +41,7 @@ public class SequenceBundleRenderOptionsPanel extends javax.swing.JPanel {
 	ComboBoxModel<SequenceBundleConfig.GroupStackingType> modelGroupStacking;
 	BoundedRangeModel modelAlphaMin;
 	BoundedRangeModel modelAlphaMax;
+	SpinnerNumberModel modelConservationThreshold;
 	Dictionary alphaLabelTable;
 	
 	/**
@@ -72,6 +73,7 @@ public class SequenceBundleRenderOptionsPanel extends javax.swing.JPanel {
 		);
 		this.modelAlphaMin = new DefaultBoundedRangeModel((int)(bundleConfig.minAlphaPerThread * 100), 0, (int)(SequenceBundleConfig.ALPHA_MIN * 100), (int)(SequenceBundleConfig.ALPHA_MAX * 100));
 		this.modelAlphaMax = new DefaultBoundedRangeModel((int)(bundleConfig.maxAlphaTotal * 100), 0, (int)(SequenceBundleConfig.ALPHA_MIN * 100), (int)(SequenceBundleConfig.ALPHA_MAX * 100));
+		this.modelConservationThreshold = new SpinnerNumberModel(bundleConfig.conservationThreshold * 100, SequenceBundleConfig.CONSERVATION_THRESHOLD_MIN * 100, SequenceBundleConfig.CONSERVATION_THRESHOLD_MAX * 100, 0.1);
 		
 		initComponents();
 		slideMinimumAlpha.setModel(modelAlphaMin);
@@ -118,6 +120,7 @@ public class SequenceBundleRenderOptionsPanel extends javax.swing.JPanel {
 			this.modelGroupStacking.setSelectedItem(bundleConfig.groupStacking);
 			this.modelAlphaMin.setValue((int)(bundleConfig.minAlphaPerThread * 100));
 			this.modelAlphaMax.setValue((int)(bundleConfig.maxAlphaTotal * 100));
+			this.modelConservationThreshold.setValue(bundleConfig.conservationThreshold * 100);
 		} else {
 			switch (evt.getPropertyName()) {
 				case SequenceBundleConfig.PROP_CELLWIDTH:
@@ -177,6 +180,9 @@ public class SequenceBundleRenderOptionsPanel extends javax.swing.JPanel {
 				case SequenceBundleConfig.PROP_MAXALPHATOTAL:
 					this.modelAlphaMax.setValue((int)(bundleConfig.maxAlphaTotal * 100));
 					break;
+				case SequenceBundleConfig.PROP_CONSERVATIONTHRESHOLD:
+					this.modelConservationThreshold.setValue(bundleConfig.conservationThreshold * 100);
+					break;					
 
 			}
 		}
@@ -231,6 +237,11 @@ public class SequenceBundleRenderOptionsPanel extends javax.swing.JPanel {
         slideMaximumAlpha = new javax.swing.JSlider();
         jLabel18 = new javax.swing.JLabel();
         cmbGroupStacking = new javax.swing.JComboBox();
+        jLabel19 = new javax.swing.JLabel();
+        jLabel20 = new javax.swing.JLabel();
+        jLabel21 = new javax.swing.JLabel();
+        jLabel22 = new javax.swing.JLabel();
+        jSpinner1 = new javax.swing.JSpinner();
 
         setLayout(new java.awt.BorderLayout());
 
@@ -414,7 +425,7 @@ public class SequenceBundleRenderOptionsPanel extends javax.swing.JPanel {
         cmdDefaults.setText("Restore default values");
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 14;
+        gridBagConstraints.gridy = 15;
         gridBagConstraints.gridwidth = 3;
         jPanel1.add(cmdDefaults, gridBagConstraints);
 
@@ -426,7 +437,7 @@ public class SequenceBundleRenderOptionsPanel extends javax.swing.JPanel {
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 13;
+        gridBagConstraints.gridy = 14;
         gridBagConstraints.gridwidth = 3;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.insets = new java.awt.Insets(5, 5, 5, 5);
@@ -443,7 +454,7 @@ public class SequenceBundleRenderOptionsPanel extends javax.swing.JPanel {
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 12;
+        gridBagConstraints.gridy = 13;
         gridBagConstraints.gridwidth = 3;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weighty = 1.0;
@@ -457,7 +468,7 @@ public class SequenceBundleRenderOptionsPanel extends javax.swing.JPanel {
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 11;
+        gridBagConstraints.gridy = 12;
         gridBagConstraints.gridwidth = 3;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weighty = 1.0;
@@ -466,7 +477,7 @@ public class SequenceBundleRenderOptionsPanel extends javax.swing.JPanel {
         jLabel1.setText("Gap rendering:");
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 10;
+        gridBagConstraints.gridy = 11;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.WEST;
         gridBagConstraints.insets = new java.awt.Insets(5, 5, 5, 5);
         jPanel1.add(jLabel1, gridBagConstraints);
@@ -475,7 +486,7 @@ public class SequenceBundleRenderOptionsPanel extends javax.swing.JPanel {
         cmbGapRendering.setRenderer(new NameableCellRenderer());
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 1;
-        gridBagConstraints.gridy = 10;
+        gridBagConstraints.gridy = 11;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
         gridBagConstraints.insets = new java.awt.Insets(5, 5, 5, 5);
@@ -484,7 +495,7 @@ public class SequenceBundleRenderOptionsPanel extends javax.swing.JPanel {
         jLabel2.setText("Minimum transparency per thread");
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 7;
+        gridBagConstraints.gridy = 8;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.LINE_START;
         gridBagConstraints.insets = new java.awt.Insets(5, 5, 5, 5);
         jPanel1.add(jLabel2, gridBagConstraints);
@@ -495,7 +506,7 @@ public class SequenceBundleRenderOptionsPanel extends javax.swing.JPanel {
         slideMinimumAlpha.setPaintTicks(true);
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 1;
-        gridBagConstraints.gridy = 7;
+        gridBagConstraints.gridy = 8;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
         gridBagConstraints.insets = new java.awt.Insets(5, 5, 5, 5);
@@ -504,7 +515,7 @@ public class SequenceBundleRenderOptionsPanel extends javax.swing.JPanel {
         jLabel5.setText("Maximum total transparency");
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 8;
+        gridBagConstraints.gridy = 9;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.LINE_START;
         gridBagConstraints.insets = new java.awt.Insets(5, 5, 5, 5);
         jPanel1.add(jLabel5, gridBagConstraints);
@@ -515,7 +526,7 @@ public class SequenceBundleRenderOptionsPanel extends javax.swing.JPanel {
         slideMaximumAlpha.setPaintTicks(true);
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 1;
-        gridBagConstraints.gridy = 8;
+        gridBagConstraints.gridy = 9;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
         gridBagConstraints.insets = new java.awt.Insets(5, 5, 5, 5);
@@ -524,7 +535,7 @@ public class SequenceBundleRenderOptionsPanel extends javax.swing.JPanel {
         jLabel18.setText("Group stacking");
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 9;
+        gridBagConstraints.gridy = 10;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.LINE_START;
         gridBagConstraints.insets = new java.awt.Insets(5, 5, 5, 5);
         jPanel1.add(jLabel18, gridBagConstraints);
@@ -533,11 +544,52 @@ public class SequenceBundleRenderOptionsPanel extends javax.swing.JPanel {
         cmbGroupStacking.setRenderer(new NameableCellRenderer());
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 1;
-        gridBagConstraints.gridy = 9;
+        gridBagConstraints.gridy = 10;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
         gridBagConstraints.insets = new java.awt.Insets(5, 5, 5, 5);
         jPanel1.add(cmbGroupStacking, gridBagConstraints);
+
+        jLabel19.setText("Conservation threshold:");
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 7;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.LINE_START;
+        gridBagConstraints.insets = new java.awt.Insets(5, 5, 5, 5);
+        jPanel1.add(jLabel19, gridBagConstraints);
+
+        jLabel20.setText("%");
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 2;
+        gridBagConstraints.gridy = 7;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.LINE_START;
+        gridBagConstraints.insets = new java.awt.Insets(5, 5, 5, 5);
+        jPanel1.add(jLabel20, gridBagConstraints);
+
+        jLabel21.setText("%");
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 2;
+        gridBagConstraints.gridy = 8;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.LINE_START;
+        gridBagConstraints.insets = new java.awt.Insets(5, 5, 5, 5);
+        jPanel1.add(jLabel21, gridBagConstraints);
+
+        jLabel22.setText("%");
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 2;
+        gridBagConstraints.gridy = 9;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.LINE_START;
+        gridBagConstraints.insets = new java.awt.Insets(5, 5, 5, 5);
+        jPanel1.add(jLabel22, gridBagConstraints);
+
+        jSpinner1.setModel(modelConservationThreshold);
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 1;
+        gridBagConstraints.gridy = 7;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weightx = 1.0;
+        gridBagConstraints.insets = new java.awt.Insets(5, 5, 5, 5);
+        jPanel1.add(jSpinner1, gridBagConstraints);
 
         add(jPanel1, java.awt.BorderLayout.CENTER);
     }// </editor-fold>//GEN-END:initComponents
@@ -564,7 +616,11 @@ public class SequenceBundleRenderOptionsPanel extends javax.swing.JPanel {
     private javax.swing.JLabel jLabel16;
     private javax.swing.JLabel jLabel17;
     private javax.swing.JLabel jLabel18;
+    private javax.swing.JLabel jLabel19;
     private javax.swing.JLabel jLabel2;
+    private javax.swing.JLabel jLabel20;
+    private javax.swing.JLabel jLabel21;
+    private javax.swing.JLabel jLabel22;
     private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel4;
     private javax.swing.JLabel jLabel5;
@@ -576,6 +632,7 @@ public class SequenceBundleRenderOptionsPanel extends javax.swing.JPanel {
     private javax.swing.JPanel jPanel2;
     private javax.swing.JPanel jPanel3;
     private javax.swing.JPanel jPanel4;
+    private javax.swing.JSpinner jSpinner1;
     private javax.swing.JSpinner jSpinner2;
     private javax.swing.JSpinner jSpinner3;
     private javax.swing.JSpinner jSpinner4;

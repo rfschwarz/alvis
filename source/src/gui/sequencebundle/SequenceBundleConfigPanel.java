@@ -62,6 +62,7 @@ public class SequenceBundleConfigPanel extends JPanel implements IView{
 		bundleConfig.setGroupStacking((SequenceBundleConfig.GroupStackingType)optionsPanel.modelGroupStacking.getSelectedItem());
 		bundleConfig.setMinAlphaPerThread(optionsPanel.modelAlphaMin.getValue() / 100.0);
 		bundleConfig.setMaxAlphaTotal(optionsPanel.modelAlphaMax.getValue() / 100.0);
+		bundleConfig.setConservationThreshold(optionsPanel.modelConservationThreshold.getNumber().doubleValue() / 100.0);
 		
 		bundleConfig.getColorModel().getAlphabetColors().putAll(colorPanel.getModel().getAlphabetColors());
 		bundleConfig.getColorModel().getGroupColors().putAll(colorPanel.getModel().getGroupColors());

@@ -1280,6 +1280,7 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 				case SequenceBundleConfig.PROP_GROUPSTACKING:
 				case SequenceBundleConfig.PROP_MINALPHAPERTHREAD:
 				case SequenceBundleConfig.PROP_MAXALPHATOTAL:
+				case SequenceBundleConfig.PROP_CONSERVATIONTHRESHOLD:
 					if (bundleConfig.automaticRedraw) {
 						redraw();
 					}

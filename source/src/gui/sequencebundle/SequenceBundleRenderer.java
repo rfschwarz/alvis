@@ -383,13 +383,6 @@ public final class SequenceBundleRenderer {
 
 		StringBuffer consensusChars = new StringBuffer(view.alignment.getLength());
 		
-//		byte[][] preferredPositionInStack = new byte[view.alphabet.size()+1][view.alignment.getSequenceCount()+1];
-//		for (int i=0;i<=view.alphabet.size();i++) {
-//			for (int j=0;j<=view.alignment.getSequenceCount();j++) {
-//				preferredPositionInStack[i][j] = -1;
-//			}
-//		}
-		
 		// determine positions, positions in stack and consensus
 		for (int seqIndex = 0; seqIndex <= view.alignment.getSequenceCount(); seqIndex++) {
 			int groupIndex;
@@ -421,13 +414,8 @@ public final class SequenceBundleRenderer {
                     alphabetIndex = view.alphabet.indexOf(position);
                 }
 								
-//				if (preferredPositionInStack[alphabetIndex][seqIndex]==-1) {
-//					preferredPositionInStack[alphabetIndex][seqIndex] = cumulativeOffset[colIndex][alphabetIndex];
-//				} 
-				
-				
 				if (lastAlphabetIndex==alphabetIndex) {
-					yPositionsInStack[seqIndex][colIndex] = yPositionsInStack[seqIndex][colIndex-1];//preferredPositionInStack[alphabetIndex][seqIndex];
+					yPositionsInStack[seqIndex][colIndex] = yPositionsInStack[seqIndex][colIndex-1];
 				} else {
 					yPositionsInStack[seqIndex][colIndex] = cumulativeOffset[colIndex][alphabetIndex];
 					if (bundleConfig.groupStacking == SequenceBundleConfig.GroupStackingType.SEPARATE) {
@@ -1275,8 +1263,16 @@ public final class SequenceBundleRenderer {
 				g.translate(-columnToXLeft(columnFrom), 0);
 				int colStart = Math.max(0, columnFrom-1);
 				int colEnd = Math.min(view.alignment.getLength()-1, columnTo);
+				
+				Map<Character, Integer> countsHere=null;
+				Map<Character, Integer> countsNext=view.alignment.getSymbolCounts(0);
+				
 				for (int col=colStart; col<=colEnd; col++) {
 					boolean lastColumn = col==view.alignment.getLength()-1;
+					countsHere = countsNext;
+					if (!lastColumn) {
+						countsNext = view.alignment.getSymbolCounts(col+1);
+					}
 					for (int seq:sequenceIndices[grp]) {
 						if (this.isCancelled()) {
 							throw new CancellationException("user cancelled");
@@ -1315,7 +1311,15 @@ public final class SequenceBundleRenderer {
 						}
 						int stackDifference;
 						
-						if (!lastColumn && !movingToGap) {
+						// check if the conservation is below the given threshold
+						double conservationHere = (double)countsHere.get(view.alignment.characterAt(seq, col)) / view.alignment.getSequenceCount();
+						double conservationNext = conservationHere;
+						if (!lastColumn) {
+							conservationNext = (double)countsNext.get(view.alignment.characterAt(seq, col+1)) / view.alignment.getSequenceCount();
+						}
+						boolean conservationFiltered = conservationHere<bundleConfig.conservationThreshold || conservationNext<bundleConfig.conservationThreshold;
+						
+						if (!lastColumn && !movingToGap && !conservationFiltered) {
 							int curveType;
 							int yTopLeft;
 							if (yFrom<=yTo) {
@@ -1335,13 +1339,15 @@ public final class SequenceBundleRenderer {
 						if (this.isCancelled()) {
 							throw new CancellationException("user cancelled");
 						}
-						g.drawImage(lineFragments[fragmentSlot], xFrom - span - 1, yFrom, null);
+						if (!conservationFiltered) {
+							g.drawImage(lineFragments[fragmentSlot], xFrom - span - 1, yFrom, null);
+						}
 					}
 
 					publish(grp * view.alignment.getLength() + col);
 				}
 				g.dispose();
-				javax.imageio.ImageIO.write(tmp.getSnapshot(), "png", new java.io.File("./test"+grp+".png"));
+//				javax.imageio.ImageIO.write(tmp.getSnapshot(), "png", new java.io.File("./test"+grp+".png"));
 				graphics[grp].drawImage(tmp, 0,0, null);				
 			}
 			

@@ -108,6 +108,7 @@ public class SequenceBundleConfig implements Serializable {
 	public static final String PROP_GROUPSTACKING = "PROP_GROUPSTACKING";
 	public static final String PROP_MINALPHAPERTHREAD = "PROP_MINALPHAPERTHREAD";
 	public static final String PROP_MAXALPHATOTAL = "PROP_MAXALPHATOTAL";
+	public static final String PROP_CONSERVATIONTHRESHOLD = "PROP_CONSERVATIONTHRESHOLD";
 	
 	public static final char DEFAULT_GAPCHAR = '-';
 	
@@ -130,6 +131,8 @@ public class SequenceBundleConfig implements Serializable {
 	public static final int OFFSETY_MAX = 10000;
 	public static final double ALPHA_MIN = 0.01;
 	public static final double ALPHA_MAX = 0.90;
+	public static final double CONSERVATION_THRESHOLD_MIN = 0.00;
+	public static final double CONSERVATION_THRESHOLD_MAX = 1.00;
 	
 
 	char gapChar = '-';
@@ -159,6 +162,7 @@ public class SequenceBundleConfig implements Serializable {
 	GroupStackingType groupStacking = GroupStackingType.SEPARATE;
 	double minAlphaPerThread = 0.01;
 	double maxAlphaTotal = 0.9;
+	double conservationThreshold = 0.0;
 	
 	transient PropertyChangeSupport propertyChangeSupport = new java.beans.PropertyChangeSupport(this);	
 
@@ -555,6 +559,16 @@ public class SequenceBundleConfig implements Serializable {
 		double oldMaxAlphaTotal = this.maxAlphaTotal;
 		this.maxAlphaTotal = maxAlphaTotal;
 		propertyChangeSupport.firePropertyChange(PROP_MAXALPHATOTAL, oldMaxAlphaTotal, maxAlphaTotal);
+	}
+
+	public double getConservationThreshold() {
+		return conservationThreshold;
+	}
+
+	public void setConservationThreshold(double conservationThreshold) {
+		double oldConservationThreshold = this.conservationThreshold;
+		this.conservationThreshold = conservationThreshold;
+		propertyChangeSupport.firePropertyChange(PROP_CONSERVATIONTHRESHOLD, oldConservationThreshold, conservationThreshold);
 	}
 	
 }
