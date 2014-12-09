@@ -210,6 +210,11 @@
             <Property name="text" type="java.lang.String" value="Analysis"/>
           </Properties>
           <SubComponents>
+            <MenuItem class="javax.swing.JMenuItem" name="mnuAnalysisTranslate">
+              <Properties>
+                <Property name="text" type="java.lang.String" value="Translate"/>
+              </Properties>
+            </MenuItem>
             <MenuItem class="javax.swing.JMenuItem" name="mnuSequencesAlign">
               <Properties>
                 <Property name="text" type="java.lang.String" value="Align..."/>

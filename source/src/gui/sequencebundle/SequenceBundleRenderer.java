@@ -20,6 +20,7 @@ import java.awt.FontMetrics;
 import java.awt.Graphics2D;
 import java.awt.GraphicsConfiguration;
 import java.awt.GraphicsEnvironment;
+import java.awt.Image;
 import java.awt.Point;
 import java.awt.Polygon;
 import java.awt.Stroke;
@@ -91,7 +92,7 @@ public final class SequenceBundleRenderer {
 	private int findAlphaIterationCount;
 	private int[] sequenceIndexToGroupIndex;
 	private int[][] groupIndexToSequenceIndices;
-	private final GraphicsConfiguration graphicsConfig;
+	private GraphicsConfiguration graphicsConfig=null;
 	private Future mainWorker;
 	private Future selectionWorker;
 	SequenceBundleConfig bundleConfig;
@@ -111,14 +112,18 @@ public final class SequenceBundleRenderer {
 				bundleConfig = SequenceBundleRenderer.this.view.bundleConfig;
 			}
 		});
-		this.graphicsConfig = GraphicsEnvironment.getLocalGraphicsEnvironment().getDefaultScreenDevice().getDefaultConfiguration();
+		if (!GraphicsEnvironment.getLocalGraphicsEnvironment().isHeadlessInstance()) {
+			this.graphicsConfig = GraphicsEnvironment.getLocalGraphicsEnvironment().getDefaultScreenDevice().getDefaultConfiguration();
+		}
 		init();
     }
 	
     public SequenceBundleRenderer(JSequenceBundle view, SequenceBundleConfig bundleConfig) {
 		this.view = view;
 		this.bundleConfig = bundleConfig;
-		this.graphicsConfig = GraphicsEnvironment.getLocalGraphicsEnvironment().getDefaultScreenDevice().getDefaultConfiguration();
+		if (!GraphicsEnvironment.getLocalGraphicsEnvironment().isHeadlessInstance()) {		
+			this.graphicsConfig = GraphicsEnvironment.getLocalGraphicsEnvironment().getDefaultScreenDevice().getDefaultConfiguration();
+		}
 		init();
 	}	
 
@@ -159,7 +164,12 @@ public final class SequenceBundleRenderer {
 	BufferedImage createCompatibleImage(int width, int height){
 		int scaledWidth = (int)Math.ceil(width * bundleConfig.dpi / SequenceBundleConfig.DEFAULT_DPI);
 		int scaledHeight = (int)Math.ceil(height * bundleConfig.dpi / SequenceBundleConfig.DEFAULT_DPI);
-		BufferedImage image =  graphicsConfig.createCompatibleImage(scaledWidth, scaledHeight, Transparency.TRANSLUCENT);
+		BufferedImage image;
+		if (graphicsConfig!=null){
+			image =  graphicsConfig.createCompatibleImage(scaledWidth, scaledHeight, Transparency.TRANSLUCENT);
+		} else {
+			image =  new BufferedImage(scaledWidth, scaledHeight, BufferedImage.TYPE_INT_ARGB);
+		}
 		
 		return image;		
 	}
@@ -167,10 +177,12 @@ public final class SequenceBundleRenderer {
 	VolatileImage createCompatibleVolatileImage(int width, int height){
 		int scaledWidth = (int)Math.ceil(width * bundleConfig.dpi / SequenceBundleConfig.DEFAULT_DPI);
 		int scaledHeight = (int)Math.ceil(height * bundleConfig.dpi / SequenceBundleConfig.DEFAULT_DPI);
-		VolatileImage image =  graphicsConfig.createCompatibleVolatileImage(scaledWidth, scaledHeight, Transparency.TRANSLUCENT);
+		VolatileImage image;
+		image =  graphicsConfig.createCompatibleVolatileImage(scaledWidth, scaledHeight, Transparency.TRANSLUCENT);
 		while ((image.validate(graphicsConfig)==VolatileImage.IMAGE_INCOMPATIBLE)) {
 			return createCompatibleVolatileImage(width, height);
 		}
+		
 		Graphics2D g = image.createGraphics();
 		g.setTransform(new AffineTransform());
 		g.setComposite(AlphaComposite.Clear); 
@@ -1255,8 +1267,15 @@ public final class SequenceBundleRenderer {
 					fragmentSlot = grp;
 				}
 				int width = (columnTo - columnFrom + 1) * bundleConfig.cellWidth;
-				VolatileImage tmp = createCompatibleVolatileImage(width, getDrawingAreaHeight());
-				Graphics2D g = createCompatibleImageGraphics(tmp);
+				Graphics2D g;
+				Image tmp;
+				if (!GraphicsEnvironment.getLocalGraphicsEnvironment().isHeadlessInstance()) {
+					tmp = createCompatibleVolatileImage(width, getDrawingAreaHeight());
+					g = createCompatibleImageGraphics((VolatileImage)tmp);
+				} else {
+					tmp = createCompatibleImage(width, getDrawingAreaHeight());
+					g = createCompatibleImageGraphics((BufferedImage)tmp);
+				}
 				g.setComposite(AlphaComposite.Clear); 
 				g.fillRect(0, 0, getDrawingAreaWidth(), getDrawingAreaHeight()); 
 				g.setComposite(AlphaComposite.SrcOver);
@@ -1265,7 +1284,7 @@ public final class SequenceBundleRenderer {
 				int colEnd = Math.min(view.alignment.getLength()-1, columnTo);
 				
 				Map<Character, Integer> countsHere=null;
-				Map<Character, Integer> countsNext=view.alignment.getSymbolCounts(0);
+				Map<Character, Integer> countsNext=view.alignment.getSymbolCounts(colStart);
 				
 				for (int col=colStart; col<=colEnd; col++) {
 					boolean lastColumn = col==view.alignment.getLength()-1;
@@ -1317,9 +1336,11 @@ public final class SequenceBundleRenderer {
 						if (!lastColumn) {
 							conservationNext = (double)countsNext.get(view.alignment.characterAt(seq, col+1)) / view.alignment.getSequenceCount();
 						}
-						boolean conservationFiltered = conservationHere<bundleConfig.conservationThreshold || conservationNext<bundleConfig.conservationThreshold;
+						boolean conservationAnyBelowThreshold = conservationHere<bundleConfig.conservationThreshold || conservationNext<bundleConfig.conservationThreshold;
+						boolean conservationBothBelowThreshold = conservationHere<bundleConfig.conservationThreshold && conservationNext<bundleConfig.conservationThreshold;
+						boolean conservationCurrentBelowThreshold = conservationHere<bundleConfig.conservationThreshold;
 						
-						if (!lastColumn && !movingToGap && !conservationFiltered) {
+						if (!lastColumn && !movingToGap && !conservationAnyBelowThreshold) {
 							int curveType;
 							int yTopLeft;
 							if (yFrom<=yTo) {
@@ -1339,7 +1360,8 @@ public final class SequenceBundleRenderer {
 						if (this.isCancelled()) {
 							throw new CancellationException("user cancelled");
 						}
-						if (!conservationFiltered) {
+						if (!conservationCurrentBelowThreshold && !conservationBothBelowThreshold) {
+//						if (!conservationAnyBelowThreshold) {
 							g.drawImage(lineFragments[fragmentSlot], xFrom - span - 1, yFrom, null);
 						}
 					}

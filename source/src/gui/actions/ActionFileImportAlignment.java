@@ -61,14 +61,13 @@ public class ActionFileImportAlignment extends AbstractAction {
 
 		if (returnVal == JFileChooser.APPROVE_OPTION) {
 			AlignmentFormat format;
-			if (fileChooser.getFileFilter().equals(GUIConstants.FASTA_FILE_FILTER)) {
-				format = AlignmentFormat.FASTA;
-			} else if (fileChooser.getFileFilter().equals(GUIConstants.CLUSTAL_FILE_FILTER)) {
+			if (fileChooser.getFileFilter().equals(GUIConstants.CLUSTAL_FILE_FILTER)) {
 				format = AlignmentFormat.CLUSTAL;
-			} else {
-				DialogFactory.showInformationDialog("File format", "Unknown file format, sorry.");
-				return;
-			}
+			} else if (fileChooser.getFileFilter().equals(GUIConstants.FASTA_FILE_FILTER)) {
+				format = AlignmentFormat.FASTA;
+			} else { // for now assume FASTA as the default
+				format = AlignmentFormat.FASTA;
+			}				
 
 			Object[] possibilities = {"DNA", "RNA", "Amino Acid", "From File"};
 			Object option = possibilities[2];

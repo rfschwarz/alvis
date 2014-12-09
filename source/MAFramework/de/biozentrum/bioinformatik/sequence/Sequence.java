@@ -139,7 +139,7 @@ public class Sequence  implements Serializable{
 	}
 	
 	public String toString() {
-		return ">" + name + "\n" + sequence;
+		return ">" + getName() + "\n" + getSequence();
 	}
 	
 	protected void fireSequenceChangedEvent( SequenceChangedEvent e ) {

@@ -21,7 +21,6 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
-import java.util.regex.Matcher;
 import javax.swing.SwingWorker;
 import org.biojava.bio.alignment.Alignment;
 import org.biojava.bio.program.sax.ClustalWAlignmentSAXParser;
@@ -79,6 +78,10 @@ public class ParseAlignmentTask extends SwingWorker<AlignmentParserResults, Void
 		this.type = type;
 		this.inputReader=input;
 		this.customAlphabetReader = customAlphabetReader;
+	}
+	
+	public AlignmentParserResults parse() throws Exception {
+		return doInBackground();
 	}
 	
 	@Override
@@ -164,7 +167,7 @@ public class ParseAlignmentTask extends SwingWorker<AlignmentParserResults, Void
 
 		AlignmentParserResults results = new AlignmentParserResults();
 //		results.alignment = BioJavaHelper.convertAlignment(bjAlignment, labelOrder, true);
-		results.alignment = BioJavaHelper.createAlignmentAdapter(bjAlignment, labelOrder, true);
+		results.alignment = BioJavaHelper.convertAlignment(bjAlignment, labelOrder, true);
 		results.biojavaAlignment = bjAlignment;
 		
 		return results;

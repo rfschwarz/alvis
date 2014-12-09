@@ -54,6 +54,7 @@ import gui.actions.ActionAnalysisBuildTree;
 import gui.actions.ActionAnalysisCA;
 import gui.actions.ActionAnalysisIdentifySitesForGrouping;
 import gui.actions.ActionAnalysisTrainHMM;
+import gui.actions.ActionAnalysisTranslate;
 import gui.actions.ActionViewGroupings;
 import gui.actions.ActionViewTree;
 import gui.sequencebundle.JSequenceBundle;
@@ -358,6 +359,7 @@ public final class MainFrame extends javax.swing.JFrame {
 		mnuSequencesComputeFisherKernel.setAction(new ActionAnalysisComputeFisherKernel(alvis.getDataModel(), this));
 		mnuSequencesComputeAlignmentKernel.setAction(new ActionAnalysisComputeAlignmentKernel(alvis.getDataModel(), this));
 		mnuAnalysisCA.setAction(new ActionAnalysisCA(alvis.getDataModel(), this));
+		mnuAnalysisTranslate.setAction(new ActionAnalysisTranslate(alvis.getDataModel(), this));
 		groupsPanel.setSequenceGroups(alvis.getDataModel().getSequenceGroups());		
 		groupsPanel.setSequenceBundleColorModel(alvis.getDataModel().getSequenceBundleConfig().getColorModel());		
 		alignmentPanel.setSequenceGroups(alvis.getDataModel().getSequenceGroups()); 
@@ -480,6 +482,7 @@ public final class MainFrame extends javax.swing.JFrame {
         jSeparator3 = new javax.swing.JPopupMenu.Separator();
         mnuBundleExport = new javax.swing.JMenuItem();
         mnuTools = new javax.swing.JMenu();
+        mnuAnalysisTranslate = new javax.swing.JMenuItem();
         mnuSequencesAlign = new javax.swing.JMenuItem();
         mnuToolsBuildTree = new javax.swing.JMenuItem();
         jSeparator7 = new javax.swing.JPopupMenu.Separator();
@@ -623,6 +626,9 @@ public final class MainFrame extends javax.swing.JFrame {
 
         mnuTools.setText("Analysis");
 
+        mnuAnalysisTranslate.setText("Translate");
+        mnuTools.add(mnuAnalysisTranslate);
+
         mnuSequencesAlign.setText("Align...");
         mnuTools.add(mnuSequencesAlign);
 
@@ -694,6 +700,7 @@ public final class MainFrame extends javax.swing.JFrame {
     private javax.swing.JPopupMenu.Separator jSeparator8;
     private javax.swing.JPopupMenu.Separator jSeparator9;
     private javax.swing.JMenuItem mnuAnalysisCA;
+    private javax.swing.JMenuItem mnuAnalysisTranslate;
     private javax.swing.JMenu mnuBundle;
     private javax.swing.JCheckBoxMenuItem mnuBundleAutoRedraw;
     private javax.swing.JMenuItem mnuBundleClearColumnAnnotations;

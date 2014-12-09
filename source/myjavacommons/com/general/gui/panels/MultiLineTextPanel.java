@@ -46,9 +46,9 @@ public class MultiLineTextPanel
     buttonPanel.add(exportButton);
     this.textArea.setAutoscrolls(true);
     this.textArea.setEditable(false);
-    this.textArea.setLineWrap(true);
+    this.textArea.setLineWrap(false);
     this.textArea.setMargin(new Insets(5, 5, 5, 5));
-    this.setPreferredSize(new Dimension(400, 300));
+    this.setPreferredSize(new Dimension(600, 500));
   }
 
   public void setText(String text) {

@@ -12,12 +12,19 @@ import java.io.ObjectInputStream;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Objects;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import java.util.regex.Matcher;
 import org.biojava.bio.BioException;
 import org.biojava.bio.seq.io.SymbolTokenization;
 import org.biojava.bio.symbol.AbstractSymbolList;
+import org.biojava.bio.symbol.Edit;
+import org.biojava.bio.symbol.IllegalAlphabetException;
 import org.biojava.bio.symbol.IllegalSymbolException;
+import org.biojava.bio.symbol.SimpleSymbolList;
+import org.biojava.bio.symbol.Symbol;
 import org.biojava.bio.symbol.SymbolList;
+import org.biojava.utils.ChangeVetoException;
 
 /**
  *	Immutable sequence adapter
@@ -107,7 +114,20 @@ public class BiojavaSequenceAdapter extends Sequence implements Serializable{
 
 	@Override
 	public void fillUpWithGaps(int length) {
-		throw new UnsupportedOperationException("SymbolListSequenceAdapter is read only");
+		if (length==length()) {
+			return;
+		} else {
+			// fill up protein sequence with gaps
+			Symbol[] gaps = new Symbol[length()-length];
+			for (int j=0;j<length;j++) {
+				gaps[j] = delegate.getAlphabet().getGapSymbol();
+			}
+			try {
+				delegate.edit(new Edit(length()+1, 0, new SimpleSymbolList(gaps, length, delegate.getAlphabet())));
+			} catch (IllegalAlphabetException ex) {
+				ex.printStackTrace();
+			} 
+		}
 	}
 
 	@Override
@@ -156,7 +176,7 @@ public class BiojavaSequenceAdapter extends Sequence implements Serializable{
 		throw new UnsupportedOperationException("NIY");
 	}
 
-	public SymbolList getSymbolList() {
+	public SymbolList toSymbolList() {
 		return delegate;
 	}
 	

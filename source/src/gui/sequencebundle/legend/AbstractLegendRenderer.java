@@ -31,7 +31,7 @@ public abstract class AbstractLegendRenderer {
 	
 	protected SequenceAlphabet alphabet;
 	protected SequenceBundleConfig bundleConfig;
-	protected final GraphicsConfiguration graphicsConfig = GraphicsEnvironment.getLocalGraphicsEnvironment().getDefaultScreenDevice().getDefaultConfiguration();
+	protected GraphicsConfiguration graphicsConfig = null;
 	
 	public AbstractLegendRenderer(){
 		this(null, null);
@@ -40,6 +40,9 @@ public abstract class AbstractLegendRenderer {
 	public AbstractLegendRenderer(SequenceAlphabet alphabet, SequenceBundleConfig bundleConfig) {
 		this.alphabet = alphabet;
 		this.bundleConfig = bundleConfig;
+		if (!GraphicsEnvironment.getLocalGraphicsEnvironment().isHeadlessInstance()) {		
+			graphicsConfig = GraphicsEnvironment.getLocalGraphicsEnvironment().getDefaultScreenDevice().getDefaultConfiguration();
+		}
 	}
 
 	public abstract BufferedImage renderLegend();
@@ -113,7 +116,11 @@ public abstract class AbstractLegendRenderer {
 	BufferedImage createBufferedImage(int width, int height){
 		int scaledWidth = (int)Math.ceil(width * bundleConfig.getDpi() / SequenceBundleConfig.DEFAULT_DPI);
 		int scaledHeight = (int)Math.ceil(height * bundleConfig.getDpi() / SequenceBundleConfig.DEFAULT_DPI);
-		return graphicsConfig.createCompatibleImage(scaledWidth, scaledHeight, Transparency.TRANSLUCENT);
+		if (graphicsConfig!=null) {
+			return graphicsConfig.createCompatibleImage(scaledWidth, scaledHeight, Transparency.TRANSLUCENT);
+		} else {
+			return new BufferedImage(scaledWidth, scaledHeight, BufferedImage.TYPE_INT_ARGB);
+		}
 	}
 	
 	Graphics2D createBufferedImageGraphics(BufferedImage img) {

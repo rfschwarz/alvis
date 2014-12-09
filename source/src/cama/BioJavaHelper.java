@@ -3,6 +3,7 @@ package cama;
 import de.biozentrum.bioinformatik.MAFactory;
 import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
 import de.biozentrum.bioinformatik.sequence.BiojavaSequenceAdapter;
+import de.biozentrum.bioinformatik.sequence.Sequence;
 import de.biozentrum.bioinformatik.sequence.SequenceAlphabet;
 import java.io.File;
 import java.io.FileReader;
@@ -26,7 +27,6 @@ import org.biojava.bio.alignment.SimpleAlignment;
 import org.biojava.bio.seq.DNATools;
 import org.biojava.bio.seq.ProteinTools;
 import org.biojava.bio.seq.RNATools;
-import org.biojava.bio.seq.Sequence;
 import org.biojava.bio.seq.io.CharacterTokenization;
 import org.biojava.bio.seq.io.SymbolTokenization;
 import org.biojava.bio.symbol.AlphabetIndex;
@@ -262,18 +262,23 @@ public class BioJavaHelper {
 		return new BioJavaHelper.NonatomicAlphabetIndex(alphabet);
 	}
 
-	public static de.biozentrum.bioinformatik.sequence.Sequence convertSequence(Sequence sequence) {
-		return convertSequence(sequence, false);
+	public static de.biozentrum.bioinformatik.sequence.Sequence convertSequence(SymbolList sequence, String name) throws BioException {
+		return convertSequence(sequence, name, true);
 	}
 
-	public static de.biozentrum.bioinformatik.sequence.Sequence convertSequence(Sequence sequence, boolean enforceUpperCase) {
-		if (enforceUpperCase) {
-			return new de.biozentrum.bioinformatik.sequence.Sequence(sequence.getName(), sequence.seqString().toUpperCase());
+	public static de.biozentrum.bioinformatik.sequence.Sequence convertSequence(SymbolList sequence, String name, boolean enforceUpperCase) throws BioException {
+		return new BiojavaSequenceAdapter(sequence, name, enforceUpperCase);
+	}
+
+	public static SymbolList convertSequence(Sequence sequence) {
+		if (sequence instanceof BiojavaSequenceAdapter) {
+			return ((BiojavaSequenceAdapter)sequence).toSymbolList();
 		} else {
-			return new de.biozentrum.bioinformatik.sequence.Sequence(sequence.getName(), sequence.seqString());
+			throw new UnsupportedOperationException("NIY");
 		}
 	}
-
+	
+	
 	/** converts a BZ alignment to a BJ alignment with no guarantee about the ordering of the sequences
 	 * 
 	 * @param alignment
@@ -288,7 +293,7 @@ public class BioJavaHelper {
 			String name = s.getName();
 			SymbolList sl;
 			if (s instanceof BiojavaSequenceAdapter) {
-				sl = ((BiojavaSequenceAdapter)s).getSymbolList();
+				sl = ((BiojavaSequenceAdapter)s).toSymbolList();
 			} else {
 				sl = new SimpleSymbolList(alpha.getTokenization("token"), s.getAlignedSequence());
 			}
@@ -298,33 +303,7 @@ public class BioJavaHelper {
 		return bjAlignment;
 	}
 	
-	public static MultipleAlignment convertAlignment(Alignment alignment, String[] labelOrder) {
-		return convertAlignment(alignment, labelOrder, false);
-	}
-
-	public static MultipleAlignment convertAlignment(Alignment alignment, String[] labelOrder, boolean enforceUpperCase) {
-		ArrayList<de.biozentrum.bioinformatik.sequence.Sequence> sequences = new ArrayList<>();
-
-		FiniteAlphabet alph = null;
-		for (String label : labelOrder) {
-			SymbolList seq = alignment.symbolListForLabel(label);
-			if (alph == null) {
-				alph = (FiniteAlphabet) seq.getAlphabet();
-			}
-			String seqString = seq.seqString();
-			if (enforceUpperCase) {
-				seqString = seqString.toUpperCase();
-			}
-			de.biozentrum.bioinformatik.sequence.Sequence bzSequence = new de.biozentrum.bioinformatik.sequence.Sequence(label, seqString);
-			sequences.add(bzSequence);				
-		}
-
-		MultipleAlignment mul = MAFactory.createMultipleAlignment(sequences);
-		mul.setAlphabet(convertAlphabet(alph));
-		return mul;
-	}
-	
-	public static MultipleAlignment createAlignmentAdapter(Alignment alignment, String[] labelOrder, boolean toUpperCase) throws BioException {
+	public static MultipleAlignment convertAlignment(Alignment alignment, String[] labelOrder, boolean toUpperCase) throws BioException {
 		ArrayList<de.biozentrum.bioinformatik.sequence.Sequence> sequences = new ArrayList<>();
 
 		FiniteAlphabet alph = null;

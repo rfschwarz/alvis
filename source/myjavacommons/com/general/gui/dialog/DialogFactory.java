@@ -17,6 +17,8 @@ import java.awt.event.WindowEvent;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.io.File;
+import java.io.PrintWriter;
+import java.io.StringWriter;
 import java.util.List;
 import javax.swing.Icon;
 import javax.swing.JButton;
@@ -195,9 +197,16 @@ public class DialogFactory {
 
     public static void showErrorMessage(String errorMessage, String errorTitle, Icon icon) { showErrorMessage(defaultComponent, errorMessage, errorTitle, icon);}
 	public static void showErrorMessage(Component parentComponent, String errorMessage, String errorTitle, Icon icon) {
-      JOptionPane.showMessageDialog(parentComponent,new MultiLineTextPanel(errorMessage),errorTitle,JOptionPane.ERROR_MESSAGE,icon);
+		MultiLineTextPanel panel = new MultiLineTextPanel(errorMessage);
+		JOptionPane.showMessageDialog(parentComponent,panel,errorTitle,JOptionPane.ERROR_MESSAGE,icon);
     }
-    public static void showErrorMessage(String errorMessage, String errorTitle) { showErrorMessage(defaultComponent, errorMessage, errorTitle); }
+    public static void showErrorMessage(Exception ex, String errorTitle) { 
+		StringWriter sw = new StringWriter();
+		ex.printStackTrace(new PrintWriter(sw));
+		showErrorMessage(defaultComponent, ex.getMessage() + "\n" + sw.toString(), errorTitle); 
+	}
+	
+	public static void showErrorMessage(String errorMessage, String errorTitle) { showErrorMessage(defaultComponent, errorMessage, errorTitle); }
 	public static void showErrorMessage(Component parentComponent, String errorMessage, String errorTitle) {
       showErrorMessage(parentComponent,errorMessage,errorTitle,NoiaIconRepository.createImageIcon(NoiaIconRepository.Images.IMG_32X32_ACTIONS_MESSAGEBOX_CRITICAL_PNG));
     }
