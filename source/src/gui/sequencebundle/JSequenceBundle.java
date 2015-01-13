@@ -75,13 +75,10 @@ import org.w3c.dom.DOMImplementation;
 import org.w3c.dom.Document;
 import prefuse.util.ui.JCustomTooltip;
 
-p
 /**
  *
  * @author Roland Schwarz (rfs32@cam.ac.uk)
  */
-
-
 public class JSequenceBundle extends JComponent implements AlignmentVisibilityListener, SequenceBundleRendererListener {
 
     public static final String PROP_ALIGNMENT = "alignment";
@@ -150,7 +147,7 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
             sequenceGroups = new MapDefaultValueDecorator<>(new HashMap<Sequence, Integer>(), 0);
         }
         this.sequenceGroups = sequenceGroups;
-		// and colors
+        // and colors
 
         if (alignment != null) {
             this.alignment = alignment;
@@ -500,7 +497,7 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
             public void renderingFinished(SequenceBundleRendererEvent e) {
 
                 gc.dispose();
-				// Finally, stream out SVG to the standard output using
+                // Finally, stream out SVG to the standard output using
                 // UTF-8 encoding.
                 boolean useCSS = true; // we want to use CSS style attributes
                 Writer out;
