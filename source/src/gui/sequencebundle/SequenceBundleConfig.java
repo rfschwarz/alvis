@@ -11,7 +11,6 @@ import com.general.containerModel.impl.MapDefaultValueDecorator;
 import de.biozentrum.bioinformatik.alignment.visibility.SequenceVisibilityModel;
 import gui.sequencebundle.aaindex.AAIndexEntry;
 import gui.sequencebundle.aaindex.AAIndexRepository;
-import java.awt.Color;
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
 import java.io.IOException;
@@ -184,49 +183,6 @@ public class SequenceBundleConfig implements Serializable {
         }
     }
 
-    public enum LineColor implements Nameable {
-
-        DEFAULT("Default", "Default", new Color(0, 0, 80)),
-        NAVY("Navy", "Navy", new Color(0, 51, 153)),
-        SKY("Sky", "Sky", new Color(51, 204, 255)),
-        SEA("Sea", "Sea", new Color(0, 204, 204)),
-        PURPLE("Purple", "Purple", new Color(204, 0, 204)),
-        ORANGE("Orange", "Orange", Color.ORANGE),
-        RED("Red", "Red", Color.RED);
-
-        private final String name;
-        private final String description;
-        private final Color color;
-
-        LineColor(String name, String description, Color color) {
-            this.name = name;
-            this.description = description;
-            this.color = color;
-        }
-
-        @Override
-        public String getDescription() {
-            return description;
-        }
-
-        @Override
-        public String getName() {
-            return name;
-        }
-
-        @Override
-        public String toString() {
-            return name;
-        }
-
-        /**
-         * @return the color
-         */
-        public Color getColor() {
-            return color;
-        }
-    }
-
     private final static long serialVersionUID = 1L;
     public static final String PROP_GAPRENDERING = "PROP_GAPRENDERING";
     public static final String PROP_ALIGNMENTTYPE = "PROP_ALIGNMENTTYPE";
@@ -290,7 +246,7 @@ public class SequenceBundleConfig implements Serializable {
     char gapChar = '-';
     int bundleIndent = 150;
     int cellWidth = 60;
-    int maxBundleWidth = 16;
+    int maxBundleWidth = 17;
     int cellHeight = maxBundleWidth + 4;
     int dpi = (int) DEFAULT_DPI;
     int tangL = 18;
@@ -315,7 +271,6 @@ public class SequenceBundleConfig implements Serializable {
     GroupStackingType groupStacking = GroupStackingType.SEPARATE;
     AlignmentType alignmentType = AlignmentType.AMINOACIDS;
     YAxis yAxis = YAxis.DEFAULT;
-    LineColor lineColor = LineColor.DEFAULT;
 
     double minAlphaPerThread = 0.01;
     double maxAlphaTotal = 0.9;
@@ -352,7 +307,6 @@ public class SequenceBundleConfig implements Serializable {
         this.showingOverlay = other.showingOverlay;
         this.columnOffset = Arrays.copyOf(other.columnOffset, other.columnOffset.length);
         this.yAxis = other.yAxis;
-        this.lineColor = other.lineColor;
     }
 
     @Override
@@ -387,7 +341,6 @@ public class SequenceBundleConfig implements Serializable {
                 && this.showingVerticalLines == other.showingVerticalLines
                 && this.showingOverlay == other.showingOverlay
                 && this.yAxis == other.yAxis
-                && this.getLineColor() == other.getLineColor()
                 && Arrays.equals(this.columnOffset, other.columnOffset);
         return retval;
 
@@ -467,22 +420,6 @@ public class SequenceBundleConfig implements Serializable {
         this.yAxis = yAxis;
         propertyChangeSupport.firePropertyChange(PROP_YAXIS, oldYAxis, gapChar);
 
-    }
-
-    /**
-     * @return the lineColor
-     */
-    public LineColor getLineColor() {
-        return lineColor;
-    }
-
-    /**
-     * @param lineColor the lineColor to set
-     */
-    public void setLineColor(LineColor lineColor) {
-        LineColor oldLineColor = this.lineColor;
-        this.lineColor = lineColor;
-        propertyChangeSupport.firePropertyChange(PROP_LINECOLOR, oldLineColor, lineColor);
     }
 
     public AlignmentType getAlignmentType() {
