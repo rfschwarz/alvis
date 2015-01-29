@@ -191,6 +191,8 @@ public class SequenceBundleConfig implements Serializable {
 		this.showingVerticalLines = other.showingVerticalLines;
 		this.showingOverlay = other.showingOverlay;
 		this.columnOffset = Arrays.copyOf(other.columnOffset, other.columnOffset.length);
+		this.gapRendering = other.gapRendering;
+		this.conservationThreshold = other.conservationThreshold;
 	}
 
 	@Override

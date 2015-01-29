@@ -1220,6 +1220,18 @@ public final class SequenceBundleRenderer {
 			super(msg);
 		}
 	}
+
+	boolean movingToGap(int seq, int col) {
+		boolean movingToGap=false;
+		if (seq<view.alignment.getSequenceCount() && col<view.alignment.length()-1) {
+			char posThis = view.alignment.characterAt(seq, col);
+			char posNext = view.alignment.characterAt(seq, col+1);
+			if (posThis==bundleConfig.gapChar ^ posNext==bundleConfig.gapChar) { // xor
+				movingToGap=true;
+			}
+		}
+		return movingToGap;
+	}
 	
 	private abstract class RenderWorker extends SwingWorker<Object, Integer> {
 	}
@@ -1317,16 +1329,10 @@ public final class SequenceBundleRenderer {
 						
 						int alphaDifference = Math.abs(calculateAlphabetDistance(seq, col));
 						
-						// check if we're moving to or from a gap column in case of disconnected gap rendering
 						boolean movingToGap=false;
+						// check if we're moving to or from a gap column in case of disconnected gap rendering
 						if (bundleConfig.gapRendering.equals(SequenceBundleConfig.GapRenderingType.DISCONNECTED)) {
-							if (seq<view.alignment.getSequenceCount() && col<view.alignment.length()-1) {
-								char posThis = view.alignment.characterAt(seq, col);
-								char posNext = view.alignment.characterAt(seq, col+1);
-								if (posThis==bundleConfig.gapChar ^ posNext==bundleConfig.gapChar) { // xor
-									movingToGap=true;
-								}
-							}
+							movingToGap = movingToGap(seq, col);
 						}
 						int stackDifference;
 						
@@ -1355,7 +1361,7 @@ public final class SequenceBundleRenderer {
 							if (this.isCancelled()) {
 								return null;
 							}
-							g.drawImage(fragments[alphaDifference][stackDifference][curveType][fragmentSlot], xFrom, yTopLeft, null);													
+							g.drawImage(fragments[alphaDifference][stackDifference][curveType][fragmentSlot], xFrom, yTopLeft, null);
 						}
 						if (this.isCancelled()) {
 							throw new CancellationException("user cancelled");
@@ -1499,19 +1505,53 @@ public final class SequenceBundleRenderer {
 			Path2D.Float[] paths = new Path2D.Float[sequences.length];
 
 			int span = getCellSpan();
-			for (int s=0;s<sequences.length;s++) {
-				paths[s] = new Path2D.Float();
-				int seqIndex = sequences[s];
-				for (int ii=columnFrom; ii<=columnTo; ii++) {
-					int xfrom = columnToXCenter(ii) + (int)Math.round(span / 2.0);
-					
-					if (ii==columnFrom) {
-						paths[s].moveTo(xfrom-span-1, yPositions[seqIndex][ii]);
+			
+			for (int seq=0;seq<sequences.length;seq++) {
+				paths[seq] = new Path2D.Float();
+				int seqIndex = sequences[seq];
+				Map<Character, Integer> countsHere=null;
+				Map<Character, Integer> countsNext=view.alignment.getSymbolCounts(columnFrom);
+				for (int col=columnFrom; col<=columnTo; col++) {
+					boolean lastColumn = col==view.alignment.getLength()-1;
+					countsHere = countsNext;
+					if (!lastColumn) {
+						countsNext = view.alignment.getSymbolCounts(col+1);
 					}
-					if (ii<view.alignment.getLength()-1) {
-						paths[s].append(createCurve(seqIndex, ii), true);
+					
+					int xfrom = columnToXCenter(col) + (int)Math.round(span / 2.0);
+					
+					if (col==columnFrom) {
+						paths[seq].moveTo(xfrom-span-1, yPositions[seqIndex][col]);
+					}
+
+					boolean movingToGap=false;
+					// check if we're moving to or from a gap column in case of disconnected gap rendering
+					if (bundleConfig.gapRendering.equals(SequenceBundleConfig.GapRenderingType.DISCONNECTED)) {
+						movingToGap = movingToGap(seq, col);
+					}
+
+					// check if the conservation is below the given threshold
+					double conservationHere = (double)countsHere.get(view.alignment.characterAt(seq, col)) / view.alignment.getSequenceCount();
+					double conservationNext = conservationHere;
+					if (!lastColumn) {
+						conservationNext = (double)countsNext.get(view.alignment.characterAt(seq, col+1)) / view.alignment.getSequenceCount();
+					}
+					boolean conservationAnyBelowThreshold = conservationHere<bundleConfig.conservationThreshold || conservationNext<bundleConfig.conservationThreshold;
+					boolean conservationBothBelowThreshold = conservationHere<bundleConfig.conservationThreshold && conservationNext<bundleConfig.conservationThreshold;
+					boolean conservationCurrentBelowThreshold = conservationHere<bundleConfig.conservationThreshold;
+					
+					if (!lastColumn) {
+						if (!movingToGap && !conservationAnyBelowThreshold) {
+							paths[seq].append(createCurve(seqIndex, col), true);
+						} else {
+							if (!conservationCurrentBelowThreshold && !conservationBothBelowThreshold) {
+								paths[seq].lineTo(xfrom, yPositions[seq][col]);							
+							}
+							int xto = columnToXCenter(col+1) - 1 - (int)Math.round(span / 2.0);
+							paths[seq].moveTo(xto, yPositions[seq][col+1]);
+						}
 					} else {
-						paths[s].lineTo(xfrom-1, yPositions[seqIndex][ii]);
+						paths[seq].lineTo(xfrom-1, yPositions[seqIndex][col]);
 					}
 				}
 			}
