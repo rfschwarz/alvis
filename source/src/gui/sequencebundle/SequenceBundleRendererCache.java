@@ -5,7 +5,6 @@
  */
 package gui.sequencebundle;
 
-import java.awt.Image;
 import java.awt.Rectangle;
 import java.awt.geom.Area;
 import java.awt.image.BufferedImage;

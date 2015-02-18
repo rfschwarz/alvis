@@ -6,9 +6,6 @@
 
 package gui.sequencebundle;
 
-import gui.sequencebundle.SequenceBundleRendererEvent;
-import gui.sequencebundle.SequenceBundleRendererListener;
-
 /**
  *
  * @author Roland Schwarz <rfs32@cam.ac.uk>

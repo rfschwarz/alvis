@@ -6,7 +6,6 @@
 
 package gui.sequencebundle;
 
-import alvis.resources.AlvisResources;
 import com.general.containerModel.impl.MapDefaultValueDecorator;
 import com.general.gui.dialog.DialogFactory;
 import com.general.gui.progress.DefaultProgressable;
@@ -32,7 +31,6 @@ import gui.sequencebundle.event.SequenceBundlesMouseListener;
 import gui.sequencebundle.legend.AbstractLegendRenderer;
 import gui.sequencebundle.tooltip.SBToolTipFactory;
 import gui.sequencebundle.tooltip.SBToolTipPanel;
-import java.awt.AlphaComposite;
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Dimension;
@@ -47,18 +45,14 @@ import java.awt.event.MouseListener;
 import java.awt.event.MouseMotionAdapter;
 import java.awt.geom.AffineTransform;
 import java.awt.image.BufferedImage;
-import java.awt.image.WritableRenderedImage;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
 import java.io.File;
-import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.OutputStreamWriter;
-import java.io.UnsupportedEncodingException;
 import java.io.Writer;
-import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -76,7 +70,6 @@ import javax.swing.TransferHandler;
 import static javax.swing.TransferHandler.COPY;
 import org.apache.batik.dom.GenericDOMImplementation;
 import org.apache.batik.svggen.SVGGraphics2D;
-import org.apache.batik.svggen.SVGGraphics2DIOException;
 import org.jaitools.tiledimage.DiskMemImage;
 import org.w3c.dom.DOMImplementation;
 import org.w3c.dom.Document;
@@ -1326,7 +1319,7 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 
 		@Override
 		public Image getDragImage() {
-			return AlvisResources.createDnDIcon(seqCount);
+			return SequenceBundleResources.createDnDIcon(seqCount);
 		}
 		
 		

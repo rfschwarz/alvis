@@ -7,7 +7,6 @@
 package gui.sequencebundle;
 
 import com.general.mvc.view.IView;
-import gui.sequencebundle.SequenceBundleColorModel;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;

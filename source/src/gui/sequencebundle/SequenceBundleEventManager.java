@@ -17,7 +17,6 @@ import gui.sequencebundle.event.SequenceBundleMouseEvent;
 import gui.sequencebundle.event.SequenceBundlesMouseListener;
 import java.awt.Point;
 import java.awt.Rectangle;
-import java.awt.geom.Area;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
 
