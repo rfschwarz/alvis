@@ -14,6 +14,9 @@ import com.general.containerModel.impl.MapDefaultValueDecorator;
 import com.general.containerModel.impl.MapListenerDecorator;
 import com.general.gui.IndexedTreeSetListModel;
 import com.general.gui.layers.ListButtonLayerUI;
+import de.biozentrum.bioinformatik.color.ColorChangedEvent;
+import de.biozentrum.bioinformatik.color.ColorModel;
+import de.biozentrum.bioinformatik.color.ColorModelListener;
 import de.biozentrum.bioinformatik.sequence.Sequence;
 import gui.sequencebundle.SequenceBundleColorModel;
 import java.awt.BorderLayout;
@@ -37,6 +40,8 @@ import java.awt.event.ActionListener;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 import java.awt.event.MouseEvent;
+import java.beans.PropertyChangeEvent;
+import java.beans.PropertyChangeListener;
 import java.io.IOException;
 import java.util.Collections;
 import java.util.HashMap;
@@ -64,12 +69,12 @@ import prefuse.util.ui.JCustomTooltip;
  *
  * @author Roland Schwarz (rfs32@cam.ac.uk)
  */
-public class SequenceGroupsPanel extends JPanel implements CollectionListener<Sequence>{
+public class SequenceGroupsPanel extends JPanel implements CollectionListener<Sequence>, PropertyChangeListener, ColorModelListener{
 	private static final int INITIAL_GROUPS=4;
 	public static final int MAX_GROUPS=7;
 	private JPanel panBoxes;
 	MapListenerDecorator<Sequence, Integer> sequenceGroups;
-	SequenceBundleColorModel groupColors;
+	SequenceBundleColorModel colorModel;
 	private List<IndexedTreeSetListModel<Sequence>> listModels;
 	private List<JList<Sequence>> listComponents;
 	private List<Border> listBorders;
@@ -97,7 +102,9 @@ public class SequenceGroupsPanel extends JPanel implements CollectionListener<Se
 		
 		this.sequenceGroups = MapListenerDecorator.getInstance(sequenceGroupMap);
 		this.sequenceGroups.addCollectionListener(this);				
-		this.groupColors = groupColors;
+		this.colorModel = groupColors;
+		this.colorModel.addPropertyChangeListener(this);
+		this.colorModel.getGroupColors().addColorModelListener(this);
 		this.sequences = sequences;
 		this.numberModel = new SpinnerNumberModel(1, 1, MAX_GROUPS, 1);		
 		this.numberModel.addChangeListener(new ChangeListener() {
@@ -202,7 +209,7 @@ public class SequenceGroupsPanel extends JPanel implements CollectionListener<Se
 		list.setTransferHandler(new SequenceTransferHandler());
 		list.setDropMode(DropMode.INSERT);
 		list.setDragEnabled(true);
-		list.setCellRenderer(new SequenceListCellRenderer(sequenceGroups, groupColors));
+		list.setCellRenderer(new SequenceListCellRenderer(sequenceGroups, colorModel));
 		ListButtonLayerUI layerui = new ListButtonLayerUI(GUIConstants.BACKGROUND_COLOR);		
 		if (listComponents.size()>0) { // default group not editable
 			list.addKeyListener(new KeyAdapter() {
@@ -231,7 +238,7 @@ public class SequenceGroupsPanel extends JPanel implements CollectionListener<Se
 
 	private Border createBorder(int index) {
 		String title = "Group " + (index+1) + " (" + listModels.get(index).getSize() + ")";
-		Color col = groupColors.getGroupColors().get(index);
+		Color col = colorModel.getGroupColors().get(index);
 		if (col==null) col=Color.BLACK;
 		Border border = BorderFactory.createTitledBorder(BorderFactory.createLineBorder(col, 1, false), title);
 		return border;
@@ -244,7 +251,7 @@ public class SequenceGroupsPanel extends JPanel implements CollectionListener<Se
 			if (comp instanceof JScrollPane) {
 				pane = (JScrollPane)comp;
 				pane.setBorder(createBorder(i));
-				listComponents.get(i).setCellRenderer(new SequenceListCellRenderer(sequenceGroups, groupColors));
+				listComponents.get(i).setCellRenderer(new SequenceListCellRenderer(sequenceGroups, colorModel));
 				pane.invalidate();
 				pane.repaint();
 			}
@@ -332,18 +339,22 @@ public class SequenceGroupsPanel extends JPanel implements CollectionListener<Se
 		updateColors(); // because of the cell renderers which keep references to the groups
 	}
 
-	public void setSequenceBundleColorModel(SequenceBundleColorModel groupColors) {
-		if (!this.groupColors.equals(groupColors)) {
-			this.groupColors = groupColors;
+	public void setSequenceBundleColorModel(SequenceBundleColorModel colorModel) {
+		if (!this.colorModel.equals(colorModel)) {
+			this.colorModel.removePropertyChangeListener(this);
+			this.colorModel.getGroupColors().removeColorModelListener(this);
+			this.colorModel = colorModel;
+			this.colorModel.addPropertyChangeListener(this);
+			this.colorModel.getGroupColors().addColorModelListener(this);
 			updateColors();
 		}
 	}
 	
 	/**
-	 * @return the groupColors
+	 * @return the colorModel
 	 */
 	public SequenceBundleColorModel getSequenceBundleColorModel() {
-		return groupColors;
+		return colorModel;
 	}
 
 	/**
@@ -371,6 +382,20 @@ public class SequenceGroupsPanel extends JPanel implements CollectionListener<Se
 				listModels.get(group).addElement(seq);
 			}
 		}
+	}
+
+	@Override
+	public void propertyChange(PropertyChangeEvent evt) {
+		if (evt.getPropertyName().equals(SequenceBundleColorModel.PROP_GROUPCOLORS)) {
+			((ColorModel)evt.getOldValue()).removeColorModelListener(this);
+			((ColorModel)evt.getNewValue()).addColorModelListener(this);
+		}
+		updateColors();
+	}
+
+	@Override
+	public void colorModelChanged(ColorChangedEvent e) {
+		updateColors();
 	}
 
 	// DRAG AND DROP SUPPORT

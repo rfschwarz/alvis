@@ -19,6 +19,9 @@ import de.biozentrum.bioinformatik.alignment.events.AlignmentChangedEvent;
 import de.biozentrum.bioinformatik.alignment.events.AlignmentListener;
 import de.biozentrum.bioinformatik.alignment.events.AlignmentStructureChangedEvent;
 import de.biozentrum.bioinformatik.alignment.selection.AlignmentSelectionModel;
+import de.biozentrum.bioinformatik.color.ColorChangedEvent;
+import de.biozentrum.bioinformatik.color.ColorModel;
+import de.biozentrum.bioinformatik.color.ColorModelListener;
 import de.biozentrum.bioinformatik.sequence.Sequence;
 import de.biozentrum.bioinformatik.sequence.SequenceColorModel;
 import gui.actions.ActionSequencesAssignGroup;
@@ -50,6 +53,8 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseWheelEvent;
 import java.awt.event.MouseWheelListener;
+import java.beans.PropertyChangeEvent;
+import java.beans.PropertyChangeListener;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -76,7 +81,7 @@ import javax.swing.event.ListSelectionListener;
  *
  * @author Roland Schwarz (rfs32@cam.ac.uk)
  */
-public class MultipleAlignmentPanelExtension extends MultipleAlignmentPanel{
+public class MultipleAlignmentPanelExtension extends MultipleAlignmentPanel implements PropertyChangeListener, ColorModelListener{
 	public static final int MIN_CHARBOX_SIZE=3;
 	SearchPanel searchPanel;
 	SequenceListModel listModel = new SequenceListModel();
@@ -323,7 +328,15 @@ public class MultipleAlignmentPanelExtension extends MultipleAlignmentPanel{
 	}
 	
 	public void setColorModel(SequenceBundleColorModel colorModel) {
+		if (this.colorModel!=null) {
+			this.colorModel.removePropertyChangeListener(this);
+			this.colorModel.getGroupColors().removeColorModelListener(this);
+		}
 		this.colorModel = colorModel;
+		if (this.colorModel!=null) {
+			this.colorModel.addPropertyChangeListener(this);
+			this.colorModel.getGroupColors().addColorModelListener(this);
+		}
 		lstSequences.setCellRenderer(new SequenceListCellRenderer(sequenceGroups, this.colorModel));		
 		lstSequences.revalidate();
 		lstSequences.repaint();
@@ -350,6 +363,24 @@ public class MultipleAlignmentPanelExtension extends MultipleAlignmentPanel{
 
 	public void setSequenceBundle(JSequenceBundle sequenceBundle) {
 		this.sequenceBundle = sequenceBundle;
+	}
+
+	@Override
+	public void propertyChange(PropertyChangeEvent evt) {
+		if (evt.getPropertyName().equals(SequenceBundleColorModel.PROP_GROUPCOLORS)) {
+			((ColorModel)evt.getOldValue()).removeColorModelListener(this);
+			((ColorModel)evt.getNewValue()).addColorModelListener(this);
+		}
+		lstSequences.setCellRenderer(new SequenceListCellRenderer(this.sequenceGroups, this.colorModel));
+		lstSequences.invalidate();
+		lstSequences.repaint();
+	}
+
+	@Override
+	public void colorModelChanged(ColorChangedEvent e) {
+		lstSequences.setCellRenderer(new SequenceListCellRenderer(this.sequenceGroups, this.colorModel));
+		lstSequences.invalidate();
+		lstSequences.repaint();
 	}
 	
     private class SearchPanel extends JPanel implements KeyListener{

@@ -66,7 +66,7 @@ public class SequenceBundleColorModel implements Serializable{
 	private transient PropertyChangeSupport propertyChangeSupport = new java.beans.PropertyChangeSupport(this);
 	
 	public SequenceBundleColorModel() {
-		groupColors = new ColorModel();
+		groupColors = new ColorModel<>();
 		alphabetColors = new SequenceColorModel();
 		setDefaultColors();
 	}

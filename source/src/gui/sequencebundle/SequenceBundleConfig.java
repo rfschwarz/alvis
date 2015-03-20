@@ -224,7 +224,10 @@ public class SequenceBundleConfig implements Serializable {
 				this.showingHorizontalLines == other.showingHorizontalLines &&
 				this.showingVerticalLines == other.showingVerticalLines &&
 				this.showingOverlay == other.showingOverlay &&
-				Arrays.equals(this.columnOffset, other.columnOffset);
+				Arrays.equals(this.columnOffset, other.columnOffset) &&
+				this.gapRendering.equals(other.gapRendering) &&
+				this.conservationThreshold == other.conservationThreshold;
+		
         return retval;
 
     }
@@ -255,9 +258,13 @@ public class SequenceBundleConfig implements Serializable {
         hash = 59 * hash + (this.showingVerticalLines ? 1 : 0);
         hash = 59 * hash + (this.showingOverlay ? 1 : 0);
         hash = 59 * hash + Objects.hashCode(this.columnOffset);
+		hash = 59 * hash + Objects.hashCode(this.gapRendering);
+		hash = 59 * hash + Double.valueOf(this.conservationThreshold).hashCode();
         return hash;
     }
 
+
+	
     public GapRenderingType getGapRendering() {
         return gapRendering;
     }
