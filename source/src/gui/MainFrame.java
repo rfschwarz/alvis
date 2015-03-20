@@ -988,7 +988,7 @@ public final class MainFrame extends javax.swing.JFrame {
 					theicon = MyJavaResources.OK_16x16;
 				} else {
 					text = "no kernels";
-					tooltip = "Construct a kernel matrix using the 'Sequences' menu!\nThis will allow you to build trees and automatically assign groups.";
+					tooltip = "Construct a kernel matrix using the 'Analysis' menu!\nThis will allow you to build trees and automatically assign groups.";
 					theicon = MyJavaResources.NOTOK_16x16;
 				}
 				stbStatus.setPaneText(FIELD_KERNEL_COUNT, text);
@@ -1002,7 +1002,7 @@ public final class MainFrame extends javax.swing.JFrame {
 					stbStatus.setPaneIcon(FIELD_TREE, MyJavaResources.OK_16x16);
 				} else {
 					stbStatus.setPaneText(FIELD_TREE, "no tree");
-					stbStatus.setPaneToolTipText(FIELD_TREE, "Once you have computed a kernel matrix you can build a tree using the 'Tools' menu!");
+					stbStatus.setPaneToolTipText(FIELD_TREE, "Once you have computed a kernel matrix you can build a tree using the 'Analysis - build tree' menu item!");
 					stbStatus.setPaneIcon(FIELD_TREE, MyJavaResources.NOTOK_16x16);
 				}
 			}			

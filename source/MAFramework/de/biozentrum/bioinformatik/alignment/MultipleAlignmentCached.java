@@ -8,6 +8,7 @@ package de.biozentrum.bioinformatik.alignment;
 
 import de.biozentrum.bioinformatik.sequence.Sequence;
 import java.util.ArrayList;
+import java.util.Map;
 
 /**
  *
@@ -38,5 +39,21 @@ public class MultipleAlignmentCached extends MultipleAlignment {
 			return new char[this.rows()];
 		}
     }
+
+	@Override
+	public Map<Character, Integer> getSymbolCounts(int position) {
+		return super.getSymbolCounts(position);
+	}
+
+	@Override
+	public Map<Character, Integer> getSymbolCounts(int position, int[] rows) {
+		if (rows != null) {
+			return super.getSymbolCounts(position, rows); //To change body of generated methods, choose Tools | Templates.
+		} else {
+			return cachingStrategy.getSymbolCounts(position);
+		}
+	}
+	
+	
     
 }

@@ -6,6 +6,8 @@
 
 package de.biozentrum.bioinformatik.alignment;
 
+import java.util.Map;
+
 /**
  *
  * @author Roland Schwarz (rfs32@cam.ac.uk)
@@ -13,5 +15,6 @@ package de.biozentrum.bioinformatik.alignment;
 public interface IAlignmentCachingStrategy {
     public void register(MultipleAlignment  alignment);
     public char[] columnAt( int position );    
-    
+    public Map<Character, Integer> getSymbolCounts( int position);
+	
 }
