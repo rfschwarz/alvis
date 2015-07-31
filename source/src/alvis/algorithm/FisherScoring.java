@@ -43,7 +43,7 @@ public class FisherScoring {
 		@Override
 		public double exp(double val) {
 			if (val < -700) { return 0; }
-		    final long tmp = (long) (1512775 * val + (1072693248 - 60801));
+			final long tmp = (long) (1512775 * val + 1072632447);
 		    return Double.longBitsToDouble(tmp << 32);
 		}
 

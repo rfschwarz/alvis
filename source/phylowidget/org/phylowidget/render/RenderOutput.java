@@ -40,13 +40,13 @@ import processing.core.PConstants;
 import processing.core.PGraphics;
 import processing.core.PGraphicsJava2D;
 
-import com.lowagie.text.Document;
+//import com.lowagie.text.Document;
 
 public class RenderOutput
 {
 	public static boolean isOutputting = false;
 
-	public static Document doc;
+//	public static Document doc;
 	
 	
 	

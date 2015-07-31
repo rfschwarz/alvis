@@ -7,10 +7,16 @@
 package gui.actions;
 
 import com.general.gui.dialog.DialogFactory;
+import gui.sequencebundle.DefaultColumnAnnotation;
 import gui.sequencebundle.JSequenceBundle;
 import java.awt.event.ActionEvent;
+import java.io.BufferedReader;
 import java.io.File;
+import java.io.FileReader;
+import java.io.IOException;
+import java.util.ArrayList;
 import javax.swing.AbstractAction;
+import org.apache.commons.lang3.ArrayUtils;
 
 /**
  *
@@ -28,7 +34,19 @@ public class ActionFileImportColumnAnnotations extends AbstractAction{
 		File file = DialogFactory.showSingleFileOpenDialog();
 		if (file!=null){
 			// do your stuff
-			bundle.setColumnAnnotation(null);
+			ArrayList<Double> vals = new ArrayList<>();
+			try {
+				BufferedReader br = new BufferedReader(new FileReader(file));
+					String line = null;
+					while ((line = br.readLine()) != null) {
+						vals.add(Double.parseDouble(line.trim()));
+					}
+				br.close();			
+				bundle.setColumnAnnotation(new DefaultColumnAnnotation(ArrayUtils.toPrimitive(vals.toArray(new Double[0]))));
+			} catch (IOException | NumberFormatException ex) {
+				DialogFactory.showErrorMessage(ex, "Error reading file");
+			}
+			
 		}
 	}
 }

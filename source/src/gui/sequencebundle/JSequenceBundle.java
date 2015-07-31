@@ -415,6 +415,7 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 		this.selectionCaret=bundleRenderer.renderSelectionCaret();
 		this.selectionMarker=bundleRenderer.renderSelectionMarker();
 		this.alphabetOverlayFragments = bundleRenderer.renderAlphabetOverlayFragments();
+		this.legendImage = legendRenderer.renderLegend();
 		repaint();
 	}
 	

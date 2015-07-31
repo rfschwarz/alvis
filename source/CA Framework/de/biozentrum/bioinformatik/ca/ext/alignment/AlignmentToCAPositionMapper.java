@@ -7,7 +7,6 @@
 package de.biozentrum.bioinformatik.ca.ext.alignment;
 
 import alvis.algorithm.matrix.FisherScoresMatrix;
-import cama.CAMASelectionConverter;
 import com.general.containerModel.impl.MapDefaultValueDecorator;
 import com.general.utils.GUIutils;
 import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
@@ -21,10 +20,8 @@ import de.biozentrum.bioinformatik.ca.CADataModel;
 import de.biozentrum.bioinformatik.ca.ext.CAExtension;
 import de.biozentrum.bioinformatik.sequence.Sequence;
 import java.awt.Rectangle;
-import java.awt.Shape;
 import java.awt.geom.Area;
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.Map;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -33,11 +30,7 @@ import javax.swing.ListSelectionModel;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
 import org.biojava.bio.BioException;
-import org.biojava.bio.alignment.Alignment;
-import org.biojava.bio.symbol.Alphabet;
-import org.biojava.bio.symbol.AlphabetIndex;
 import org.biojava.bio.symbol.Symbol;
-import org.biojava.bio.symbol.SymbolList;
 
 /**
  * @author pseibel

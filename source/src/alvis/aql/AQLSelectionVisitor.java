@@ -88,13 +88,13 @@ public class AQLSelectionVisitor implements AQLParserVisitor {
 		String expr = value.getExpression().substring(1, value.getExpression().length()-1); // remove quotation marks
 		switch (value.getType()) {
 			case AQLParserConstants.OP_EQUALS:
-				retval = varValue.equals(expr.toUpperCase());
+				retval = varValue.equalsIgnoreCase(expr);
 				if (retval){
 					this.sequenceHits.add(new Range(currentFromIndex, currentToIndex));
 				}
 				break;
 			case AQLParserConstants.OP_NOTEQUALS:
-				retval = !varValue.equals(expr.toUpperCase());
+				retval = !varValue.equalsIgnoreCase(expr);
 				if (retval){
 					this.sequenceHits.add(new Range(currentFromIndex, currentToIndex));
 				}

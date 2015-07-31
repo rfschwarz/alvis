@@ -8,7 +8,6 @@ package gui.sequencebundle.legend;
 
 import com.general.utils.GUIutils;
 import de.biozentrum.bioinformatik.sequence.SequenceAlphabet;
-import gui.sequencebundle.SequenceBundleColorModel;
 import gui.sequencebundle.SequenceBundleConfig;
 import gui.sequencebundle.SequenceBundleResources;
 import gui.sequencebundle.aaindex.AAIndexEntry;
@@ -51,7 +50,8 @@ public abstract class AbstractLegendRenderer {
 	public static AbstractLegendRenderer createDefaultLegendRenderer(SequenceAlphabet alpha, SequenceBundleConfig bundleConfig) {
 		if (alpha.equals(SequenceAlphabet.AMINOACIDS)) {
 			return new DefaultAminoAcidLegendRenderer(alpha, bundleConfig);
-			//return new DefaultLegendRenderer(alpha);
+		} else if (alpha.equals(SequenceAlphabet.NUCLEOTIDES) || alpha.equals(SequenceAlphabet.RNA)) {
+			return new DefaultNucleotideLegendRenderer(alpha, bundleConfig);
 		} else {
 			return new DefaultLegendRenderer(alpha, bundleConfig);
 		}

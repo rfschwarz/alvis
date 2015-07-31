@@ -123,7 +123,6 @@ public final class DefaultAminoAcidLegendRenderer extends AbstractLegendRenderer
 			FontMetrics fontMetrics = g.getFontMetrics();
 			int pos = centerY + fontMetrics.getAscent()/2;			
 				
-			
             if (i<getAlphabet().size()) {
 				Character letter = getAlphabet().characterAt(i);
 				String threeLetter;
@@ -149,7 +148,7 @@ public final class DefaultAminoAcidLegendRenderer extends AbstractLegendRenderer
 				g.drawString(Character.toString(letter), DEFAULT_OFFSET_X, pos);
 				g.drawString(threeLetter, DEFAULT_OFFSET_X + 30, pos);
 				g.setColor(chemPropColor);
-				g.fillRect(DEFAULT_OFFSET_X + 80, offsetY + i*cellHeight, 25, cellHeight);
+				g.fillRect(DEFAULT_OFFSET_X + 120, offsetY + i*cellHeight, 25, cellHeight);
             } else {
 				g.setColor(bundleConfig.getColorModel().getFontColor());
                 g.drawString(Character.toString(DEFAULT_GAP_CHAR), DEFAULT_OFFSET_X, pos);
