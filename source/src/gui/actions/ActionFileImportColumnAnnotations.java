@@ -39,11 +39,15 @@ public class ActionFileImportColumnAnnotations extends AbstractAction{
 				BufferedReader br = new BufferedReader(new FileReader(file));
 					String line = null;
 					while ((line = br.readLine()) != null) {
-						vals.add(Double.parseDouble(line.trim()));
+						try {
+							vals.add(Double.parseDouble(line.trim()));
+						} catch (NumberFormatException ex) {
+							vals.add(Double.NaN);
+						}
 					}
 				br.close();			
 				bundle.setColumnAnnotation(new DefaultColumnAnnotation(ArrayUtils.toPrimitive(vals.toArray(new Double[0]))));
-			} catch (IOException | NumberFormatException ex) {
+			} catch (IOException ex) {
 				DialogFactory.showErrorMessage(ex, "Error reading file");
 			}
 			

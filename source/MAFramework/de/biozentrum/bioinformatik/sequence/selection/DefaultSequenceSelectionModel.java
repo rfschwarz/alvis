@@ -29,6 +29,12 @@ public class DefaultSequenceSelectionModel implements SequenceListener, Sequence
 		}		
 	}
 	
+	public void reinit() {
+		selectionMask.clear();
+		for ( int i = 0; i < sequence.length(); i++ ) {
+			selectionMask.add( false);
+		}		
+	}
 	
 	public void removeSequenceSelectionListener(SequenceSelectionListener listener) {
 		listeners.remove( listener );

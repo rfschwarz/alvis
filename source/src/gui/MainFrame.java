@@ -55,6 +55,7 @@ import gui.actions.ActionAnalysisCA;
 import gui.actions.ActionAnalysisIdentifySitesForGrouping;
 import gui.actions.ActionAnalysisTrainHMM;
 import gui.actions.ActionAnalysisTranslate;
+import gui.actions.ActionFileExportKernel;
 import gui.actions.ActionViewGroupings;
 import gui.actions.ActionViewTree;
 import gui.sequencebundle.JSequenceBundle;
@@ -346,6 +347,7 @@ public final class MainFrame extends javax.swing.JFrame {
 		}
 		mnuSequencesAutoAssign.setAction(new ActionAnalysisClusterSequences(alvis.getDataModel(), progressView));
 		mnuFileExportFisherScores.setAction(new ActionFileExportFisherScores(alvis.getDataModel()));
+		mnuFileExportKernel.setAction(new ActionFileExportKernel(alvis.getDataModel()));
 		mnuFileImportTree.setAction(new ActionFileImportTree(alvis.getDataModel()));
 		mnuFileExportTree.setAction(new ActionFileExportTree(alvis.getDataModel()));
 		mnuFileExportGroups.setAction(new ActionFileExportGroups(alvis.getDataModel()));
@@ -450,6 +452,7 @@ public final class MainFrame extends javax.swing.JFrame {
         mnuFileColumnAnnotations = new javax.swing.JMenuItem();
         mnuFileExportTree = new javax.swing.JMenuItem();
         mnuFileExportFisherScores = new javax.swing.JMenuItem();
+        mnuFileExportKernel = new javax.swing.JMenuItem();
         mnuFileExportGroups = new javax.swing.JMenuItem();
         jSeparator2 = new javax.swing.JPopupMenu.Separator();
         mnuFileExit = new javax.swing.JMenuItem();
@@ -534,6 +537,9 @@ public final class MainFrame extends javax.swing.JFrame {
 
         mnuFileExportFisherScores.setText("Export Fisher scores...");
         mnuFile.add(mnuFileExportFisherScores);
+
+        mnuFileExportKernel.setText("Export Kernel...");
+        mnuFile.add(mnuFileExportKernel);
 
         mnuFileExportGroups.setText("Export groups");
         mnuFile.add(mnuFileExportGroups);
@@ -717,6 +723,7 @@ public final class MainFrame extends javax.swing.JFrame {
     private javax.swing.JMenuItem mnuFileExit;
     private javax.swing.JMenuItem mnuFileExportFisherScores;
     private javax.swing.JMenuItem mnuFileExportGroups;
+    private javax.swing.JMenuItem mnuFileExportKernel;
     private javax.swing.JMenuItem mnuFileExportTree;
     private javax.swing.JMenu mnuFileHistory;
     private javax.swing.JMenuItem mnuFileImportTree;

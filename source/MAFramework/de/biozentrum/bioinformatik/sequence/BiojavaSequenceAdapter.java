@@ -118,12 +118,13 @@ public class BiojavaSequenceAdapter extends Sequence implements Serializable{
 			return;
 		} else {
 			// fill up protein sequence with gaps
-			Symbol[] gaps = new Symbol[length()-length];
-			for (int j=0;j<length;j++) {
+			Symbol[] gaps = new Symbol[length-length()];
+			for (int j=0;j<gaps.length;j++) {
 				gaps[j] = delegate.getAlphabet().getGapSymbol();
 			}
 			try {
-				delegate.edit(new Edit(length()+1, 0, new SimpleSymbolList(gaps, length, delegate.getAlphabet())));
+				delegate.edit(new Edit(length()+1, 0, new SimpleSymbolList(gaps, gaps.length, delegate.getAlphabet())));
+				selectionModel.reinit();
 			} catch (IllegalAlphabetException ex) {
 				ex.printStackTrace();
 			} 

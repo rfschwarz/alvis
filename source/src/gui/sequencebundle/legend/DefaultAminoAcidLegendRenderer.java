@@ -148,7 +148,7 @@ public final class DefaultAminoAcidLegendRenderer extends AbstractLegendRenderer
 				g.drawString(Character.toString(letter), DEFAULT_OFFSET_X, pos);
 				g.drawString(threeLetter, DEFAULT_OFFSET_X + 30, pos);
 				g.setColor(chemPropColor);
-				g.fillRect(DEFAULT_OFFSET_X + 120, offsetY + i*cellHeight, 25, cellHeight);
+				g.fillRect(DEFAULT_OFFSET_X + 90, offsetY + i*cellHeight, 25, cellHeight);
             } else {
 				g.setColor(bundleConfig.getColorModel().getFontColor());
                 g.drawString(Character.toString(DEFAULT_GAP_CHAR), DEFAULT_OFFSET_X, pos);
@@ -165,7 +165,7 @@ public final class DefaultAminoAcidLegendRenderer extends AbstractLegendRenderer
 		g.setTransform((AffineTransform)trans.clone());
 		g.setColor(COLOR_CHARGED);
 		String text = legendMap.get(Category.CHARGED);
-		g.translate(DEFAULT_OFFSET_X + 130, getTextPositionForCentering(g, text, 'Q', 'R', offsetY, cellHeight));
+		g.translate(DEFAULT_OFFSET_X + 140, getTextPositionForCentering(g, text, 'Q', 'R', offsetY, cellHeight));
 		g.rotate((float) Math.toRadians(-90));		
 		g.drawString(text, 0,0);
 		
@@ -174,7 +174,7 @@ public final class DefaultAminoAcidLegendRenderer extends AbstractLegendRenderer
 		g.setTransform((AffineTransform)trans.clone());
 		g.setColor(COLOR_POLAR);
 		text = legendMap.get(Category.POLAR);
-		g.translate(DEFAULT_OFFSET_X + 130, getTextPositionForCentering(g, text, 'A', 'Q', offsetY, cellHeight));
+		g.translate(DEFAULT_OFFSET_X + 140, getTextPositionForCentering(g, text, 'A', 'Q', offsetY, cellHeight));
 		g.rotate((float) Math.toRadians(-90));		
 		g.drawString(text, 0,0);
 		
@@ -183,7 +183,7 @@ public final class DefaultAminoAcidLegendRenderer extends AbstractLegendRenderer
 		g.setTransform((AffineTransform)trans.clone());
 		g.setColor(COLOR_HYDROPHOBIC);
 		text = legendMap.get(Category.HYDROPHOBIC);
-		g.translate(DEFAULT_OFFSET_X + 130, getTextPositionForCentering(g, text, 'U', 'A', offsetY, cellHeight));
+		g.translate(DEFAULT_OFFSET_X + 140, getTextPositionForCentering(g, text, 'U', 'A', offsetY, cellHeight));
 		g.rotate((float) Math.toRadians(-90));		
 		g.drawString(text, 0,0);
 		

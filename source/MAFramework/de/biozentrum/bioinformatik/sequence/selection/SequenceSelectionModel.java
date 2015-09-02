@@ -30,6 +30,8 @@ public interface SequenceSelectionModel extends Iterable<SequenceRange> {
 	public void deselect( SequenceRange range );
 	public void deselectAll();
 	
+	public void reinit();
+	
 	public Iterator<SequenceRange> iterator();
 	
 }

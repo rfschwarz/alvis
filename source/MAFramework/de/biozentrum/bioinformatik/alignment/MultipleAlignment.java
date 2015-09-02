@@ -126,17 +126,6 @@ public class MultipleAlignment implements Iterable<Sequence>, SequenceListener, 
 		}
 	}
 	
-	public void makeEqualLength() {
-		int maxLength = 0;
-		for (Sequence sequence : sequences) {
-			maxLength = Math.max(maxLength, sequence.length());
-		}
-		
-		for (Sequence sequence : sequences) {
-			sequence.fillUpWithGaps( maxLength );
-		}
-	}
-	
 	protected boolean isGapOnlyColumn( int column ) {
 		char[] col = getColumn( column );
 		boolean flag = true;
@@ -172,13 +161,11 @@ public class MultipleAlignment implements Iterable<Sequence>, SequenceListener, 
 	
 	public void addSequence( Sequence sequenceModel ) {
 		sequences.add( sequenceModel );
-		makeEqualLength();
 		fireAlignmentModelEvent( new AlignmentStructureChangedEvent(this,sequences.size()-1,sequences.size()-1,ModifiedStructure.ROWS,MAEventType.INSERT));
 	}
 	
 	public void addSequence( int pos, Sequence sequenceModel ) {
 		sequences.add( pos, sequenceModel );
-		makeEqualLength();
 		fireAlignmentModelEvent( new AlignmentStructureChangedEvent(this,pos,pos,ModifiedStructure.ROWS,MAEventType.INSERT));
 	}
 	

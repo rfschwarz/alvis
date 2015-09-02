@@ -347,8 +347,11 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 			for (GridPoint gp:visHeader){
 				Point pixel = gridToPixel(gp);
 				gc.setStroke(new BasicStroke(1));
-				gc.setColor(this.columnAnnotationColorGradient[gp.x]);
-				gc.fillRect(pixel.x, pixel.y, bundleConfig.cellWidth, bundleConfig.cellHeight);
+				if (gp.x<this.columnAnnotationColorGradient.length) {
+					gc.setColor(this.columnAnnotationColorGradient[gp.x]);
+					gc.fillRect(pixel.x, pixel.y, bundleConfig.cellWidth, bundleConfig.cellHeight);
+				}
+				
 			}
 		}
 		

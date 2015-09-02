@@ -266,11 +266,11 @@ public class MultipleAlignmentPanelExtension extends MultipleAlignmentPanel impl
 	
 	@Override
 	public void setAlignment(MultipleAlignment alignment) {
+//		getAlignmentView().getSelectionModel().deselectAll();		
 		super.setAlignment(alignment); 
 		searchPanel.setSequenceSearcher(new AQLSequenceSearcher(alignment.getSequences(), this.getVisibilityModel()));
 		lstSequences.clearSelection();
 		listModel.setModel(alignment);
-		getAlignmentView().getSelectionModel().deselectAll();
 	}
 
 		/** If a cell is selected in the AlignmentSelection model all other cells that have

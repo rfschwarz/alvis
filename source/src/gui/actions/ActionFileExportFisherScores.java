@@ -59,7 +59,7 @@ public class ActionFileExportFisherScores extends AbstractAction implements Prop
 				header.append("_");
 				int profileColumn = j / alphabet.size();
 				int alignmentColumn = ProfileHMMTools.getAlignmentColumnFromProfileColumn(profileColumn, mask);
-				header.append(alignmentColumn);
+				header.append(alignmentColumn+1);
 			}
 			//header.append(tokenization.tokenizeSymbol(index.symbolForIndex((dataMatrix.columns()-1) % symbolCount)));
 			header.append("\n");

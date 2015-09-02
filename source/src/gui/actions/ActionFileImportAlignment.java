@@ -37,8 +37,8 @@ import org.biojava.bio.symbol.FiniteAlphabet;
  */
 public class ActionFileImportAlignment extends AbstractAction {
 
-	private AlvisDataModel dataModel;
-	private MainFrame mainFrame;
+	private final AlvisDataModel dataModel;
+	private final MainFrame mainFrame;
 
 	static File currentDirectory = new File("./");
 

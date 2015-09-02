@@ -46,6 +46,18 @@ import org.biojavax.bio.seq.RichSequenceIterator;
 
 public class BioJavaHelper {
 
+	public static void makeEqualLength(ArrayList<Sequence> sequences) {
+		int maxLength = 0;
+		for (Sequence sequence : sequences) {
+			maxLength = Math.max(maxLength, sequence.length());
+		}
+		
+		for (Sequence sequence : sequences) {
+			sequence.fillUpWithGaps( maxLength );
+		}
+	}
+	
+	
 	public static FiniteAlphabet guessAlphabet(File f) throws IOException {
 		Reader r = new FileReader(f);
 		Set<Character> sample = new HashSet<>();
