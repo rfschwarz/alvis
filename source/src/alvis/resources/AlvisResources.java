@@ -8,15 +8,8 @@ package alvis.resources;
 
 
 
-import com.general.utils.GUIutils;
-import gui.GUIConstants;
 import gui.sequencebundle.SequenceBundleResources;
 import java.awt.Font;
-import java.awt.FontMetrics;
-import java.awt.Graphics2D;
-import java.awt.Image;
-import java.awt.image.BufferedImage;
-import java.net.URL;
 import javax.swing.ImageIcon;
 
 /**
@@ -31,7 +24,8 @@ public class AlvisResources extends SequenceBundleResources{
     public static ImageIcon BACKGROUND_TILE;
 	public static ImageIcon ALVIS_LOGO_32x32;
 	public static ImageIcon ALVIS_LOGO_48x48;
-	public static ImageIcon ALVIS_SPLASH;
+	public static ImageIcon ALVIS_SPLASH_SMALL;
+	public static ImageIcon ALVIS_SPLASH_LARGE;
 	public static Font DEFAULT_FONT = SequenceBundleResources.SB_FONT_REGULAR.deriveFont(12.0f);
 	
     
@@ -53,7 +47,8 @@ public class AlvisResources extends SequenceBundleResources{
         BACKGROUND_TILE = createImageIcon("/res/images/background_tile.png");
 		ALVIS_LOGO_32x32=createImageIcon("/res/images/alvis_icon_32x32.png");
 		ALVIS_LOGO_48x48=createImageIcon("/res/images/alvis_icon_48x48.png");
-		ALVIS_SPLASH=createImageIcon("/res/images/alvis_splash.png");
+		ALVIS_SPLASH_SMALL=createImageIcon("/res/images/splash-screen_900.png");
+		ALVIS_SPLASH_LARGE=createImageIcon("/res/images/splash-screen_1300.png");
 	}
     
 

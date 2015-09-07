@@ -17,11 +17,14 @@ import alvis.resources.AlvisResources;
 import com.general.ProgramInfo;
 import gui.MainFrame;
 import gui.sequencebundle.SequenceBundleResources;
+import java.awt.GraphicsDevice;
+import java.awt.GraphicsEnvironment;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.nio.file.Paths;
 import java.util.Properties;
+import javax.swing.ImageIcon;
 import javax.swing.UIManager;
 import javax.swing.UIManager.LookAndFeelInfo;
 import javax.swing.UnsupportedLookAndFeelException;
@@ -102,7 +105,7 @@ public class Alvis {
     }
     
     public void run() {
-		SplashScreen splash = new SplashScreen(AlvisResources.ALVIS_SPLASH);
+		SplashScreen splash = new SplashScreen(AlvisResources.ALVIS_SPLASH_SMALL);
 		splash.setVisible(true);
 		splash.setStatusText("Setting look and feel...");
 		setLookAndFeel();		
