@@ -143,7 +143,7 @@ public class Alvis {
 			callback = new AlvisRCallback(frmMain);
 			rengine = new Rengine(new String[] {"--vanilla"}, false, callback);
 		} catch (UnsatisfiedLinkError | IOException | NoSuchFieldException | IllegalAccessException error){
-			System.out.println("Couldn't load JRI library.");
+			System.out.println("Couldn't load JRI library at: " + Paths.get(settings.getPathToJRI()).getParent().toString());
 		}
 	}
 
