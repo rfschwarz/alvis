@@ -1,14 +1,28 @@
 #!/bin/bash
-rm -rf ../dist/data
-rm -rf ../dist/Rmodules
-rm -rf ../dist/examples
 
-cp -r ../data ../dist
-cp -r ../Rmodules ../dist
-cp -r ../examples ../dist
+if [ "$#" -ne 1 ]; then
+    echo "USAGE: $0 <version>"
+    exit
+fi
 
-tar --exclude=metabric --exclude=Yoder2014 -czvf /tmp/alvis.tgz ../dist
+ver=$1
+folder="../release/alvis-$ver"
 
-scp /tmp/alvis.tgz rfs@ebi-001.ebi.ac.uk:~/public_html
+if [ -d $folder ]; then
+    echo "Folder $folder exists, delete first!"
+    exit
+fi
 
-rm /tmp/alvis.tgz
+cp -r ../dist $folder
+cp -r ../data $folder
+cp -r ../Rmodules $folder
+cp -r ../examples $folder
+cp -r ../doc $folder
+
+cd ../release
+zip -r -9 "alvis-$ver.zip" "alvis-$ver"
+
+
+#tar --exclude=metabric --exclude=Yoder2014 -czvf /tmp/alvis.tgz ../dist
+#scp /tmp/alvis.tgz rfs@ebi-001.ebi.ac.uk:~/public_html
+#rm /tmp/alvis.tgz
