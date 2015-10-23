@@ -19,6 +19,7 @@ cp -r ../Rmodules $folder
 cp -r ../examples $folder
 cp -r ../doc $folder
 cp ../README.md $folder
+cp ../agpl.txt $folder
 rm $folder/README.txt
 
 cd ../release
