@@ -18,6 +18,8 @@ cp -r ../data $folder
 cp -r ../Rmodules $folder
 cp -r ../examples $folder
 cp -r ../doc $folder
+cp ../README.md $folder
+rm $folder/README.txt
 
 cd ../release
 zip -r -9 "alvis-$ver.zip" "alvis-$ver"
