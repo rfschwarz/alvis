@@ -31,4 +31,16 @@ You should have received a copy of the GNU Affero General Public License version
 
 * Try the web version of the software at: http://science-practice.com/projects/sequence-bundles/
 
+## References: ##
+
+* Please cite: 
+
+**"ALVIS: interactive non-aggregative visualization and explorative analysis of multiple sequence alignments"**
+*Roland F. Schwarz, Asif U. Tamuri, Marek Kultys, James King, James Godwin, Ana M. Florescu, Jörg Schultz and Nick Goldman*
+
+http://nar.oxfordjournals.org/content/early/2016/01/26/nar.gkw022.full
+
+
+
+
 October 2015, Roland Schwarz
