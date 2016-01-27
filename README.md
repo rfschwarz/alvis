@@ -31,15 +31,22 @@ You should have received a copy of the GNU Affero General Public License version
 
 * Try the web version of the software at: http://science-practice.com/projects/sequence-bundles/
 
-## References: ##
+## Please cite: ##
 
-Please cite:
+Nucl. Acids Res. (2016) doi: 10.1093/nar/gkw022 (http://nar.oxfordjournals.org/content/early/2016/01/26/nar.gkw022.full)  
+**ALVIS: interactive non-aggregative visualization and explorative analysis of multiple sequence alignments**  
+Roland F. Schwarz, Asif U. Tamuri, Marek Kultys, James King, James Godwin, Ana M. Florescu, Jörg Schultz and Nick Goldman  
 
-**ALVIS: interactive non-aggregative visualization and explorative analysis of multiple sequence alignments** - *Roland F. Schwarz, Asif U. Tamuri, Marek Kultys, James King, James Godwin, Ana M. Florescu, Jörg Schultz and Nick Goldman* (http://nar.oxfordjournals.org/content/early/2016/01/26/nar.gkw022.full)
+and:  
 
-and:
+BMC Proc. (2014) (http://bmcproc.biomedcentral.com/articles/10.1186/1753-6561-8-S2-S8)  
+**Sequence Bundles: a novel method for visualising, discovering and exploring sequence motifs**  
+Marek Kultys, Lydia Nicholas, Roland Schwarz, Nick Goldman and James King  
 
-**Sequence Bundles: a novel method for visualising, discovering and exploring sequence motifs** - *Marek Kultys, Lydia Nicholas, Roland Schwarz, Nick Goldman and James King* (http://bmcproc.biomedcentral.com/articles/10.1186/1753-6561-8-S2-S8)
 
+
+For questions and bug reports, please contact me at
+
+rfs32 [at] cam.ac.uk
 
 January 2016, Roland Schwarz
