@@ -33,13 +33,13 @@ You should have received a copy of the GNU Affero General Public License version
 
 ## References: ##
 
-* Please cite: 
+Please cite: 
 
-**"ALVIS: interactive non-aggregative visualization and explorative analysis of multiple sequence alignments"**
-*Roland F. Schwarz, Asif U. Tamuri, Marek Kultys, James King, James Godwin, Ana M. Florescu, Jörg Schultz and Nick Goldman*
+**ALVIS: interactive non-aggregative visualization and explorative analysis of multiple sequence alignments** - *Roland F. Schwarz, Asif U. Tamuri, Marek Kultys, James King, James Godwin, Ana M. Florescu, Jörg Schultz and Nick Goldman* (http://nar.oxfordjournals.org/content/early/2016/01/26/nar.gkw022.full)
 
-http://nar.oxfordjournals.org/content/early/2016/01/26/nar.gkw022.full
+and:
 
+**Sequence Bundles: a novel method for visualising, discovering and exploring sequence motifs** - *Marek Kultys, Lydia Nicholas, Roland Schwarz, Nick Goldman and James King* (http://bmcproc.biomedcentral.com/articles/10.1186/1753-6561-8-S2-S8)
 
 
 
