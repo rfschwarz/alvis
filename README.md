@@ -2,8 +2,8 @@
 
 ## Installation: ##
 
-* Pull the ALVIS repository using "git pull https://rfs@bitbucket.org/rfs/alvis.git" or download the binary release from the downloads section.
-* In case of the latter, unzip the archive to a folder of your choice and execute the JAR using >> java -jar alvis.jar <<
+* Download the ALVIS repository using "git clone https://bitbucket.org/rfs/alvis.git" or download the binary release from the downloads section.
+* In case of the latter, unzip the archive to a folder of your choice and execute the JAR using >> java -jar Alvis.jar <<
 
 ## Requirements: ##
 
