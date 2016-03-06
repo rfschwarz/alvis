@@ -18,6 +18,7 @@
 ## Documentation ##
 
 * A preliminary user guide is available inside the "doc" folder.
+* A demonstration / tutorial video can be found here: https://www.youtube.com/watch?v=fWyRoxv-DBM
 
 ## License: ##
 
