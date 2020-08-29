@@ -1,12 +1,9 @@
 package org.andrewberman.ui;
 
-import java.applet.Applet;
-import java.applet.AppletContext;
 import java.util.ArrayList;
 import java.util.List;
 
 import processing.core.PApplet;
-import sun.applet.AppletAudioClip;
 
 public class UIPlatform
 {

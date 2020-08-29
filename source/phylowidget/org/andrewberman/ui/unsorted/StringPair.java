@@ -1,18 +1,46 @@
 package org.andrewberman.ui.unsorted;
 
-public class StringPair
-{
-	public String a;
-	public String b;
-	
-	public StringPair(String a, String b)
-	{
-		this.a = a;
-		this.b = b;
-	}
-	
-	public String toString()
-	{
-		return a+"\t"+b;
-	}
+public class StringPair {
+    private String first ;
+    private String second ;
+
+    public StringPair( String first, String second )
+    {
+        this.first = first ;
+        this.second = second ;
+    }
+
+    public String toString()
+    {
+            return first+"\t"+second;
+    }
+
+    public boolean equals( Object obj )
+    {
+        if (this == obj)
+            return true ;
+
+        if (!(obj instanceof StringPair))
+            return false ;
+
+        StringPair other = (StringPair)obj ;
+
+        return (first.equals( other.first ) &&
+            second.equals( other.second )) ;
+    }
+
+    public int hashCode()
+    {
+        return first.hashCode() ^ second.hashCode() ;
+    }
+
+    public String getFirst()
+    {
+        return first ;
+    }
+
+    public String getSecond()
+    {
+        return second ;
+    }
 }

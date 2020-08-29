@@ -7,8 +7,6 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Set;
 
-import com.sun.corba.se.spi.orb.StringPair;
-
 public class SearchIndex<T>
 {
 	HashMap<String, ArrayList<T>> map;

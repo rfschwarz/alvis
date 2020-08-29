@@ -208,11 +208,11 @@ public class PhyloWidget extends PWPublicMethods
 		{
 			StringPair sp = settingsAndMethods.remove(0); // Remove first.
 			//System.out.println(sp);
-			if (sp.a == METHOD_FLAG)
+			if (sp.getFirst() == METHOD_FLAG)
 			{
 				try
 				{
-					String s = sp.b;
+					String s = sp.getSecond();
 					Method m = null;
 					Object[] args = new Object[] {};
 					Matcher match = parens.matcher(s);
@@ -238,7 +238,7 @@ public class PhyloWidget extends PWPublicMethods
 			} else
 			{
 				HashMap<String, String> map = new HashMap<String, String>();
-				map.put(sp.a, sp.b);
+				map.put(sp.getFirst(), sp.getSecond());
 				MethodAndFieldSetter.setMethodsAndFields(pwc.config(), map);
 			}
 		}
