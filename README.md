@@ -1,5 +1,9 @@
 # ALVIS - Explorative Analysis and Visualisation of Multiple Sequence Alignments #
 
+ALVIS is a standalone Java application for the explorative analysis and visualisation of multiple sequence alignments (MSAs) for sequences of amino acids, nucleotides and user-defined alphabets.
+ALVIS implements the #Sequence Bundles# visualisation technique, an alternative to sequence logos for MSAs which maintains horizontal dependencies.
+ALVIS also includes the features for fisher scoring and correspondence analysis on MSAs formerly found in CAMA (https://academic.oup.com/nar/article/37/18/5959/1088889).
+
 ## Installation: ##
 
 * Download the ALVIS repository using "git clone https://bitbucket.org/rfs/alvis.git" or download the binary release from the downloads section.
@@ -7,7 +11,7 @@
 
 ## Requirements: ##
 
-* Java 7
+* Java 14
 * OPTIONAL: R with a working rJava installation and the  "kernlab" package installed for some advanced features
 
 ## Troubleshooting: ##
@@ -22,7 +26,7 @@
 
 ## License: ##
 
-Copyright 2015 - Roland Schwarz, Asif Tamuri, Science Practice
+Copyright 2015-2020 - Roland Schwarz & Asif Tamuri
 
 This program is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License version 3 as published by the Free Software Foundation.
 This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU Affero General Public License version 3 for more details.
@@ -30,7 +34,7 @@ You should have received a copy of the GNU Affero General Public License version
 
 ## Useful Links: ##
 
-* Try the web version of the software at: http://science-practice.com/projects/sequence-bundles/
+* Try the web version of Sequence Bundles at: http://science-practice.com/projects/sequence-bundles/
 
 ## Please cite: ##
 
@@ -45,9 +49,8 @@ BMC Proc. (2014) (http://bmcproc.biomedcentral.com/articles/10.1186/1753-6561-8-
 Marek Kultys, Lydia Nicholas, Roland Schwarz, Nick Goldman and James King  
 
 
-
 For questions and bug reports, please contact me at
 
-rfs32 [at] cam.ac.uk
+roland.schwarz@mdc-berlin.de
 
-March 2016, Roland Schwarz
+September 2020, Roland Schwarz
