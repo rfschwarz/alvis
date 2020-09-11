@@ -82,7 +82,7 @@ public class Blinker extends Thread
 				break;
 			}
 		}
-		yield();
+		Blinker.yield();
 	}
 
 	public synchronized void setState(boolean state)

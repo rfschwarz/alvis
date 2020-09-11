@@ -56,6 +56,7 @@ import gui.actions.ActionAnalysisIdentifySitesForGrouping;
 import gui.actions.ActionAnalysisTrainHMM;
 import gui.actions.ActionAnalysisTranslate;
 import gui.actions.ActionFileExportKernel;
+import gui.actions.ActionHelpAbout;
 import gui.actions.ActionViewGroupings;
 import gui.actions.ActionViewTree;
 import gui.sequencebundle.JSequenceBundle;
@@ -362,6 +363,7 @@ public final class MainFrame extends javax.swing.JFrame {
 		mnuSequencesComputeAlignmentKernel.setAction(new ActionAnalysisComputeAlignmentKernel(alvis.getDataModel(), this));
 		mnuAnalysisCA.setAction(new ActionAnalysisCA(alvis.getDataModel(), this));
 		mnuAnalysisTranslate.setAction(new ActionAnalysisTranslate(alvis.getDataModel(), this));
+                mnuHelpAbout.setAction(new ActionHelpAbout());
 		groupsPanel.setSequenceGroups(alvis.getDataModel().getSequenceGroups());		
 		groupsPanel.setSequenceBundleColorModel(alvis.getDataModel().getSequenceBundleConfig().getColorModel());		
 		alignmentPanel.setSequenceGroups(alvis.getDataModel().getSequenceGroups()); 
@@ -502,6 +504,8 @@ public final class MainFrame extends javax.swing.JFrame {
         mnuOptions = new javax.swing.JMenu();
         mnuOptionsColors = new javax.swing.JMenuItem();
         mnuOptionsSettings = new javax.swing.JMenuItem();
+        mnuHelp = new javax.swing.JMenu();
+        mnuHelpAbout = new javax.swing.JMenuItem();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
 
@@ -684,6 +688,18 @@ public final class MainFrame extends javax.swing.JFrame {
 
         mnuMain.add(mnuOptions);
 
+        mnuHelp.setText("Help");
+
+        mnuHelpAbout.setText("About...");
+        mnuHelpAbout.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                mnuHelpAboutActionPerformed(evt);
+            }
+        });
+        mnuHelp.add(mnuHelpAbout);
+
+        mnuMain.add(mnuHelp);
+
         setJMenuBar(mnuMain);
 
         pack();
@@ -692,6 +708,10 @@ public final class MainFrame extends javax.swing.JFrame {
     private void mnuSequencesSortActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mnuSequencesSortActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_mnuSequencesSortActionPerformed
+
+    private void mnuHelpAboutActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mnuHelpAboutActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_mnuHelpAboutActionPerformed
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JMenu jMenu1;
@@ -731,6 +751,8 @@ public final class MainFrame extends javax.swing.JFrame {
     private javax.swing.JMenuItem mnuFileOpen;
     private javax.swing.JMenuItem mnuFileSave;
     private javax.swing.JMenuItem mnuFileSaveAs;
+    private javax.swing.JMenu mnuHelp;
+    private javax.swing.JMenuItem mnuHelpAbout;
     private javax.swing.JMenuItem mnuImportAlignment;
     private javax.swing.JMenuBar mnuMain;
     private javax.swing.JMenu mnuOptions;

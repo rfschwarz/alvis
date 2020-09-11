@@ -38,12 +38,12 @@ import org.rosuda.JRI.Rengine;
 public class Alvis {
 	public static final ProgramInfo Info = new ProgramInfo();
 	static {
-		Info.AUTHOR_CONTACT="rfs32@cam.ac.uk";
-		Info.AUTHOR_DEPARTMENT="EMBL - EBI";
+		Info.AUTHOR_CONTACT="roland.schwarz@mdc-berlin.de";
+		Info.AUTHOR_DEPARTMENT="Max Delbrueck Center for Molecular Medicine, Berlin, Germany";
 		Info.AUTHOR_NAME="Roland Schwarz & Asif Tamuri";
 		Info.PROGRAM_LONG_NAME="Alvis - Visualisation of sequential datasets using Sequence Bundles";
 		Info.PROGRAM_SHORT_NAME="Alvis";
-		Info.PROGRAM_VERSION="0.1 alpha";
+		Info.PROGRAM_VERSION="0.2 beta";
 	}
 	
 	public static final String ALVIS_CONFIG_FILE=".alvis";

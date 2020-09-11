@@ -86,7 +86,7 @@ public final class MenuTimer extends Thread
 					}
 				}
 			}
-			yield();
+			MenuTimer.yield();
 		}
 	}
 
