@@ -86,7 +86,7 @@ public final class DefaultLegendRenderer extends AbstractLegendRenderer {
 		int[] retval = new int[alphabet.size()];
 		ArrayList<Character> newOrder = new ArrayList<>(alphabet);
 		Collections.sort(newOrder);
-		Collections.reverse(newOrder);
+		//Collections.reverse(newOrder);
 		for (int i=0;i<alphabet.size();i++) {
 			int index = newOrder.indexOf(alphabet.characterAt(i));
 			retval[i] = index;

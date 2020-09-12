@@ -41,8 +41,8 @@ import javax.swing.filechooser.FileFilter;
  */
 
 public class DialogFactory {
-    private static File lastDir=new File(".");
-	private static Component defaultComponent=null;
+    public static File lastDir=new File(".");
+    private static Component defaultComponent=null;
 	
     public DialogFactory() {
     }
@@ -72,14 +72,15 @@ public class DialogFactory {
         return chosenDirectory;
     }
 
-	public static File showSingleFileOpenDialog() { return showSingleFileOpenDialog(defaultComponent, null); }
-	public static File showSingleFileOpenDialog(Component parentComponent) { return showSingleFileOpenDialog(parentComponent, null); }
+    public static File showSingleFileOpenDialog() { return showSingleFileOpenDialog(defaultComponent, null); }
+    public static File showSingleFileOpenDialog(Component parentComponent) { return showSingleFileOpenDialog(parentComponent, null); }
     public static File showSingleFileOpenDialog(FileFilter[] filters) { return showSingleFileOpenDialog(defaultComponent, filters); }
-	public static File showSingleFileOpenDialog(Component parentComponent, FileFilter[] filters) {
+    public static File showSingleFileOpenDialog(Component parentComponent, FileFilter[] filters) {
         File chosenFile=null;
 
         // display file chooser dialog
-		JFileChooser fileChooser=createFileOpenDialog("Choose your file...",  filters);
+	JFileChooser fileChooser=createFileOpenDialog("Choose your file...",  filters);
+        fileChooser.setCurrentDirectory(lastDir);
         if (fileChooser.showOpenDialog(parentComponent)==JFileChooser.APPROVE_OPTION) {
             // user confirmed the dialog
             chosenFile=fileChooser.getSelectedFile();

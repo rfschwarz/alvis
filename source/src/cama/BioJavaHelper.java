@@ -329,7 +329,7 @@ public class BioJavaHelper {
 		}
 
 		MultipleAlignment mul = MAFactory.createMultipleAlignment(sequences);
-		mul.setAlphabet(convertAlphabet(alph));
+		mul.setAlphabet(convertAlphabet(alph, toUpperCase));
 		return mul;
 	}
 	

@@ -60,6 +60,7 @@ public class ActionFileImportAlignment extends AbstractAction {
 		int returnVal = fileChooser.showOpenDialog(mainFrame);
 
 		if (returnVal == JFileChooser.APPROVE_OPTION) {
+                        DialogFactory.lastDir = fileChooser.getCurrentDirectory();
 			AlignmentFormat format;
 			if (fileChooser.getFileFilter().equals(GUIConstants.CLUSTAL_FILE_FILTER)) {
 				format = AlignmentFormat.CLUSTAL;
