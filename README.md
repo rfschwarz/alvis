@@ -4,6 +4,11 @@ ALVIS is a standalone Java application for the explorative analysis and visualis
 ALVIS implements the #Sequence Bundles# visualisation technique, an alternative to sequence logos for MSAs which maintains horizontal dependencies.
 ALVIS also includes the features for fisher scoring and correspondence analysis on MSAs formerly found in CAMA (https://academic.oup.com/nar/article/37/18/5959/1088889).
 
+## History: ##
+* 12/09/2020 ALVIS v0.6 maintenance and beta release; ALVIS now runs on JDK 14.
+* 29/08/2020 Move of ALVIS repository to https://bitbucket.org/schwarzlab/alvis
+* 05/05/2016 ALVIS v0.1 initial alpha release
+
 ## Installation: ##
 
 * Download the ALVIS repository using "git clone https://bitbucket.org/rfs/alvis.git" or download the binary release from the downloads section.
