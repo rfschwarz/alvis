@@ -5,7 +5,7 @@ ALVIS implements the #Sequence Bundles# visualisation technique, an alternative 
 ALVIS also includes the features for fisher scoring and correspondence analysis on MSAs formerly found in CAMA (https://academic.oup.com/nar/article/37/18/5959/1088889).
 
 ## History: ##
-* 12/09/2020 ALVIS v0.6 maintenance and beta release; ALVIS now runs on JDK 14.
+* 12/09/2020 ALVIS v0.2 maintenance and beta release; ALVIS now runs on JDK 14.
 * 29/08/2020 Move of ALVIS repository to https://bitbucket.org/schwarzlab/alvis
 * 05/05/2016 ALVIS v0.1 initial alpha release
 
