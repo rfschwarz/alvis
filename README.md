@@ -56,6 +56,6 @@ Marek Kultys, Lydia Nicholas, Roland Schwarz, Nick Goldman and James King
 
 For questions and bug reports, please contact me at
 
-roland.schwarz@mdc-berlin.de
+roland@schwarzlab.de
 
 September 2020, Roland Schwarz
