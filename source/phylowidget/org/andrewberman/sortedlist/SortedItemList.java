@@ -23,8 +23,7 @@ import java.util.HashMap;
 public final class SortedItemList
 {
 	public static final int STARTING_SIZE = 10;
-	public static final Integer[] integers = { new Integer(0), new Integer(1),
-			new Integer(2), new Integer(3) };
+	public static final Integer[] integers = { 0, 1, 2, 3};
 
 	/**
 	 * An array of items. Only holds items up to maxIndex.

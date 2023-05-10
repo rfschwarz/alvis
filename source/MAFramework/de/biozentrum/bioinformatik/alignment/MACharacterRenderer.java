@@ -79,7 +79,8 @@ public class MACharacterRenderer {
 	private void recalculateOffsets() {
 		BufferedImage img = new BufferedImage( 10,10, BufferedImage.TYPE_INT_ARGB );		
 		FontRenderContext frc = ((Graphics2D)img.getGraphics()).getFontRenderContext();		
-		TextLayout layout = new TextLayout( new Character('U').toString(), font, frc);
+		//TextLayout layout = new TextLayout( new Character('U').toString(), font, frc);
+                TextLayout layout = new TextLayout("U", font, frc);
 		Rectangle2D bounds = layout.getBounds();
 		offsetX = (size.width - bounds.getWidth()) / 2;
 		offsetY = (size.height - bounds.getHeight()) / 2;

@@ -45,7 +45,7 @@ public class CARTableProvider implements CAAnnotationProvider, CADataProvider {
 			rowHeader[lineCount] = tmpRow[0];
 			
 			for ( int i = 1; i < tmpRow.length; i++ ) {
-				double d =  new Double(tmpRow[i]).doubleValue();
+				double d =  Double.parseDouble(tmpRow[i]);
 				//if (d > 0)
 					//d = 1;
 					

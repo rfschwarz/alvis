@@ -37,6 +37,7 @@ public final class MenuTimer extends Thread
 	static final int delay = 1;
 	boolean unset;
 	boolean startDelay;
+        private boolean stopped=false;
 
 	@Override
 	public String toString()
@@ -46,7 +47,7 @@ public final class MenuTimer extends Thread
 	
 	public void run()
 	{
-		while (true)
+		while (!this.stopped)
 		{
 			synchronized (this)
 			{
@@ -122,4 +123,9 @@ public final class MenuTimer extends Thread
 		startDelay = true;
 		notifyAll();
 	}
+        
+        public void request_stop()
+        {
+            this.stopped = true;
+        }
 }

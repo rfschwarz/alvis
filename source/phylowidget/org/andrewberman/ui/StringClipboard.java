@@ -59,20 +59,7 @@ public class StringClipboard implements ClipboardOwner
 		/*
 		 * Check security to see if we can latch onto the system clipboard.
 		 */
-		SecurityManager security = System.getSecurityManager();
-		boolean useSystem = false;
-		if (security != null)
-		{
-			try
-			{
-				//security.checkSystemClipboardAccess();
-                                security.checkPermission(new java.awt.AWTPermission("accessClipboard"));
-				useSystem = true;
-			} catch (SecurityException e)
-			{
-				// Do nothing.
-			}
-		}
+		boolean useSystem = true;
 		if (useSystem)
 			clip = Toolkit.getDefaultToolkit().getSystemClipboard();
 		else

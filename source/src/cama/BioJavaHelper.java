@@ -353,9 +353,9 @@ public class BioJavaHelper {
 				while (it.hasNext()) {
 					Symbol next = it.next();
 					if (enforceUpperCase) {
-						al.addCharacter(new Character(tokenization.tokenizeSymbol(next).toUpperCase().charAt(0)));
+						al.addCharacter(tokenization.tokenizeSymbol(next).toUpperCase().charAt(0));
 					} else {
-						al.addCharacter(new Character(tokenization.tokenizeSymbol(next).charAt(0)));
+						al.addCharacter(tokenization.tokenizeSymbol(next).charAt(0));
 					}
 				}
 			} catch (BioException e) {

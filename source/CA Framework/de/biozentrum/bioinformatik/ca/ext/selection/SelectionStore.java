@@ -55,9 +55,9 @@ public class SelectionStore implements Serializable {
 			case 1:
 				return s.getName();
 			case 2:
-				return new Integer(s.getSequenceCount());
+				return s.getSequenceCount();
 			default:
-				return new Integer(s.getSiteCount());
+				return s.getSiteCount();
 			}
 		}
 		
@@ -129,7 +129,7 @@ public class SelectionStore implements Serializable {
 			Collections.sort(selections, new Comparator<Selection>() {
 
 				public int compare(Selection o1, Selection o2) {
-					return (new Character(o1.getKey())).compareTo(o2.getKey());
+					return Character.valueOf(o1.getKey()).compareTo(o2.getKey());
 				}
 			});
 			

@@ -108,7 +108,7 @@ public class MetatoolEquationFormatter
 //      String metabolite=tk.nextToken().trim();
       StringTokenizer metTok=new StringTokenizer(metabolite.trim()," ",false);
       String whatever=metTok.nextToken().trim();
-      Integer coefficient=new Integer(1);
+      Integer coefficient=1;
       String realMetabolite="";
       try {
         coefficient=Integer.valueOf(whatever);

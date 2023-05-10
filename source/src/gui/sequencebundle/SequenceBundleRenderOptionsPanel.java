@@ -687,7 +687,9 @@ public class SequenceBundleRenderOptionsPanel extends javax.swing.JPanel {
 
 			if (index>=0 && value != null) {
 				Nameable type = (Nameable) list.getSelectedValue();
-				list.setToolTipText(type.getDescription());
+                                if (type != null) {
+                                    list.setToolTipText(type.getDescription());
+                                }
 			}
 			return comp;
 		}

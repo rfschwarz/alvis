@@ -279,7 +279,8 @@ public class TextField extends AbstractUIObject implements Malleable
 		{
 			c.event().remove(this);
 		}
-		blinker.stop();
+//		blinker.stop();
+                blinker.interrupt();
 		blinker = null;
 	}
 

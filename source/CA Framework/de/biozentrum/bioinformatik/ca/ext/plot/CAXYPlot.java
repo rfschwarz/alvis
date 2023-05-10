@@ -124,7 +124,7 @@ public class CAXYPlot extends XYPlot {
 
 		@Override
 		public Comparable getSeriesKey(int series) {
-			return new Integer( series);
+			return series;
 		}
 
 		public int getItemCount(int series) {

@@ -148,7 +148,7 @@ public class SequenceLogoView extends JPanel implements MouseListener, Alignment
 						break;
 				}
 				characters.add( j, c );
-				charToValue.put( c, new Double(value) );
+				charToValue.put(c, value);
 			}
 			h = -h;
 			double r = log2( alphabet.size()-1 ) - h;
@@ -193,9 +193,9 @@ public class SequenceLogoView extends JPanel implements MouseListener, Alignment
 					continue;
 				Integer integer = map.get( character );
 				if ( integer != null )
-					integer = new Integer( integer.intValue() + 1 );
+					integer = integer.intValue() + 1;
 				else {
-					integer = new Integer( 1 );				
+					integer = 1;				
 				}
 				if ( max < integer.intValue() )
 					max = integer.intValue();

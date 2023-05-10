@@ -34,7 +34,7 @@ public class KeyRecorder
 	public ArrayList getEventsForFrame(int frame)
 	{
 		System.out.println(frame);
-		Integer frInt = new Integer(frame);
+		Integer frInt = frame;
 		if (events.containsKey(frInt))
 		{
 			return (ArrayList) events.get(frInt);
@@ -45,7 +45,7 @@ public class KeyRecorder
 	public void recordEvent(KeyEvent e, int frame)
 	{
 		System.out.println(frame);
-		Integer frInt = new Integer(frame);
+		Integer frInt = frame;
 //		FrameKeyEvent event = new FrameKeyEvent(e,frame);
 		if (events.containsKey(frInt))
 		{

@@ -16,6 +16,7 @@ import java.awt.event.InputEvent;
 import java.awt.event.KeyEvent;
 import java.io.File;
 import java.io.IOException;
+import java.io.StreamCorruptedException;
 import javax.swing.AbstractAction;
 import static javax.swing.Action.ACCELERATOR_KEY;
 import javax.swing.KeyStroke;
@@ -26,7 +27,7 @@ import javax.swing.filechooser.FileFilter;
  * @author Roland Schwarz (roland@schwarzlab.de)
  */
 public class ActionFileOpen extends AbstractAction{
-	private Alvis alvis;
+	private final Alvis alvis;
 	public ActionFileOpen(Alvis alvis) {
 		super("Open...");
 		this.alvis=alvis;
@@ -48,7 +49,13 @@ public class ActionFileOpen extends AbstractAction{
 				}
 				FileHistory.getInstance().registerFile(chosenFile);
 			} catch (IOException | ClassNotFoundException ex) {
-				DialogFactory.showErrorMessage(ex.getMessage(), "File save error:");
+                            String msg = "";
+                            if (ex instanceof StreamCorruptedException){
+                                msg += "File header not identifiable.\nMaybe you were trying to open an alignment instead of an Alvis save file.\nPlease use 'File->Import alignment' instead!";
+                            } else {
+                                msg = ex.getMessage();
+                            }
+                            DialogFactory.showErrorMessage(msg, "File open error:");
 			}
 		}
 

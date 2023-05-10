@@ -104,7 +104,7 @@ public class NumericTextField extends SmartTextField
    {
       if (newMaximumValue >= 0)
       {
-         maximumValue = new Double( newMaximumValue );
+         maximumValue = newMaximumValue;
       }
       else
       {
@@ -136,7 +136,7 @@ public class NumericTextField extends SmartTextField
    {
       if (newMinimumValue <= 0)
       {
-         minimumValue  = new Double( newMinimumValue );
+         minimumValue  = newMinimumValue;
       }
       else
       {
@@ -233,7 +233,7 @@ public class NumericTextField extends SmartTextField
 */
    public double getDoubleValue()
    {
-      Double value = new Double(0);
+      Double value = 0.0;
 
       try
       {
@@ -252,7 +252,7 @@ public class NumericTextField extends SmartTextField
 */
    public void setDoubleValue(double aValue)
    {
-       Double temp = new Double(aValue);
+       Double temp = aValue;
 
        if (valueType == FLOAT)
        {

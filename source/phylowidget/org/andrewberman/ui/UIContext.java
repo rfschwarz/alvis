@@ -52,7 +52,7 @@ public class UIContext
 	
 	public ThreadGroup getThreadGroup()
 	{
-		if (threadGroup == null || threadGroup.isDestroyed())
+		if (threadGroup == null)
 		{
 			threadGroup = new ThreadGroup("UIContextThreadGroup" + nextContextID);
 			myContextID = nextContextID;
@@ -131,7 +131,7 @@ public class UIContext
 		this.eventManager = null;
 		this.fontLoader = null;
 		this.focusManager = null;
-		this.menuTimer.stop();
+		this.menuTimer.request_stop();
 		this.toolManager = null;
 		this.shortcutManager = null;
 	}

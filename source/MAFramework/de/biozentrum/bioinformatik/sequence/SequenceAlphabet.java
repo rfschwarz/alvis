@@ -31,10 +31,10 @@ public class SequenceAlphabet implements Collection<Character>, Serializable {
 	
 	static {
 		NUCLEOTIDES = new SequenceAlphabet();
-		NUCLEOTIDES.addCharacter( new Character( 'A' ) );
-		NUCLEOTIDES.addCharacter( new Character( 'T' ) );
-		NUCLEOTIDES.addCharacter( new Character( 'G' ) );
-		NUCLEOTIDES.addCharacter( new Character( 'C' ) );
+		NUCLEOTIDES.addCharacter('A');
+		NUCLEOTIDES.addCharacter('T');
+		NUCLEOTIDES.addCharacter('G');
+		NUCLEOTIDES.addCharacter('C');
 		NUCLEOTIDES.addCharacter('M');//          A or C
 		NUCLEOTIDES.addCharacter('R');//         A or G
 		NUCLEOTIDES.addCharacter('W');//          A or T
@@ -49,41 +49,40 @@ public class SequenceAlphabet implements Collection<Character>, Serializable {
 		NUCLEOTIDES.addCharacter('N');//      G or A or T or C		
 		
 		RNA = new SequenceAlphabet();
-		RNA.addCharacter( new Character( 'A' ) );
-		RNA.addCharacter( new Character( 'U' ) );
-		RNA.addCharacter( new Character( 'G' ) );
-		RNA.addCharacter( new Character( 'C' ) );
+		RNA.addCharacter('A');
+		RNA.addCharacter('U');
+		RNA.addCharacter('G');
+		RNA.addCharacter('C');
 		
 		RNA_STRUCTURE = new SequenceAlphabet();
-		RNA_STRUCTURE.addCharacter( new Character( '.' ) );
-		RNA_STRUCTURE.addCharacter( new Character( '(' ) );
-		RNA_STRUCTURE.addCharacter( new Character( ')' ) );
+		RNA_STRUCTURE.addCharacter('.');
+		RNA_STRUCTURE.addCharacter('(');
+		RNA_STRUCTURE.addCharacter(')');
 
 		
 		AMINOACIDS = new SequenceAlphabet();
-		AMINOACIDS.addCharacter( new Character( 'A' ) );
-		AMINOACIDS.addCharacter( new Character( 'C' ) );
-		AMINOACIDS.addCharacter( new Character( 'D' ) );
-		AMINOACIDS.addCharacter( new Character( 'E' ) );
-		AMINOACIDS.addCharacter( new Character( 'F' ) );
-		AMINOACIDS.addCharacter( new Character( 'G' ) );
-		AMINOACIDS.addCharacter( new Character( 'H' ) );
-		AMINOACIDS.addCharacter( new Character( 'I' ) );
-		AMINOACIDS.addCharacter( new Character( 'K' ) );
-		AMINOACIDS.addCharacter( new Character( 'L' ) );
-		AMINOACIDS.addCharacter( new Character( 'M' ) );
-		AMINOACIDS.addCharacter( new Character( 'N' ) );
-		AMINOACIDS.addCharacter( new Character( 'P' ) );
-		AMINOACIDS.addCharacter( new Character( 'Q' ) );
-		AMINOACIDS.addCharacter( new Character( 'R' ) );
-		AMINOACIDS.addCharacter( new Character( 'S' ) );
-		AMINOACIDS.addCharacter( new Character( 'T' ) );
-		AMINOACIDS.addCharacter( new Character( 'U' ) );
-		AMINOACIDS.addCharacter( new Character( 'V' ) );
-		AMINOACIDS.addCharacter( new Character( 'W' ) );
-		AMINOACIDS.addCharacter( new Character( 'Y' ) );
-		
-		AMINOACIDS.addCharacter( new Character( 'X' ) );
+		AMINOACIDS.addCharacter('A');
+		AMINOACIDS.addCharacter('C');
+		AMINOACIDS.addCharacter('D');
+		AMINOACIDS.addCharacter('E');
+		AMINOACIDS.addCharacter('F');
+		AMINOACIDS.addCharacter('G');
+		AMINOACIDS.addCharacter('H');
+		AMINOACIDS.addCharacter('I');
+		AMINOACIDS.addCharacter('K');
+		AMINOACIDS.addCharacter('L');
+		AMINOACIDS.addCharacter('M');
+		AMINOACIDS.addCharacter('N');
+		AMINOACIDS.addCharacter('P');
+		AMINOACIDS.addCharacter('Q');
+		AMINOACIDS.addCharacter('R');
+		AMINOACIDS.addCharacter('S');
+		AMINOACIDS.addCharacter('T');
+		AMINOACIDS.addCharacter('U');
+		AMINOACIDS.addCharacter('V');
+		AMINOACIDS.addCharacter('W');
+		AMINOACIDS.addCharacter('Y');
+		AMINOACIDS.addCharacter('X');
 	}
 	
 	public SequenceAlphabet() {

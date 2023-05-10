@@ -71,8 +71,8 @@ public class RootedTree<V extends DefaultVertex, E extends DefaultWeightedEdge> 
 	 */
 	public WeakHashMap<V, Integer> sorting;
 
-	public static final Integer REVERSE = new Integer(1);
-	public static final Integer FORWARD = new Integer(-1);
+	public static final Integer REVERSE = 1;
+	public static final Integer FORWARD = -1;
 	public static final int REVERSE_I = 1;
 	public static final int FORWARD_I = -1;
 
@@ -1018,7 +1018,7 @@ public class RootedTree<V extends DefaultVertex, E extends DefaultWeightedEdge> 
 		// Now, go through the list of nodes, re-orienting edges as needed.
 		// Set the root node as the first parent in our algorithm.
 		HashMap<V, Integer> seen = new HashMap();
-		Integer stupidInt = new Integer(1);
+		Integer stupidInt = 1;
 		while (!linked.isEmpty())
 		{
 			V curNode = linked.removeFirst();

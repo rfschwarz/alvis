@@ -143,7 +143,7 @@ public class CASelectionExtension extends JPanel implements  CAExtension {
 		public Object getValueAt( int row, int column ) {
 			CAData data = caModel.getSelectedData( dataSetIdentifier )[ row ];
 			if ( column == 0 )
-				return new Boolean( data.isSelected() );
+				return data.isSelected();
 			return data;
 		}
 

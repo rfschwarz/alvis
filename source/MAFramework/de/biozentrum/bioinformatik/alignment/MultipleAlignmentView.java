@@ -1217,7 +1217,7 @@ public class MultipleAlignmentView extends JPanel implements AlignmentEditor, Ke
 						break;
 				}
 				characters.add( j, c );
-				charToValue.put(c, new Double(relFreq) );
+				charToValue.put(c, relFreq);
 			}
 			h = -h;
 			cache.add( column, charToValue);

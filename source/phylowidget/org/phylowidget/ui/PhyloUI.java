@@ -49,13 +49,10 @@ import org.andrewberman.ui.menu.MenuItem;
 import org.andrewberman.ui.menu.ToolDock;
 import org.andrewberman.ui.menu.Toolbar;
 import org.andrewberman.ui.unsorted.FileUtils;
-import org.andrewberman.ui.unsorted.MethodAndFieldSetter;
 import org.phylowidget.PWContext;
 import org.phylowidget.PWPlatform;
 import org.phylowidget.PhyloTree;
 import org.phylowidget.PhyloWidget;
-import org.phylowidget.net.PhyloTransformServices;
-import org.phylowidget.net.SecurityChecker;
 import org.phylowidget.render.BasicTreeRenderer;
 import org.phylowidget.render.LayoutCladogram;
 import org.phylowidget.render.NodeRange;
@@ -121,7 +118,6 @@ public class PhyloUI implements Runnable
 			e.printStackTrace();
 			// Do nothing. Continue on...
 		}
-		checkPermissions();
 		layout();
 	}
 
@@ -311,14 +307,6 @@ public class PhyloUI implements Runnable
 				ToolDock td = (ToolDock) menu;
 			}
 		}
-	}
-
-	void checkPermissions()
-	{
-		SecurityChecker sc = new SecurityChecker(context.getPW());
-		canWriteFiles = sc.canWriteFiles();
-		canReadFiles = sc.canReadFiles();
-		canAccessInternet = sc.canAccessInternet();
 	}
 
 	/**
@@ -902,12 +890,8 @@ public class PhyloUI implements Runnable
 		Frame parentFrame = getFrame();
 
 		final InputDialog d = new InputDialog(parentFrame, "Enter your Newick-formatted tree here.");
-		SecurityChecker sc = new SecurityChecker(p);
-		if (sc.canAccessInternet())
-		{
-			Label l = new Label("A URL pointing to a Newick/NHX/Nexus file is also valid input.");
-			d.add(l, BorderLayout.NORTH);
-		}
+                Label l = new Label("A URL pointing to a Newick/NHX/Nexus file is also valid input.");
+                d.add(l, BorderLayout.NORTH);
 		d.addWindowListener(new WindowAdapter()
 		{
 			@Override

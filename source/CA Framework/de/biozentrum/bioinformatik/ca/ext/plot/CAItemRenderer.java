@@ -265,11 +265,11 @@ public class CAItemRenderer extends AbstractXYItemRenderer {
 	}
 	
 	public void setSeriesColor( int series, Color color ) {
-		seriesColors.put( new Integer( series), color );
+		seriesColors.put(series, color );
 	}
 	
 	public Color getSeriesColor( int series ) {
-		return (Color)seriesColors.get( new Integer( series ) );
+		return (Color)seriesColors.get(series);
 	}
 
 }

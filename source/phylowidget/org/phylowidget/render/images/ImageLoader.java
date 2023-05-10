@@ -86,7 +86,7 @@ public class ImageLoader implements Runnable
 		loadedImageURLs.remove(imageURL);
 	}
 
-	static final Integer integer = new Integer(0);
+	static final Integer integer = 0;
 
 	synchronized void addImage(String imageURL,PhyloNode n)
 	{

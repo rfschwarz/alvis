@@ -273,7 +273,7 @@ public class MultipleAlignment implements Iterable<Sequence>, SequenceListener, 
 	 * @see de.biozentrum.bioinformatik.ca.ext.alignment.MultipleAlignment#characterAt(int, int)
 	 */
 	public Character characterAt(int sequence, int position) {
-		return new Character(getColumn( position)[sequence]);
+		return getColumn( position)[sequence];
 	}
 
 	/* (non-Javadoc)
