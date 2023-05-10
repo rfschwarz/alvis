@@ -51,7 +51,7 @@ public class ActionFileOpen extends AbstractAction{
 			} catch (IOException | ClassNotFoundException ex) {
                             String msg = "";
                             if (ex instanceof StreamCorruptedException){
-                                msg += "File header not identifiable.\nMaybe you were trying to open an alignment instead of an Alvis save file.\nPlease use 'File->Import alignment' instead!";
+                                msg += "File header not identifiable.\nMaybe you were trying to open an alignment instead of an Alvis save file?\nPlease use 'File->Import alignment' instead!";
                             } else {
                                 msg = ex.getMessage();
                             }

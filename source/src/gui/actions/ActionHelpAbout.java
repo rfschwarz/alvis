@@ -16,6 +16,7 @@
  */
 package gui.actions;
 
+import alvis.Alvis;
 import alvis.resources.AlvisResources;
 import com.general.gui.SplashScreen;
 import java.awt.event.ActionEvent;
@@ -28,13 +29,15 @@ import javax.swing.AbstractAction;
  * @author rfs
  */
 public class ActionHelpAbout extends AbstractAction {
+
     public ActionHelpAbout() {
         super("About");
     }
-    
+
     @Override
     public void actionPerformed(ActionEvent e) {
         SplashScreen splash = new SplashScreen(AlvisResources.ALVIS_SPLASH_SMALL);
+        splash.setStatusText("Version " + Alvis.Info.PROGRAM_VERSION);
         splash.setVisible(true);
         splash.addMouseListener(new MouseAdapter() {
             @Override
@@ -42,12 +45,6 @@ public class ActionHelpAbout extends AbstractAction {
                 splash.dispose();
             }
         });
-        //JOptionPane pane = new JOptionPane(splash,JOptionPane.PLAIN_MESSAGE,JOptionPane.OK_OPTION,null,new Object[]{"Close"});
-        //JDialog dlg=pane.createDialog("About");
-        //dlg.setResizable(true);
-        //dlg.setModal(false);
-        //dlg.setAlwaysOnTop(false);
-        //dlg.setVisible(true);            
     }
-    
+
 }
