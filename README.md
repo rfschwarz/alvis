@@ -11,8 +11,8 @@ ALVIS also includes the features for fisher scoring and correspondence analysis 
 
 ## Installation: ##
 
-* Download the ALVIS repository using "git clone https://bitbucket.org/rfs/alvis.git" or download the binary release from the downloads section.
-* In case of the latter, unzip the archive to a folder of your choice and execute the JAR using >> java -jar Alvis.jar <<
+* Download the ALVIS repository using `git clone https://bitbucket.org/schwarzlab/alvis/src/master/` or download the binary release from the downloads section.
+* In case of the latter, unzip the archive to a folder of your choice and execute the JAR using `java -jar Alvis.jar`
 
 ## Requirements: ##
 
@@ -27,7 +27,7 @@ ALVIS also includes the features for fisher scoring and correspondence analysis 
 ## Documentation ##
 
 * A preliminary user guide is available inside the "doc" folder.
-* A demonstration / tutorial video can be found here: https://www.youtube.com/watch?v=fWyRoxv-DBM
+* A demonstration / tutorial video can be found here: https://vimeo.com/146710536
 
 ## License: ##
 
@@ -35,7 +35,7 @@ Copyright 2015-2020 - Roland Schwarz & Asif Tamuri
 
 This program is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License version 3 as published by the Free Software Foundation.
 This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU Affero General Public License version 3 for more details.
-You should have received a copy of the GNU Affero General Public License version 3 along with this program. If not, see http://www.gnu.org/licenses/
+You should have received a copy of the GNU Affero General Public License version 3 along with this program. If not, see https://www.gnu.org/licenses/
 
 ## Useful Links: ##
 
