@@ -10,7 +10,7 @@ import java.util.logging.Logger;
 
 /**
  *
- * @author Roland Schwarz <rfs32@cam.ac.uk>
+ * @author Roland Schwarz <roland@schwarzlab.de>
  */
 public class ErrorHandler implements Thread.UncaughtExceptionHandler {
 	private static final Logger LOG = Logger.getLogger(ErrorHandler.class.getName());

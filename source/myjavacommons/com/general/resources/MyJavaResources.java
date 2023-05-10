@@ -19,7 +19,7 @@ import javax.swing.ImageIcon;
 
 /**
  *
- * @author Roland Schwarz (rfs32@cam.ac.uk)
+ * @author Roland Schwarz (roland@schwarzlab.de)
  */
 public class MyJavaResources {
     public static ImageIcon OK_32x32;

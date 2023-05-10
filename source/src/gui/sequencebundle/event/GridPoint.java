@@ -12,7 +12,7 @@ import java.util.NoSuchElementException;
 
 /**
  *
- * @author Roland Schwarz (rfs32@cam.ac.uk)
+ * @author Roland Schwarz (roland@schwarzlab.de)
  */
 public class GridPoint extends Point implements Comparable{
 	public static class GridRectangle implements Iterable<GridPoint>{ // rectangle defined by two points

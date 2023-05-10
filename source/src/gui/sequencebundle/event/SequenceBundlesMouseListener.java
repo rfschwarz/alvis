@@ -10,7 +10,7 @@ import java.util.EventListener;
 
 /**
  *
- * @author Roland Schwarz (rfs32@cam.ac.uk)
+ * @author Roland Schwarz (roland@schwarzlab.de)
  */
 public interface SequenceBundlesMouseListener extends EventListener{
 	public void sequenceBundleGridClicked(SequenceBundleMouseEvent e);

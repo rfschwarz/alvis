@@ -22,7 +22,7 @@ import javax.swing.ImageIcon;
 
 /**
  *
- * @author Roland Schwarz <rfs32@cam.ac.uk>
+ * @author Roland Schwarz <roland@schwarzlab.de>
  */
 public class SequenceBundleResources {
 	public static Font SB_FONT_REGULAR;

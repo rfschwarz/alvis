@@ -67,7 +67,7 @@ import javax.swing.event.ListDataListener;
 import prefuse.util.ui.JCustomTooltip;
 /**
  *
- * @author Roland Schwarz (rfs32@cam.ac.uk)
+ * @author Roland Schwarz (roland@schwarzlab.de)
  */
 public class SequenceGroupsPanel extends JPanel implements CollectionListener<Sequence>, PropertyChangeListener, ColorModelListener{
 	private static final int INITIAL_GROUPS=4;

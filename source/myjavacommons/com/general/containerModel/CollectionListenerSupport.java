@@ -14,7 +14,7 @@ import javax.swing.event.EventListenerList;
  * This class provides support to equip a Collection with listener support. 
  * Any new collection (or any Object) can redirect add, remove and fire methods to this support class.
  * 
- * @author Roland Schwarz (rfs32@cam.ac.uk)
+ * @author Roland Schwarz (roland@schwarzlab.de)
  */
 public class CollectionListenerSupport<E> {
 	EventListenerList listenerList = new EventListenerList();

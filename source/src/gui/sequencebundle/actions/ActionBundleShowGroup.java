@@ -18,7 +18,7 @@ import static javax.swing.Action.SMALL_ICON;
 
 /**
  *
- * @author Roland Schwarz (rfs32@cam.ac.uk)
+ * @author Roland Schwarz (roland@schwarzlab.de)
  */
 public class ActionBundleShowGroup extends AbstractAction implements PropertyChangeListener{
 	private final JSequenceBundle bundle;

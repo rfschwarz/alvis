@@ -12,7 +12,7 @@ import java.util.Map;
 
 /**
  *
- * @author Roland Schwarz <rfs32@cam.ac.uk>
+ * @author Roland Schwarz <roland@schwarzlab.de>
  */
 public class AlignmentTools {
 	public static Sequence getConsensusSequence(MultipleAlignment alignment) {

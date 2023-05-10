@@ -18,7 +18,7 @@ import java.util.Map;
 
 /**
  *
- * @author Roland Schwarz <rfs32@cam.ac.uk>
+ * @author Roland Schwarz <roland@schwarzlab.de>
  */
 public class AAIndexRepository {
 	private static final String DATABASE_FILE = "/res/aaindex1/aaindex1";

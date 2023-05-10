@@ -25,7 +25,7 @@ import javax.swing.plaf.LayerUI;
 
 /**
  *
- * @author Roland Schwarz (rfs32@cam.ac.uk)
+ * @author Roland Schwarz (roland@schwarzlab.de)
  */
 public class ListButtonLayerUI extends LayerUI<JList>{
 	private boolean mActive;

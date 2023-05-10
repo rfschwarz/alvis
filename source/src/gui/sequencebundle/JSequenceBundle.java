@@ -77,7 +77,7 @@ import prefuse.util.ui.JCustomTooltip;
 
 /**
  *
- * @author Roland Schwarz (rfs32@cam.ac.uk)
+ * @author Roland Schwarz (roland@schwarzlab.de)
  */
 public class JSequenceBundle extends JComponent implements AlignmentVisibilityListener, SequenceBundleRendererListener{
 	public static final String PROP_ALIGNMENT="alignment";

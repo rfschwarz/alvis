@@ -101,7 +101,7 @@ import org.phylowidget.alvis.PhyloWidgetWrapper;
 
 /**
  *
- * @author Roland Schwarz (rfs32@cam.ac.uk)
+ * @author Roland Schwarz (roland@schwarzlab.de)
  */
 public final class MainFrame extends javax.swing.JFrame {
 	private static final String PROP_WIDTH = "mainFrame.width";

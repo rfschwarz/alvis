@@ -20,7 +20,7 @@ import javax.swing.SwingWorker;
 
 /**
  *
- * @author Roland Schwarz <rfs32@cam.ac.uk>
+ * @author Roland Schwarz <roland@schwarzlab.de>
  */
 public class ActionAnalysisComputeFisherKernel extends AbstractAction implements PropertyChangeListener{
 	private final AlvisDataModel dataModel;

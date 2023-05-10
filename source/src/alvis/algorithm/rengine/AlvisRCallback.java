@@ -13,7 +13,7 @@ import org.rosuda.JRI.Rengine;
 
 /**
  *
- * @author Roland Schwarz <rfs32@cam.ac.uk>
+ * @author Roland Schwarz <roland@schwarzlab.de>
  */
 public class AlvisRCallback implements RMainLoopCallbacks{
 	private final MainFrame mainFrame;

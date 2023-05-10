@@ -20,7 +20,7 @@ import javax.swing.event.ListSelectionListener;
 
 /**
  *
- * @author Roland Schwarz (rfs32@cam.ac.uk)
+ * @author Roland Schwarz (roland@schwarzlab.de)
  */
 public class ActionSequencesAssignGroup extends AbstractAction implements ListSelectionListener{
 	private final int group;

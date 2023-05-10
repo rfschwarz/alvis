@@ -10,7 +10,7 @@ import java.util.Map;
 
 /**
  *
- * @author Roland Schwarz (rfs32@cam.ac.uk)
+ * @author Roland Schwarz (roland@schwarzlab.de)
  */
 public interface IAlignmentCachingStrategy {
     public void register(MultipleAlignment  alignment);

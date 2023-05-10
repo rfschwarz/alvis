@@ -10,7 +10,7 @@ import javax.swing.event.ListSelectionEvent;
 
 /**
  *
- * @author Roland Schwarz (rfs32@cam.ac.uk)
+ * @author Roland Schwarz (roland@schwarzlab.de)
  */
 public class GridSelectionEvent extends ListSelectionEvent {
 	public static enum Type {ROW, COLUMN, CELL, GLOBAL};

@@ -13,7 +13,7 @@ import org.jaitools.tiledimage.DiskMemImage;
 
 /**
  *
- * @author Roland Schwarz <rfs32@cam.ac.uk>
+ * @author Roland Schwarz <roland@schwarzlab.de>
  */
 final public class SequenceBundleRendererCache {
 	private final SequenceBundleRenderer renderer;

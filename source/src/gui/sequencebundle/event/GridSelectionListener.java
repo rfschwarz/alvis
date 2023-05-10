@@ -10,7 +10,7 @@ import java.util.EventListener;
 
 /**
  *
- * @author Roland Schwarz (rfs32@cam.ac.uk)
+ * @author Roland Schwarz (roland@schwarzlab.de)
  */
 public interface GridSelectionListener extends EventListener {
 	public void valueChanged(GridSelectionEvent e);

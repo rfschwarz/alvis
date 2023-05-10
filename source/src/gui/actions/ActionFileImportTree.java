@@ -18,7 +18,7 @@ import org.phylowidget.alvis.PhyloWidgetTools;
 
 /**
  *
- * @author Roland Schwarz <rfs32@cam.ac.uk>
+ * @author Roland Schwarz <roland@schwarzlab.de>
  */
 public class ActionFileImportTree extends AbstractAction{
 	private final AlvisDataModel dataModel;

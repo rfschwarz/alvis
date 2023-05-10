@@ -27,7 +27,7 @@ import javax.swing.filechooser.FileFilter;
 
 /**
  *
- * @author Roland Schwarz (rfs32@cam.ac.uk)
+ * @author Roland Schwarz (roland@schwarzlab.de)
  */
 public class ActionFileSave extends AbstractAction implements PropertyChangeListener{
 	private Alvis alvis;

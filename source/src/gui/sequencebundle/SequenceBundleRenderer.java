@@ -57,7 +57,7 @@ import org.jblas.util.Random;
 
 /**
  *
- * @author Roland Schwarz (rfs32@cam.ac.uk)
+ * @author Roland Schwarz (roland@schwarzlab.de)
  */
 public final class SequenceBundleRenderer {
 	private Sequence consensus;

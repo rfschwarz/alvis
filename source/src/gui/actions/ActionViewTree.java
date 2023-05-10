@@ -17,7 +17,7 @@ import javax.swing.JCheckBoxMenuItem;
 import org.phylowidget.alvis.PhyloWidgetWrapper;
 /**
  *
- * @author Roland Schwarz (rfs32@cam.ac.uk)
+ * @author Roland Schwarz (roland@schwarzlab.de)
  */
 public class ActionViewTree extends AbstractAction implements WindowListener, PropertyChangeListener{
 	private final PhyloWidgetWrapper phyloWidget;

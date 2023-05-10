@@ -17,14 +17,11 @@ import alvis.resources.AlvisResources;
 import com.general.ProgramInfo;
 import gui.MainFrame;
 import gui.sequencebundle.SequenceBundleResources;
-import java.awt.GraphicsDevice;
-import java.awt.GraphicsEnvironment;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.nio.file.Paths;
 import java.util.Properties;
-import javax.swing.ImageIcon;
 import javax.swing.UIManager;
 import javax.swing.UIManager.LookAndFeelInfo;
 import javax.swing.UnsupportedLookAndFeelException;
@@ -33,12 +30,12 @@ import org.rosuda.JRI.Rengine;
 
 /**
  *
- * @author Roland Schwarz (rfs32@cam.ac.uk)
+ * @author Roland Schwarz (roland@schwarzlab.de)
  */
 public class Alvis {
 	public static final ProgramInfo Info = new ProgramInfo();
 	static {
-		Info.AUTHOR_CONTACT="roland.schwarz@mdc-berlin.de";
+		Info.AUTHOR_CONTACT="roland@schwarzlab.de";
 		Info.AUTHOR_DEPARTMENT="Max Delbrueck Center for Molecular Medicine, Berlin, Germany";
 		Info.AUTHOR_NAME="Roland Schwarz & Asif Tamuri";
 		Info.PROGRAM_LONG_NAME="Alvis - Visualisation of sequential datasets using Sequence Bundles";

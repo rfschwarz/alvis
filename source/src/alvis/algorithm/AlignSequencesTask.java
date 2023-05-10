@@ -21,7 +21,7 @@ import javax.swing.SwingWorker;
 
 /**
  *
- * @author Roland Schwarz <rfs32@cam.ac.uk>
+ * @author Roland Schwarz <roland@schwarzlab.de>
  */
 public class AlignSequencesTask extends SwingWorker<String, Void>{
 	private final Iterable<Sequence> sequences;

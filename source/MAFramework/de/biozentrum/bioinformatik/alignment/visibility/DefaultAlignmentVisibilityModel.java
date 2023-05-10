@@ -8,7 +8,7 @@ package de.biozentrum.bioinformatik.alignment.visibility;
 
 /**
  *
- * @author Roland Schwarz <rfs32@cam.ac.uk>
+ * @author Roland Schwarz <roland@schwarzlab.de>
  */
 public class DefaultAlignmentVisibilityModel implements AlignmentVisibilityModel{
 	@Override

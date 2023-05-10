@@ -31,7 +31,7 @@ import org.biojava.bio.symbol.Symbol;
 
 /**
  *
- * @author Roland Schwarz (rfs32@cam.ac.uk)
+ * @author Roland Schwarz (roland@schwarzlab.de)
  */
 public final class DefaultAminoAcidLegendRenderer extends AbstractLegendRenderer{
 	static final int CATEGORY_TEXT_SIZE=18;

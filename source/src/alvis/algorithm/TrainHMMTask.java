@@ -19,7 +19,7 @@ import org.biojava.bio.symbol.FiniteAlphabet;
 
 /**
  *
- * @author Roland Schwarz <rfs32@cam.ac.uk>
+ * @author Roland Schwarz <roland@schwarzlab.de>
  */
 	public class TrainHMMTask extends SwingWorker<ProfileHMM, Integer> {
 		private final MultipleAlignment alignment;

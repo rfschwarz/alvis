@@ -13,7 +13,7 @@ import javax.swing.JPanel;
 
 /**
  *
- * @author Roland Schwarz (rfs32@cam.ac.uk)
+ * @author Roland Schwarz (roland@schwarzlab.de)
  */
 public abstract class SBToolTipPanel extends JPanel {
 	protected final JSequenceBundle view;

@@ -29,7 +29,7 @@ import org.jblas.Singular;
 
 /**
  *
- * @author Roland Schwarz <rfs32@cam.ac.uk>
+ * @author Roland Schwarz <roland@schwarzlab.de>
  */
 public class ComputeFisherScoresTask extends SwingWorker<FisherScoresTaskResult, Integer> {
 	public static final Nameable FISHER_KERNEL_DESCRIPTION = new DefaultNameable("Fisher kernel", 

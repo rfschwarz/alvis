@@ -25,7 +25,7 @@ import org.phylowidget.alvis.AlvisPhyloWidgetAPI;
 
 /**
  *
- * @author Roland Schwarz <rfs32@cam.ac.uk>
+ * @author Roland Schwarz <roland@schwarzlab.de>
  */
 public class ActionSequencesSort extends AbstractAction implements PropertyChangeListener{
 	private final AlvisDataModel dataModel;

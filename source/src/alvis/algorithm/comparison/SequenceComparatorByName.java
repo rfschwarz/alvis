@@ -11,7 +11,7 @@ import java.util.Comparator;
 
 /**
  *
- * @author Roland Schwarz (rfs32@cam.ac.uk)
+ * @author Roland Schwarz (roland@schwarzlab.de)
  */
 public class SequenceComparatorByName implements Comparator {
 

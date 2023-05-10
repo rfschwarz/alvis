@@ -20,7 +20,7 @@ import org.apache.commons.lang3.ArrayUtils;
 
 /**
  *
- * @author Roland Schwarz <rfs32@cam.ac.uk>
+ * @author Roland Schwarz <roland@schwarzlab.de>
  */
 public class ActionFileImportColumnAnnotations extends AbstractAction{
 	private final JSequenceBundle bundle;

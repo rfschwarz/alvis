@@ -26,7 +26,7 @@ import javax.swing.JLabel;
 
 /**
  *
- * @author Roland Schwarz (rfs32@cam.ac.uk)
+ * @author Roland Schwarz (roland@schwarzlab.de)
  */
 public class ColHeaderToolTipPanel extends SBToolTipPanel{
 	List<Map<Character, Integer>> datasets=null;

@@ -13,7 +13,7 @@ import java.util.logging.Logger;
 
 /**
  * This class is just for demonstration purposes.
- * @author Roland Schwarz (rfs32@cam.ac.uk)
+ * @author Roland Schwarz (roland@schwarzlab.de)
  */
 public class SingletonPattern<T> {
 	Map<Integer, T> instanceMap=new HashMap<>();

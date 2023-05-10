@@ -8,7 +8,7 @@ package alvis.algorithm;
 
 /**
  *
- * @author Roland Schwarz <rfs32@cam.ac.uk>
+ * @author Roland Schwarz <roland@schwarzlab.de>
  */
 public class AlvisAlgorithmException extends Exception{
 	public AlvisAlgorithmException() {

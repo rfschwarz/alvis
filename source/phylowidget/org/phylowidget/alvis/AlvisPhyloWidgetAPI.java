@@ -16,7 +16,7 @@ import javax.swing.*;
 
 /**
  *
- * @author Roland Schwarz <rfs32@cam.ac.uk>
+ * @author Roland Schwarz <roland@schwarzlab.de>
  */
 public interface AlvisPhyloWidgetAPI {
     public void setSequences(Iterable<Sequence> sequences);

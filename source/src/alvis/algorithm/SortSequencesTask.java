@@ -29,7 +29,7 @@ import org.jblas.DoubleMatrix;
 
 /**
  *
- * @author Roland Schwarz <rfs32@cam.ac.uk>
+ * @author Roland Schwarz <roland@schwarzlab.de>
  */
 public class SortSequencesTask extends SwingWorker<Object,Integer>{
 	private final AlvisDataModel dataModel;

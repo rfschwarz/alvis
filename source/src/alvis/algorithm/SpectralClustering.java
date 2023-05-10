@@ -25,7 +25,7 @@ import org.jblas.MatrixFunctions;
 	   yi <- xi/sqrt(rowSums(xi^2))
 	   res <- kmeans(yi, centers, iterations)
 
- * @author Roland Schwarz (rfs32@cam.ac.uk)
+ * @author Roland Schwarz (roland@schwarzlab.de)
  */
 public class SpectralClustering {
 	private final DoubleMatrix matrix;

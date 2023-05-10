@@ -25,7 +25,7 @@ import javax.swing.filechooser.FileFilter;
 
 /**
  *
- * @author Roland Schwarz <rfs32@cam.ac.uk>
+ * @author Roland Schwarz <roland@schwarzlab.de>
  */
 public class SettingsPanel extends javax.swing.JPanel implements IView{
 	AlvisSettings settings;

@@ -14,7 +14,7 @@ import javax.swing.JList;
 
 /**
  *
- * @author Roland Schwarz <rfs32@cam.ac.uk>
+ * @author Roland Schwarz <roland@schwarzlab.de>
  */
 public class NameableListCellRenderer extends DefaultListCellRenderer{
 

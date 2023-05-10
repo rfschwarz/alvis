@@ -21,7 +21,7 @@ import org.jblas.DoubleMatrix;
 
 /**
  *
- * @author Roland Schwarz <rfs32@cam.ac.uk>
+ * @author Roland Schwarz <roland@schwarzlab.de>
  */
 public class ComputeAlignmentKernelTask extends SwingWorker<DoubleMatrix, Integer> {
 	private final static String ALIGNMENT_KERNEL_TEXT = "Evolutionary Kernel based on the %s matrix.\n"+

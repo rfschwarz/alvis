@@ -31,7 +31,7 @@ import org.phylowidget.ui.PhyloConfig;
 
 /**
  *
- * @author Roland Schwarz <rfs32@cam.ac.uk>
+ * @author Roland Schwarz <roland@schwarzlab.de>
  */
 public class PhyloWidgetExtension extends PhyloWidget implements AlvisPhyloWidgetAPI {
 

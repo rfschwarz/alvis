@@ -79,7 +79,7 @@ import javax.swing.event.ListSelectionListener;
 
 /**
  *
- * @author Roland Schwarz (rfs32@cam.ac.uk)
+ * @author Roland Schwarz (roland@schwarzlab.de)
  */
 public class MultipleAlignmentPanelExtension extends MultipleAlignmentPanel implements PropertyChangeListener, ColorModelListener{
 	public static final int MIN_CHARBOX_SIZE=3;

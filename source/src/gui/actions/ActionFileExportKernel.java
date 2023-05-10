@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2015 Roland Schwarz <rfs32@cam.ac.uk>
+ * Copyright (C) 2015 Roland Schwarz <roland@schwarzlab.de>
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -34,7 +34,7 @@ import org.jblas.DoubleMatrix;
 
 /**
  *
- * @author Roland Schwarz <rfs32@cam.ac.uk>
+ * @author Roland Schwarz <roland@schwarzlab.de>
  */
 public class ActionFileExportKernel extends AbstractAction implements PropertyChangeListener{
 	private AlvisDataModel dataModel;

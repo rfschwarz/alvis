@@ -16,7 +16,7 @@ import java.util.regex.Pattern;
 
 /**
  *
- * @author Roland Schwarz (rfs32@cam.ac.uk)
+ * @author Roland Schwarz (roland@schwarzlab.de)
  */
 public class AQLSelectionVisitor implements AQLParserVisitor {
 	private final List<Range<Integer>> sequenceHits = new ArrayList<>(); // list of regions	

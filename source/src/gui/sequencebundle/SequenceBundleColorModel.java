@@ -19,7 +19,7 @@ import java.util.Objects;
 
 /**
  *
- * @author Roland Schwarz (rfs32@cam.ac.uk)
+ * @author Roland Schwarz (roland@schwarzlab.de)
  */
 public class SequenceBundleColorModel implements Serializable{
 	private static final long serialVersionUID=1l;

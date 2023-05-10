@@ -23,7 +23,7 @@ import javax.swing.ListCellRenderer;
 
 /**
  *
- * @author Roland Schwarz (rfs32@cam.ac.uk)
+ * @author Roland Schwarz (roland@schwarzlab.de)
  */
 class SequenceListCellRenderer extends JLabel implements ListCellRenderer<Sequence> {
 	private final Map<Sequence,Integer> sequenceGroups;

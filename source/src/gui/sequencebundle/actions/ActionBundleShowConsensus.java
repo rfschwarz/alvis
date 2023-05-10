@@ -17,7 +17,7 @@ import javax.swing.JCheckBoxMenuItem;
 
 /**
  *
- * @author Roland Schwarz (rfs32@cam.ac.uk)
+ * @author Roland Schwarz (roland@schwarzlab.de)
  */
 public class ActionBundleShowConsensus extends AbstractAction implements PropertyChangeListener{
 	

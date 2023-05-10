@@ -14,7 +14,7 @@ import javax.swing.AbstractAction;
 
 /**
  *
- * @author Roland Schwarz <rfs32@cam.ac.uk>
+ * @author Roland Schwarz <roland@schwarzlab.de>
  */
 public class ActionOptionsSettings extends AbstractAction{
 	private final AlvisSettings settings;

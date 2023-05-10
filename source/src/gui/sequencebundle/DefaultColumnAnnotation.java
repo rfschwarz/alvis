@@ -11,7 +11,7 @@ import org.apache.commons.lang3.ArrayUtils;
 
 /**
  *
- * @author Roland Schwarz <rfs32@cam.ac.uk>
+ * @author Roland Schwarz <roland@schwarzlab.de>
  */
 public class DefaultColumnAnnotation implements ColumnAnnotation{
 	private final double[] columnValues;

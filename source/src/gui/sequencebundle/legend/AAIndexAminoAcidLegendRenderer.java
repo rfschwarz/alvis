@@ -37,7 +37,7 @@ import org.biojava.bio.symbol.Symbol;
 
 /**
  *
- * @author Roland Schwarz <rfs32@cam.ac.uk>
+ * @author Roland Schwarz <roland@schwarzlab.de>
  */
 public class AAIndexAminoAcidLegendRenderer extends AbstractLegendRenderer{
 	private final AAIndexEntry aaindex;

@@ -14,7 +14,7 @@ import javax.swing.JTabbedPane;
 
 /**
  *
- * @author Roland Schwarz <rfs32@cam.ac.uk>
+ * @author Roland Schwarz <roland@schwarzlab.de>
  */
 public class SequenceBundleConfigPanel extends JPanel implements IView{
 	final SequenceBundleConfig bundleConfig;

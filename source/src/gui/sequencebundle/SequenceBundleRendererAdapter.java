@@ -8,7 +8,7 @@ package gui.sequencebundle;
 
 /**
  *
- * @author Roland Schwarz <rfs32@cam.ac.uk>
+ * @author Roland Schwarz <roland@schwarzlab.de>
  */
 public class SequenceBundleRendererAdapter implements SequenceBundleRendererListener{
 	@Override

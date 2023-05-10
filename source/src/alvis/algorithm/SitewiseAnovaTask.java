@@ -23,7 +23,7 @@ import org.rosuda.JRI.Rengine;
 
 /**
  *
- * @author Roland Schwarz <rfs32@cam.ac.uk>
+ * @author Roland Schwarz <roland@schwarzlab.de>
  */
 public class SitewiseAnovaTask extends SwingWorker<double[], Object>{
 	private final FisherScoresMatrix fisherScores;

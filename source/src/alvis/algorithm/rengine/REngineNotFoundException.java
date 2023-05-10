@@ -8,7 +8,7 @@ package alvis.algorithm.rengine;
 
 /**
  *
- * @author Roland Schwarz <rfs32@cam.ac.uk>
+ * @author Roland Schwarz <roland@schwarzlab.de>
  */
 public class REngineNotFoundException extends Exception{
 

@@ -10,7 +10,7 @@ import java.util.Properties;
 
 /**
  *
- * @author Roland Schwarz <rfs32@cam.ac.uk>
+ * @author Roland Schwarz <roland@schwarzlab.de>
  */
 public final class AlvisSettings {
 	public static final String PROP_PATH_JRI="pathToJRI";

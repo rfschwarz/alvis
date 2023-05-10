@@ -19,7 +19,7 @@ import java.util.Set;
 
 /**
  *
- * @author Roland Schwarz (rfs32@cam.ac.uk)
+ * @author Roland Schwarz (roland@schwarzlab.de)
  */
 public class MapListenerDecorator<E,F> extends MapDecorator<E, F> implements ListenableCollection<E> {
 	protected transient CollectionListenerSupport<E> cls;

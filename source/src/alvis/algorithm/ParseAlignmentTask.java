@@ -38,7 +38,7 @@ import org.xml.sax.XMLReader;
 
 /**
  *
- * @author Roland Schwarz <rfs32@cam.ac.uk>
+ * @author Roland Schwarz <roland@schwarzlab.de>
  */
 public class ParseAlignmentTask extends SwingWorker<AlignmentParserResults, Void> {
 

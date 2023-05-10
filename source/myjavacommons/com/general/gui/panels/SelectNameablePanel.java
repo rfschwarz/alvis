@@ -21,7 +21,7 @@ import javax.swing.ToolTipManager;
 
 /**
  *
- * @author Roland Schwarz <rfs32@cam.ac.uk>
+ * @author Roland Schwarz <roland@schwarzlab.de>
  * @param <T>
  */
 public class SelectNameablePanel<T extends Nameable> extends javax.swing.JPanel implements IView{

@@ -17,7 +17,7 @@ import org.phylowidget.tree.TreeIO;
 
 /**
  *
- * @author Roland Schwarz <rfs32@cam.ac.uk>
+ * @author Roland Schwarz <roland@schwarzlab.de>
  */
 public class PhyloWidgetTools {
 	public static PhyloTree loadTree(File file) throws Exception{ // seriously? great exception handling phylowidget...

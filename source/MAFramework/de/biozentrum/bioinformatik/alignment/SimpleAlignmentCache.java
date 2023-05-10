@@ -17,7 +17,7 @@ import java.util.Map;
 
 /**
  *
- * @author Roland Schwarz (rfs32@cam.ac.uk)
+ * @author Roland Schwarz (roland@schwarzlab.de)
  */
 public class SimpleAlignmentCache implements IAlignmentCachingStrategy, AlignmentListener, Serializable{
     private MultipleAlignment alignment;

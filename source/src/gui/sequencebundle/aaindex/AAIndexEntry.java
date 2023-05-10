@@ -34,7 +34,7 @@ import java.util.Objects;
  *   Leu    Lys    Met    Phe    Pro    Ser    Thr    Trp    Tyr    Val *
  * //                                                                   *
  ************************************************************************
- * @author Roland Schwarz <rfs32@cam.ac.uk>
+ * @author Roland Schwarz <roland@schwarzlab.de>
  */
 public class AAIndexEntry implements Nameable, Comparable{
 	private String accessionNumber;

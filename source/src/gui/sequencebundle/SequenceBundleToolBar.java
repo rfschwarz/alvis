@@ -31,7 +31,7 @@ import javax.swing.event.ChangeListener;
 
 /**
  *
- * @author Roland Schwarz <rfs32@cam.ac.uk>
+ * @author Roland Schwarz <roland@schwarzlab.de>
  */
 public class SequenceBundleToolBar extends JToolBar implements PropertyChangeListener{
 	public static final int MIN_COLUMN_WIDTH = 5;

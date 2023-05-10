@@ -15,7 +15,7 @@ import java.io.IOException;
 
 /**
  *
- * @author Roland Schwarz (rfs32@cam.ac.uk)
+ * @author Roland Schwarz (roland@schwarzlab.de)
  */
 public class ActionFileOpenHistory extends FileHistoryAction{
 	private Alvis alvis;
