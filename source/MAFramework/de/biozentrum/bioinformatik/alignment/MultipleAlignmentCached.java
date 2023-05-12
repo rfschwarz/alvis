@@ -7,7 +7,7 @@
 package de.biozentrum.bioinformatik.alignment;
 
 import de.biozentrum.bioinformatik.sequence.Sequence;
-import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -21,7 +21,7 @@ public class MultipleAlignmentCached extends MultipleAlignment {
         this.cachingStrategy = cachingStrategy;
         init();
     }
-    public MultipleAlignmentCached(IAlignmentCachingStrategy cachingStrategy, ArrayList<Sequence> sequences ) {
+    public MultipleAlignmentCached(IAlignmentCachingStrategy cachingStrategy, List<Sequence> sequences ) {
         super(sequences);
         this.cachingStrategy = cachingStrategy;
         init();

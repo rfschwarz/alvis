@@ -1,6 +1,5 @@
 package cama;
 
-import alvis.Alvis.AlignmentFormat;
 import alvis.AlvisDataModel.AlignmentType;
 import alvis.algorithm.matrix.FisherScoresMatrix;
 import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
@@ -39,7 +38,6 @@ import org.jfree.chart.JFreeChart;
 public class CAMAFrame extends JFrame {
 
 	AlignmentType type;
-	AlignmentFormat format;
 	
 	double caProgress;
 	

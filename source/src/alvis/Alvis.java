@@ -64,11 +64,6 @@ public class Alvis {
         return settings;
     }
 
-    public enum AlignmentFormat {
-        FASTA,
-        CLUSTAL
-    }
-
     private static Alvis getInstance() {
         if (_INSTANCE == null) {
             _INSTANCE = new Alvis();

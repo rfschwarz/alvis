@@ -4,7 +4,7 @@ import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
 import de.biozentrum.bioinformatik.alignment.MultipleAlignmentCached;
 import de.biozentrum.bioinformatik.alignment.SimpleAlignmentCache;
 import de.biozentrum.bioinformatik.sequence.Sequence;
-import java.util.ArrayList;
+import java.util.List;
 
 /*
  * To change this license header, choose License Headers in Project Properties.
@@ -24,7 +24,7 @@ public class MAFactory {
 //		return new MultipleAlignment();
     }
     
-    public static MultipleAlignment createMultipleAlignment(ArrayList<Sequence> sequences) {
+    public static MultipleAlignment createMultipleAlignment(List<Sequence> sequences) {
         return new MultipleAlignmentCached(new SimpleAlignmentCache(),sequences);
 //		return new MultipleAlignment(sequences);
     }

@@ -7,14 +7,18 @@ package gui.actions;
 
 import alvis.Alvis;
 import alvis.AlvisDataModel;
-import alvis.algorithm.ParseAlignmentTask;
+import alvis.algorithm.ReadFASTATask;
 import alvis.algorithm.AlignSequencesTask;
 import com.general.gui.dialog.DialogFactory;
+import de.biozentrum.bioinformatik.MAFactory;
+import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
+import de.biozentrum.bioinformatik.sequence.Sequence;
 import gui.MainFrame;
 import java.awt.event.ActionEvent;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.io.StringReader;
+import java.util.List;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.ExecutionException;
 import javax.swing.AbstractAction;
@@ -71,14 +75,16 @@ public class ActionAnalysisAlign extends AbstractAction implements PropertyChang
 			return;
 		}
 
-		final ParseAlignmentTask parser = new ParseAlignmentTask(new StringReader(fastaString), Alvis.AlignmentFormat.FASTA, dataModel.getAlignmentType(), null);
+		final ReadFASTATask parser = new ReadFASTATask(new StringReader(fastaString));
 		parser.addPropertyChangeListener(new PropertyChangeListener() {
 			@Override
 			public void propertyChange(PropertyChangeEvent evt) {
 				if (evt.getPropertyName().equals("state") && evt.getNewValue().equals(SwingWorker.StateValue.DONE)) {
 					try {
-						ParseAlignmentTask.AlignmentParserResults results = parser.get();
-						dataModel.setAlignment(results.alignment);
+						List<Sequence> sequences = parser.get();
+                                                MultipleAlignment alignment = MAFactory.createMultipleAlignment(sequences);
+                                                alignment.setAlphabet(dataModel.getAlignment().getAlphabet());
+						dataModel.setAlignment(alignment);
 					} catch (CancellationException ex) {
 						DialogFactory.showErrorMessage("Task canceled", "Canceled:");
 					} catch (ExecutionException | InterruptedException e) {
