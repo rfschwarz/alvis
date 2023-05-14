@@ -61,8 +61,8 @@ public final class DefaultLegendRenderer extends AbstractLegendRenderer {
                 g.drawString(s.toString().toUpperCase(), DEFAULT_OFFSET_X, pos);
                 name = s.getName();
             } else {
-                g.drawString(Character.toString(DEFAULT_GAP_CHAR), DEFAULT_OFFSET_X, pos);
-                name = "<GAP>";
+                g.drawString(this.alphabet.getGapSymbol().toString(), DEFAULT_OFFSET_X, pos);
+                name = this.alphabet.getGapSymbol().getName();
             }
             if (name!=null) {
                 g.drawString(name, DEFAULT_OFFSET_X + 30, pos);

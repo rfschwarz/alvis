@@ -405,7 +405,7 @@ public final class SequenceBundleRenderer {
 			}
 			int lastAlphabetIndex = -1;
             for (int colIndex=0; colIndex<view.alignment.getLength(); colIndex++) {
-				char position=bundleConfig.gapChar;
+				char position=view.alphabet.getGapSymbol().toChar();
 				if (seqIndex<view.alignment.getSequenceCount()) {
 					position = view.alignment.characterAt(seqIndex, colIndex);
 				} else { // consensus
@@ -420,7 +420,7 @@ public final class SequenceBundleRenderer {
 					consensusChars.append(position);
 				}
                 int alphabetIndex;
-                if (position == bundleConfig.gapChar) {
+                if (position == view.alphabet.getGapSymbol().toChar()) {
                     alphabetIndex = view.alphabet.size();
                 } else {
                     alphabetIndex = view.alphabet.indexOf(position);
@@ -656,10 +656,10 @@ public final class SequenceBundleRenderer {
 			if (alphaIdx<view.alphabet.size()) {
 				c = view.alphabet.characterAt(alphaIdx).toChar();
 			} else {
-				c = bundleConfig.gapChar;
+				c = view.alphabet.getGapSymbol().toChar();
 			}
 			Color color = view.bundleConfig.getColorModel().getAlphabetColors().get(c);
-			if (color==null || c == bundleConfig.gapChar) {
+			if (color==null || c.equals(view.alphabet.getGapSymbol().toChar())) {
 				color = view.bundleConfig.getColorModel().getAlphabetColors().getDefaultColor();
 			}
 			if (color!=null) {
@@ -1226,7 +1226,7 @@ public final class SequenceBundleRenderer {
 		if (seq<view.alignment.getSequenceCount() && col<view.alignment.length()-1) {
 			char posThis = view.alignment.characterAt(seq, col);
 			char posNext = view.alignment.characterAt(seq, col+1);
-			if (posThis==bundleConfig.gapChar ^ posNext==bundleConfig.gapChar) { // xor
+			if (posThis==view.alphabet.getGapSymbol().toChar() ^ posNext==view.alphabet.getGapSymbol().toChar()) { // xor
 				movingToGap=true;
 			}
 		}

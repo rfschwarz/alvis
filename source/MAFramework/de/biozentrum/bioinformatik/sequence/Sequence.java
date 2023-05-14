@@ -161,13 +161,13 @@ public class Sequence  implements Serializable{
 		listeners.remove( listener );
 	}
 
-	public void fillUpWithGaps(int length) {
+	public void fill(int length, char fillChar) {
 		int diff = length - length();
-		char[] gaps = new char[diff];
-		for ( int i = 0; i < gaps.length; i++ ) {
-			gaps[i] = '-';
+		char[] fillins = new char[diff];
+		for ( int i = 0; i < fillins.length; i++ ) {
+			fillins[i] = fillChar;
 		}
-		insert(this, gaps, length());
+		insert(this, fillins, length());
 	}
 
 	@Override

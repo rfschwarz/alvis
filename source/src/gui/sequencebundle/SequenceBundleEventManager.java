@@ -56,7 +56,7 @@ public class SequenceBundleEventManager {
 		char[] col = view.alignment.getColumn(p.x);		
 		char testChar;
 		if (p.y==view.alphabet.size()) { // gap char
-			testChar=view.bundleConfig.gapChar;
+			testChar=view.alphabet.getGapSymbol().toChar();
 		} else {
 			testChar=view.alphabet.characterAt(p.y).toChar();
 		}
@@ -81,7 +81,7 @@ public class SequenceBundleEventManager {
 		int column = p.x;
 		char letter = view.alignment.characterAt(sequenceIndex, column);
 		int alphabetIndex;
-		if (letter == view.bundleConfig.gapChar) {
+		if (letter == view.alphabet.getGapSymbol().toChar()) {
 			alphabetIndex = view.alphabet.size();
 		} else {
 			alphabetIndex = view.alphabet.indexOf(letter);

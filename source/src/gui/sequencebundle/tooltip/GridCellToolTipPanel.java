@@ -57,9 +57,9 @@ public class GridCellToolTipPanel extends SBToolTipPanel {
         String name;
         String desc;
         if (gridPosition.y == view.getAlphabet().size()) {
-            currentLetter = view.getBundleConfig().getGapChar();
-            name = "<GAP>";
-            desc = "";
+            currentLetter = view.getAlphabet().getGapSymbol().toChar();
+            name = view.getAlphabet().getGapSymbol().getName();
+            desc = view.getAlphabet().getGapSymbol().getDescription();
         } else {
             Symbol symbol = view.getAlphabet().characterAt(gridPosition.y);
             currentLetter = symbol.toChar();
@@ -88,7 +88,7 @@ public class GridCellToolTipPanel extends SBToolTipPanel {
 
         String text = "<html><b>" + currentLetter;
         if (!name.equals("")) {
-            text += " - " + name;
+            text += "/" + name;
         }
         text += desc.equals("") ? "" : " [" + desc + "]";
         text += "</b><br>"

@@ -92,6 +92,7 @@ public class ActionFileImportAlignment extends AbstractAction {
                                 }
                                 
                                 if (alphabet!=null) {
+                                    SequenceTools.makeEqualLength(sequences, alphabet.getGapSymbol().toChar());
                                     MultipleAlignment multipleAlignment = MAFactory.createMultipleAlignment(sequences);
                                     multipleAlignment.setAlphabet(alphabet);
                                     dataModel.setAlignment(multipleAlignment);

@@ -47,7 +47,7 @@ public class SequenceTools {
                 symbolSet.add(new Symbol(strSeq.charAt(i)));
             }
         }
-        symbolSet.remove(new Symbol(AlvisDataModel.GAP_CHAR));
+//        symbolSet.remove(new Symbol(AlvisDataModel.GAP_CHAR));
 
         // compare with alphabets
         if (SequenceAlphabet.DNA.containsAll(symbolSet)) {
@@ -73,7 +73,9 @@ public class SequenceTools {
                 continue;
             }
             String[] lineElements = line.split("\\t+");
-            if (lineElements.length>1) {
+            if (lineElements.length>2) {
+                alphabet.add(lineElements[0].charAt(0), lineElements[1], lineElements[2]);
+            } else if (lineElements.length>1) {
                 alphabet.add(lineElements[0].charAt(0), lineElements[1]);
             } else if (lineElements.length>0) {
                 alphabet.add(lineElements[0].charAt(0), "");
@@ -82,14 +84,14 @@ public class SequenceTools {
         return alphabet;
     }
 
-    public static void makeEqualLength(List<Sequence> sequences) {
+    public static void makeEqualLength(List<Sequence> sequences, Character fillSymbol) {
         int maxLength = 0;
         for (Sequence sequence : sequences) {
             maxLength = Math.max(maxLength, sequence.length());
         }
 
         for (Sequence sequence : sequences) {
-            sequence.fillUpWithGaps(maxLength);
+            sequence.fill(maxLength, fillSymbol);
         }
     }
 

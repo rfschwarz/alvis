@@ -57,7 +57,7 @@ public class SitewiseAnovaTask extends SwingWorker<double[], Object>{
 			R.assign("currentRow", fisherScores.getRow(i).toArray());
 			R.eval("fisherScores[i,] = currentRow");
 		}
-		boolean[] mask = ProfileHMMTools.profileColumnMask(alignment, AlvisDataModel.GAP_CHAR, AlvisDataModel.MATCH_CUTOFF);
+		boolean[] mask = ProfileHMMTools.profileColumnMask(alignment, alignment.getAlphabet().getGapSymbol().toChar(), AlvisDataModel.MATCH_CUTOFF);
 		int[] alignmentColumns = new int[fisherScores.columns];
 		FiniteAlphabet bjalpha = BioJavaHelper.convertAlphabet(alignment.getAlphabet());
 		for (int j=0;j<fisherScores.columns;j++) {

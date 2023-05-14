@@ -23,7 +23,7 @@ public class AlignmentEdit implements UndoableEdit {
 
 	public void undo() throws CannotUndoException {
 		if ( type == DELETE ) {
-			alignment.insertChar( '-', rect );
+			alignment.insertChar( this.alignment.getAlphabet().getGapSymbol().toChar(), rect );
 		}
 		else if ( type == INSERT ) {
 			alignment.delete( rect );
@@ -36,7 +36,7 @@ public class AlignmentEdit implements UndoableEdit {
 
 	public void redo() throws CannotRedoException {
 		if ( type == INSERT ) {
-			alignment.insertChar( '-', rect );
+			alignment.insertChar( this.alignment.getAlphabet().getGapSymbol().toChar(), rect );
 		}
 		else if ( type == DELETE ) {
 			alignment.delete( rect );

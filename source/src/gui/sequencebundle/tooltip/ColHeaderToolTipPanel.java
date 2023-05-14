@@ -133,7 +133,7 @@ public class ColHeaderToolTipPanel extends SBToolTipPanel{
 		for (int i=0;i<=view.getAlphabet().size();i++){
 			Character c;
 			if (i==view.getAlphabet().size()) {
-				c=view.getBundleConfig().getGapChar();
+				c=view.getAlphabet().getGapSymbol().toChar();
 			} else {
 				c = view.getAlphabet().characterAt(i).toChar();
 			}

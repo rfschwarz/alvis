@@ -12,12 +12,8 @@ import com.general.utils.GeneralUtils;
 import com.general.utils.StringUtils;
 import de.biozentrum.bioinformatik.sequence.SequenceAlphabet;
 import de.biozentrum.bioinformatik.sequence.Symbol;
-import gui.sequencebundle.SequenceBundleColorModel;
 import gui.sequencebundle.SequenceBundleConfig;
 import gui.sequencebundle.aaindex.AAIndexEntry;
-import static gui.sequencebundle.legend.AbstractLegendRenderer.DEFAULT_GAP_CHAR;
-import static gui.sequencebundle.legend.AbstractLegendRenderer.DEFAULT_OFFSET_X;
-import static gui.sequencebundle.legend.AbstractLegendRenderer.DEFAULT_TEXT_SIZE_ALPHABET;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Font;
@@ -138,8 +134,8 @@ public class AAIndexAminoAcidLegendRenderer extends AbstractLegendRenderer {
                 Font f = new Font(g.getFont().getName(), g.getFont().getStyle(), DEFAULT_TEXT_SIZE_ALPHABET);
                 g.setFont(f);
                 g.setColor(bundleConfig.getColorModel().getFontColor());
-                g.drawString(Character.toString(DEFAULT_GAP_CHAR), DEFAULT_OFFSET_X, pos);
-                g.drawString("Gap", DEFAULT_OFFSET_X + 30, pos);
+                g.drawString(this.alphabet.getGapSymbol().toString(), DEFAULT_OFFSET_X, pos);
+                g.drawString(this.alphabet.getGapSymbol().getName(), DEFAULT_OFFSET_X + 30, pos);
             }
         }
 

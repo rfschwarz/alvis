@@ -26,7 +26,6 @@ import java.awt.image.BufferedImage;
 public abstract class AbstractLegendRenderer {
 	public final static int DEFAULT_TEXT_SIZE_ALPHABET=15;
 	public final static int DEFAULT_OFFSET_X = 13;
-	public final static char DEFAULT_GAP_CHAR='-';
 	
 	protected SequenceAlphabet alphabet;
 	protected SequenceBundleConfig bundleConfig;

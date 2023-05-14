@@ -49,7 +49,6 @@ public final class AlvisDataModel implements Serializable {
     public static String PROPERTY_FILE = "file";
     public static String PROPERTY_TREE = "tree";
     public static String PROPERTY_TREE_STRING = "treeString";
-    public static final char GAP_CHAR = '-';
     public static final double MATCH_CUTOFF = 0.51;
 
 //	private transient Alignment bjAlignment;
@@ -66,7 +65,7 @@ public final class AlvisDataModel implements Serializable {
 
     public AlvisDataModel() {
         sequenceBundleConfig = new SequenceBundleConfig();
-        sequenceGroups = new MapDefaultValueDecorator<>(new HashMap<Sequence, Integer>(), 0);
+        sequenceGroups = new MapDefaultValueDecorator<>(new HashMap<>(), 0);
         this.kernelMatrices = new HashMap<>();
     }
 

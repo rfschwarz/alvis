@@ -91,10 +91,11 @@ public class SequenceAlphabet implements Collection<Symbol>, Serializable {
         
     }
     private final String name;
-    private HashMap<Character, Symbol> lookupTable = new HashMap<>();
+    private final HashMap<Character, Symbol> lookupTable = new HashMap<>();
+    private Symbol gapSymbol=Symbol.DEFAULT_GAP_SYMBOL;
 
     public SequenceAlphabet() {
-        this("");
+        this("<unspecified alphabet>");
     }
     
     public SequenceAlphabet(String name) {
@@ -102,11 +103,22 @@ public class SequenceAlphabet implements Collection<Symbol>, Serializable {
         symbols = new ArrayList<>();
     }
 
+    public void setGapSymbol(Symbol gapSymbol) {
+        this.gapSymbol = gapSymbol;
+    }
+
+    public Symbol getGapSymbol() {
+        return gapSymbol;
+    }
+
     public String getName() {
         return this.name;
     }
 
     public Symbol findSymbol(Character c) {
+        if (this.gapSymbol.toChar().equals(c)) {
+            return this.gapSymbol;
+        }
         return lookupTable.get(c);
     }
     
@@ -227,7 +239,12 @@ public class SequenceAlphabet implements Collection<Symbol>, Serializable {
 
     @Override
     public boolean containsAll(Collection<?> c) {
-        return symbols.containsAll(c);
+        for (Object e : c) {
+            if (!this.contains(e) && !e.equals(this.gapSymbol)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     @Override

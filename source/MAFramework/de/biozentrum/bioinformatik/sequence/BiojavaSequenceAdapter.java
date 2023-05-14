@@ -113,7 +113,7 @@ public class BiojavaSequenceAdapter extends Sequence implements Serializable{
 	}
 
 	@Override
-	public void fillUpWithGaps(int length) {
+	public void fill(int length, char fillChar) {
 		if (length==length()) {
 			return;
 		} else {

@@ -748,7 +748,7 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 		char[] col = alignment.getColumn(p.x);		
 		char testChar;
 		if (p.y==alphabet.size()) { // gap char
-			testChar=bundleConfig.gapChar;
+			testChar=alphabet.getGapSymbol().toChar();
 		} else {
 			testChar=alphabet.characterAt(p.y).toChar();
 		}
@@ -1181,7 +1181,7 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 			char c = referenceSequence.charAt(i);
 			int alphaidx = alphabet.indexOf(c);
 			if (alphaidx == -1) {
-				if (c==bundleConfig.gapChar) {
+				if (c==alphabet.getGapSymbol().toChar()) {
 					alphaidx = alphabet.size();
 				} else {
 					offset[i] = 0;
@@ -1252,11 +1252,6 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 					}
 					if (sequenceBundleToolBar!=null) {		
 						sequenceBundleToolBar.update();
-					}
-					break;
-				case SequenceBundleConfig.PROP_GAPCHAR: // gap char, only render legend
-					if (bundleConfig.automaticRedraw) {
-						legendImage = legendRenderer.renderLegend();						
 					}
 					break;
 				case SequenceBundleConfig.PROP_DPI: // dpi, cellHeight, anti-aliasing and offsetY, render legend and redraw

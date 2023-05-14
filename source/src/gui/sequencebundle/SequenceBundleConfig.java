@@ -3,7 +3,6 @@
  * To change this template file, choose Tools | Templates
  * and open the template in the editor.
  */
-
 package gui.sequencebundle;
 
 import com.general.containerModel.Nameable;
@@ -25,14 +24,15 @@ import java.util.Objects;
  * @author Roland Schwarz <roland@schwarzlab.de>
  */
 public class SequenceBundleConfig implements Serializable {
-	public enum GapRenderingType implements Nameable{
-		STANDARD ("standard", "Gaps are treated like other residues and connected to the bottom of the bundle."),
+
+    public enum GapRenderingType implements Nameable {
+        STANDARD("standard", "Gaps are treated like other residues and connected to the bottom of the bundle."),
         DISCONNECTED("disconnected", "Gap columns are disconnected from the bundle and placed at the bottom.");
         private final String name;
         private final String description;
 
         GapRenderingType(String name, String description) {
-			this.name=name;
+            this.name = name;
             this.description = description;
         }
 
@@ -53,13 +53,13 @@ public class SequenceBundleConfig implements Serializable {
     }
 
     public enum GroupStackingType implements Nameable {
-		SEPARATE ("separate", "Groups are kept separate from each other within stack in addition to having their own color."),
-		OVERLAYED ("overlayed", "Groups are rendered on top of each other blending the colors.");
+        SEPARATE("separate", "Groups are kept separate from each other within stack in addition to having their own color."),
+        OVERLAYED("overlayed", "Groups are rendered on top of each other blending the colors.");
         private final String name;
         private final String description;
 
         GroupStackingType(String name, String description) {
-			this.name=name;
+            this.name = name;
             this.description = description;
         }
 
@@ -80,9 +80,8 @@ public class SequenceBundleConfig implements Serializable {
 
     }
 
-	private final static long serialVersionUID=1L;
+    private final static long serialVersionUID = 1L;
     public static final String PROP_GAPRENDERING = "PROP_GAPRENDERING";
-    public static final String PROP_GAPCHAR = "PROP_GAPCHAR";
     public static final String PROP_BUNDLEINDENT = "PROP_BUNDLEINDENT";
     public static final String PROP_CELLWIDTH = "PROP_CELLWIDTH";
     public static final String PROP_CELLHEIGHT = "PROP_CELLHEIGHT";
@@ -90,10 +89,10 @@ public class SequenceBundleConfig implements Serializable {
     public static final String PROP_TANGL = "PROP_TANGL"; // bundle curvature left and right
     public static final String PROP_TANGR = "PROP_TANGR";
     public static final String PROP_HORIZONTALEXTENT = "PROP_HORIZONTALEXTENT"; // amount of horizontal "straightness" in the curve in pixel
-	public static final String PROP_SELECTIONENABLED="PROP_SELECTIONENABLED";	
-	public static final String PROP_AUTOMATICREDRAW="PROP_AUTOMATICREDRAW";
-	public static final String PROP_SHOWINGCONSENSUS="PROP_SHOWCONSENSUS";
-	public static final String PROP_SHOWINGSELECTION="PROP_SHOWSELECTION";
+    public static final String PROP_SELECTIONENABLED = "PROP_SELECTIONENABLED";
+    public static final String PROP_AUTOMATICREDRAW = "PROP_AUTOMATICREDRAW";
+    public static final String PROP_SHOWINGCONSENSUS = "PROP_SHOWCONSENSUS";
+    public static final String PROP_SHOWINGSELECTION = "PROP_SHOWSELECTION";
     public static final String PROP_COLORMODEL = "PROP_COLORMODEL";
     public static final String PROP_SEQUENCEVISIBILITYMODEL = "PROP_SEQUENCEVISIBILITYMODEL";
     public static final String PROP_GROUPVISIBILITY = "PROP_GROUPVISIBILITY";
@@ -109,8 +108,6 @@ public class SequenceBundleConfig implements Serializable {
     public static final String PROP_MINALPHAPERTHREAD = "PROP_MINALPHAPERTHREAD";
     public static final String PROP_MAXALPHATOTAL = "PROP_MAXALPHATOTAL";
     public static final String PROP_CONSERVATIONTHRESHOLD = "PROP_CONSERVATIONTHRESHOLD";
-
-    public static final char DEFAULT_GAPCHAR = '-';
 
     public static final int BUNDLEINDENT_MIN = 0;
     public static final int BUNDLEINDENT_MAX = 10000;
@@ -134,13 +131,11 @@ public class SequenceBundleConfig implements Serializable {
     public static final double CONSERVATION_THRESHOLD_MIN = 0.00;
     public static final double CONSERVATION_THRESHOLD_MAX = 1.00;
 
-
-    char gapChar = '-';
-	int bundleIndent = 150;
+    int bundleIndent = 150;
     int cellWidth = 60;
     int maxBundleWidth = 16;
     int cellHeight = maxBundleWidth + 4;
-	int dpi = (int)DEFAULT_DPI;
+    int dpi = (int) DEFAULT_DPI;
     int tangL = 18;
     int tangR = 18;
     float horizontalExtent = 0.33f;
@@ -150,7 +145,7 @@ public class SequenceBundleConfig implements Serializable {
     boolean showingSelection = true;
     SequenceBundleColorModel colorModel = new SequenceBundleColorModel();
     transient SequenceVisibilityModel sequenceVisibilityModel = new SequenceVisibilityModel();
-    Map<Integer, Boolean> groupVisibility = new MapDefaultValueDecorator<>(new HashMap<Integer, Boolean>(), true);
+    Map<Integer, Boolean> groupVisibility = new MapDefaultValueDecorator<>(new HashMap<>(), true);
     int offsetY = 40;
     boolean antiAliasing = true;
     boolean speedOverQuality = false;
@@ -166,68 +161,70 @@ public class SequenceBundleConfig implements Serializable {
 
     transient PropertyChangeSupport propertyChangeSupport = new java.beans.PropertyChangeSupport(this);
 
-	public SequenceBundleConfig() {}
+    public SequenceBundleConfig() {
+    }
+
     public SequenceBundleConfig(SequenceBundleConfig other) {
-		this.automaticRedraw=other.automaticRedraw;
-		this.bundleIndent=other.bundleIndent;
-		this.cellHeight=other.cellHeight;
-		this.cellWidth=other.cellWidth;
-		this.colorModel=new SequenceBundleColorModel(other.colorModel);
+        this.automaticRedraw = other.automaticRedraw;
+        this.bundleIndent = other.bundleIndent;
+        this.cellHeight = other.cellHeight;
+        this.cellWidth = other.cellWidth;
+        this.colorModel = new SequenceBundleColorModel(other.colorModel);
         this.dpi = other.dpi;
-        this.gapChar = other.gapChar;
         this.groupVisibility.putAll(other.groupVisibility);
         this.gapRendering = other.gapRendering;
         this.horizontalExtent = other.horizontalExtent;
-		this.maxBundleWidth =  other.maxBundleWidth;
+        this.maxBundleWidth = other.maxBundleWidth;
         this.selectionEnabled = other.selectionEnabled;
         this.sequenceVisibilityModel = new SequenceVisibilityModel(); // sequence visibility currently not copied
         this.showingConsensus = other.showingConsensus;
         this.showingSelection = other.showingSelection;
         this.tangL = other.tangL;
         this.tangR = other.tangR;
-		this.offsetY  = other.offsetY;
+        this.offsetY = other.offsetY;
         this.antiAliasing = other.antiAliasing;
         this.speedOverQuality = other.speedOverQuality;
         this.showingHorizontalLines = other.showingHorizontalLines;
         this.showingVerticalLines = other.showingVerticalLines;
         this.showingOverlay = other.showingOverlay;
         this.columnOffset = Arrays.copyOf(other.columnOffset, other.columnOffset.length);
-		this.gapRendering = other.gapRendering;
-		this.conservationThreshold = other.conservationThreshold;
+        this.gapRendering = other.gapRendering;
+        this.conservationThreshold = other.conservationThreshold;
     }
 
     @Override
     public boolean equals(Object obj) {
-		if (!(obj instanceof SequenceBundleConfig)) return false;
-		SequenceBundleConfig other =  (SequenceBundleConfig)obj;
+        if (!(obj instanceof SequenceBundleConfig)) {
+            return false;
+        }
+        SequenceBundleConfig other = (SequenceBundleConfig) obj;
 
-		boolean retval =
-				this.automaticRedraw==other.automaticRedraw &&
-				this.bundleIndent==other.bundleIndent &&
-				this.cellHeight==other.cellHeight &&
-				this.cellWidth==other.cellWidth &&
-				this.colorModel.equals(other.colorModel) &&
-				this.dpi == other.dpi &&
-				this.gapChar == other.gapChar &&
-				this.groupVisibility.equals(other.groupVisibility) &&
-				this.horizontalExtent == other.horizontalExtent &&
-				this.maxBundleWidth == other.maxBundleWidth &&
-				this.selectionEnabled == other.selectionEnabled &&
-				this.sequenceVisibilityModel.equals(other.sequenceVisibilityModel) &&
-				this.showingConsensus == other.showingConsensus &&
-				this.showingSelection == other.showingSelection &&
-				this.tangL == other.tangL &&
-				this.tangR == other.tangR &&
-				this.offsetY  == other.offsetY &&
-				this.antiAliasing == other.antiAliasing &&
-				this.speedOverQuality == other.speedOverQuality &&
-				this.showingHorizontalLines == other.showingHorizontalLines &&
-				this.showingVerticalLines == other.showingVerticalLines &&
-				this.showingOverlay == other.showingOverlay &&
-				Arrays.equals(this.columnOffset, other.columnOffset) &&
-				this.gapRendering.equals(other.gapRendering) &&
-				this.conservationThreshold == other.conservationThreshold;
-		
+        boolean retval
+            = this.automaticRedraw == other.automaticRedraw
+            && this.bundleIndent == other.bundleIndent
+            && this.cellHeight == other.cellHeight
+            && this.cellWidth == other.cellWidth
+            && this.colorModel.equals(other.colorModel)
+            && this.dpi == other.dpi
+            && this.groupVisibility.equals(other.groupVisibility)
+            && this.horizontalExtent == other.horizontalExtent
+            && this.maxBundleWidth == other.maxBundleWidth
+            && this.selectionEnabled == other.selectionEnabled
+            && this.sequenceVisibilityModel.equals(other.sequenceVisibilityModel)
+            && this.showingConsensus == other.showingConsensus
+            && this.showingSelection == other.showingSelection
+            && this.tangL == other.tangL
+            && this.tangR == other.tangR
+            && this.offsetY == other.offsetY
+            && this.antiAliasing == other.antiAliasing
+            && this.speedOverQuality == other.speedOverQuality
+            && this.showingHorizontalLines == other.showingHorizontalLines
+            && this.showingVerticalLines == other.showingVerticalLines
+            && this.showingOverlay == other.showingOverlay
+            && Arrays.equals(this.columnOffset, other.columnOffset)
+            && this.gapRendering.equals(other.gapRendering)
+            && this.conservationThreshold == other.conservationThreshold;
+
         return retval;
 
     }
@@ -235,7 +232,6 @@ public class SequenceBundleConfig implements Serializable {
     @Override
     public int hashCode() {
         int hash = 5;
-        hash = 59 * hash + this.gapChar;
         hash = 59 * hash + this.bundleIndent;
         hash = 59 * hash + this.cellWidth;
         hash = 59 * hash + this.maxBundleWidth;
@@ -258,13 +254,11 @@ public class SequenceBundleConfig implements Serializable {
         hash = 59 * hash + (this.showingVerticalLines ? 1 : 0);
         hash = 59 * hash + (this.showingOverlay ? 1 : 0);
         hash = 59 * hash + Objects.hashCode(this.columnOffset);
-		hash = 59 * hash + Objects.hashCode(this.gapRendering);
-		hash = 59 * hash + Double.valueOf(this.conservationThreshold).hashCode();
+        hash = 59 * hash + Objects.hashCode(this.gapRendering);
+        hash = 59 * hash + Double.valueOf(this.conservationThreshold).hashCode();
         return hash;
     }
 
-
-	
     public GapRenderingType getGapRendering() {
         return gapRendering;
     }
@@ -273,16 +267,6 @@ public class SequenceBundleConfig implements Serializable {
         gui.sequencebundle.SequenceBundleConfig.GapRenderingType oldGapRendering = this.gapRendering;
         this.gapRendering = gapRendering;
         propertyChangeSupport.firePropertyChange(PROP_GAPRENDERING, oldGapRendering, gapRendering);
-    }
-
-    public char getGapChar() {
-        return gapChar;
-    }
-
-    public void setGapChar(char gapChar) {
-        char oldGapChar = this.gapChar;
-        this.gapChar = gapChar;
-        propertyChangeSupport.firePropertyChange(PROP_GAPCHAR, oldGapChar, gapChar);
     }
 
     public int getBundleIndent() {
@@ -421,16 +405,15 @@ public class SequenceBundleConfig implements Serializable {
         return groupVisibility;
     }
 
-	public boolean isShowingGroup(int group){
+    public boolean isShowingGroup(int group) {
         return groupVisibility.get(group);
     }
 
-	public void setShowingGroup(int group, boolean value){
+    public void setShowingGroup(int group, boolean value) {
         Boolean oldval = groupVisibility.get(group);
         groupVisibility.put(group, value);
-		propertyChangeSupport.firePropertyChange(PROP_GROUPVISIBILITY, oldval, (Boolean)value);
+        propertyChangeSupport.firePropertyChange(PROP_GROUPVISIBILITY, oldval, (Boolean) value);
     }
-
 
     public void addPropertyChangeListener(PropertyChangeListener listener) {
         propertyChangeSupport.addPropertyChangeListener(listener);

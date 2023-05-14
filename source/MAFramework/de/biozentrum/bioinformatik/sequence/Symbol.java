@@ -25,6 +25,8 @@ import java.util.Collection;
  */
 public class Symbol implements Comparable<Symbol>{
 
+    public final static Symbol DEFAULT_GAP_SYMBOL = new Symbol('-', "Gap", "Alignment gap");
+    
     private final Character value;
     private final Collection<Symbol> matches;
     private final String name;

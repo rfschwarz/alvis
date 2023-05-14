@@ -53,7 +53,7 @@ public class BioJavaHelper {
 		}
 		
 		for (Sequence sequence : sequences) {
-			sequence.fillUpWithGaps( maxLength );
+			sequence.fill( maxLength , '-');
 		}
 	}
 	

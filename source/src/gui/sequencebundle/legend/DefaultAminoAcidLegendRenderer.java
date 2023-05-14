@@ -7,7 +7,6 @@ package gui.sequencebundle.legend;
 
 import de.biozentrum.bioinformatik.sequence.ReorderedImmutableSequenceAlphabet;
 import com.general.utils.GeneralUtils;
-import com.general.utils.StringUtils;
 import de.biozentrum.bioinformatik.sequence.SequenceAlphabet;
 import de.biozentrum.bioinformatik.sequence.Symbol;
 import gui.sequencebundle.SequenceBundleConfig;
@@ -149,8 +148,8 @@ public final class DefaultAminoAcidLegendRenderer extends AbstractLegendRenderer
                 g.fillRect(DEFAULT_OFFSET_X + 90, offsetY + i * cellHeight, 25, cellHeight);
             } else {
                 g.setColor(bundleConfig.getColorModel().getFontColor());
-                g.drawString(Character.toString(DEFAULT_GAP_CHAR), DEFAULT_OFFSET_X, pos);
-                g.drawString("Gap", DEFAULT_OFFSET_X + 30, pos);
+                g.drawString(this.alphabet.getGapSymbol().toString(), DEFAULT_OFFSET_X, pos);
+                g.drawString(this.alphabet.getGapSymbol().getName(), DEFAULT_OFFSET_X + 30, pos);
             }
         }
         g.setFont(f);

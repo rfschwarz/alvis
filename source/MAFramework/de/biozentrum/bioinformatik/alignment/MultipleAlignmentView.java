@@ -855,7 +855,7 @@ public class MultipleAlignmentView extends JPanel implements AlignmentEditor, Ke
 					beep = true;
 				break;
 			case KeyEvent.VK_SPACE:
-				if ( !cursor.insertChar( '-' ) )
+				if ( !cursor.insertChar( this.alignment.getAlphabet().getGapSymbol().toChar() ) )
 					beep = true;
 				break;
 			case KeyEvent.VK_LEFT:
@@ -1207,7 +1207,7 @@ public class MultipleAlignmentView extends JPanel implements AlignmentEditor, Ke
 				Character c = alphabet.characterAt( i ).toChar();
 				
 				double relFreq = (double)getCharCount( column, c ) / (double)alignment.getSequenceCount();			
-				if ( c.charValue() == '-' || relFreq == 0 )
+				if ( c.equals(alphabet.getGapSymbol().toChar()) || relFreq == 0 )
 					continue;
 				
 				h += relFreq * log2(relFreq );
@@ -1234,7 +1234,7 @@ public class MultipleAlignmentView extends JPanel implements AlignmentEditor, Ke
 			HashMap<Character,Integer> map = new HashMap<Character,Integer>();
 			for ( int i = 0; i < alignment.getSequenceCount(); i++ ) {
 				Character character = alignment.characterAt( i, column );
-				if ( character.charValue() == '-')
+				if ( character.equals(alignment.getAlphabet().getGapSymbol().toChar()))
 					continue;
 				Integer integer = map.get( character );
 				if ( integer != null )
@@ -1510,7 +1510,7 @@ public class MultipleAlignmentView extends JPanel implements AlignmentEditor, Ke
 			HashMap<Character,Integer> map = new HashMap<Character,Integer>();
 			for ( int i = 0; i < alignment.getSequenceCount(); i++ ) {
 				Character character = alignment.characterAt( i, column );
-				if ( character.charValue() == '-')
+				if ( character.equals(alignment.getAlphabet().getGapSymbol().toChar()))
 					continue;
 				Integer integer = map.get( character );
 				if ( integer != null )

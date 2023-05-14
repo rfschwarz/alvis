@@ -27,6 +27,7 @@ import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.Serializable;
 import java.util.List;
+import java.util.Objects;
 
 
 /**
@@ -59,7 +60,7 @@ public class MultipleAlignment implements Iterable<Sequence>, SequenceListener, 
 		char[] gaps = new char[ (int) rect.getWidth() ];
 		for ( int i = 0; i < str.length; i++ ) {
 			str[i] = c;
-			gaps[i] = '-';
+			gaps[i] = this.alphabet.getGapSymbol().toChar();
 		}
 		
 		
@@ -92,7 +93,7 @@ public class MultipleAlignment implements Iterable<Sequence>, SequenceListener, 
 			char[] gaps = new char[(int)rect.getWidth()];
 			
 			for ( int i = 0; i < gaps.length; i++ ) {
-				gaps[i] = '-';
+				gaps[i] = this.alphabet.getGapSymbol().toChar();
 			}
 			for ( int seq = (int)rect.getMinY(); seq < (int)rect.getMaxY(); seq++ ) {
 				sequences.get( seq ).insert( this, gaps,sequences.get(seq).length());
@@ -130,7 +131,7 @@ public class MultipleAlignment implements Iterable<Sequence>, SequenceListener, 
 		char[] col = getColumn( column );
 		boolean flag = true;
 		for ( int i = 0 ; i < col.length; i++ ) {
-			flag = ( col[i] == '-' );
+			flag = ( col[i] == this.alphabet.getGapSymbol().toChar() );
 			if ( !flag )
 				break;
 		}
@@ -140,7 +141,7 @@ public class MultipleAlignment implements Iterable<Sequence>, SequenceListener, 
 	protected boolean onlyGapsInColumn( int column, int seqFrom, int seqTo ) {
 		boolean flag = true;
 		for ( int i = seqFrom; i <= seqTo; i++ ) {
-			flag = sequences.get( i ).charAt( column ) == '-';
+			flag = sequences.get( i ).charAt( column ) == this.alphabet.getGapSymbol().toChar();
 			if ( !flag )
 				break;
 		}
@@ -241,7 +242,7 @@ public class MultipleAlignment implements Iterable<Sequence>, SequenceListener, 
 		int max = 0;
 		for ( Entry<Character, Integer> entry: getSymbolCounts(position).entrySet()) 
 		{
-			if ( entry.getKey() != '-' )
+			if ( !Objects.equals(entry.getKey(), this.alphabet.getGapSymbol().toChar()) )
 				max = Math.max(entry.getValue(), max);
 		}
 		return (double)max / (double)getSequenceCount();

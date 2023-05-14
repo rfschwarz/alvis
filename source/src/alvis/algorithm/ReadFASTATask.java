@@ -49,7 +49,6 @@ public class ReadFASTATask extends SwingWorker<List<Sequence>, Void> {
             Sequence seq = new Sequence(entry.getKey(), entry.getValue());
             sequences.add(seq);
         }
-        SequenceTools.makeEqualLength(sequences);
         
         return sequences;
     }
