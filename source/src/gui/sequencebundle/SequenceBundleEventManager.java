@@ -58,7 +58,7 @@ public class SequenceBundleEventManager {
 		if (p.y==view.alphabet.size()) { // gap char
 			testChar=view.bundleConfig.gapChar;
 		} else {
-			testChar=view.alphabet.characterAt(p.y);
+			testChar=view.alphabet.characterAt(p.y).toChar();
 		}
 
 		for (int i=0;i<col.length;i++) {

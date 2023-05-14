@@ -5,18 +5,15 @@
  */
 package alvis.algorithm;
 
-import alvis.AlvisDataModel;
+import alvis.algorithm.matrix.SubstitutionMatrix;
 import com.general.containerModel.DefaultNameable;
 import com.general.containerModel.Nameable;
 import com.general.gui.progress.DefaultProgressable;
 import com.general.gui.progress.Progressable;
 import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
+import de.biozentrum.bioinformatik.sequence.Symbol;
 import java.util.List;
 import javax.swing.SwingWorker;
-import org.biojava.bio.BioException;
-import org.biojava.bio.alignment.SubstitutionMatrix;
-import org.biojava.bio.seq.io.SymbolTokenization;
-import org.biojava.bio.symbol.Symbol;
 import org.jblas.DoubleMatrix;
 
 /**
@@ -82,29 +79,30 @@ public class ComputeAlignmentKernelTask extends SwingWorker<DoubleMatrix, Intege
 	 * @param j
 	 * @return
 	 */
-	private int alignmentScore(int index1, int index2) throws BioException{
+	private int alignmentScore(int index1, int index2) {
 		int score=0;
 		String seq1 = alignment.getSequence(index1).getAlignedSequence();
 		String seq2 = alignment.getSequence(index2).getAlignedSequence();
-		
-		SymbolTokenization token = subsMat.getAlphabet().getTokenization("token");
-		Symbol gap = token.parseToken(String.valueOf(AlvisDataModel.GAP_CHAR));
+		Character gap = '-';
+                
 		boolean isGapOpen=false;
 		for (int i=0;i<seq1.length();i++){
-			Symbol s1 = token.parseToken(seq1.substring(i, i+1));
-			Symbol s2 = token.parseToken(seq2.substring(i, i+1));
-			if (s1.equals(gap) && s2.equals(gap)) continue; // just ignore
-			if (s1.equals(gap) || s2.equals(gap)) {
-				if (!isGapOpen) { // open gap
-					isGapOpen=true;
-					score+=gapOpen;
-				} else { // extend gap
-					score+=gapExtend;
-				}
-			} else { // only other options is both are not gaps
-				score += subsMat.getValueAt(s1, s2);
-				isGapOpen=false;
-			}
+                    Character c1 = seq1.charAt(i);
+                    Character c2 = seq2.charAt(i);
+                    if (c1.equals(gap) && c2.equals(gap)) continue; // just ignore
+                    if (c1.equals(gap) || c2.equals(gap)) {
+                            if (!isGapOpen) { // open gap
+                                    isGapOpen=true;
+                                    score+=gapOpen;
+                            } else { // extend gap
+                                    score+=gapExtend;
+                            }
+                    } else { // only other options is both are not gaps
+                        Symbol s1 = alignment.getAlphabet().findSymbol(c1);
+                        Symbol s2 = alignment.getAlphabet().findSymbol(c2);
+                        score += subsMat.getValueAt(s1, s2);
+                        isGapOpen=false;
+                    }
 		}
 		
 		return score;

@@ -6,11 +6,9 @@
 package gui.actions;
 
 import alvis.AlvisDataModel;
-import alvis.AlvisDataModel.AlignmentType;
 import alvis.algorithm.ReadFASTATask;
 import alvis.algorithm.ReadFASTATask.CustomAlphabetAbortedException;
 import alvis.algorithm.SequenceTools;
-import cama.BioJavaHelper;
 import com.general.gui.dialog.DialogFactory;
 import de.biozentrum.bioinformatik.MAFactory;
 import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
@@ -23,19 +21,13 @@ import java.beans.PropertyChangeEvent;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.concurrent.ExecutionException;
 import javax.swing.AbstractAction;
 import javax.swing.JFileChooser;
 import javax.swing.JOptionPane;
 import javax.swing.SwingWorker;
 import javax.swing.filechooser.FileFilter;
-import org.biojava.bio.seq.DNATools;
-import org.biojava.bio.seq.ProteinTools;
-import org.biojava.bio.seq.RNATools;
-import org.biojava.bio.symbol.FiniteAlphabet;
 
 /**
  *
@@ -75,35 +67,30 @@ public class ActionFileImportAlignment extends AbstractAction {
                         try {
                             // read sequences from FASTA
                             List<Sequence> sequences = parser.get();
-                            SequenceTools.makeEqualLength(sequences);
                             
                             // identify alphabet
-                            AlvisDataModel.AlignmentType alignmentType = SequenceTools.identifyAlphabet(sequences);
-                            Object[] possibilities = {"DNA", "RNA", "Amino Acid", "From File"};
-                            Object option;
-                            switch(alignmentType) {
-                                case DNA -> option=possibilities[0];
-                                case RNA -> option=possibilities[1];
-                                case AminoAcid -> option=possibilities[2];
-                                case Custom -> option=possibilities[3];
-                                default -> option=null;
+                            Object[] typeOptions = {SequenceAlphabet.DNA, SequenceAlphabet.RNA, SequenceAlphabet.AMINOACIDS, "From File"};
+                            Object typeSuggested;
+                            SequenceAlphabet alignmentType = SequenceTools.identifyAlphabet(sequences);
+                            
+                            if (alignmentType==null) {
+                                typeSuggested = typeOptions[typeOptions.length-1];
+                            } else {
+                                typeSuggested = alignmentType;
                             }
                             
-                            Object typeChosen = JOptionPane.showInputDialog(mainFrame, "Choose sequence type", "Sequence type", JOptionPane.PLAIN_MESSAGE, null, possibilities, option);
-                            if (typeChosen != null) {
+                            Object typeSelected = JOptionPane.showInputDialog(mainFrame, "Choose sequence type", "Sequence type", JOptionPane.PLAIN_MESSAGE, null, typeOptions, typeSuggested);
+                            if (typeSelected != null) {
                                 SequenceAlphabet alphabet=null;
-                                if (typeChosen == possibilities[0]){
-                                    alphabet = SequenceAlphabet.NUCLEOTIDES;
-                                } else if (typeChosen == possibilities[1]) {
-                                    alphabet = SequenceAlphabet.RNA;
-                                } else if (typeChosen == possibilities[2]) {
-                                    alphabet = SequenceAlphabet.AMINOACIDS;
-                                } else {
+                                if (typeSelected == typeOptions[typeOptions.length-1]) {
                                     File customAlphabetFile = DialogFactory.showSingleFileOpenDialog();
                                     if (customAlphabetFile!=null) {
                                         alphabet = SequenceTools.readCustomAlphabetFile(customAlphabetFile);
                                     }
+                                } else {
+                                    alphabet = (SequenceAlphabet) typeSelected;
                                 }
+                                
                                 if (alphabet!=null) {
                                     MultipleAlignment multipleAlignment = MAFactory.createMultipleAlignment(sequences);
                                     multipleAlignment.setAlphabet(alphabet);

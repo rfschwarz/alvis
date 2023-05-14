@@ -5,19 +5,14 @@
  */
 package alvis.resources;
 
-import alvis.AlvisDataModel;
 import alvis.algorithm.matrix.NameableSubstitutionMatrix;
+import de.biozentrum.bioinformatik.sequence.SequenceAlphabet;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
-import org.biojava.bio.BioException;
-import org.biojava.bio.seq.DNATools;
-import org.biojava.bio.seq.ProteinTools;
-import org.biojava.bio.seq.RNATools;
-import org.biojava.bio.symbol.FiniteAlphabet;
 
 /**
  *
@@ -33,7 +28,7 @@ public class SubstitutionMatrixRepository {
 	static {
 		try {
 			loadMatrices();
-		} catch (IOException | BioException ex) {
+		} catch (IOException ex) {
 			ex.printStackTrace();
 		}
 	}
@@ -41,7 +36,7 @@ public class SubstitutionMatrixRepository {
 	private SubstitutionMatrixRepository() {}
 	public static void init(){} // to force loading if desired
 	
-	private static void loadMatrices() throws IOException, BioException {
+	private static void loadMatrices() throws IOException {
 		URL listURL = SubstitutionMatrixRepository.class.getResource(PREFIX + NAME_LIST);
 		BufferedReader input = new BufferedReader(new InputStreamReader(listURL.openStream()));
 		String inputLine;
@@ -55,11 +50,11 @@ public class SubstitutionMatrixRepository {
 			}
 			matrixReader.close();
 			String mat = stringMatrix.toString();
-			FiniteAlphabet alpha;
+			SequenceAlphabet alpha;
 			if (inputLine.startsWith("NUC")) {
-				alpha = DNATools.getDNA();
+				alpha = SequenceAlphabet.DNA;
 			} else {
-				alpha = ProteinTools.getAlphabet();
+				alpha = SequenceAlphabet.AMINOACIDS;
 			}
 			String name = inputLine;
 			if (name.endsWith(".mod")){
@@ -76,20 +71,12 @@ public class SubstitutionMatrixRepository {
 		}
 	}
 
-	public static List<NameableSubstitutionMatrix> getSubstitutionMatrices(AlvisDataModel.AlignmentType type) {
+	public static List<NameableSubstitutionMatrix> getSubstitutionMatrices(SequenceAlphabet alphabet) {
 		List<NameableSubstitutionMatrix> subList = new ArrayList<>();
-		FiniteAlphabet testAlpha = null;
-		if (type.equals(AlvisDataModel.AlignmentType.AminoAcid)) {
-			testAlpha = ProteinTools.getAlphabet();
-		} else if (type.equals(AlvisDataModel.AlignmentType.DNA)) {
-			testAlpha = DNATools.getDNA();
-		} else if (type.equals(AlvisDataModel.AlignmentType.RNA)) {
-			testAlpha = RNATools.getRNA();
-		}
 
-		if (testAlpha != null) {
+		if (alphabet != null) {
 			for (NameableSubstitutionMatrix sm : matrices) {
-				if (sm.getAlphabet().equals(testAlpha)) {
+				if (sm.getAlphabet().equals(alphabet)) {
 					subList.add(sm);
 				}
 			}
@@ -97,10 +84,10 @@ public class SubstitutionMatrixRepository {
 		return subList;
 	}
 
-	public static NameableSubstitutionMatrix getDefaultSubstitutionMatrix(AlvisDataModel.AlignmentType type) {
-		if (type.equals(AlvisDataModel.AlignmentType.AminoAcid)) {
+	public static NameableSubstitutionMatrix getDefaultSubstitutionMatrix(SequenceAlphabet alphabet) {
+		if (alphabet.equals(SequenceAlphabet.AMINOACIDS)) {
 			return defaultAmino;
-		} else if (type.equals(AlvisDataModel.AlignmentType.DNA)) {
+		} else if (alphabet.equals(SequenceAlphabet.DNA)) {
 			return defaultNucl;
 		} else {
 			return null;

@@ -15,7 +15,6 @@ import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
 import javax.swing.SwingWorker;
 import org.biojava.bio.alignment.Alignment;
 import org.biojava.bio.dp.ProfileHMM;
-import org.biojava.bio.symbol.FiniteAlphabet;
 
 /**
  *

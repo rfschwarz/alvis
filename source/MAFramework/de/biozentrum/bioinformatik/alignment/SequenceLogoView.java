@@ -135,7 +135,7 @@ public class SequenceLogoView extends JPanel implements MouseListener, Alignment
 			HashMap<Character,Double> charToValue = new HashMap<Character,Double>();
 			double h = 0;
 			for ( int i = 0; i < alphabet.size(); i++ ) {
-				Character c = alphabet.characterAt( i );
+				Character c = alphabet.characterAt( i ).toChar();
 				
 				double value = (double)getCharCount( column, c ) / (double)alignment.getSequenceCount();			
 				if ( c.charValue() == '-' || value == 0 )

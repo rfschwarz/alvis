@@ -1204,7 +1204,7 @@ public class MultipleAlignmentView extends JPanel implements AlignmentEditor, Ke
 			HashMap<Character,Double> charToValue = new HashMap<Character,Double>();
 			double h = 0;
 			for ( int i = 0; i < alphabet.size(); i++ ) {
-				Character c = (Character) alphabet.characterAt( i );
+				Character c = alphabet.characterAt( i ).toChar();
 				
 				double relFreq = (double)getCharCount( column, c ) / (double)alignment.getSequenceCount();			
 				if ( c.charValue() == '-' || relFreq == 0 )

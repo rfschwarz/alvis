@@ -40,8 +40,8 @@ public class ActionAnalysisComputeAlignmentKernel extends AbstractAction impleme
 
 	@Override
 	public void actionPerformed(ActionEvent e) {
-		List<NameableSubstitutionMatrix> subsmats = SubstitutionMatrixRepository.getSubstitutionMatrices(dataModel.getAlignmentType());
-		NameableSubstitutionMatrix defaultmat = SubstitutionMatrixRepository.getDefaultSubstitutionMatrix(dataModel.getAlignmentType());
+		List<NameableSubstitutionMatrix> subsmats = SubstitutionMatrixRepository.getSubstitutionMatrices(dataModel.getAlignment().getAlphabet());
+		NameableSubstitutionMatrix defaultmat = SubstitutionMatrixRepository.getDefaultSubstitutionMatrix(dataModel.getAlignment().getAlphabet());
 		SelectNameablePanel panel = new SelectNameablePanel(subsmats, defaultmat, "Choose substitution matrix:");
 		if (!DialogFactory.showModalOKCancelDialog(panel)) { // cancelled
 			return; 

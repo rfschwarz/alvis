@@ -7,7 +7,6 @@
 package gui.actions;
 
 import alvis.AlvisDataModel;
-import alvis.algorithm.ComputeFisherScoresTask;
 import alvis.algorithm.CorrespondanceAnalysisTask;
 import alvis.algorithm.ProfileHMMTools;
 import cama.BioJavaHelper;
@@ -15,8 +14,8 @@ import cama.CAMAConfiguration;
 import cama.CAMADataProvider;
 import cama.CAMAFrame;
 import com.general.gui.dialog.DialogFactory;
+import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
 import de.biozentrum.bioinformatik.ca.CADataModel;
-import de.biozentrum.bioinformatik.sequence.Sequence;
 import gui.MainFrame;
 import java.awt.event.ActionEvent;
 import java.beans.PropertyChangeEvent;
@@ -26,9 +25,8 @@ import javax.swing.AbstractAction;
 import javax.swing.SwingWorker;
 import org.biojava.bio.BioException;
 import org.biojava.bio.alignment.Alignment;
-import org.biojava.bio.seq.NucleotideTools;
-import org.biojava.bio.seq.ProteinTools;
-import org.biojava.bio.symbol.FiniteAlphabet;
+//import org.biojava.bio.BioException;
+//import org.biojava.bio.alignment.Alignment;
 
 /**
  *
@@ -60,13 +58,18 @@ public class ActionAnalysisCA extends AbstractAction implements PropertyChangeLi
 						CADataModel results = task.get();
 						results.setAnnotation(dataProvider);
 						final CAMAConfiguration config = new CAMAConfiguration();
-						config.setAlphabet(BioJavaHelper.convertAlphabet(dataModel.getAlignment().getAlphabet()));
-						config.setAlphabetIndex(BioJavaHelper.createNonatomicAlphabetIndex(dataModel.getFisherScores().getAlphabet()));
+						config.setAlphabet(dataModel.getAlignment().getAlphabet());
 						config.setDataModel(results);
 						config.setDataProvider(dataProvider);
 						config.setName(dataModel.getName());
-						Alignment alignment = BioJavaHelper.convertAlignment(dataModel.getAlignment());
-						boolean[] columnMask = ProfileHMMTools.profileColumnMask(alignment, 0.51);
+						MultipleAlignment alignment = dataModel.getAlignment();
+                                                Alignment bjAlignment;
+                                                try {
+                                                    bjAlignment = BioJavaHelper.convertAlignment(alignment);
+                                                } catch (BioException ex){
+                                                    bjAlignment = null;
+                                                }
+						boolean[] columnMask = ProfileHMMTools.profileColumnMask(bjAlignment, 0.51);
 						config.setColumnMask(columnMask);
 						final CAMAFrame frame = new CAMAFrame(config, frmMain.getAlignmentPanel());
 						frame.createGUI();
@@ -79,7 +82,7 @@ public class ActionAnalysisCA extends AbstractAction implements PropertyChangeLi
 								frame.setTitle(dataModel.getName());
 							}
 						});
-					} catch (ExecutionException | InterruptedException | BioException ex) {
+					} catch (ExecutionException | InterruptedException ex) {
 						DialogFactory.showErrorMessage(ex.toString(), "Error");
 					}
 				}

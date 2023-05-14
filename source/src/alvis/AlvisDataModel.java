@@ -37,13 +37,6 @@ import org.phylowidget.tree.TreeIO;
  */
 public final class AlvisDataModel implements Serializable {
 
-    public enum AlignmentType {
-        DNA,
-        RNA,
-        AminoAcid,
-        Custom
-    };
-
     private final static long serialVersionUID = 1L;
     private transient PropertyChangeSupport pcs = new PropertyChangeSupport(this);
     public static String PROPERTY_ALIGNMENT = "alignment";
@@ -87,20 +80,6 @@ public final class AlvisDataModel implements Serializable {
 
     public void removePropertyChangeListener(PropertyChangeListener listener) {
         this.pcs.removePropertyChangeListener(listener);
-    }
-
-    public AlignmentType getAlignmentType() {
-        AlignmentType type;
-        if (this.alignment.getAlphabet().equals(SequenceAlphabet.NUCLEOTIDES)) {
-            type = AlignmentType.DNA;
-        } else if (this.alignment.getAlphabet().equals(SequenceAlphabet.AMINOACIDS)) {
-            type = AlignmentType.AminoAcid;
-        } else if (this.alignment.getAlphabet().equals(SequenceAlphabet.RNA)) {
-            type = AlignmentType.RNA;
-        } else {
-            type = AlignmentType.Custom;
-        }
-        return type;
     }
 
     /**

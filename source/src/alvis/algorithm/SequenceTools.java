@@ -19,16 +19,15 @@ package alvis.algorithm;
 import alvis.AlvisDataModel;
 import de.biozentrum.bioinformatik.sequence.Sequence;
 import de.biozentrum.bioinformatik.sequence.SequenceAlphabet;
+import de.biozentrum.bioinformatik.sequence.Symbol;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.FileReader;
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 /**
  *
@@ -36,29 +35,32 @@ import java.util.stream.Collectors;
  */
 public class SequenceTools {
 
-    public static AlvisDataModel.AlignmentType identifyAlphabet(List<Sequence> sequences) {
-        AlvisDataModel.AlignmentType alignmentType;
+    public static SequenceAlphabet identifyAlphabet(List<Sequence> sequences) {
+        SequenceAlphabet alignment;
 
         // collect all symbols
-        Set<Character> symbolSet = new HashSet<>();
+        Set<Symbol> symbolSet = new HashSet<>();
         for (Sequence seq : sequences) {
             String strSeq = seq.getAlignedSequence();
-            symbolSet.addAll(strSeq.chars().mapToObj(e -> (char) e).collect(Collectors.toList()));
+            //symbolSet.addAll(strSeq.chars().mapToObj(e -> (char) e).collect(Collectors.toList()));
+            for (int i=0;i<strSeq.length();i++) {
+                symbolSet.add(new Symbol(strSeq.charAt(i)));
+            }
         }
-        symbolSet.remove(AlvisDataModel.GAP_CHAR);
+        symbolSet.remove(new Symbol(AlvisDataModel.GAP_CHAR));
 
         // compare with alphabets
-        if (SequenceAlphabet.NUCLEOTIDES.containsAll(symbolSet)) {
-            alignmentType = AlvisDataModel.AlignmentType.DNA;
+        if (SequenceAlphabet.DNA.containsAll(symbolSet)) {
+            alignment = SequenceAlphabet.DNA;
         } else if (SequenceAlphabet.RNA.containsAll(symbolSet)) {
-            alignmentType = AlvisDataModel.AlignmentType.RNA;
+            alignment = SequenceAlphabet.RNA;
         } else if (SequenceAlphabet.AMINOACIDS.containsAll(symbolSet)) {
-            alignmentType = AlvisDataModel.AlignmentType.AminoAcid;
+            alignment = SequenceAlphabet.AMINOACIDS;
         } else {
-            alignmentType = AlvisDataModel.AlignmentType.Custom;
+            alignment = null;
         }
 
-        return alignmentType;
+        return alignment;
     }
 
     public static SequenceAlphabet readCustomAlphabetFile(File file) throws FileNotFoundException, IOException {
@@ -70,8 +72,12 @@ public class SequenceTools {
             if (line.startsWith("#")) { // comment line
                 continue;
             }
-            String[] lineElements = line.split("\\s+");
-            alphabet.addCharacter(lineElements[0].charAt(0));
+            String[] lineElements = line.split("\\t+");
+            if (lineElements.length>1) {
+                alphabet.add(lineElements[0].charAt(0), lineElements[1]);
+            } else if (lineElements.length>0) {
+                alphabet.add(lineElements[0].charAt(0), "");
+            }
         }
         return alphabet;
     }

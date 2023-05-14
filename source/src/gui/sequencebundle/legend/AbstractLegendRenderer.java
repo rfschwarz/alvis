@@ -50,7 +50,7 @@ public abstract class AbstractLegendRenderer {
 	public static AbstractLegendRenderer createDefaultLegendRenderer(SequenceAlphabet alpha, SequenceBundleConfig bundleConfig) {
 		if (alpha.equals(SequenceAlphabet.AMINOACIDS)) {
 			return new DefaultAminoAcidLegendRenderer(alpha, bundleConfig);
-		} else if (alpha.equals(SequenceAlphabet.NUCLEOTIDES) || alpha.equals(SequenceAlphabet.RNA)) {
+		} else if (alpha.equals(SequenceAlphabet.DNA) || alpha.equals(SequenceAlphabet.RNA)) {
 			return new DefaultNucleotideLegendRenderer(alpha, bundleConfig);
 		} else {
 			return new DefaultLegendRenderer(alpha, bundleConfig);
@@ -107,6 +107,7 @@ public abstract class AbstractLegendRenderer {
 	}
 	
 	public abstract Dimension getLegendSize();
+        
 	public Dimension getScaledLegendSize() {
 		double scale = bundleConfig.getDpi() / SequenceBundleConfig.DEFAULT_DPI;
 		Dimension d = new Dimension((int)Math.ceil(getLegendSize().width * scale), (int)Math.ceil(getLegendSize().height * scale));

@@ -654,7 +654,7 @@ public final class SequenceBundleRenderer {
 	private void renderAlphabetOverlayFragment(Graphics2D g, int alphaIdx) {
 			Character c;
 			if (alphaIdx<view.alphabet.size()) {
-				c = view.alphabet.characterAt(alphaIdx);
+				c = view.alphabet.characterAt(alphaIdx).toChar();
 			} else {
 				c = bundleConfig.gapChar;
 			}

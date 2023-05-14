@@ -10,6 +10,7 @@ import alvis.AlvisDataModel;
 import alvis.algorithm.TranslateAlignmentTask;
 import com.general.gui.dialog.DialogFactory;
 import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
+import de.biozentrum.bioinformatik.sequence.SequenceAlphabet;
 import gui.MainFrame;
 import java.awt.event.ActionEvent;
 import java.beans.PropertyChangeEvent;
@@ -29,7 +30,7 @@ public class ActionAnalysisTranslate extends AbstractAction implements PropertyC
 		this.dataModel=dataModel;
 		this.mainFrame = mainFrame;
 		this.dataModel.addPropertyChangeListener(AlvisDataModel.PROPERTY_ALIGNMENT, this);
-		setEnabled(this.dataModel.getAlignment()!=null && this.dataModel.getAlignmentType().equals(AlvisDataModel.AlignmentType.DNA));
+		setEnabled(this.dataModel.getAlignment()!=null && this.dataModel.getAlignment().getAlphabet().equals(SequenceAlphabet.DNA));
 	}
 	
 	@Override
@@ -51,7 +52,7 @@ public class ActionAnalysisTranslate extends AbstractAction implements PropertyC
 
 	@Override
 	public void propertyChange(PropertyChangeEvent evt) {
-		setEnabled(this.dataModel.getAlignment()!=null && this.dataModel.getAlignmentType().equals(AlvisDataModel.AlignmentType.DNA));
+		setEnabled(this.dataModel.getAlignment()!=null && this.dataModel.getAlignment().getAlphabet().equals(SequenceAlphabet.DNA));
 	}
 	
 	private void processResult(TranslateAlignmentTask task) {

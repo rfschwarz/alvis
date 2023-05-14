@@ -16,7 +16,6 @@ import de.biozentrum.bioinformatik.sequence.Sequence;
 import java.io.BufferedReader;
 import java.io.StringReader;
 import java.util.List;
-import java.util.concurrent.ExecutionException;
 import java.util.regex.Matcher;
 import javax.swing.SwingWorker;
 import org.jblas.DoubleMatrix;

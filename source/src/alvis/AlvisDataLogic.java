@@ -19,7 +19,7 @@ import org.phylowidget.tree.TreeIO;
  * @author Roland Schwarz (roland@schwarzlab.de)
  */
 public final class AlvisDataLogic implements PropertyChangeListener{
-	private Alvis alvis;
+	private final Alvis alvis;
 	
 	/**
 	 *

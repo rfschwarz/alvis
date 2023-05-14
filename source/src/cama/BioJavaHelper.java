@@ -341,7 +341,7 @@ public class BioJavaHelper {
 	public static de.biozentrum.bioinformatik.sequence.SequenceAlphabet convertAlphabet(FiniteAlphabet alphabet, boolean enforceUpperCase) {
 		de.biozentrum.bioinformatik.sequence.SequenceAlphabet al = new de.biozentrum.bioinformatik.sequence.SequenceAlphabet();
 		if (alphabet.equals(DNATools.getDNA())) { // DNA
-			al.addAll(de.biozentrum.bioinformatik.sequence.SequenceAlphabet.NUCLEOTIDES);
+			al.addAll(de.biozentrum.bioinformatik.sequence.SequenceAlphabet.DNA);
 		} else if (alphabet.equals(ProteinTools.getAlphabet())) { // AA
 			al.addAll(de.biozentrum.bioinformatik.sequence.SequenceAlphabet.AMINOACIDS);
 		} else if (alphabet.equals(RNATools.getRNA())) { // RNA
@@ -353,9 +353,9 @@ public class BioJavaHelper {
 				while (it.hasNext()) {
 					Symbol next = it.next();
 					if (enforceUpperCase) {
-						al.addCharacter(tokenization.tokenizeSymbol(next).toUpperCase().charAt(0));
+						al.add(tokenization.tokenizeSymbol(next).toUpperCase().charAt(0));
 					} else {
-						al.addCharacter(tokenization.tokenizeSymbol(next).charAt(0));
+						al.add(tokenization.tokenizeSymbol(next).charAt(0));
 					}
 				}
 			} catch (BioException e) {
@@ -369,7 +369,7 @@ public class BioJavaHelper {
 	public static FiniteAlphabet convertAlphabet(SequenceAlphabet alphabet) {
 		if (alphabet.equals(SequenceAlphabet.AMINOACIDS)) {
 			return ProteinTools.getAlphabet();
-		} else if (alphabet.equals(SequenceAlphabet.NUCLEOTIDES)) {
+		} else if (alphabet.equals(SequenceAlphabet.DNA)) {
 			return DNATools.getDNA();
 		} else if (alphabet.equals(SequenceAlphabet.RNA)) {
 			return RNATools.getRNA();
@@ -377,11 +377,11 @@ public class BioJavaHelper {
 			SimpleAlphabet newalphabet = new SimpleAlphabet();
 			CharacterTokenization tokenizer = new CharacterTokenization(newalphabet, false);
 			newalphabet.putTokenization("token", tokenizer);
-			for (Character c : alphabet) {
-				AtomicSymbol symbol = AlphabetManager.createSymbol(String.valueOf(c).toUpperCase(), null);
+			for (de.biozentrum.bioinformatik.sequence.Symbol c : alphabet) {
+				AtomicSymbol symbol = AlphabetManager.createSymbol(c.toString().toUpperCase(), null);
 				try {
 					newalphabet.addSymbol(symbol);
-					tokenizer.bindSymbol(symbol, c);
+					tokenizer.bindSymbol(symbol, c.toChar());
 				} catch (IllegalSymbolException | ChangeVetoException ex) {
 					ex.printStackTrace();
 				}

@@ -1,12 +1,13 @@
 package cama;
 
-import alvis.AlvisDataModel.AlignmentType;
 import alvis.algorithm.matrix.FisherScoresMatrix;
 import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
 import de.biozentrum.bioinformatik.ca.CADataModel;
 import de.biozentrum.bioinformatik.ca.CADefaultModel;
 import de.biozentrum.bioinformatik.ca.CorrespondenceAnalysis;
 import de.biozentrum.bioinformatik.ca.ext.selection.SelectionStore;
+import de.biozentrum.bioinformatik.sequence.Sequence;
+import de.biozentrum.bioinformatik.sequence.SequenceAlphabet;
 import de.biozentrum.bioinformatik.sequence.SequenceColorModel;
 import java.io.IOException;
 import java.io.ObjectInputStream;
@@ -14,191 +15,163 @@ import java.io.ObjectOutputStream;
 import java.io.Serializable;
 import java.util.HashMap;
 import java.util.Map;
-import org.biojava.bio.alignment.Alignment;
-import org.biojava.bio.alignment.SimpleAlignment;
-import org.biojava.bio.seq.Sequence;
-import org.biojava.bio.symbol.Alphabet;
-import org.biojava.bio.symbol.AlphabetIndex;
-import org.biojava.bio.symbol.FiniteAlphabet;
-import org.biojava.bio.symbol.SymbolList;
+//import org.biojava.bio.alignment.Alignment;
+//import org.biojava.bio.alignment.SimpleAlignment;
+//import org.biojava.bio.seq.Sequence;
+//import org.biojava.bio.symbol.Alphabet;
+//import org.biojava.bio.symbol.AlphabetIndex;
+//import org.biojava.bio.symbol.SymbolList;
 
 public class CAMAConfiguration implements Serializable {
-	
 
+    /**
+     *
+     */
+    private static final long serialVersionUID = 7363718080340490835L;
 
-	/**
-	 * 
-	 */
-	private static final long serialVersionUID = 7363718080340490835L;
+    private SequenceColorModel sequenceColorModel;
 
-	
-	private SequenceColorModel sequenceColorModel;
-	
-	private String name;
-	
-	/*
+    private String name;
+
+    /*
 	 * @serial
-	 */
-	private Alphabet alphabet;
-	
-	/*
+     */
+    private SequenceAlphabet alphabet;
+
+    /*
 	 * @serial
-	 */
-	private transient AlphabetIndex alphabetIndex;
-	
-	/*
+     */
+    private transient MultipleAlignment alignment;
+
+    private CorrespondenceAnalysis corresponenceAnalysis;
+
+    private transient CADataModel dataModel;
+    private transient CAMADataProvider dataProvider;
+
+    //public String[] sequenceNames;
+    /*
 	 * @serial
-	 */
-	private transient Alignment alignment;
-	
-	
-	private CorrespondenceAnalysis corresponenceAnalysis;
-	
-	private transient CADataModel dataModel;
-	private transient CAMADataProvider dataProvider;
-	
-	//public String[] sequenceNames;
-	
-	/*
+     */
+    private Sequence[] sequenceOrder;
+    /*
 	 * @serial
-	 */
-	private Sequence[] sequenceOrder;
-	/*
-	 * @serial
-	 */
-	private boolean[] columnMask;
-	
-	
-	private SelectionStore selectionStore;
-	
-	public CAMAConfiguration() {
-		this.selectionStore = new SelectionStore();
-	}
-	/**
-	   * Always treat de-serialization as a full-blown constructor, by
-	   * validating the final state of the de-serialized object.
-	   */
-	   private void readObject(
-	     ObjectInputStream aInputStream
-	   ) throws ClassNotFoundException, IOException {
-	     //always perform the default de-serialization first
-	     aInputStream.defaultReadObject();
-	     
-	     String[] sequenceNames = new String[sequenceOrder.length];
-	     int index = 0;
-	     
-	     Map<String, SymbolList> map = new HashMap<String,SymbolList>();
-	    for ( Sequence seq : sequenceOrder) {
-	    	sequenceNames[index] = seq.getName();
-	    	index++;
-	    	map.put(seq.getName(), seq);
-	    }
-	    
-	    alignment = new SimpleAlignment( map);
-	    
-//	    setAlphabetIndex(BioJavaHelper.createNonatomicAlphabetIndex(getAlphabet()));
-		
-	    
-//	     setMultipleAlignment(BioJavaHelper.convertAlignment(getAlignment(), sequenceNames));
-	     
-	     setDataProvider(new CAMADataProvider( getFisherScores(), getMultipleAlignment()));
-	     setDataModel(new CADefaultModel( getCorresponenceAnalysis()));
-	     getDataModel().setAnnotation(getDataProvider());
-	  }
+     */
+    private boolean[] columnMask;
 
-	    /**
-	    * This is the default implementation of writeObject.
-	    * Customise if necessary.
-	    */
-	    private void writeObject(
-	      ObjectOutputStream aOutputStream
-	    ) throws IOException {
-	      //perform the default serialization for all non-transient, non-static fields
-	      aOutputStream.defaultWriteObject();
-	    }
+    private SelectionStore selectionStore;
 
-		public void setName(String name) {
-			this.name = name;
-		}
+    public CAMAConfiguration() {
+        this.selectionStore = new SelectionStore();
+    }
 
-		public String getName() {
-			return name;
-		}
+    /**
+     * Always treat de-serialization as a full-blown constructor, by validating the final state of the de-serialized object.
+     */
+    private void readObject(ObjectInputStream aInputStream) throws ClassNotFoundException, IOException {
+        //always perform the default de-serialization first
+//        aInputStream.defaultReadObject();
+//
+//        String[] sequenceNames = new String[sequenceOrder.length];
+//        int index = 0;
+//
+//        Map<String, S> map = new HashMap<String, SymbolList>();
+//        for (Sequence seq : sequenceOrder) {
+//            sequenceNames[index] = seq.getName();
+//            index++;
+//            map.put(seq.getName(), seq);
+//        }
+//
+//        alignment = new SimpleAlignment(map);
+//
+////	    setAlphabetIndex(BioJavaHelper.createNonatomicAlphabetIndex(getAlphabet()));
+////	     setMultipleAlignment(BioJavaHelper.convertAlignment(getAlignment(), sequenceNames));
+//        setDataProvider(new CAMADataProvider(getFisherScores(), getMultipleAlignment()));
+//        setDataModel(new CADefaultModel(getCorresponenceAnalysis()));
+//        getDataModel().setAnnotation(getDataProvider());
+    }
 
-		public void setAlphabet(Alphabet alphabet) {
-			this.alphabet = alphabet;
-		}
+    /**
+     * This is the default implementation of writeObject. Customise if necessary.
+     */
+    private void writeObject(ObjectOutputStream aOutputStream) throws IOException {
+        //perform the default serialization for all non-transient, non-static fields
+        aOutputStream.defaultWriteObject();
+    }
 
-		public Alphabet getAlphabet() {
-			return alphabet;
-		}
+    public void setName(String name) {
+        this.name = name;
+    }
 
-		public void setAlphabetIndex(AlphabetIndex alphabetIndex) {
-			this.alphabetIndex = alphabetIndex;
-		}
+    public String getName() {
+        return name;
+    }
 
-		public AlphabetIndex getAlphabetIndex() {
-			return alphabetIndex;
-		}
+    public void setAlphabet(SequenceAlphabet alphabet) {
+        this.alphabet = alphabet;
+    }
 
-		public MultipleAlignment getMultipleAlignment() {
-			return dataProvider.getAlignment();
-		}
+    public SequenceAlphabet getAlphabet() {
+        return alphabet;
+    }
 
-		public void setAlignment(Alignment alignment) {
-			this.alignment = alignment;
-		}
+    public MultipleAlignment getMultipleAlignment() {
+        return dataProvider.getAlignment();
+    }
 
-		public Alignment getAlignment() {
-			return alignment;
-		}
+    public void setAlignment(MultipleAlignment alignment) {
+        this.alignment = alignment;
+    }
 
-		public FisherScoresMatrix getFisherScores() {
-			return dataProvider.getFisherScores();
-		}
+    public MultipleAlignment getAlignment() {
+        return alignment;
+    }
 
-		public void setCorresponenceAnalysis(CorrespondenceAnalysis corresponenceAnalysis) {
-			this.corresponenceAnalysis = corresponenceAnalysis;
-		}
+    public FisherScoresMatrix getFisherScores() {
+        return dataProvider.getFisherScores();
+    }
 
-		public CorrespondenceAnalysis getCorresponenceAnalysis() {
-			return corresponenceAnalysis;
-		}
+    public void setCorresponenceAnalysis(CorrespondenceAnalysis corresponenceAnalysis) {
+        this.corresponenceAnalysis = corresponenceAnalysis;
+    }
 
-		public void setDataModel(CADataModel dataModel) {
-			this.dataModel = dataModel;
-			this.selectionStore.setModel(dataModel);
-		}
+    public CorrespondenceAnalysis getCorresponenceAnalysis() {
+        return corresponenceAnalysis;
+    }
 
-		public CADataModel getDataModel() {
-			return dataModel;
-		}
+    public void setDataModel(CADataModel dataModel) {
+        this.dataModel = dataModel;
+        this.selectionStore.setModel(dataModel);
+    }
 
-		public void setDataProvider(CAMADataProvider dataProvider) {
-			this.dataProvider = dataProvider;
-		}
+    public CADataModel getDataModel() {
+        return dataModel;
+    }
 
-		public CAMADataProvider getDataProvider() {
-			return dataProvider;
-		}
+    public void setDataProvider(CAMADataProvider dataProvider) {
+        this.dataProvider = dataProvider;
+    }
 
-		public void setColumnMask(boolean[] columnMask) {
-			this.columnMask = columnMask;
-		}
+    public CAMADataProvider getDataProvider() {
+        return dataProvider;
+    }
 
-		public boolean[] getColumnMask() {
-			return columnMask;
-		}
+    public void setColumnMask(boolean[] columnMask) {
+        this.columnMask = columnMask;
+    }
 
-		public void setSequenceOrder(Sequence[] sequenceOrder) {
-			this.sequenceOrder = sequenceOrder;
-		}
+    public boolean[] getColumnMask() {
+        return columnMask;
+    }
 
-		public Sequence[] getSequenceOrder() {
-			return sequenceOrder;
-		}
+    public void setSequenceOrder(Sequence[] sequenceOrder) {
+        this.sequenceOrder = sequenceOrder;
+    }
 
-		public SelectionStore getSelectionStore() {
-			return selectionStore;
-		}
+    public Sequence[] getSequenceOrder() {
+        return sequenceOrder;
+    }
+
+    public SelectionStore getSelectionStore() {
+        return selectionStore;
+    }
 }

@@ -750,7 +750,7 @@ public class JSequenceBundle extends JComponent implements AlignmentVisibilityLi
 		if (p.y==alphabet.size()) { // gap char
 			testChar=bundleConfig.gapChar;
 		} else {
-			testChar=alphabet.characterAt(p.y);
+			testChar=alphabet.characterAt(p.y).toChar();
 		}
 
 		for (int i=0;i<col.length;i++) {

@@ -5,15 +5,9 @@
  */
 package alvis.algorithm;
 
-import alvis.Alvis;
-import alvis.AlvisDataModel;
 import com.general.gui.progress.DefaultProgressable;
 import com.general.gui.progress.Progressable;
-import de.biozentrum.bioinformatik.MAFactory;
-import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
 import de.biozentrum.bioinformatik.sequence.Sequence;
-import de.biozentrum.bioinformatik.sequence.SequenceAlphabet;
-import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.FileReader;
@@ -47,41 +41,6 @@ public class ReadFASTATask extends SwingWorker<List<Sequence>, Void> {
 
     @Override
     protected List<Sequence> doInBackground() throws Exception {
-//        SequenceAlphabet alphabet;
-//
-//        progressable.setState(Progressable.STATE_RUNNING);
-//        switch (this.type) {
-//            case RNA -> {
-//                alphabet = SequenceAlphabet.RNA;
-//            }
-//            case DNA -> {
-//                alphabet = SequenceAlphabet.NUCLEOTIDES;
-//            }
-//            case AminoAcid -> {
-//                alphabet = SequenceAlphabet.AMINOACIDS;
-//            }
-//            case Custom -> {
-//                if (customAlphabetReader != null) {
-//                    BufferedReader breader = new BufferedReader(customAlphabetReader);
-//                    alphabet = new SequenceAlphabet();
-//                    String line;
-//                    while ((line = breader.readLine()) != null) {
-//                        line = line.trim();
-//                        if (line.startsWith("#")) { // comment line
-//                            continue;
-//                        }
-//                        String[] lineElements = line.split("\\s+");
-//                        alphabet.addCharacter(lineElements[0].charAt(0));
-//                    }
-//                } else {
-//                    throw new CustomAlphabetAbortedException();
-//                }
-//            }
-//            default -> {
-//                alphabet = null;
-//            }
-//        }
-
         FASTAReader reader = new FASTAReader(this.inputReader);
         LinkedHashMap<String, String> rawSequences = reader.read();
 
@@ -90,7 +49,8 @@ public class ReadFASTATask extends SwingWorker<List<Sequence>, Void> {
             Sequence seq = new Sequence(entry.getKey(), entry.getValue());
             sequences.add(seq);
         }
-
+        SequenceTools.makeEqualLength(sequences);
+        
         return sequences;
     }
 

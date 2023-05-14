@@ -9,190 +9,259 @@ package de.biozentrum.bioinformatik.sequence;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Objects;
-
-
 
 /**
  * @author pseibel
  *
- * TODO To change the template for this generated type comment go to
- * Window - Preferences - Java - Code Style - Code Templates
+ * TODO To change the template for this generated type comment go to Window - Preferences - Java - Code Style - Code Templates
  */
-public class SequenceAlphabet implements Collection<Character>, Serializable {
-	private final static long serialVersionUID=1L;
-	public static SequenceAlphabet NUCLEOTIDES;
-	public static SequenceAlphabet AMINOACIDS;
-	public static SequenceAlphabet RNA;
-	public static SequenceAlphabet RNA_STRUCTURE;
-	
-	private ArrayList<Character> list;
-	
-	static {
-		NUCLEOTIDES = new SequenceAlphabet();
-		NUCLEOTIDES.addCharacter('A');
-		NUCLEOTIDES.addCharacter('T');
-		NUCLEOTIDES.addCharacter('G');
-		NUCLEOTIDES.addCharacter('C');
-		NUCLEOTIDES.addCharacter('M');//          A or C
-		NUCLEOTIDES.addCharacter('R');//         A or G
-		NUCLEOTIDES.addCharacter('W');//          A or T
-		NUCLEOTIDES.addCharacter('S');//          C or G
-		NUCLEOTIDES.addCharacter('Y');//          C or T
-		NUCLEOTIDES.addCharacter('K');//          G or T
-		NUCLEOTIDES.addCharacter('V');//       A or C or G
-		NUCLEOTIDES.addCharacter('H');//        A or C or T
-		NUCLEOTIDES.addCharacter('D');//        A or G or T
-		NUCLEOTIDES.addCharacter('B');//        C or G or T
-		NUCLEOTIDES.addCharacter('X');//      G or A or T or C
-		NUCLEOTIDES.addCharacter('N');//      G or A or T or C		
-		
-		RNA = new SequenceAlphabet();
-		RNA.addCharacter('A');
-		RNA.addCharacter('U');
-		RNA.addCharacter('G');
-		RNA.addCharacter('C');
-		
-		RNA_STRUCTURE = new SequenceAlphabet();
-		RNA_STRUCTURE.addCharacter('.');
-		RNA_STRUCTURE.addCharacter('(');
-		RNA_STRUCTURE.addCharacter(')');
+public class SequenceAlphabet implements Collection<Symbol>, Serializable {
 
-		
-		AMINOACIDS = new SequenceAlphabet();
-		AMINOACIDS.addCharacter('A');
-		AMINOACIDS.addCharacter('C');
-		AMINOACIDS.addCharacter('D');
-		AMINOACIDS.addCharacter('E');
-		AMINOACIDS.addCharacter('F');
-		AMINOACIDS.addCharacter('G');
-		AMINOACIDS.addCharacter('H');
-		AMINOACIDS.addCharacter('I');
-		AMINOACIDS.addCharacter('K');
-		AMINOACIDS.addCharacter('L');
-		AMINOACIDS.addCharacter('M');
-		AMINOACIDS.addCharacter('N');
-		AMINOACIDS.addCharacter('P');
-		AMINOACIDS.addCharacter('Q');
-		AMINOACIDS.addCharacter('R');
-		AMINOACIDS.addCharacter('S');
-		AMINOACIDS.addCharacter('T');
-		AMINOACIDS.addCharacter('U');
-		AMINOACIDS.addCharacter('V');
-		AMINOACIDS.addCharacter('W');
-		AMINOACIDS.addCharacter('Y');
-		AMINOACIDS.addCharacter('X');
-	}
-	
-	public SequenceAlphabet() {
-		list = createImpl();
-	}
+    private final static long serialVersionUID = 1L;
+    public static final SequenceAlphabet DNA;
+    public static final SequenceAlphabet AMINOACIDS;
+    public static final SequenceAlphabet RNA;
+    public static final SequenceAlphabet RNA_STRUCTURE;
 
-        private ArrayList<Character> createImpl() {
-            return new ArrayList<Character>();
-        }
+    private final ArrayList<Symbol> symbols;
+
+    static {
+        DNA = new SequenceAlphabet("DNA");
+        Symbol A = DNA.add('A', "Adenine");
+        Symbol T = DNA.add('T', "Thymine");
+        Symbol G = DNA.add('G', "Guanine");
+        Symbol C = DNA.add('C', "Cytosine");
+        DNA.add('M', "A|C", "A or C", new Symbol[]{A, C});//          A or C
+        DNA.add('R', "A|G", "A or G", new Symbol[]{A, G});//          A or G
+        DNA.add('W', "A|T", "A or T", new Symbol[]{A, T});//          A or T
+        DNA.add('S', "C|G", "C or G", new Symbol[]{C, G});//          C or G
+        DNA.add('Y', "C|T", "C or T", new Symbol[]{C, T});//          C or T
+        DNA.add('K', "G|T", "G or T", new Symbol[]{G, T});//          G or T
+        DNA.add('V', "A|C|G", "A, C or G", new Symbol[]{A, C, G});//        A or C or G
+        DNA.add('H', "A|C|T", "A, C or T", new Symbol[]{A, C, T});//        A or C or T
+        DNA.add('D', "A|G|T", "A, G or T", new Symbol[]{A, G, T});//        A or G or T
+        DNA.add('B', "C|G|T", "C, G or T", new Symbol[]{C, G, T});//        C or G or T
+        DNA.add('X', "A|C|G|T", "A, C, G or T", new Symbol[]{A, C, G, T});//      G or A or T or C
+        DNA.add('N', "*", "A, C, G or T", new Symbol[]{A, C, G, T});//      G or A or T or C		
+    }
+    
+    static {
+        RNA = new SequenceAlphabet("RNA");
+        RNA.add('A', "Adenine");
+        RNA.add('U', "Uracil");
+        RNA.add('G', "Guanine");
+        RNA.add('C', "Cytosine");
+
+        RNA_STRUCTURE = new SequenceAlphabet("RNA structure");
+        RNA_STRUCTURE.add('.', "unpaired");
+        RNA_STRUCTURE.add('(', "pair open");
+        RNA_STRUCTURE.add(')', "pair close");
+    }
+    
+    static {
+        AMINOACIDS = new SequenceAlphabet("Protein");
+        Symbol A = AMINOACIDS.add('A', "Ala", "Alanine");
+        Symbol C = AMINOACIDS.add('C', "Cys", "Cysteine");
+        Symbol D = AMINOACIDS.add('D', "Asp", "Aspartic acid");
+        Symbol E = AMINOACIDS.add('E', "Glu", "Glutamic acid");
+        Symbol F = AMINOACIDS.add('F', "Phe", "Phenylalanine");
+        Symbol G = AMINOACIDS.add('G', "Gly", "Glycine");
+        Symbol H = AMINOACIDS.add('H', "His", "Histidine");
+        Symbol I = AMINOACIDS.add('I', "Ile", "Isoleucine");
+        Symbol K = AMINOACIDS.add('K', "Lys", "Lysine");
+        Symbol L = AMINOACIDS.add('L', "Leu", "Leucine");
+        Symbol M = AMINOACIDS.add('M', "Met", "Methionine");
+        Symbol N = AMINOACIDS.add('N', "Asn", "Asparagine");
+//        Symbol O = AMINOACIDS.add('O', "Pyl");
+        Symbol P = AMINOACIDS.add('P', "Pro", "Proline");
+        Symbol Q = AMINOACIDS.add('Q', "Gln", "Glutamine");
+        Symbol R = AMINOACIDS.add('R', "Arg", "Arginine");
+        Symbol S = AMINOACIDS.add('S', "Ser", "Serine");
+        Symbol T = AMINOACIDS.add('T', "Thr", "Threonine");
+//        Symbol U = AMINOACIDS.add('U', "Sec");
+        Symbol V = AMINOACIDS.add('V', "Val", "Valine");
+        Symbol W = AMINOACIDS.add('W', "Trp", "Tryptophan");
+        Symbol Y = AMINOACIDS.add('Y', "Tyr", "Tyrosine");
+        AMINOACIDS.add('B', "Asx", "Asp or Asn", new Symbol[]{D,N});
+        AMINOACIDS.add('Z', "Glx", "Glu or Gln", new Symbol[]{E,Q});
+        AMINOACIDS.add('X', "*", "Wildcard", new Symbol[]{A,C,D,E,F,G,H,I,K,L,M,N,P,Q,R,S,T,V,W,Y});
         
-        public Collection<Character> getImpl() {
-            return this.list;
-        }
-        
-	public void addCharacter( Character o ) {
-		if ( !list.contains( o ) ) {
-			add( o );
-		}
-	}
-	
-	public int indexOf( Character o ) {
-		return list.indexOf( o );
-	}
-	
-	public Character characterAt( int index ) {
-		return list.get( index );
-	}
-	
-        @Override
-        public boolean equals(Object other) {
-            boolean retval;
-            if (!(other instanceof SequenceAlphabet)) {
-                retval = super.equals(other);
-            } else {
-                SequenceAlphabet otherAlpha = (SequenceAlphabet) other;
-                retval = getImpl().equals(otherAlpha.getImpl());
+    }
+    private final String name;
+    private HashMap<Character, Symbol> lookupTable = new HashMap<>();
+
+    public SequenceAlphabet() {
+        this("");
+    }
+    
+    public SequenceAlphabet(String name) {
+        this.name = name;
+        symbols = new ArrayList<>();
+    }
+
+    public String getName() {
+        return this.name;
+    }
+
+    public Symbol findSymbol(Character c) {
+        return lookupTable.get(c);
+    }
+    
+    @Override
+    public String toString() {
+        return this.name;
+    }
+
+
+    public Collection<Symbol> getImpl() {
+        return this.symbols;
+    }
+
+    @Override
+    public boolean add(Symbol o) {
+        boolean added = false;
+        if (!symbols.contains(o)) {
+            if (symbols.add(o)) {
+                lookupTable.put(o.toChar(), o);
+                added=true;
             }
-            return retval;
         }
+        
+        return added;
+    }
+
+    public Symbol add(char character, String name, String description, Symbol[] matches) {
+        Symbol s = new Symbol(character, name, description, matches);
+        if (this.add(s)){
+            return s;
+        } else {
+            return null;
+        }
+    }
+
+    public Symbol add(char character, String name, String description) {
+        return this.add(character, name, description, null);
+    }
+    
+    public Symbol add(char character, String name) {
+        return this.add(character, name, "");
+    }
+
+    public Symbol add(char character) {
+        return this.add(character, "");
+    }
+
+    public int indexOf(Symbol o) {
+        return symbols.indexOf(o);
+    }
+    
+    public int indexOf(char c) {
+        return symbols.indexOf(new Symbol(c));
+    }
+
+    public Symbol characterAt(int index) {
+        return symbols.get(index);
+    }
+
+    @Override
+    public boolean equals(Object other) {
+        boolean retval;
+        if (!(other instanceof SequenceAlphabet)) {
+            retval = super.equals(other);
+        } else {
+            SequenceAlphabet otherAlpha = (SequenceAlphabet) other;
+            retval = this.symbols.equals(otherAlpha.getImpl());
+        }
+        return retval;
+    }
 
     @Override
     public int hashCode() {
         int hash = 7;
-        hash = 37 * hash + Objects.hashCode(this.list);
+        hash = 37 * hash + Objects.hashCode(this.symbols);
         return hash;
     }
 
     // implement collection interface
-        @Override
-	public int size() {
-		return list.size();
-	}
+    @Override
+    public int size() {
+        return symbols.size();
+    }
 
-        @Override
+    @Override
     public boolean isEmpty() {
-        return list.isEmpty();
+        return symbols.isEmpty();
     }
 
     @Override
     public boolean contains(Object o) {
-        return list.contains(o);
+        return symbols.contains(o);
     }
 
     @Override
-    public Iterator<Character> iterator() {
-        return list.iterator();
+    public Iterator<Symbol> iterator() {
+        return symbols.iterator();
     }
 
     @Override
     public Object[] toArray() {
-        return list.toArray();
+        return symbols.toArray();
     }
 
     @Override
     public <T> T[] toArray(T[] a) {
-        return list.toArray(a);
-    }
-
-    @Override
-    public boolean add(Character e) {
-        return list.add(e);
+        return symbols.toArray(a);
     }
 
     @Override
     public boolean remove(Object o) {
-        return list.remove(o);
+        boolean removed = symbols.remove(o);
+        if (removed & o instanceof Symbol) {
+            lookupTable.remove(((Symbol)o).toChar());
+        }
+        return removed;
     }
 
     @Override
     public boolean containsAll(Collection<?> c) {
-        return list.containsAll(c);
+        return symbols.containsAll(c);
     }
 
     @Override
-    public boolean addAll(Collection<? extends Character> c) {
-        return list.addAll(c);
+    public boolean addAll(Collection<? extends Symbol> c) {
+        boolean allAdded = symbols.addAll(c);
+        if (allAdded) {
+            for (Symbol s:c) {
+                lookupTable.put(s.toChar(), s);
+            }
+        }
+        return allAdded;
     }
 
     @Override
     public boolean removeAll(Collection<?> c) {
-        return list.removeAll(c);
+        boolean allRemoved = symbols.removeAll(c);
+        if (allRemoved) {
+            for (Object s:c) {
+                if (s instanceof Symbol symbol) {
+                    lookupTable.remove(symbol.toChar());
+                }
+            }
+        }
+        return allRemoved;
     }
 
     @Override
     public boolean retainAll(Collection<?> c) {
-        return list.retainAll(c);
+        throw new UnsupportedOperationException("retainAll not implemented for SequenceAlphabet.");
     }
 
     @Override
     public void clear() {
-        list.clear();
+        symbols.clear();
+        lookupTable.clear();
     }
 }
