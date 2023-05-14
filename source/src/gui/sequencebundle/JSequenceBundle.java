@@ -7,6 +7,7 @@
 package gui.sequencebundle;
 
 import com.general.containerModel.impl.MapDefaultValueDecorator;
+import com.general.gui.controls.JCustomTooltip;
 import com.general.gui.dialog.DialogFactory;
 import com.general.gui.progress.DefaultProgressable;
 import com.general.gui.progress.Progressable;
@@ -73,7 +74,6 @@ import org.apache.batik.svggen.SVGGraphics2D;
 import org.jaitools.tiledimage.DiskMemImage;
 import org.w3c.dom.DOMImplementation;
 import org.w3c.dom.Document;
-import prefuse.util.ui.JCustomTooltip;
 
 /**
  *

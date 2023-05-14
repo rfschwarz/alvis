@@ -7,7 +7,6 @@
 package gui.sequencebundle;
 
 import com.general.utils.GeneralUtils;
-import org.apache.commons.lang3.ArrayUtils;
 
 /**
  *
@@ -25,7 +24,7 @@ public class DefaultColumnAnnotation implements ColumnAnnotation{
 		this.columnValues = values;
 		this.ranks = GeneralUtils.order(this.columnValues);
 		if (reverseRanks){
-			ArrayUtils.reverse(this.ranks);
+			GeneralUtils.reverse(this.ranks);
 		}
 	}
 	

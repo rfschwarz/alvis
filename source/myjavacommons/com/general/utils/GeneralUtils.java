@@ -203,6 +203,22 @@ public class GeneralUtils {
 		return integerArrayToInt(indices);
 	}
 	
+        public static double[] reverse(final double[] values) {
+            double[] output = new double[values.length];
+            for (int i=0;i<values.length;i++) {
+                output[values.length-i-1] = values[i];
+            }
+            return output;
+        }
+
+        public static int[] reverse(final int[] values) {
+            int[] output = new int[values.length];
+            for (int i=0;i<values.length;i++) {
+                output[values.length-i-1] = values[i];
+            }
+            return output;
+        }
+        
 	public static void addLibraryPath(String s) throws IOException, IllegalAccessException, NoSuchFieldException {
 		System.setProperty("java.library.path", System.getProperty("java.library.path") + File.pathSeparator + s);
 		Field fieldSysPath = ClassLoader.class.getDeclaredField( "sys_paths" );

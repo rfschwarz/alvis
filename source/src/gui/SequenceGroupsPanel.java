@@ -13,6 +13,7 @@ import com.general.containerModel.CollectionListener;
 import com.general.containerModel.impl.MapDefaultValueDecorator;
 import com.general.containerModel.impl.MapListenerDecorator;
 import com.general.gui.IndexedTreeSetListModel;
+import com.general.gui.controls.JCustomTooltip;
 import com.general.gui.layers.ListButtonLayerUI;
 import de.biozentrum.bioinformatik.color.ColorChangedEvent;
 import de.biozentrum.bioinformatik.color.ColorModel;
@@ -64,7 +65,7 @@ import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import javax.swing.event.ListDataEvent;
 import javax.swing.event.ListDataListener;
-import prefuse.util.ui.JCustomTooltip;
+
 /**
  *
  * @author Roland Schwarz (roland@schwarzlab.de)

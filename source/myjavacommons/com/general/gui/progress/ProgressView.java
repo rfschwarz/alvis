@@ -1,6 +1,7 @@
 package com.general.gui.progress;
 
 import com.general.containerModel.impl.MapDefaultValueDecorator;
+import com.general.gui.controls.JCustomTooltip;
 import com.general.mvc.view.IView;
 import com.general.resources.MyJavaResources;
 import java.awt.BorderLayout;
@@ -38,7 +39,6 @@ import javax.swing.border.Border;
 import javax.swing.border.EtchedBorder;
 import javax.swing.plaf.basic.BasicInternalFrameUI;
 import javax.swing.plaf.basic.BasicRootPaneUI;
-import prefuse.util.ui.JCustomTooltip;
 
 /**
  * <p>
