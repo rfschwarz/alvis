@@ -75,19 +75,19 @@ public class SequenceAlphabet implements Collection<Symbol>, Serializable {
         Symbol L = AMINOACIDS.add('L', "Leu", "Leucine");
         Symbol M = AMINOACIDS.add('M', "Met", "Methionine");
         Symbol N = AMINOACIDS.add('N', "Asn", "Asparagine");
-//        Symbol O = AMINOACIDS.add('O', "Pyl");
+        Symbol O = AMINOACIDS.add('O', "Pyl", "Pyrrolysine");
         Symbol P = AMINOACIDS.add('P', "Pro", "Proline");
         Symbol Q = AMINOACIDS.add('Q', "Gln", "Glutamine");
         Symbol R = AMINOACIDS.add('R', "Arg", "Arginine");
         Symbol S = AMINOACIDS.add('S', "Ser", "Serine");
         Symbol T = AMINOACIDS.add('T', "Thr", "Threonine");
-//        Symbol U = AMINOACIDS.add('U', "Sec");
+        Symbol U = AMINOACIDS.add('U', "Sec", "Selenocysteine");
         Symbol V = AMINOACIDS.add('V', "Val", "Valine");
         Symbol W = AMINOACIDS.add('W', "Trp", "Tryptophan");
         Symbol Y = AMINOACIDS.add('Y', "Tyr", "Tyrosine");
         AMINOACIDS.add('B', "Asx", "Asp or Asn", new Symbol[]{D,N});
         AMINOACIDS.add('Z', "Glx", "Glu or Gln", new Symbol[]{E,Q});
-        AMINOACIDS.add('X', "*", "Wildcard", new Symbol[]{A,C,D,E,F,G,H,I,K,L,M,N,P,Q,R,S,T,V,W,Y});
+        AMINOACIDS.add('X', "*", "Wildcard", new Symbol[]{A,C,D,E,F,G,H,I,K,L,M,N,O,P,Q,R,S,T,U,V,W,Y});
         
     }
     private final String name;
