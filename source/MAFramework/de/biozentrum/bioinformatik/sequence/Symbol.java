@@ -16,6 +16,7 @@
  */
 package de.biozentrum.bioinformatik.sequence;
 
+import java.io.Serializable;
 import java.util.Arrays;
 import java.util.Collection;
 
@@ -23,8 +24,8 @@ import java.util.Collection;
  *
  * @author Roland Schwarz (roland@schwarzlab.de)
  */
-public class Symbol implements Comparable<Symbol>{
-
+public class Symbol implements Serializable, Comparable<Symbol>{
+    private static final long serialVersionUID = 9L;
     public final static Symbol DEFAULT_GAP_SYMBOL = new Symbol('-', "Gap", "Alignment gap");
     
     private final Character value;

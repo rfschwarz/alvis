@@ -67,50 +67,38 @@ public class SequenceBundleToolBar extends JToolBar implements PropertyChangeLis
 	
 	private void init() {
 		cmdAllLeft = new JButton(NoiaIconRepository.createImageIcon(NoiaIconRepository.Images.IMG_16X16_ACTIONS_2LEFTARROW_PNG));
-		cmdAllLeft.addActionListener(new ActionListener() {
-			@Override
-			public void actionPerformed(ActionEvent e) {
-				bundle.scrollRectToVisible(new Rectangle(0, 0, 1, 1));
-			}
-		});
-		cmdAllLeft.setToolTipText("Go to beginning");
+		cmdAllLeft.addActionListener((ActionEvent e) -> {
+                    bundle.scrollRectToVisible(new Rectangle(0, 0, 1, 1));
+                });
+		cmdAllLeft.setToolTipText("to beginning");
 		cmdAllLeft.setFocusable(false);
 		
 		cmdAllRight = new JButton(NoiaIconRepository.createImageIcon(NoiaIconRepository.Images.IMG_16X16_ACTIONS_2RIGHTARROW_PNG));
-		cmdAllRight.addActionListener(new ActionListener() {
-			@Override
-			public void actionPerformed(ActionEvent e) {
-				bundle.scrollRectToVisible(new Rectangle(bundle.getWidth()-1, 0, 1, 1));
-			}
-		});
-		cmdAllRight.setToolTipText("Go to end");
+		cmdAllRight.addActionListener((ActionEvent e) -> {
+                    bundle.scrollRectToVisible(new Rectangle(bundle.getWidth()-1, 0, 1, 1));
+                });
+		cmdAllRight.setToolTipText("to end");
 		cmdAllRight.setFocusable(false);
 		
 		cmdLeft = new JButton(NoiaIconRepository.createImageIcon(NoiaIconRepository.Images.IMG_16X16_ACTIONS_1LEFTARROW_PNG));
-		cmdLeft.addActionListener(new ActionListener() {
-			@Override
-			public void actionPerformed(ActionEvent e) {
-				Rectangle rect = bundle.getVisibleRect();
-				rect.x-=100;
-				rect.width=1;
-				bundle.scrollRectToVisible(rect);
-			}
-		});
-		cmdLeft.setToolTipText("Go left");
+		cmdLeft.addActionListener((ActionEvent e) -> {
+                    Rectangle rect = bundle.getVisibleRect();
+                    rect.x-=100;
+                    rect.width=1;
+                    bundle.scrollRectToVisible(rect);
+                });
+		cmdLeft.setToolTipText("left");
 		cmdLeft.setFocusable(false);
 		
 		cmdRight = new JButton(NoiaIconRepository.createImageIcon(NoiaIconRepository.Images.IMG_16X16_ACTIONS_1RIGHTARROW_PNG));
-		cmdRight.addActionListener(new ActionListener() {
-			@Override
-			public void actionPerformed(ActionEvent e) {
-				Rectangle rect = bundle.getVisibleRect();
-				rect.x+=rect.width;
-				rect.x+=100;
-				rect.width=1;
-				bundle.scrollRectToVisible(rect);
-			}
-		});
-		cmdRight.setToolTipText("Go right");
+		cmdRight.addActionListener((ActionEvent e) -> {
+                    Rectangle rect = bundle.getVisibleRect();
+                    rect.x+=rect.width;
+                    rect.x+=100;
+                    rect.width=1;
+                    bundle.scrollRectToVisible(rect);
+                });
+		cmdRight.setToolTipText("right");
 		cmdRight.setFocusable(false);
 		
 		cmdGoto = new JButton("Goto:");
@@ -142,7 +130,8 @@ public class SequenceBundleToolBar extends JToolBar implements PropertyChangeLis
 			
 		});
 		
-		this.add(cmdAllLeft);
+		this.add(new JLabel("Move: "));
+                this.add(cmdAllLeft);
 		this.add(cmdLeft);
 		this.add(cmdRight);
 		this.add(cmdAllRight);
