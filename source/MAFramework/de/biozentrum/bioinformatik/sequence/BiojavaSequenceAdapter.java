@@ -5,15 +5,12 @@
  */
 package de.biozentrum.bioinformatik.sequence;
 
-import de.biozentrum.bioinformatik.sequence.events.SequenceListener;
 import de.biozentrum.bioinformatik.sequence.selection.DefaultSequenceSelectionModel;
 import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Objects;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 import java.util.regex.Matcher;
 import org.biojava.bio.BioException;
 import org.biojava.bio.seq.io.SymbolTokenization;
@@ -24,7 +21,6 @@ import org.biojava.bio.symbol.IllegalSymbolException;
 import org.biojava.bio.symbol.SimpleSymbolList;
 import org.biojava.bio.symbol.Symbol;
 import org.biojava.bio.symbol.SymbolList;
-import org.biojava.utils.ChangeVetoException;
 
 /**
  *	Immutable sequence adapter

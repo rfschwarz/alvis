@@ -9,7 +9,6 @@ package gui.actions;
 import alvis.AlvisDataModel;
 import alvis.algorithm.CorrespondanceAnalysisTask;
 import alvis.algorithm.ProfileHMMTools;
-import cama.BioJavaHelper;
 import cama.CAMAConfiguration;
 import cama.CAMADataProvider;
 import cama.CAMAFrame;
@@ -23,10 +22,6 @@ import java.beans.PropertyChangeListener;
 import java.util.concurrent.ExecutionException;
 import javax.swing.AbstractAction;
 import javax.swing.SwingWorker;
-import org.biojava.bio.BioException;
-import org.biojava.bio.alignment.Alignment;
-//import org.biojava.bio.BioException;
-//import org.biojava.bio.alignment.Alignment;
 
 /**
  *
@@ -63,13 +58,7 @@ public class ActionAnalysisCA extends AbstractAction implements PropertyChangeLi
 						config.setDataProvider(dataProvider);
 						config.setName(dataModel.getName());
 						MultipleAlignment alignment = dataModel.getAlignment();
-                                                Alignment bjAlignment;
-                                                try {
-                                                    bjAlignment = BioJavaHelper.convertAlignment(alignment);
-                                                } catch (BioException ex){
-                                                    bjAlignment = null;
-                                                }
-						boolean[] columnMask = ProfileHMMTools.profileColumnMask(bjAlignment, 0.51);
+                                                boolean[] columnMask = ProfileHMMTools.profileColumnMask(alignment, alignment.getAlphabet().getGapSymbol().toChar(), 0.51);
 						config.setColumnMask(columnMask);
 						final CAMAFrame frame = new CAMAFrame(config, frmMain.getAlignmentPanel());
 						frame.createGUI();
