@@ -5,6 +5,7 @@ ALVIS implements the #Sequence Bundles# visualisation technique, an alternative 
 ALVIS also includes the features for fisher scoring and correspondence analysis on MSAs formerly found in CAMA (https://academic.oup.com/nar/article/37/18/5959/1088889).
 
 ## History: ##
+* 22/06/2024 ALVIS v0.3 bugfixes, updates and bump to JDK 21 LTS.
 * 12/09/2020 ALVIS v0.2 maintenance and beta release; ALVIS now runs on JDK 14.
 * 29/08/2020 Move of ALVIS repository to https://bitbucket.org/schwarzlab/alvis
 * 05/05/2016 ALVIS v0.1 initial alpha release
@@ -16,13 +17,11 @@ ALVIS also includes the features for fisher scoring and correspondence analysis 
 
 ## Requirements: ##
 
-* Java 14
-* OPTIONAL: R with a working rJava installation and the  "kernlab" package installed for some advanced features
+* Java 21
 
 ## Troubleshooting: ##
 
 * Should you encounter out-of-memory errors, start Alvis with the additional JVM command line switch -xMx4096 for 4GB of RAM (adjust to your system)
-* Getting rJava to work can prove difficult. Please consult the rJava documentation for support, most Alvis features are available without it.
 
 ## Documentation ##
 
@@ -31,7 +30,7 @@ ALVIS also includes the features for fisher scoring and correspondence analysis 
 
 ## License: ##
 
-Copyright 2015-2020 - Roland Schwarz & Asif Tamuri
+Copyright 2015-2024 - Roland Schwarz & Asif Tamuri
 
 This program is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License version 3 as published by the Free Software Foundation.
 This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU Affero General Public License version 3 for more details.
@@ -56,6 +55,6 @@ Marek Kultys, Lydia Nicholas, Roland Schwarz, Nick Goldman and James King
 
 For questions and bug reports, please contact me at
 
-roland@schwarzlab.de
+roland.schwarz@iccb-cologne.org
 
-September 2020, Roland Schwarz
+June 2024, Roland Schwarz
