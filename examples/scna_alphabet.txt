@@ -1,0 +1,6 @@
+5	five copies
+4	four copies
+3	three copies
+2	two copies
+1	one copy
+0	zero copies
