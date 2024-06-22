@@ -10,14 +10,12 @@ import alvis.AlvisDataModel;
 import alvis.AlvisDataTools;
 import alvis.algorithm.matrix.FisherScoresMatrix;
 import alvis.algorithm.rengine.REngineNotFoundException;
-import cama.BioJavaHelper;
 import com.general.gui.progress.DefaultProgressable;
 import com.general.gui.progress.Progressable;
 import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
 import de.biozentrum.bioinformatik.sequence.Sequence;
 import java.util.Map;
 import javax.swing.SwingWorker;
-import org.biojava.bio.symbol.FiniteAlphabet;
 import org.rosuda.JRI.REXP;
 import org.rosuda.JRI.Rengine;
 
@@ -59,9 +57,8 @@ public class SitewiseAnovaTask extends SwingWorker<double[], Object>{
 		}
 		boolean[] mask = ProfileHMMTools.profileColumnMask(alignment, alignment.getAlphabet().getGapSymbol().toChar(), AlvisDataModel.MATCH_CUTOFF);
 		int[] alignmentColumns = new int[fisherScores.columns];
-		FiniteAlphabet bjalpha = BioJavaHelper.convertAlphabet(alignment.getAlphabet());
 		for (int j=0;j<fisherScores.columns;j++) {
-			int profileColumn = j / bjalpha.size();
+			int profileColumn = j / alignment.getAlphabet().size();
 			alignmentColumns[j] = ProfileHMMTools.getAlignmentColumnFromProfileColumn(profileColumn, mask);
 		}
 

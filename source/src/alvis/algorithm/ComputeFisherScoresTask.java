@@ -13,7 +13,6 @@ import com.general.gui.progress.DefaultProgressable;
 import com.general.gui.progress.Progressable;
 import com.general.utils.GeneralUtils;
 import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
-import de.biozentrum.bioinformatik.sequence.Sequence;
 import de.biozentrum.bioinformatik.sequence.Symbol;
 import java.util.Arrays;
 import java.util.List;

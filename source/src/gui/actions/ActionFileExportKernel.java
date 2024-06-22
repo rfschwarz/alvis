@@ -17,7 +17,6 @@
 package gui.actions;
 
 import alvis.AlvisDataModel;
-import alvis.algorithm.ProfileHMMTools;
 import alvis.algorithm.matrix.FisherScoresMatrix;
 import com.general.gui.dialog.DialogFactory;
 import com.general.gui.panels.SelectNameablePanel;
@@ -28,8 +27,6 @@ import java.beans.PropertyChangeListener;
 import java.io.File;
 import java.io.FileWriter;
 import javax.swing.AbstractAction;
-import org.biojava.bio.seq.io.SymbolTokenization;
-import org.biojava.bio.symbol.FiniteAlphabet;
 import org.jblas.DoubleMatrix;
 
 /**

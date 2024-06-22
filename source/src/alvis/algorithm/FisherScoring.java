@@ -1,17 +1,9 @@
 package alvis.algorithm;
 
 import alvis.algorithm.matrix.FisherScoresMatrix;
-import cama.BioJavaHelper;
 import de.biozentrum.bioinformatik.sequence.SequenceAlphabet;
 import de.biozentrum.bioinformatik.sequence.Symbol;
-import java.util.ArrayList;
-import java.util.Collection;
 import java.util.HashMap;
-import java.util.Iterator;
-import java.util.List;
-import java.util.logging.Level;
-import java.util.logging.Logger;
-import org.biojava.bio.BioException;
 import org.biojava.bio.dp.ProfileHMM;
 import org.jblas.DoubleFunction;
 import org.jblas.DoubleMatrix;
@@ -206,31 +198,9 @@ public class FisherScoring {
                     this.matchingSymbolsCache.put(s, matches);
 		}
 
-		org.biojava.bio.symbol.FiniteAlphabet biojavaAlphabet = BioJavaHelper.convertAlphabet(alphabet);
-                List<org.biojava.bio.symbol.Symbol> orderedSymbolList = new ArrayList<>();
-                for (Symbol s:alphabet) {
-                    org.biojava.bio.symbol.Symbol biojavaSymbol;
-                    try {
-                        biojavaSymbol = biojavaAlphabet.getTokenization("token").parseToken(s.toString());
-                        orderedSymbolList.add(biojavaSymbol);
-                    } catch (BioException ex) {
-                        Logger.getLogger(FisherScoring.class.getName()).log(Level.SEVERE, null, ex);
-                    }
-                }
-                
-//		for (int j=0;j<alphabetIndexCache.size();j++){
-//			for (Symbol s:alphabetIndexCache.keySet()){
-//				int testindex = alphabetIndexCache.get(s);
-//				if (testindex==j){
-//					orderedSymbolList.add(s);
-//					break;
-//				}
-//			}
-//		}
-//		
 		DoubleMatrix[] emissionMatrices = new DoubleMatrix[] {
-				JBlasTools.apply(ProfileHMMTools.getEmissionMatrix(this.model, ProfileHMMTools.StateTypeMatch, orderedSymbolList),logSpace.LOG),
-				JBlasTools.apply(ProfileHMMTools.getEmissionMatrix(this.model, ProfileHMMTools.StateTypeInsert, orderedSymbolList),logSpace.LOG)
+				JBlasTools.apply(ProfileHMMTools.getEmissionMatrix(this.model, ProfileHMMTools.StateTypeMatch, alphabet),logSpace.LOG),
+				JBlasTools.apply(ProfileHMMTools.getEmissionMatrix(this.model, ProfileHMMTools.StateTypeInsert, alphabet),logSpace.LOG)
 		};
 
 		// setup transition and emission caches for efficient access to the right probabilities and destinations/origins

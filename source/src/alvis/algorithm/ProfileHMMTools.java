@@ -1,21 +1,18 @@
 package alvis.algorithm;
 
+import cama.BioJavaHelper;
 import com.general.utils.GeneralUtils;
 import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
+import java.util.ArrayList;
 import java.util.Iterator;
 
 import org.biojava.bio.BioException;
 import org.biojava.bio.dist.Distribution;
 import org.biojava.bio.dist.DistributionFactory;
 import org.biojava.bio.dist.DistributionTools;
-import org.biojava.bio.dp.DP;
 import org.biojava.bio.dp.EmissionState;
 import org.biojava.bio.dp.ProfileHMM;
-import org.biojava.bio.dp.ScoreType;
 import org.biojava.bio.dp.State;
-import org.biojava.bio.dp.StatePath;
-import org.biojava.bio.seq.io.SymbolTokenization;
-import org.biojava.bio.symbol.Alphabet;
 import org.biojava.bio.symbol.FiniteAlphabet;
 import org.biojava.bio.symbol.IllegalAlphabetException;
 import org.biojava.bio.symbol.IllegalSymbolException;
@@ -33,146 +30,7 @@ public class ProfileHMMTools {
 	public static final int StateTypeInsert = 1;
 	public static final int StateTypeDelete = 2;
 	
-	
-	/*private static void copyEmissions( EmissionState source, ProfileState target) {
-		FiniteAlphabet alphabet = (FiniteAlphabet)source.getDistribution().getAlphabet();
-		Iterator<Symbol> iterator = (alphabet).iterator();
-		SymbolTokenization tokenization = null;
-		try {
-			tokenization = (SymbolTokenization)alphabet.getTokenization("token");
-		} catch (BioException e1) {
-			// TODO Auto-generated catch block
-			e1.printStackTrace();
-		}
-		Distribution em = source.getDistribution();
-		de.biozentrum.bioinformatik.distributions.Distribution dist = new DiscreteDistribution();
-		
-		Map<Character, Integer> map = new HashMap<Character, Integer>();
-		
-		try {
-			while ( iterator.hasNext()) {
-				Symbol s = iterator.next();
-			
-				double weight = em.getWeight(s);
-				Character c = tokenization.tokenizeSymbol(s).toUpperCase().charAt(0);
-				
-				map.put(c, (int)(10000 * weight));
-			}
-		} catch (IllegalSymbolException e) {
-			// TODO Auto-generated catch block
-			e.printStackTrace();
-		}
-		
-		Character[] chars = map.keySet().toArray( new Character[1]);
-		int[] occurrences = new int[ chars.length];
-		
-		for ( int i = 0; i < chars.length; i++) {
-			occurrences[i] = map.get(chars[i]);
-		}
-		
-		dist = new DiscreteDistribution(chars, occurrences);
-		target.setEmissionProbabilities(dist);
-	}
-	
-	public static de.biozentrum.bioinformatik.hmm.profile.ProfileHMM convertProfileHMM( ProfileHMM profileHMM, de.biozentrum.bioinformatik.hmm.Alphabet a) {
-		de.biozentrum.bioinformatik.hmm.profile.ProfileHMM newHMM = new DefaultProfileHMM(profileHMM.columns()+2);
-		System.out.println("total columns "+ profileHMM.columns());
-		newHMM.setAlphabet(a);
-		
-		try {
-			
-			EmissionState start = profileHMM.getMatch(0);
-			Distribution startWeights = profileHMM.getWeights( start);
-			
-			EmissionState firstInsert = profileHMM.getInsert(0);
-			Distribution firstInsertWeights = profileHMM.getWeights( firstInsert);
-			
-			EmissionState nMatch = profileHMM.getMatch(1);
-			DotState nDelete = profileHMM.getDelete(1);
-			
-			ProfileColumn startColumn = newHMM.getColumnAt(0);
-			
-			copyEmissions( firstInsert, startColumn.getStateByType(ProfileState.INSERT_STATE));
-			
-			startColumn.getTransition(ProfileState.BEGIN_STATE, ProfileState.INSERT_STATE).setProbability( startWeights.getWeight( firstInsert));
-			startColumn.getTransition(ProfileState.BEGIN_STATE, ProfileState.DELETE_STATE).setProbability( startWeights.getWeight( nDelete));
-			startColumn.getTransition(ProfileState.BEGIN_STATE, ProfileState.MATCH_STATE).setProbability( startWeights.getWeight( nMatch));
-			
-			startColumn.getTransition(ProfileState.INSERT_STATE, ProfileState.INSERT_STATE).setProbability( firstInsertWeights.getWeight( firstInsert));
-			startColumn.getTransition(ProfileState.INSERT_STATE, ProfileState.DELETE_STATE).setProbability( firstInsertWeights.getWeight( nDelete));
-			startColumn.getTransition(ProfileState.INSERT_STATE, ProfileState.MATCH_STATE).setProbability( firstInsertWeights.getWeight( nMatch));
-			
-			
-			for ( int i = 1; i < profileHMM.columns(); i++) {
-				System.out.println( "column: "+ i);
-				
-				EmissionState match = profileHMM.getMatch(i);
-				EmissionState insert = profileHMM.getInsert(i);
-				DotState delete = profileHMM.getDelete(i);
-				
-				EmissionState nextMatch = profileHMM.getMatch(i+1);
-				DotState nextDelete = profileHMM.getDelete(i+1);
-				
-				Distribution matchWeights = profileHMM.getWeights( match);
-				Distribution insertWeights = profileHMM.getWeights( insert);
-				Distribution deleteWeights = profileHMM.getWeights(delete);
-				
-				ProfileColumn column = newHMM.getColumnAt(i);
-				
-				column.getTransition(ProfileState.MATCH_STATE, ProfileState.INSERT_STATE).setProbability( matchWeights.getWeight( insert));
-				column.getTransition(ProfileState.MATCH_STATE, ProfileState.DELETE_STATE).setProbability( matchWeights.getWeight( nextDelete));
-				column.getTransition(ProfileState.MATCH_STATE, ProfileState.MATCH_STATE).setProbability( matchWeights.getWeight( nextMatch));
-				
-				column.getTransition(ProfileState.DELETE_STATE, ProfileState.INSERT_STATE).setProbability( deleteWeights.getWeight( insert));
-				column.getTransition(ProfileState.DELETE_STATE, ProfileState.DELETE_STATE).setProbability( deleteWeights.getWeight( nextDelete));
-				column.getTransition(ProfileState.DELETE_STATE, ProfileState.MATCH_STATE).setProbability( deleteWeights.getWeight( nextMatch));
-				
-				column.getTransition(ProfileState.INSERT_STATE, ProfileState.INSERT_STATE).setProbability( insertWeights.getWeight( insert));
-				column.getTransition(ProfileState.INSERT_STATE, ProfileState.DELETE_STATE).setProbability( insertWeights.getWeight( nextDelete));
-				column.getTransition(ProfileState.INSERT_STATE, ProfileState.MATCH_STATE).setProbability( insertWeights.getWeight( nextMatch));
-				
-				copyEmissions(match, column.getStateByType( ProfileState.MATCH_STATE));
-				copyEmissions(insert, column.getStateByType( ProfileState.INSERT_STATE));
-			}
-			
-			EmissionState lastMatch = profileHMM.getMatch(profileHMM.columns());
-			EmissionState lastInsert = profileHMM.getInsert(profileHMM.columns());
-			DotState lastDelete = profileHMM.getDelete(profileHMM.columns());
-			
-			;
-			
-			Distribution lastMatchWeights = profileHMM.getWeights( lastMatch);
-			Distribution lastInsertWeights = profileHMM.getWeights( lastInsert);
-			Distribution lastDeleteWeights = profileHMM.getWeights(lastDelete);
-			
-			EmissionState endState = profileHMM.getMatch(0);
-			
-			ProfileColumn col = newHMM.getColumnAt(profileHMM.columns());
-			
-			copyEmissions(lastMatch, col.getStateByType( ProfileState.MATCH_STATE));
-			copyEmissions(lastInsert, col.getStateByType( ProfileState.INSERT_STATE));
-			col.getTransition(ProfileState.MATCH_STATE, ProfileState.END_STATE).setProbability(lastMatchWeights.getWeight(endState));
-			col.getTransition(ProfileState.MATCH_STATE, ProfileState.INSERT_STATE).setProbability(lastMatchWeights.getWeight(lastInsert));
-			
-			col.getTransition(ProfileState.INSERT_STATE, ProfileState.END_STATE).setProbability(lastInsertWeights.getWeight(endState));
-			col.getTransition(ProfileState.INSERT_STATE, ProfileState.INSERT_STATE).setProbability(lastInsertWeights.getWeight(lastInsert));
-			
-			col.getTransition(ProfileState.DELETE_STATE, ProfileState.END_STATE).setProbability(lastDeleteWeights.getWeight(endState));
-			col.getTransition(ProfileState.DELETE_STATE, ProfileState.INSERT_STATE).setProbability(lastDeleteWeights.getWeight(lastInsert));
-			
-		} catch (IllegalSymbolException e) {
-			// TODO Auto-generated catch block
-			e.printStackTrace();
-		} catch (IndexOutOfBoundsException e) {
-			// TODO Auto-generated catch block
-			e.printStackTrace();
-		}
-		
-		return newHMM;
-		
-	}*/
-	
-	public static State getState( ProfileHMM profileHMM, int column, int stateType ) {
+        public static State getState( ProfileHMM profileHMM, int column, int stateType ) {
 		switch (stateType) {
 		case StateTypeDelete:
 			return profileHMM.getDelete( column);
@@ -187,7 +45,22 @@ public class ProfileHMMTools {
 		return null;
 	}
 	
-	public static DoubleMatrix getEmissionMatrix( ProfileHMM profileHMM, int stateType, List<Symbol> index) {
+	public static DoubleMatrix getEmissionMatrix(ProfileHMM profileHMM, int stateType, de.biozentrum.bioinformatik.sequence.SequenceAlphabet alphabet){
+            FiniteAlphabet biojavaAlphabet = BioJavaHelper.convertAlphabet(alphabet);
+            List<Symbol> orderedSymbolList = new ArrayList<Symbol>();
+            for (de.biozentrum.bioinformatik.sequence.Symbol s:alphabet) {
+                Symbol biojavaSymbol;
+                try {
+                    biojavaSymbol = biojavaAlphabet.getTokenization("token").parseToken(s.toString());
+                    orderedSymbolList.add(biojavaSymbol);
+                } catch (BioException ex) {
+                    ex.printStackTrace();
+                }
+            }
+            return getEmissionMatrix(profileHMM, stateType, orderedSymbolList);
+        }
+        
+        public static DoubleMatrix getEmissionMatrix( ProfileHMM profileHMM, int stateType, List<Symbol> index) {
 		int columns = profileHMM.columns() + 1;
 		
 		
@@ -308,7 +181,12 @@ public class ProfileHMMTools {
 	}
 	
 	
-	public static ProfileHMM createProfile(Alignment alignment, double matchThreshold, int pseudoCounts) throws Exception {
+	public static ProfileHMM createProfile(MultipleAlignment alignment, double matchThreshold, int pseudoCounts) throws Exception {
+            Alignment bjAlignment = BioJavaHelper.convertAlignment(alignment);
+            return createProfile(bjAlignment, matchThreshold, pseudoCounts);
+        }
+        
+        public static ProfileHMM createProfile(Alignment alignment, double matchThreshold, int pseudoCounts) throws Exception {
 		boolean[] columnMask = profileColumnMask(alignment, matchThreshold);
 		
 		int nProfileColumns = countProfileColumns(columnMask);
@@ -324,35 +202,6 @@ public class ProfileHMMTools {
 		return profileHMM;
 	}
 	
-	
-	
-	
-	public static void alignSequence( DP baseDP, SymbolList s, ScoreType scoreType) throws Exception {
-		
-
-		SymbolList[] 		sl 			= {s};
-		StatePath 			sp 			= baseDP.viterbi(sl, scoreType);
-		double 				fwScore 	= baseDP.forward(sl,  scoreType);
-		double 				bwScore 	= baseDP.backward(sl, scoreType);
-
-//		String				test 		= "aaaaa";
-		String 				seqString 	= "";
-		String 				stateString = "";   
-		
-		Alphabet alphabet = s.getAlphabet();
-		SymbolTokenization 	token 		= alphabet.getTokenization("token");
-		
-		for (int i = 1 ; i <= sp.length() ; i++) {
-			seqString 	+= token.tokenizeSymbol(sp.symbolAt((String) StatePath.SEQUENCE, i));
-			stateString += sp.symbolAt((String) StatePath.STATES, i).getName().charAt(0);
-		}
-		System.out.println( "Alignment-Sequence [" + seqString + "] [" + stateString + "] alias [" + "name" + "]: viterbi[" + sp.getScore() + "] fw[" + fwScore + "] bw[" + bwScore + "]");
-		System.out.println( ((ExtendedSingleDP)baseDP).posteriorMatrix(sl, scoreType));
-}
-	
-	public static ExtendedSingleDP createDP( ProfileHMM profileHMM) throws IllegalArgumentException, BioException {
-		return new ExtendedSingleDP(profileHMM);
-	}
 	
 	public static int countProfileColumns( Alignment alignment, double threshold) {
 		return countProfileColumns( profileColumnMask(alignment, threshold));

@@ -8,12 +8,10 @@ package alvis.algorithm;
 
 
 import alvis.AlvisDataModel;
-import cama.BioJavaHelper;
 import com.general.gui.progress.DefaultProgressable;
 import com.general.gui.progress.Progressable;
 import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
 import javax.swing.SwingWorker;
-import org.biojava.bio.alignment.Alignment;
 import org.biojava.bio.dp.ProfileHMM;
 
 /**
@@ -37,8 +35,7 @@ import org.biojava.bio.dp.ProfileHMM;
 			int nSequences = alignment.getSequenceCount();
 			if (nSequences==0) return null;
 //			FiniteAlphabet alphabet = BioJavaHelper.convertAlphabet(alignment.getAlphabet());
-			Alignment bjAlignment = BioJavaHelper.convertAlignment(alignment);
-			ProfileHMM pHMM = ProfileHMMTools.createProfile(bjAlignment, AlvisDataModel.MATCH_CUTOFF, 1);
+			ProfileHMM pHMM = ProfileHMMTools.createProfile(alignment, AlvisDataModel.MATCH_CUTOFF, 1);
 			return pHMM;
 		}
 
