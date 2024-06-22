@@ -7,7 +7,6 @@ package alvis.algorithm;
 
 import alvis.algorithm.matrix.FisherScoresMatrix;
 import alvis.algorithm.ComputeFisherScoresTask.FisherScoresTaskResult;
-import cama.BioJavaHelper;
 import com.general.containerModel.DefaultNameable;
 import com.general.containerModel.Nameable;
 import com.general.gui.progress.DefaultProgressable;
@@ -15,14 +14,12 @@ import com.general.gui.progress.Progressable;
 import com.general.utils.GeneralUtils;
 import de.biozentrum.bioinformatik.alignment.MultipleAlignment;
 import de.biozentrum.bioinformatik.sequence.Sequence;
+import de.biozentrum.bioinformatik.sequence.Symbol;
 import java.util.Arrays;
 import java.util.List;
 import javax.swing.SwingUtilities;
 import javax.swing.SwingWorker;
 import org.biojava.bio.dp.ProfileHMM;
-import org.biojava.bio.symbol.FiniteAlphabet;
-import org.biojava.bio.symbol.SimpleSymbolList;
-import org.biojava.bio.symbol.SymbolList;
 import org.jblas.DoubleMatrix;
 import org.jblas.MatrixFunctions;
 import org.jblas.Singular;
@@ -63,15 +60,17 @@ public class ComputeFisherScoresTask extends SwingWorker<FisherScoresTaskResult,
 		if (nSequences == 0) {
 			return null;
 		}
-		FiniteAlphabet alphabet = BioJavaHelper.convertAlphabet(alignment.getAlphabet());
-		FisherScoring fs = new FisherScoring(profileHMM, alphabet, FisherScoring.createFisherScoringParameters(new FisherScoring.LogStrategyFast()));
+		FisherScoring fs = new FisherScoring(profileHMM, alignment.getAlphabet(), FisherScoring.createFisherScoringParameters(new FisherScoring.LogStrategyFast()));
 		FisherScoresMatrix fisherScores = fs.createFisherScoresMatrix(nSequences);
 
 		for (int i = 0; i < nSequences; i++) {
 			publish(i);
-			Sequence sequence = alignment.getSequence(i);
-			SymbolList ungappedSequence = new SimpleSymbolList(alphabet.getTokenization("token"), sequence.getSequence());
-			fs.matchFisherVector(new SymbolList[]{ungappedSequence}, fisherScores, i);
+			String sequence = alignment.getSequence(i).getSequence();
+			Symbol[] ungappedSequence = new Symbol[sequence.length()];
+                        for (int j=0;j<sequence.length();j++){
+                            ungappedSequence[j] = alignment.getAlphabet().findSymbol(sequence.charAt(j));
+                        }
+			fs.matchFisherVector(ungappedSequence, fisherScores, i);
 		}
 		SwingUtilities.invokeLater(new Runnable() {
 			@Override

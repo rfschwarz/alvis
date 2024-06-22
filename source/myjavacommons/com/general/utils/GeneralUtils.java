@@ -226,4 +226,13 @@ public class GeneralUtils {
 		fieldSysPath.set( null, null );
 
 	}
+        
+        public static boolean contains(Object[] array, Object toSearch) {
+            for (Object o:array) {
+                if (o==toSearch) {
+                    return true;
+                }
+            }
+            return false;
+        }
 }

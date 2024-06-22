@@ -12,14 +12,13 @@ import alvis.algorithm.ProfileHMMTools;
 import alvis.algorithm.matrix.FisherScoresMatrix;
 import com.general.gui.dialog.DialogFactory;
 import de.biozentrum.bioinformatik.sequence.Sequence;
+import de.biozentrum.bioinformatik.sequence.SequenceAlphabet;
 import java.awt.event.ActionEvent;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.io.File;
 import java.io.FileWriter;
 import javax.swing.AbstractAction;
-import org.biojava.bio.seq.io.SymbolTokenization;
-import org.biojava.bio.symbol.FiniteAlphabet;
 
 /**
  *
@@ -47,15 +46,14 @@ public class ActionFileExportFisherScores extends AbstractAction implements Prop
 
 		try {
 			FileWriter writer=new FileWriter(file);
-			FiniteAlphabet alphabet = dataMatrix.getAlphabet();
-			SymbolTokenization tokenization = alphabet.getTokenization("token");
+			SequenceAlphabet alphabet = dataMatrix.getAlphabet();
 
 			StringBuilder header=new StringBuilder();
 			Character gapChar = dataModel.getAlignment().getAlphabet().getGapSymbol().toChar();
 			boolean[] mask = ProfileHMMTools.profileColumnMask(dataModel.getAlignment(), gapChar, AlvisDataModel.MATCH_CUTOFF);
 			for (int j=0;j<dataMatrix.columns;j++) {
 				header.append(",");
-				header.append(tokenization.tokenizeSymbol(dataMatrix.getSymbolForColumn(j)));
+				header.append(dataMatrix.getSymbolForColumn(j).toString());
 				header.append("_");
 				int profileColumn = j / alphabet.size();
 				int alignmentColumn = ProfileHMMTools.getAlignmentColumnFromProfileColumn(profileColumn, mask);

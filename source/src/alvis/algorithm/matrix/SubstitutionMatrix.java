@@ -23,6 +23,7 @@
  */
 package alvis.algorithm.matrix;
 
+import com.general.utils.GeneralUtils;
 import de.biozentrum.bioinformatik.sequence.SequenceAlphabet;
 import de.biozentrum.bioinformatik.sequence.Symbol;
 import java.io.BufferedReader;
@@ -153,7 +154,7 @@ public class SubstitutionMatrix implements Serializable {
 
         for (i = 0; i < alphabet.size(); i++) {
             for (j = 0; j < alphabet.size(); j++) {
-                if (sym[i].getMatches().contains(sym[j])) {
+                if (GeneralUtils.contains(sym[i].getMatches(),sym[j])) {
                     matrix[i][j] = match;
                 } else {
                     matrix[i][j] = replace;

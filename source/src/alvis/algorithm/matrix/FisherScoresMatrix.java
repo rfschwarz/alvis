@@ -6,9 +6,9 @@
 
 package alvis.algorithm.matrix;
 
+import de.biozentrum.bioinformatik.sequence.SequenceAlphabet;
+import de.biozentrum.bioinformatik.sequence.Symbol;
 import java.io.Serializable;
-import org.biojava.bio.symbol.FiniteAlphabet;
-import org.biojava.bio.symbol.Symbol;
 import org.jblas.DoubleMatrix;
 
 /**
@@ -17,16 +17,16 @@ import org.jblas.DoubleMatrix;
  */
 public class FisherScoresMatrix extends DoubleMatrix implements Serializable {
 	Symbol[] columnHeader;
-	FiniteAlphabet alphabet;
+	SequenceAlphabet alphabet;
 	private static final long serialVersionUID = 1l;
 
-	public FisherScoresMatrix(int rows, int columns, Symbol[] columnHeader, FiniteAlphabet alphabet) {
+	public FisherScoresMatrix(int rows, int columns, Symbol[] columnHeader, SequenceAlphabet alphabet) {
 		super(rows, columns);
 		this.columnHeader = columnHeader;
 		this.alphabet = alphabet;
 	}
 
-	public FisherScoresMatrix(DoubleMatrix matrix, Symbol[] columnHeader, FiniteAlphabet alphabet) {
+	public FisherScoresMatrix(DoubleMatrix matrix, Symbol[] columnHeader, SequenceAlphabet alphabet) {
 		super(matrix.toArray2());
 		this.columnHeader = columnHeader;
 		this.alphabet = alphabet;
@@ -36,7 +36,7 @@ public class FisherScoresMatrix extends DoubleMatrix implements Serializable {
 		this(matrix, matrix.getColumnHeader(), matrix.getAlphabet());
 	}
 
-	public FiniteAlphabet getAlphabet() {
+	public SequenceAlphabet getAlphabet() {
 		return this.alphabet;
 	}
 

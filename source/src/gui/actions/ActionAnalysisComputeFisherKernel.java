@@ -49,6 +49,7 @@ public class ActionAnalysisComputeFisherKernel extends AbstractAction implements
 						dataModel.setFisherKernelSVD(results.svd);
 					} catch (ExecutionException | InterruptedException ex) {
 						DialogFactory.showErrorMessage(ex.toString(), "Error");
+                                                ex.printStackTrace();
 					} catch (CancellationException ce) {}
 				}
 			}

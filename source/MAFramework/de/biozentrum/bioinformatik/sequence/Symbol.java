@@ -17,7 +17,6 @@
 package de.biozentrum.bioinformatik.sequence;
 
 import java.io.Serializable;
-import java.util.Arrays;
 import java.util.Collection;
 
 /**
@@ -29,7 +28,7 @@ public class Symbol implements Serializable, Comparable<Symbol>{
     public final static Symbol DEFAULT_GAP_SYMBOL = new Symbol('-', "Gap", "Alignment gap");
     
     private final Character value;
-    private final Collection<Symbol> matches;
+    private final Symbol[] matches;
     private final String name;
     private final String description;
 
@@ -50,9 +49,9 @@ public class Symbol implements Serializable, Comparable<Symbol>{
         this.name = name;
         this.description = description;
         if (matches==null) {
-            this.matches = null;
+            this.matches = new Symbol[]{this};
         } else {
-            this.matches = Arrays.asList(matches);
+            this.matches = matches;
         }
     }
 
@@ -73,7 +72,7 @@ public class Symbol implements Serializable, Comparable<Symbol>{
         return String.valueOf(this.value);
     }
 
-    public Collection<Symbol> getMatches() {
+    public Symbol[] getMatches() {
         return matches;
     }
     
@@ -82,7 +81,7 @@ public class Symbol implements Serializable, Comparable<Symbol>{
         if (this.matches==null) {
             ambiguous=false;
         } else {
-            ambiguous = !this.matches.isEmpty();
+            ambiguous = (this.matches.length==1) && (this.matches[0] == this);
         }
         return ambiguous;
     }

@@ -9,8 +9,7 @@ import de.biozentrum.bioinformatik.ca.CADataProvider;
 import de.biozentrum.bioinformatik.ca.annotation.CAAnnotation;
 import de.biozentrum.bioinformatik.ca.annotation.CAAnnotationProvider;
 import de.biozentrum.bioinformatik.ca.ext.alignment.MAHMMPositionMap;
-import org.biojava.bio.BioException;
-import org.biojava.bio.symbol.Symbol;
+import de.biozentrum.bioinformatik.sequence.Symbol;
 import org.jblas.DoubleMatrix;
 
 public class CAMADataProvider implements CAAnnotationProvider, CADataProvider {
@@ -44,12 +43,7 @@ public class CAMADataProvider implements CAAnnotationProvider, CADataProvider {
 				case CADataModel.SECOND_DATA_SET:
 					int column = data.getPosition() / fisherScores.getAlphabet().size() + 1;
 					Symbol sym = fisherScores.getColumnHeader()[data.getPosition()];
-					String uppercase;
-					try {
-						uppercase = fisherScores.getAlphabet().getTokenization("token").tokenizeSymbol(sym).toUpperCase();
-					} catch (BioException ex) {
-						uppercase = "<error>";
-					}
+                                        String uppercase = sym.toString().toUpperCase();
 				
 				return uppercase + " (" + StringUtils.firstCharToCapital(sym.getName()) + ") " + ((this.positionMap != null) ? (this.positionMap.getMAColumn(column) + 1) : (column + 1));
 			}
